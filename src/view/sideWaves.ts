@@ -7,7 +7,7 @@ import { Container, Graphics } from 'pixi.js';
 import { t } from '../i18n';
 import type { Battle } from '../sim/battle';
 import { BALANCE, isBoss, type EnemyKind } from '../sim/types';
-import { waveKinds, type WaveMods } from '../sim/waves';
+import { type WaveMods, bossWavesFor, waveCount, waveKinds } from '../sim/waves';
 import { bossTag, enemySprite, fit, ink, P } from './kit';
 import { REST_ALPHA, SIDE, sideHead, sidePanel, sideTile } from './sideLook';
 import { label } from './ui';
@@ -128,10 +128,10 @@ export function wavesBoard(b: Battle, w: number, h: number): Container {
 
   // endless mode has no last wave, and a boss every few for as long as it lasts
   const endless = b.setup.endless === true;
-  const count = endless ? Infinity : BALANCE.waves.count;
+  const count = endless ? Infinity : waveCount(b.setup.stage);
   const stage = b.setup.stage;
   const mods: WaveMods = b.setup.modifiers ?? {};
-  const bossWaves = mods.bossWaves ?? BALANCE.waves.bossWaves;
+  const bossWaves = mods.bossWaves ?? bossWavesFor(b.setup.stage);
   const first = Math.max(1, b.wave);
   const boss = nextBoss(b, first, endless, bossWaves);
   const bottom = h / 2 - 40;

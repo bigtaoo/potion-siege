@@ -9,10 +9,14 @@ import { REST_ALPHA, SIDE } from './sideLook';
 import { SideInfo } from './SideInfo';
 import { NAME_FLOOR } from './sideSkills';
 import type { MenuFit } from './viewport';
+import { bossWavesFor, waveCount } from '../sim/waves';
 
 const FIT: MenuFit = { scale: 0.5, w: 1920, h: 1080, wide: true };
 const BOARD_X = 600;
 const DASH = '–';
+// stage 1 is a short stage (waves.ramp), so its length and boss waves follow from it
+const COUNT = waveCount(BASE_SETUP.stage);
+const BOSSES = bossWavesFor(BASE_SETUP.stage);
 
 function battle(setup: Partial<BattleSetup> = {}): Battle {
   return new Battle(1, { ...BASE_SETUP, ...setup });
@@ -301,7 +305,7 @@ describe('the waves board', () => {
   it('counts down to the boss, then calls it next, then now in red', () => {
     const b = battle();
     const s = shown(b);
-    const first = BALANCE.waves.bossWaves[0];
+    const first = BOSSES[0];
     expect(words(sides(s).right)).toContain(`Boss in ${first - 1} waves`);
     b.wave = first - 1;
     s.update(b, BOARD_X, FIT, true, 0);
@@ -331,7 +335,7 @@ describe('the waves board', () => {
     for (const lang of LOCALES) {
       await loadLocale(lang);
       setLocale(lang);
-      for (const wave of [1, 4, BALANCE.waves.count - 1, BALANCE.waves.count]) {
+      for (const wave of [1, 4, COUNT - 1, COUNT]) {
         const b = battle();
         b.wave = wave;
         const s = shown(b, new SideInfo(), 500);
@@ -351,7 +355,7 @@ describe('the waves board', () => {
 
   it('draws the kinds at least 48 across, on light discs', () => {
     const b = battle();
-    b.wave = BALANCE.waves.count - 1;
+    b.wave = COUNT - 1;
     const s = shown(b, new SideInfo(), 500);
     const discs = rows(s)[0].children.filter((k): k is Container => k.constructor === Container && !(k.label ?? '').startsWith('chip'));
     expect(discs.length).toBeGreaterThan(0);
@@ -360,12 +364,12 @@ describe('the waves board', () => {
 
   it('marks the final wave and shows no rows past it', () => {
     const b = battle();
-    b.wave = BALANCE.waves.count - 2;
+    b.wave = COUNT - 2;
     const s = shown(b);
     const all = words(sides(s).right);
     expect(all).toContain('Final wave');
-    expect(all).toContain(`Wave ${BALANCE.waves.count}`);
-    expect(all).not.toContain(`Wave ${BALANCE.waves.count + 1}`);
+    expect(all).toContain(`Wave ${COUNT}`);
+    expect(all).not.toContain(`Wave ${COUNT + 1}`);
     expect(rows(s)).toHaveLength(3);
   });
 
@@ -383,7 +387,7 @@ describe('the waves board', () => {
 
   it('runs on without a last wave in endless, a boss every few waves', () => {
     const b = battle({ endless: true });
-    b.wave = BALANCE.waves.count + 2;
+    b.wave = COUNT + 2;
     const s = shown(b);
     const all = words(sides(s).right);
     expect(all).not.toContain('Final wave');
@@ -406,11 +410,11 @@ describe('the waves board', () => {
 
   it('chips a kind NEW on the first wave it comes in, and tags the boss', () => {
     const b = battle();
-    b.wave = BALANCE.waves.bossWaves[0];
+    b.wave = BOSSES[0];
     const s = shown(b);
     expect(words(rows(s)[0])).toContain('BOSS');
     let fresh = 0;
-    for (let w = 2; w <= BALANCE.waves.count; w++) {
+    for (let w = 2; w <= COUNT; w++) {
       b.wave = w;
       s.update(b, BOARD_X, FIT, true, 0);
       const news = words(rows(s)[0]).filter((x) => x === 'NEW').length;

@@ -6,6 +6,7 @@
 import type { BattleModifiers, MetaSave } from './meta';
 import { BALANCE } from './types';
 import type { WaveMods } from './waves';
+import { bossWavesFor } from './waves';
 
 export const CHAPTER_SIZE = 10;
 export const CHAPTERS = BALANCE.chapters;
@@ -64,10 +65,11 @@ export function stageTwists(stage: number): TwistId[] {
  *  theme's. */
 export function stageModifiers(stage: number): BattleModifiers | undefined {
   const parts = [chapterInfo(chapterOf(stage)).theme as Mods, ...stageTwists(stage).map((id) => BALANCE.twists[id] as Mods)];
+  // a plain stage still plans as a plain stage: planWave falls back to `bossWavesFor` itself
   if (parts.every((p) => Object.keys(p).length === 0)) return undefined;
   const wave: WaveMods = {};
   let speed = 1;
-  let bossWaves: readonly number[] = BALANCE.waves.bossWaves;
+  let bossWaves: readonly number[] = bossWavesFor(stage);
   for (const p of parts) {
     if (p.speed) speed *= p.speed;
     if (p.mix) wave.mix = p.mix;

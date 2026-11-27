@@ -7,14 +7,14 @@ import { laneSpan } from './horde';
 import { perTick, pm, ticks, times, toFp } from './math/fixed';
 import { BRAD_FULL } from './math/trig';
 import { BALANCE, isBoss, type Enemy } from './types';
-import { endlessSpeed, isBossWave, planWave, type Spawn } from './waves';
+import { bossWavesFor, endlessSpeed, isBossWave, planWave, waveCount, type Spawn } from './waves';
 
 const B = BALANCE;
 
 export function startWave(b: Battle, wave: number): void {
   b.wave = wave;
   b.waveTime = 0;
-  const bossWaves = b.setup.modifiers?.bossWaves;
+  const bossWaves = b.setup.modifiers?.bossWaves ?? bossWavesFor(b.setup.stage);
   const endless = b.setup.endless === true;
   b.pending = planWave(wave, b.enemyRng, b.setup.stage, b.setup.modifiers, endless).map((s) => ({ ...s, hp: Math.round(s.hp * b.setup.enemyHp) }));
   if (wave > 1) b.gold += Math.round(B.waves.waveBonusGold * (b.setup.modifiers?.waveGold ?? 1));
@@ -32,7 +32,7 @@ export function stepWaves(b: Battle): void {
   if (thin && b.pending.length > 0 && b.pending[0].at > b.waveTime) b.waveTime = b.pending[0].at;
   while (b.pending.length > 0 && b.pending[0].at <= b.waveTime) spawn(b, b.pending.shift()!);
   const bossAlive = b.enemies.some((e) => isBoss(e.kind));
-  if ((b.setup.endless || b.wave < w.count) && b.pending.length === 0 && (thin || b.waveTime >= ticks(w.spawnWindow + w.gap)) && !bossAlive) {
+  if ((b.setup.endless || b.wave < waveCount(b.setup.stage)) && b.pending.length === 0 && (thin || b.waveTime >= ticks(w.spawnWindow + w.gap)) && !bossAlive) {
     startWave(b, b.wave + 1);
   }
 }

@@ -6,6 +6,7 @@
 import { battleSetup, type BattleModifiers, type BattleSetup, type MetaSave } from './meta';
 import { hash, Rng } from './rng';
 import { BALANCE, HERO_KINDS, type HeroKind } from './types';
+import { bossWavesFor, waveCount } from './waves';
 
 const C = BALANCE.challenge;
 
@@ -108,7 +109,8 @@ export function challengeSetup(m: MetaSave, c: Challenge): BattleSetup {
   const s = battleSetup(m, c.stage);
   const has = (id: ModifierId) => c.mods.includes(id);
   const X = C.mods;
-  const bossWaves = has('twinBoss') ? [...new Set([...BALANCE.waves.bossWaves, ...X.twinBoss.waves])].sort((a, b) => a - b) : BALANCE.waves.bossWaves;
+  const own = bossWavesFor(c.stage);
+  const bossWaves = has('twinBoss') ? [...new Set([...own, ...X.twinBoss.waves.filter((n) => n <= waveCount(c.stage))])].sort((a, b) => a - b) : own;
   const modifiers: BattleModifiers = {
     enemySpeed: has('swift') ? X.swift.speed : 1,
     summonCost: has('cheap') ? X.cheap.summon : 1,

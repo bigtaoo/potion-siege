@@ -6,7 +6,7 @@ import {
 } from './challenge';
 import { battleSetup, newMeta, parseMeta } from './meta';
 import { BALANCE, HERO_KINDS } from './types';
-import { isBossWave, planWave } from './waves';
+import { bossWavesFor, isBossWave, planWave, waveCount } from './waves';
 import { Prng } from './math/prng';
 
 const C = BALANCE.challenge;
@@ -79,7 +79,7 @@ describe('daily challenge', () => {
     const base = battleSetup(m, 3);
     const c = todaysChallenge(m, '2026-10-16');
     const all = (mods: ModifierId[]) => challengeSetup(m, { ...c, mods, trial: null });
-    expect(all([]).modifiers).toEqual({ enemySpeed: 1, summonCost: 1, waveGold: 1, killGold: 1, crit: 0, bossWaves: BALANCE.waves.bossWaves, banned: [] });
+    expect(all([]).modifiers).toEqual({ enemySpeed: 1, summonCost: 1, waveGold: 1, killGold: 1, crit: 0, bossWaves: bossWavesFor(3), banned: [] });
     expect(all([]).stage).toBe(3);
     expect(all(['swift']).modifiers!.enemySpeed).toBe(C.mods.swift.speed);
     const iron = all(['ironWall']);
@@ -87,7 +87,10 @@ describe('daily challenge', () => {
     expect(iron.modifiers!.banned).toEqual(['wallRepair']);
     const cheap = all(['cheap']).modifiers!;
     expect([cheap.summonCost, cheap.waveGold]).toEqual([C.mods.cheap.summon, C.mods.cheap.waveGold]);
-    expect(all(['twinBoss']).modifiers!.bossWaves).toEqual([...new Set([...BALANCE.waves.bossWaves, ...C.mods.twinBoss.waves])].sort((a, b) => a - b));
+    // stage 3 is a short stage (waves.ramp), so its own boss waves are its halfway and last
+    // one, and the twin's extra waves only count where the stage reaches them
+    const twinWaves = C.mods.twinBoss.waves.filter((n) => n <= waveCount(3));
+    expect(all(['twinBoss']).modifiers!.bossWaves).toEqual([...new Set([...bossWavesFor(3), ...twinWaves])].sort((a, b) => a - b));
     const crit = all(['critDay']);
     expect(crit.modifiers!.crit).toBe(C.mods.critDay.crit);
     expect(crit.enemyHp).toBeCloseTo(base.enemyHp * C.mods.critDay.hp);

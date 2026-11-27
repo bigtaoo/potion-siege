@@ -11,6 +11,7 @@ import { lossAssist } from './lossStreak';
 import { battleSetup, stageHp, workshopValue, type BattleSetup, type MetaSave, type Reward, type RunResult } from './meta';
 import { EXTRA_SUMMONS } from './tutorial';
 import { BALANCE } from './types';
+import { bossWavesFor } from './waves';
 
 /** The stars rule and hard mode, picked with the bot (scripts/stars-probe.test.ts). */
 export const STARS = {
@@ -158,7 +159,7 @@ export function hardSetup(setup: BattleSetup): BattleSetup {
   const H = STARS.hard;
   const scale = (s: number) => (BALANCE.meta.stageHpScale as Record<string, number | undefined>)[s] ?? 1;
   const growth = stageHp(setup.stage + H.shift) / scale(setup.stage + H.shift) / (stageHp(setup.stage) / scale(setup.stage));
-  const mods = setup.modifiers ?? { enemySpeed: 1, summonCost: 1, waveGold: 1, killGold: 1, crit: 0, bossWaves: BALANCE.waves.bossWaves, banned: [] };
+  const mods = setup.modifiers ?? { enemySpeed: 1, summonCost: 1, waveGold: 1, killGold: 1, crit: 0, bossWaves: bossWavesFor(setup.stage), banned: [] };
   return { ...setup, enemyHp: setup.enemyHp * growth, modifiers: { ...mods, enemySpeed: mods.enemySpeed * H.speed }, hard: true };
 }
 

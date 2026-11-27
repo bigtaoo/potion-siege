@@ -40,6 +40,7 @@ import { startWave, stepWaves } from './spawn';
 import { stepFlasks } from './spells';
 import { BALANCE, type BattleEvent, type CommanderSkill, type Enemy, type Flask, type Hero, type HeroKind, type OfferReason, type Pool, type Projectile, type Vortex, zeroByKind } from './types';
 import type { Spawn } from './waves';
+import { waveCount } from './waves';
 
 /** Battle seconds from the first merge to the first of the setup's free summons, and between
  *  them (giftSummons): soon enough that the player is never left with nothing to do. */
@@ -467,7 +468,7 @@ export class Battle {
     stepProjectiles(this);
     reapDead(this);
     if (this.wall <= 0) this.end(false);
-    else if (!this.setup.endless && this.wave === B.waves.count && this.pending.length === 0 && this.enemies.length === 0) this.end(true);
+    else if (!this.setup.endless && this.wave === waveCount(this.setup.stage) && this.pending.length === 0 && this.enemies.length === 0) this.end(true);
   }
 
   private end(won: boolean): void {

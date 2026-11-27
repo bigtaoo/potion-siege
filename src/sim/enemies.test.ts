@@ -4,7 +4,7 @@ import { heroUnlocked, newMeta, stageHp } from './meta';
 import { FP } from './math/fixed';
 import { Prng } from './math/prng';
 import { BALANCE, ENEMY_KINDS, HERO_KINDS, isBoss, LINEUP } from './types';
-import { FIRST_STAGE, FIRST_WAVE, flyerShare, planWave, waveKinds } from './waves';
+import { bossWavesFor, FIRST_STAGE, FIRST_WAVE, flyerShare, planWave, waveCount, waveKinds } from './waves';
 
 describe('enemy resistances', () => {
   it('defaults to full damage and keeps every listed value sensible', () => {
@@ -66,7 +66,7 @@ describe('enemy stats', () => {
   it('gives the hit points of the first wave a kind turns up in, scaled for the stage', () => {
     for (const stage of [1, 4]) {
       const boss = planWave(FIRST_WAVE.boss, new Prng(1)).find((s) => s.kind === 'boss');
-      expect(FIRST_WAVE.boss).toBe(5);
+      expect(FIRST_WAVE.boss).toBe(bossWavesFor(1)[0]);
       expect(enemyStats('boss', stage).hp).toBeCloseTo((boss!.hp / FP) * stageHp(stage), 1);
     }
   });
@@ -82,7 +82,7 @@ describe('enemy stats', () => {
       const stage = FIRST_STAGE[kind];
       expect(kinds(wave, stage).has(kind)).toBe(true);
       if (wave > 1) expect(kinds(wave - 1, stage).has(kind)).toBe(false);
-      if (stage > 1) for (let w = 1; w <= BALANCE.waves.count; w++) expect(kinds(w, stage - 1).has(kind)).toBe(false);
+      if (stage > 1) for (let w = 1; w <= waveCount(stage - 1); w++) expect(kinds(w, stage - 1).has(kind)).toBe(false);
     }
   });
 
@@ -96,8 +96,16 @@ describe('enemy stats', () => {
 
 describe('the new kinds in the wave plan', () => {
   it('plans the stages before them exactly as it did', () => {
-    for (let wave = 1; wave <= BALANCE.waves.count; wave++) {
-      for (const seed of [1, 7, 42]) expect(planWave(wave, new Prng(seed), FIRST_STAGE.flyer - 1)).toEqual(planWave(wave, new Prng(seed)));
+    // stages 1 and 2 are both plain first-chapter stages below the flyer and winder stages, so
+    // apart from their length (waves.ramp) and the boss waves that follow from it they plan the
+    // same wave for the same seed: no flyer is rolled and the crowd takes one roll each, as
+    // before flyers came.
+    const both = Math.min(waveCount(1), waveCount(FIRST_STAGE.flyer - 1));
+    for (let wave = 1; wave <= both; wave++) {
+      const bossWaves = bossWavesFor(FIRST_STAGE.flyer - 1);
+      for (const seed of [1, 7, 42]) {
+        expect(planWave(wave, new Prng(seed), FIRST_STAGE.flyer - 1)).toEqual(planWave(wave, new Prng(seed), 1, { bossWaves }));
+      }
     }
   });
 

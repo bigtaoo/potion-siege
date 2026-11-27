@@ -206,6 +206,8 @@
   },
   "waves": {
     "count": 10,
+    "ramp": [6, 7, 8, 9],
+    "rampCurve": 0.75,
     "spawnWindow": 20,
     "gap": 4,
     "callAt": 2,

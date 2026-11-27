@@ -67,17 +67,25 @@ export const FIRST_STAGE: Record<EnemyKind, number> = {
 };
 
 /** The first wave each kind can turn up in, on the stages it is on. */
+/** The first wave the boss `kind` can come in on: the first of the boss waves of the first stage
+ *  it leads. */
+function firstBossWave(kind: BossKind): number {
+  return Math.min(...bossWavesFor(bossStage(kind)));
+}
+
 export const FIRST_WAVE: Record<EnemyKind, number> = {
   grunt: 1,
   runner: 2,
   brute: 4,
-  boss: Math.min(...BALANCE.waves.bossWaves),
+  // a boss first turns up halfway through the first stage it leads, which on a short one
+  // (waves.ramp) is earlier than the ten-wave `waves.bossWaves` says
+  boss: firstBossWave('boss'),
   flyer: BALANCE.flyer.wave,
   winder: BALANCE.winder.wave,
-  clock: Math.min(...BALANCE.waves.bossWaves),
-  tripod: Math.min(...BALANCE.waves.bossWaves),
-  anvil: Math.min(...BALANCE.waves.bossWaves),
-  gear: Math.min(...BALANCE.waves.bossWaves),
+  clock: firstBossWave('clock'),
+  tripod: firstBossWave('tripod'),
+  anvil: firstBossWave('anvil'),
+  gear: firstBossWave('gear'),
 };
 
 /** Whether `kind` can turn up on `stage` at all: a boss only in its own chapter. */
@@ -89,6 +97,45 @@ export function onStage(kind: EnemyKind, stage: number): boolean {
 export function flyerShare(stage: number): number {
   const f = BALANCE.flyer;
   return stage < f.stage ? 0 : Math.min(f.maxShare, f.share + f.shareStep * (stage - f.stage));
+}
+
+/** How many waves a stage runs: the first stages are short (`waves.ramp`) and grow into the full
+ *  `waves.count`, so a new player's first battle is over in about two minutes instead of four and
+ *  the battles lengthen as they earn them. Endless mode has no last wave and does not ask.
+ *
+ *  The first players we had numbers for (2026-10-16..11-27, ref/design/live-data-2026-11.md) left
+ *  the ten-wave stage 1 two thirds of the way through, and every one of them left with the wall
+ *  still whole: the stage was long and nothing was ever at stake. */
+export function waveCount(stage: number): number {
+  const w = BALANCE.waves;
+  return w.ramp[stage - 1] ?? w.count;
+}
+
+/** The wave whose weight the boss of `wave` carries on `stage`. A short stage (`waves.ramp`)
+ *  would otherwise end on its sixth step of a climb written for ten, with a boss the potions
+ *  put down halfway up the field, so its last boss is `waves.rampCurve` of the way to the one
+ *  the full-length stage would have sent: on stage 1, wave 6's boss weighs wave 9's.
+ *
+ *  That one number is the whole of the danger in the first battles. Every player we had numbers
+ *  for (2026-10-16..11-27, ref/design/live-data-2026-11.md) left stage 1 with the wall at 100%,
+ *  won or quit; a boss that walks the last stretch takes 15% of the wall a second (`wallHp`
+ *  1000 against its `wallDps` 150), so reaching the wall at all is a drop the player sees.
+ *  Pushing it further is not free: at a full 1 the crowd's own hit points climb with it and the
+ *  bot's stage 1 falls from 98 wins in a hundred to 89. The crowd itself is never moved — a
+ *  short stage sends wave 6's crowd on wave 6. */
+export function bossHpWave(stage: number, wave: number): number {
+  const count = waveCount(stage);
+  const full = BALANCE.waves.count;
+  if (count === full || wave !== count || count < 2) return wave;
+  return count + Math.round(BALANCE.waves.rampCurve * (full - count));
+}
+
+/** The waves a boss comes in on `stage` before any twist or challenge has its say: halfway and
+ *  last, which on a full-length stage is `waves.bossWaves` as it always was. A short stage keeps
+ *  that shape, so its last wave is a boss and the stage ends on the chapter's own enemy. */
+export function bossWavesFor(stage: number): readonly number[] {
+  const count = waveCount(stage);
+  return count === BALANCE.waves.count ? BALANCE.waves.bossWaves : [Math.ceil(count / 2), count];
 }
 
 /** Whether a boss comes in `wave`; the daily challenge can bring more of them, and endless mode
@@ -196,7 +243,7 @@ export function planWave(wave: number, rng: Prng, stage = 1, mods: WaveMods = {}
   if (endless) mods = withTheme(mods, wave);
   const w = BALANCE.waves;
   const E = BALANCE.endless;
-  const bossWaves = mods.bossWaves ?? w.bossWaves;
+  const bossWaves = mods.bossWaves ?? bossWavesFor(stage);
   const extra = endlessExtra(wave, endless);
   const { hp, count: crowdCount } = crowdOf(wave, endless);
   const hpOf = (kind: EnemyKind) => Math.round(hp * BALANCE.enemies[kind].hp * FP);
@@ -207,7 +254,7 @@ export function planWave(wave: number, rng: Prng, stage = 1, mods: WaveMods = {}
   // and after the horde the first chapter's stages (up to `earlyHpTo`; endless mode's first ten
   // waves, which are its stage's own, too) send `firstCrowd` times that again, each of them that share of one at the wall, for the commander
   // and the on-kill skills too, so the road is busy while the wave weighs what it did
-  const first = stage <= w.earlyHpTo && wave <= w.count && !isHordeWave(wave) ? Math.round(w.firstCrowd * 1000) : 1000;
+  const first = stage <= w.earlyHpTo && wave <= waveCount(stage) && !isHordeWave(wave) ? Math.round(w.firstCrowd * 1000) : 1000;
   const crowd = Math.round((early * first) / 1000);
   const firstHeft = Math.round(1_000_000 / first);
   // many weak ones bite harder than few strong ones (less overkill), so past the waves `earlyHp`
@@ -272,7 +319,9 @@ export function planWave(wave: number, rng: Prng, stage = 1, mods: WaveMods = {}
   if (horde) rankAndFile(spawns);
   if (boss) {
     const kind = endless ? endlessBoss(wave) : bossForStage(stage);
-    spawns.unshift({ at: 0, kind, hp: hpOf(kind) });
+    // a short stage's last boss weighs a later wave's (bossHpWave); the crowd around it does not
+    const bossHp = endless ? hp : crowdOf(bossHpWave(stage, wave)).hp;
+    spawns.unshift({ at: 0, kind, hp: Math.round(bossHp * BALANCE.enemies[kind].hp * FP) });
   }
   const wd = BALANCE.winder;
   if (onStage('winder', stage) && wave >= wd.wave) {
@@ -294,7 +343,7 @@ export function planWave(wave: number, rng: Prng, stage = 1, mods: WaveMods = {}
  *  wide battle screen forecasts, without rolling the wave itself. */
 export function waveKinds(wave: number, stage: number, mods: WaveMods = {}, endless = false): EnemyKind[] {
   if (endless) mods = withTheme(mods, wave);
-  const bossWaves = mods.bossWaves ?? BALANCE.waves.bossWaves;
+  const bossWaves = mods.bossWaves ?? bossWavesFor(stage);
   const kinds: EnemyKind[] = ['grunt'];
   if (wave >= FIRST_WAVE.runner) kinds.push('runner');
   if (wave >= FIRST_WAVE.brute) kinds.push('brute');

@@ -8,7 +8,7 @@ import type { ModifierId } from '../sim/challenge';
 import { resists } from '../sim/enemies';
 import { mergeablePair } from '../sim/tutorial';
 import { BALANCE, BOSS_KINDS, ENEMY_KINDS, isBoss, type BattleEvent, type BossKind, type HeroKind } from '../sim/types';
-import { bossForStage, endlessBoss, endlessChapter, FIRST_STAGE, FIRST_WAVE } from '../sim/waves';
+import { FIRST_STAGE, FIRST_WAVE, bossForStage, endlessBoss, endlessChapter, waveCount } from '../sim/waves';
 import { isHordeWave } from '../sim/horde';
 import { handTexture } from './art';
 import { handOff } from './battleView/cmdHints';
@@ -259,7 +259,7 @@ export class Hud extends Container {
 
   /** "Wave n/10", or just "Wave n" in endless mode, which has no last wave. */
   private waveLabel(n: number): string {
-    return this.battle?.setup.endless ? t('waveEndless', { n }) : t('wave', { n, total: BALANCE.waves.count });
+    return this.battle?.setup.endless ? t('waveEndless', { n }) : t('wave', { n, total: waveCount(this.battle?.setup.stage ?? 1) });
   }
 
   react(events: BattleEvent[]): void {

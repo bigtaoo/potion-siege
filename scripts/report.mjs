@@ -3,6 +3,7 @@
 //   [--bench <name>]    the category whose CG benchmarks score it (scripts/cgBenchmarks.mjs; default strategy)
 //   [--compare <host>]  that host's newest build beside the one before, over the same player age
 //                       (scripts/buildCompare.mjs; --hours <n> sets the age)
+//   [--bots]            count the crawlers too (scripts/botFilter.mjs leaves them out by default)
 //
 // D1/D7 here = share of players whose `session_start` shows up on calendar day 1 / 7 after their
 // first one (the classic "came back that day" definition), counted only for cohorts old enough.
@@ -17,23 +18,30 @@ import { printSessions, sessionStats } from './sessionReport.mjs';
 import { compareBuilds, printCompare } from './buildCompare.mjs';
 import { countryRows, printCountries } from './countryReport.mjs';
 import { guideRows, printGuide } from './guideReport.mjs';
+import { botLine, dropBots } from './botFilter.mjs';
 
 const args = process.argv.slice(2);
 const sources = [];
 let category = CATEGORY;
 const compare = [];
 let hours = null;
+let withBots = false;
 let file = 'telemetry/events.ndjson';
 for (let i = 0; i < args.length; i++) {
-  if (args[i] === '--src') sources.push(args[++i]);
+  if (args[i] === '--bots') withBots = true;
+  else if (args[i] === '--src') sources.push(args[++i]);
   else if (args[i] === '--bench') category = args[++i];
   else if (args[i] === '--compare') compare.push(args[++i]);
   else if (args[i] === '--hours') hours = Number(args[++i]);
   else file = args[i];
 }
 if (!BENCHMARKS[category]) throw new Error(`--bench: one of ${Object.keys(BENCHMARKS).join(', ')}`);
-const { events, skipped } = parseEvents(readFileSync(file, 'utf8'));
+const { events: parsed, skipped } = parseEvents(readFileSync(file, 'utf8'));
 if (skipped) console.log(`(skipped ${skipped} line(s) that are not usable events: scripts/eventRows.mjs)`);
+const dropped = dropBots(parsed);
+const events = withBots ? parsed : dropped.events;
+const crawlers = botLine(dropped, withBots);
+if (crawlers) console.log(crawlers);
 
 const pct = (n, d) => (d ? `${((100 * n) / d).toFixed(1)}%` : '-');
 const median = (xs) => {
@@ -105,7 +113,7 @@ const firstSession = (name) => new Set(events.filter((e) => e.name === name && e
 const newUids = new Set(events.filter((e) => e.name === 'session_start' && e.session === 1).map((e) => e.uid));
 console.log(`\n== First-session funnel (${newUids.size} players) ==`);
 // first_input: the first tap or key (builds before the live first battle sent first_tap_start)
-for (const step of ['session_start', 'first_input', 'first_summon', 'first_merge', 'first_level_up', 'run_end', 'run_start']) {
+for (const step of ['session_start', 'first_input', 'first_summon', 'first_merge', 'first_upgrade', 'run_end', 'run_start']) {
   const set = step === 'run_start'
     ? new Set(events.filter((e) => e.name === 'run_start' && e.session === 1 && e.props.cause === 'again').map((e) => e.uid))
     : firstSession(step);

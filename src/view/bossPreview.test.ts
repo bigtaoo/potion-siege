@@ -3,14 +3,14 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { englishPage } from '../game/testWorld';
 import { Battle } from '../sim/battle';
 import { BASE_SETUP } from '../sim/meta';
-import { BALANCE } from '../sim/types';
+import { waveCount } from '../sim/waves';
 import { BossPreview, PREVIEW_SECONDS } from './bossPreview';
 
 beforeAll(englishPage);
 
 function lastWave(stage: number): Battle {
   const b = new Battle(5, { ...BASE_SETUP, stage });
-  b.wave = BALANCE.waves.count - 1;
+  b.wave = waveCount(stage) - 1;
   b.pending = [];
   b.enemies = [];
   b.step();

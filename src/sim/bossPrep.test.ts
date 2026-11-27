@@ -3,14 +3,15 @@ import { Battle } from './battle';
 import { PREP_FROM, weakFielded } from './bossPrep';
 import { resist } from './enemies';
 import { BASE_SETUP, type BattleSetup } from './meta';
-import { BALANCE, isBoss } from './types';
+import { isBoss } from './types';
+import { waveCount } from './waves';
 
-/** A battle with wave 9 just cleared, stepped until the last wave sets out. */
+/** A battle with the second-to-last wave just cleared, stepped until the last wave sets out. */
 function lastWave(setup: BattleSetup = { ...BASE_SETUP, stage: 4 }): Battle {
   const b = new Battle(5, setup);
   b.gold = 1e6;
   for (let i = 0; i < 4; i++) b.summon();
-  b.wave = BALANCE.waves.count - 1;
+  b.wave = waveCount(setup.stage) - 1;
   b.pending = [];
   b.enemies = [];
   b.drain();
@@ -21,7 +22,7 @@ function lastWave(setup: BattleSetup = { ...BASE_SETUP, stage: 4 }): Battle {
 describe('bossPrep', () => {
   it('offers a free skill, and no extra charge, as the last boss wave sets out', () => {
     const b = lastWave();
-    expect(b.wave).toBe(BALANCE.waves.count);
+    expect(b.wave).toBe(waveCount(4));
     expect(b.choices).toHaveLength(3);
     expect(b.choiceReason).toBe('boss');
     expect(b.charge).toBe(0);

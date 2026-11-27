@@ -5,16 +5,16 @@
 // bosses are meant to stay a wall, and lossStreak.ts helps there instead.
 import type { Battle } from './battle';
 import { resist } from './enemies';
-import { BALANCE, HERO_KINDS, isBoss, type HeroKind } from './types';
-import { isBossWave } from './waves';
+import { HERO_KINDS, isBoss, type HeroKind } from './types';
+import { bossWavesFor, isBossWave, waveCount } from './waves';
 
 /** The first stage with the help: without it stage 3 goes from 36 to 52 bot wins in 60. */
 export const PREP_FROM = 4;
 
 /** Right after the last wave started (spawn.ts startWave): the offer, once. */
 export function prepBoss(b: Battle): void {
-  if (b.waveTime !== 0 || b.wave !== BALANCE.waves.count || b.setup.endless || b.setup.stage < PREP_FROM) return;
-  if (!isBossWave(b.wave, b.setup.modifiers?.bossWaves)) return;
+  if (b.waveTime !== 0 || b.wave !== waveCount(b.setup.stage) || b.setup.endless || b.setup.stage < PREP_FROM) return;
+  if (!isBossWave(b.wave, b.setup.modifiers?.bossWaves ?? bossWavesFor(b.setup.stage))) return;
   b.offer('boss', weakFielded(b));
 }
 

@@ -10,7 +10,10 @@ import type { MetaSave } from './meta';
  *  clear of the hands on 召唤 and 强化 that sit over the outer two columns on each side on a tall
  *  screen; the third is an arcane one in cell 16, so there is one pair to point at and it too stays
  *  in sight; wave 1 comes down both halves of the field evenly (18 / 20 of the first 38); and the
- *  bot wins with the wall untouched whether it acts every tick or only every 0.5, 1 or 2 s.
+ *  bot wins whether it acts every tick or only every 0.5, 1 or 2 s — the slowest of them now ends
+ *  at 87% of the wall, where before the stage was shortened (waves.ramp) every pace ended at 100.
+ *  It was scored again after that change and still came first of the 2000; the seeds whose wall
+ *  the bot really loses all open worse (no pair from the first two summons, or one under a hand).
  *  It took over from 609, whose pair stood under the hand on 召唤.
  *  Summons roll on their own stream, so this opening holds however long the player waits between
  *  taps. A change to what the battle rolls its dice for, or in what order, changes what this

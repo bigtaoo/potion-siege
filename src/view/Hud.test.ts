@@ -7,7 +7,7 @@ import { endlessSetup } from '../sim/endless';
 import { battleSetup, newMeta } from '../sim/meta';
 import { TICK_RATE } from '../sim/math/fixed';
 import { BALANCE, HERO_KINDS, type BattleEvent } from '../sim/types';
-import { FIRST_STAGE, FIRST_WAVE } from '../sim/waves';
+import { FIRST_STAGE, FIRST_WAVE, waveCount } from '../sim/waves';
 import { COIN_TARGET } from './battleView/killFx';
 import { Hud } from './Hud';
 import { bandSpots, BAND_RIGHT } from './hudLand';
@@ -47,7 +47,7 @@ describe('the wave banner', () => {
   it('names the wave high on the field, and fades out', () => {
     const { h, banner } = hud();
     h.react([wave(2)]);
-    expect([banner.text, banner.y]).toEqual([t('wave', { n: 2, total: BALANCE.waves.count }), 270]);
+    expect([banner.text, banner.y]).toEqual([t('wave', { n: 2, total: waveCount(1) }), 270]);
     h.update(0.5);
     expect(banner.alpha).toBe(1);
     h.update(1);

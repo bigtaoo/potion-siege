@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Prng } from './math/prng';
 import { BALANCE, isBoss } from './types';
-import { planWave, type Spawn } from './waves';
+import { planWave, waveCount, type Spawn } from './waves';
 
 const W = BALANCE.waves;
 
@@ -23,7 +23,7 @@ describe('the busier first chapter (firstCrowd)', () => {
   it('sends firstCrowd times the crowd after the horde, as heavy in hit points (firstHp of it past the early waves), gold and heft', () => {
     expect(W.firstCrowd).toBeGreaterThan(1);
     for (const stage of [1, 4, W.earlyHpTo]) {
-      for (let wave = 2; wave <= W.count; wave++) {
+      for (let wave = 2; wave <= waveCount(stage); wave++) {
         // the kinds roll anew with more of them, so the totals are taken over a run of seeds
         const t = { n: [0, 0], hp: [0, 0], gold: [0, 0], heft: [0, 0] };
         for (let seed = 1; seed <= 40; seed++) {
@@ -38,7 +38,9 @@ describe('the busier first chapter (firstCrowd)', () => {
           // the boss and the winders come as they did
           expect(busy.filter((s) => !crowdOf(busy).includes(s))).toEqual(before.filter((s) => !crowdOf(before).includes(s)));
         }
-        expect(t.n[0] / t.n[1]).toBeCloseTo(W.firstCrowd, 1);
+        // a boss wave's crowd is halved first, so an odd one rounds up without `firstCrowd` and
+        // the ratio lands a little under it (29 against 15 on stage 1's last wave)
+        expect(Math.abs(t.n[0] / t.n[1] - W.firstCrowd)).toBeLessThan(0.1);
         expect(t.hp[0] / t.hp[1]).toBeCloseTo(wave > W.earlyHp.length ? W.firstHp : 1, 1);
         for (const k of ['gold', 'heft'] as const) expect(t[k][0] / t[k][1]).toBeCloseTo(1, 1);
       }
