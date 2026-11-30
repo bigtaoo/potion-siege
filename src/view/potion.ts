@@ -6,10 +6,10 @@
 import { Container, Graphics, Sprite, type Texture } from 'pixi.js';
 import type { HeroKind } from '../sim/types';
 import { SpriteLayer } from './art';
-import { marksShown, newMarks, poseFace } from './face';
-import { type Feel, mood, newMood } from './mood';
-import { limbFrame, REF } from './potionFrames';
-import { drawFeet, drawFront, drawMark, neckAt } from './potionMarks';
+import { marksRest, marksShown, newMarks, poseFace } from './face';
+import { type Face, type Feel, mood, newMood } from './mood';
+import { limbFrame, REF, restingLids } from './potionFrames';
+import { drawFace, drawFeet, drawFront, drawMark, neckAt } from './potionMarks';
 import { bendBottle, bottleRig, markOn } from './rig/bottle';
 import { type Temper, temper } from './temper';
 
@@ -51,6 +51,8 @@ export interface PotionPose {
   since: number;
   /** Seconds since it appeared; it pops in over the first 0.4 s. */
   pop: number;
+  /** It appeared out of a merge (not flown in from a summon, nor there from the start). */
+  fused?: boolean;
   /** Fixed tilt in radians instead of the idle sway (pouring into another potion). */
   tilt?: number;
   /** Squash and stretch on top of the breathing: above 0 flattens it, below 0 stretches it up. */
@@ -99,10 +101,12 @@ class PotionFigure extends Container {
   /** The bottle cut into parts, for a kind whose bottle bends (rig/bottle.ts). */
   private readonly bend = new SpriteLayer();
   private readonly mark = new Graphics();
+  /** Its lids, brows and happy squint, moved along as its eyes slide. */
+  private readonly lids = new Graphics();
   private readonly front = new Graphics();
   /** The contexts it draws its own strokes into; the kept frames are swapped in over them. */
-  private readonly own = { back: this.back.context, mark: this.mark.context, front: this.front.context };
-  private readonly feel: Feel = { t: 0, phase: 0, w: 0, r: 0, pop: 0, fear: 0, won: false, aim: 0 };
+  private readonly own = { back: this.back.context, mark: this.mark.context, lids: this.lids.context, front: this.front.context };
+  private readonly feel: Feel = { t: 0, phase: 0, w: 0, r: 0, pop: 0, fused: false, pour: false, fear: 0, won: false, aim: 0 };
   private readonly mood = newMood();
   private readonly marks = newMarks();
   private readonly slid = { x: 0, y: 0 };
@@ -110,7 +114,7 @@ class PotionFigure extends Container {
   constructor() {
     super();
     this.body.anchor.set(0.5, 1);
-    this.addChild(this.back, this.body, this.bend, this.mark, this.front);
+    this.addChild(this.back, this.body, this.bend, this.mark, this.lids, this.front);
   }
 
   /** `kept`: whether it may show the kept frames. */
@@ -129,10 +133,14 @@ class PotionFigure extends Container {
     f.w = w;
     f.r = r;
     f.pop = pose.pop;
+    f.fused = pose.fused ?? false;
+    // pouring into another potion it makes no move of its own
+    f.pour = pose.tilt !== undefined;
     f.fear = pose.fear ?? 0;
     f.won = pose.won ?? false;
     f.aim = pose.aim ?? 0;
-    const m = mood(look.temper ?? temper(look.kind), f, this.mood);
+    const T = look.temper ?? temper(look.kind);
+    const m = mood(T, f, this.mood);
     // the feet, arms and mark keep its beat
     const beat = m.beat;
     const grow = popScale(pose.pop);
@@ -165,19 +173,9 @@ class PotionFigure extends Container {
       this.body.scale.set(bh / look.body.height);
     }
 
-    // its lids, brows and happy squint over its eyes, wherever its eyes have slid; none dimmed
-    const marks = this.marks;
-    const face = m.face;
-    marks.lid = pose.dim ? 0 : face.lid;
-    marks.happy = !pose.dim && face.happy;
-    marks.wink = pose.dim ? 0 : face.wink;
-    marks.brow = pose.dim ? 0 : face.brow;
-    marks.eye = Math.max(1, face.eye);
-    const kp = rig ? bh / rig.height : 0;
-    marks.dx = slid.x * kp;
-    marks.dy = slid.y * kp;
     const frame = kept ? limbFrame(look, beat) : null;
     const size = frame ? bh / REF : 1;
+    this.face(look, T.droop, m.face, pose.dim, rig ? bh / rig.height : 0, bh, frame ? size : 0);
     this.back.scale.set(size);
     if (frame) this.back.context = frame.back;
     else {
@@ -192,7 +190,8 @@ class PotionFigure extends Container {
       const [nx, ny] = rig ? markOn(rig, look.neck, bh, lift) : neckAt(look, bh);
       this.mark.position.set(nx, ny - r * bh * 0.07);
       this.mark.scale.set(size * (1 + 0.45 * r + 0.2 * w));
-      this.mark.rotation = look.mark === 'flame' || look.mark === 'wind' ? -this.rotation : 0;
+      // mirrored half way through a twirl, it turns the other way to stay upright
+      this.mark.rotation = look.mark === 'flame' || look.mark === 'wind' ? -this.rotation * Math.sign(this.scale.x || 1) : 0;
       if (frame) this.mark.context = frame.mark;
       else {
         this.mark.context = this.own.mark;
@@ -200,14 +199,39 @@ class PotionFigure extends Container {
       }
     }
 
-    if (frame && w === 0 && r === 0 && !marksShown(marks)) {
+    if (frame && w === 0 && r === 0) {
       this.front.context = frame.front;
       this.front.scale.set(size);
       return;
     }
     this.front.context = this.own.front;
     this.front.scale.set(1);
-    drawFront(this.front, look, { t: beat, bh, w, r, face: marks });
+    drawFront(this.front, look, { t: beat, bh, w, r });
+  }
+
+  /** Its lids, brows and happy squint over its eyes, wherever they have slid (`kp` art pixels to
+   *  the figure's), none dimmed. Lids hung `droop` at rest are a kept frame `size` times REF, if
+   *  it may show one (`size` above 0). */
+  private face(look: PotionLook, droop: number, face: Face, dim: boolean, kp: number, bh: number, size: number): void {
+    const marks = this.marks;
+    marks.lid = dim ? 0 : face.lid;
+    marks.happy = !dim && face.happy;
+    marks.wink = dim ? 0 : face.wink;
+    marks.brow = dim ? 0 : face.brow;
+    // only cut eyes swell: over the one picture its lids keep to the eyes as drawn
+    marks.eye = kp > 0 ? Math.max(1, face.eye) : 1;
+    const lids = this.lids;
+    lids.visible = marksShown(marks);
+    if (!lids.visible) return;
+    lids.position.set(this.slid.x * kp, this.slid.y * kp);
+    if (size > 0 && marksRest(marks, droop)) {
+      lids.context = restingLids(look, droop);
+      lids.scale.set(size);
+      return;
+    }
+    lids.context = this.own.lids;
+    lids.scale.set(1);
+    drawFace(lids, look, bh, marks);
   }
 }
 

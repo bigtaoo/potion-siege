@@ -51,6 +51,8 @@ export interface CellAnim {
   lastShot: number;
   /** View time it appeared, and it landed after a move. */
   born: number;
+  /** It appeared out of a merge. */
+  fused: boolean;
   landed: number;
   /** -1 to 1: how far to the left or right on the screen it last threw. */
   aim: number;
@@ -189,6 +191,7 @@ export class HeroCells {
         wind: i === cell.shots % n ? wind : 0,
         since: cell.shots > 0 && i === (cell.shots - 1) % n ? bt - cell.lastShot : Infinity,
         pop: now - cell.born,
+        fused: cell.fused,
         aim: cell.aim,
         spin: daze !== undefined ? daze + i * 0.03 : undefined,
         squash,
@@ -218,12 +221,13 @@ export class HeroCells {
   /** The anim of hero `id` new in `slot` at view time `now`: it pops in once its merge has
    *  fused or its summon has flown in, or lands if it was only moved. */
   private arrive(id: number, slot: number, now: number): CellAnim {
-    const a: CellAnim = { id, shots: 0, lastShot: -99, born: this.merges.bornAt(slot, now), landed: -99, aim: 0 };
+    const a: CellAnim = { id, shots: 0, lastShot: -99, born: this.merges.bornAt(slot, now), fused: this.merges.fusing(slot), landed: -99, aim: 0 };
     const moved = this.moves.get(id);
     this.moves.delete(id);
     const flew = this.flights.get(slot);
     if (moved !== undefined && now - moved < 1) {
       a.born = -99;
+      a.fused = false;
       a.landed = now;
     } else if (flew !== undefined) a.born = Math.max(a.born, flew + FLIGHT);
     return a;

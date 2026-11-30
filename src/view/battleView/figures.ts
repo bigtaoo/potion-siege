@@ -24,6 +24,8 @@ export interface FigureAnim {
   wind: number;
   since: number;
   pop: number;
+  /** It appeared out of a merge (see PotionPose). */
+  fused?: boolean;
   /** Diving into another potion: a fixed tilt, mark out. */
   tilt?: number;
   /** Squash (above 0) or stretch (below 0), and an extra turn, as a merge lands in it. */

@@ -6,7 +6,7 @@ import { beatAt, blinkAt, type Feel, mood, newMood, playOf } from './mood';
 import { CALM, type Move, temper } from './temper';
 
 function feel(over: Partial<Feel> = {}): Feel {
-  return { t: 1.3, phase: 0.4, w: 0, r: 0, pop: 9, fear: 0, won: false, aim: 1, ...over };
+  return { t: 1.3, phase: 0.4, w: 0, r: 0, pop: 9, fused: false, pour: false, fear: 0, won: false, aim: 1, ...over };
 }
 
 describe('mood: the calm idle', () => {
@@ -156,11 +156,40 @@ describe('mood: the tempers', () => {
   it('pops out of a merge with its own move, eyes shut happily', () => {
     const fire = temper('fire');
     const m = fire.merge!;
-    const popping = mood(fire, feel({ pop: 0.4 + m.len * 0.25 }), newMood());
+    const popping = mood(fire, feel({ pop: 0.4 + m.len * 0.25, fused: true }), newMood());
     expect(popping.face.happy).toBe(true);
     expect(popping.lift).toBeGreaterThan(0.05);
-    expect(mood(fire, feel({ pop: 0.2 }), newMood()).face.happy).toBe(false);
-    expect(mood(temper('metal'), feel({ pop: 0.6 }), newMood()).face.happy).toBe(false);
+    expect(mood(fire, feel({ pop: 0.2, fused: true }), newMood()).face.happy).toBe(false);
+    expect(mood(temper('metal'), feel({ pop: 0.6, fused: true }), newMood()).face.happy).toBe(false);
+  });
+
+  it('makes no merge move popping in from a summon or at the start', () => {
+    const fire = temper('fire');
+    const pop = 0.4 + fire.merge!.len * 0.25;
+    expect(mood(fire, feel({ pop }), newMood()).face.happy).toBe(false);
+  });
+
+  it('leaves its neck behind through its merge move too', () => {
+    const bolt = temper('lightning');
+    const m = bolt.merge!;
+    const still = { ...bolt, fidget: null, merge: null };
+    let most = 0;
+    for (let k = 0.05; k < 1; k += 0.05) {
+      const f = feel({ t: 1, phase: 0, pop: 0.4 + m.len * k, fused: true });
+      most = Math.max(most, Math.abs(mood(bolt, f, newMood()).late - mood(still, f, newMood()).late));
+    }
+    expect(most).toBeGreaterThan(0.02);
+  });
+
+  it('makes no move of its own while pouring into another potion', () => {
+    for (const kind of ['wind', 'arcane', 'light'] as const) {
+      const T = temper(kind);
+      const f = feel({ t: 0.5 * T.fidget!.len, phase: 0, pour: true });
+      const m = mood(T, f, newMood());
+      expect(m.lift).toBe(0);
+      expect(m.sx).toBeGreaterThan(0.9);
+      expect(m.face.wink).toBe(0);
+    }
   });
 
   it('dances once the battle is won', () => {

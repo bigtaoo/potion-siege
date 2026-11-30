@@ -110,6 +110,12 @@ describe('damp', () => {
     expect(s.wink).toBe(1);
     expect(off(damp(step('twirl', 0.5, 1, restStep()), 0))).toBe(0);
     expect(damp(step('puff', 0.5, 1, restStep()), 0.4).wink).toBe(0);
-    expect(damp(step('twirl', 0.5, 1, restStep()), 0.5).flip).toBeCloseTo(0);
+  });
+
+  it('keeps a damped twirl from vanishing edge on, however far it is stilled', () => {
+    for (let k = 0.05; k < 1; k += 0.05) {
+      for (const f of [0.3, 0.5, 0.7]) expect(Math.abs(damp(step('twirl', f, 1, restStep()), k).flip)).toBeGreaterThan(0.15);
+    }
+    expect(damp(step('twirl', 0.5, 1, restStep()), 0).flip).toBe(1);
   });
 });

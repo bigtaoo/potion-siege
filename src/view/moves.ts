@@ -6,6 +6,12 @@ import type { Move } from './temper';
 /** The narrowest a twirl turns a bottle edge on, as a fraction of its width. */
 const EDGE = 0.18;
 
+/** A turned width `c` (-1 to 1) never narrower than EDGE: edge on, a bottle keeps a sliver of
+ *  itself rather than vanish for a frame. */
+function edgeOn(c: number): number {
+  return c >= 0 ? Math.max(EDGE, c) : Math.min(-EDGE, c);
+}
+
 /** One frame of a move, on top of how the potion carries itself: `lift` off the ground and
  *  `rot` turn as mood.ts has them, `sq` squash (above 0 flattens, below stretches), `flip` its
  *  width turned away (1 facing out, -1 its back, as it twirls), `grow` swollen all over, its eyes
@@ -43,7 +49,8 @@ export function damp(s: Step, k: number): Step {
   s.mouth *= k;
   s.lid *= k;
   s.neck *= k;
-  s.flip = 1 + (s.flip - 1) * k;
+  // a twirl eased back to face us passes edge on: it keeps its sliver there too
+  if (s.flip !== 1) s.flip = edgeOn(1 + (s.flip - 1) * k);
   if (k < 0.5) s.wink = 0;
   return s;
 }
@@ -90,11 +97,9 @@ export function step(m: Move, f: number, amp: number, out: Step): Step {
       break;
     }
     case 'twirl': {
-      // a hop and a full turn about its own upright, its back to us half way; edge on it keeps a
-      // sliver of itself rather than vanish for a frame
+      // a hop and a full turn about its own upright, its back to us half way
       const e = (1 - Math.cos(Math.PI * f)) / 2;
-      const c = Math.cos(2 * Math.PI * e);
-      out.flip = c >= 0 ? Math.max(EDGE, c) : Math.min(-EDGE, c);
+      out.flip = edgeOn(Math.cos(2 * Math.PI * e));
       out.lift = amp * env;
       break;
     }

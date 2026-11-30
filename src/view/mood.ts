@@ -17,8 +17,11 @@ export interface Feel {
   /** How far it is drawn back for the next throw, and how hard it still recoils from the last. */
   w: number;
   r: number;
-  /** Seconds since it appeared. */
+  /** Seconds since it appeared, and whether out of a merge. */
   pop: number;
+  fused: boolean;
+  /** Pouring into another potion: it makes no move of its own. */
+  pour: boolean;
   /** 0-1: how many foes are at the wall. */
   fear: number;
   /** The battle is won. */
@@ -91,12 +94,18 @@ function held(k: number, salt: number): number {
 
 const at: Step = restStep();
 
-/** The move it is making at `t` apart from throwing: its merge, its win, else its fidget
- *  (`calm` 0-1 of it: a throw stills it). Written into `at`; whether it is a happy one. */
-function moving(T: Temper, f: Feel, t: number, calm: number): boolean {
+/** The move it is making at `t` (`ago` seconds before now) apart from throwing: its merge, its
+ *  win, else its fidget (`calm` 0-1 of it: a throw stills it). Written into `at`; whether it is
+ *  a happy one. */
+function moving(T: Temper, f: Feel, t: number, ago: number, calm: number): boolean {
+  if (f.pour) {
+    restStep(at);
+    return false;
+  }
   const m = T.merge;
-  if (m && f.pop >= 0.4 && f.pop < 0.4 + m.len) {
-    step(m.move, (f.pop - 0.4) / m.len, m.amp, at);
+  const pop = f.pop - ago;
+  if (m && f.fused && pop >= 0.4 && pop < 0.4 + m.len) {
+    step(m.move, (pop - 0.4) / m.len, m.amp, at);
     return !!m.happy;
   }
   if (T.win && f.won) {
@@ -112,9 +121,11 @@ function moving(T: Temper, f: Feel, t: number, calm: number): boolean {
   return false;
 }
 
-/** Its turn at `t` with no throw: sway, fidget and trembling. What its neck lags behind. */
-function idleTurn(T: Temper, f: Feel, t: number, calm: number): number {
-  moving(T, f, t, calm);
+/** Its turn `ago` seconds before now with no throw: sway, fidget and trembling. What its neck
+ *  lags behind. */
+function idleTurn(T: Temper, f: Feel, ago: number, calm: number): number {
+  const t = f.t - ago;
+  moving(T, f, t, ago, calm);
   return Math.sin(t * T.sway) * T.roll + at.rot + f.fear * T.fear.shake * Math.sin(t * 47 + f.phase);
 }
 
@@ -126,11 +137,11 @@ export function mood(T: Temper, f: Feel, out: Mood): Mood {
   const th = T.throw;
 
   // what its neck has been left behind by: the turn it had a moment ago against the one it has
-  const late = (idleTurn(T, f, t - T.lag, calm) - idleTurn(T, f, t, calm)) * 6;
-  const turn = idleTurn(T, f, t, calm);
-  const happy = moving(T, f, t, calm);
+  const late = (idleTurn(T, f, T.lag, calm) - idleTurn(T, f, 0, calm)) * 6;
+  const turn = idleTurn(T, f, 0, calm);
+  const happy = moving(T, f, t, 0, calm);
   // floating: hangs off the ground, rising and sinking a little
-  const float = T.float > 0 ? T.float * (1 + 0.35 * Math.sin(t * T.floatRate + f.phase)) : 0;
+  const float = T.float > 0 && !f.pour ? T.float * (1 + 0.35 * Math.sin(t * T.floatRate + f.phase)) : 0;
 
   const breath = Math.sin(t * T.breath);
   const bob = T.bob * (1 + f.fear * T.fear.bounce);

@@ -5,9 +5,9 @@ import type { Graphics } from 'pixi.js';
 import { describe, expect, it, vi } from 'vitest';
 import { INK, PotionLayer, stillPotion, type PotionLook, type PotionPose } from './potion';
 import { blankTexture, countColor } from './potionKit';
-import { CALM } from './temper';
+import { CALM, temper } from './temper';
 
-type Kind = 'fire' | 'light' | 'arcane' | 'calm';
+type Kind = 'fire' | 'light' | 'arcane' | 'wind' | 'calm';
 
 const LID = 0xa1a1a1;
 
@@ -21,6 +21,7 @@ function pose(over: Partial<PotionPose> = {}): PotionPose {
   return { x: 300, feet: 800, height: 100, alpha: 1, dim: false, phase: 0, time: 1, wind: 0, since: 5, pop: 5, ...over };
 }
 
+/** What it strokes over its eyes: lids, brows, a happy squint. */
 function front(kind: Kind, over: Partial<PotionPose> = {}): Graphics {
   return stillPotion(look(kind), pose(over)).children[4] as Graphics;
 }
@@ -62,7 +63,7 @@ describe('a potion with a temperament', () => {
     for (const time of [0.3, 2, 3.7]) expect(stillPotion(look('arcane'), pose({ time })).y).toBeLessThan(800);
   });
 
-  it('draws its strokes afresh every frame while its brow or lids show, and keeps the frame when not', () => {
+  it('draws its face afresh every frame while its brow or lids move', () => {
     const redraws = (over: Partial<PotionPose>) => {
       const layer = new PotionLayer();
       layer.begin();
@@ -77,5 +78,32 @@ describe('a potion with a temperament', () => {
     expect(redraws({ fear: 1 })).toBe(3);
     expect(redraws({ won: true })).toBe(3);
     expect(redraws({})).toBe(0);
+  });
+
+  it("keeps the wind potion's mark upright while its twirl shows its back", () => {
+    // half way through its first twirl, mirrored
+    const p = stillPotion(look('wind'), pose({ time: 0.5 * temper('wind').fidget!.len }));
+    const mark = p.children[3] as Graphics;
+    expect(p.scale.x).toBeLessThan(0);
+    expect(Math.abs(p.rotation)).toBeGreaterThan(0.01);
+    // on the screen its up stays straight up
+    p.updateLocalTransform();
+    mark.updateLocalTransform();
+    const world = p.localTransform.clone().append(mark.localTransform);
+    const up = world.apply({ x: 0, y: -1 });
+    const origin = world.apply({ x: 0, y: 0 });
+    expect(up.x - origin.x).toBeCloseTo(0);
+    expect(up.y).toBeLessThan(origin.y);
+  });
+
+  it('keeps lids to the eyes as drawn on a see-through one, whose eyes do not swell', () => {
+    const fire = temper('fire');
+    // shut in a blink, eyes wide with fright
+    const lids = (alpha: number, wide: number) => {
+      const l = { ...look('fire'), temper: { ...fire, fear: { ...fire.fear, wide } } };
+      return (stillPotion(l, pose({ time: 0, alpha, fear: 1 })).children[4] as Graphics).bounds.width;
+    };
+    expect(lids(1, 0.3)).toBeGreaterThan(lids(1, 0));
+    expect(lids(0.5, 0.3)).toBeCloseTo(lids(0.5, 0));
   });
 });

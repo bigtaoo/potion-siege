@@ -18,18 +18,27 @@ A part marked `over` (an eye, a mouth) is not cut out of its parent but copied f
 on top: the parent keeps those pixels, so the part can slide or swell a little and still hide the
 original under it. Its box must be fully opaque (drawn twice at rest it is still the art pixel for
 pixel), and the tool writes its `room`: how far the ink in it (the dark of an eye, the outline of a
-mouth) sits from each edge of the box, left, top, right, bottom. That is how far it may slide that
-way before the original shows from under it.
+mouth) sits from each edge of the box, left, top, right, bottom. A slide one way uncovers the
+original under the opposite edge, so that edge's room is how far it may slide: a slide right is
+bounded by the left room.
+
+The copy is not the whole box, though: the tool writes its `shape`, the ink grown by its widest
+room and filled in, as runs of pixels per row of the box ([row, from, to)), and the game draws only
+that. A copy slid or swollen within its room then still hides the original ink, while whatever
+else the box caught (a cheek's blush, a highlight on the glass) stays put instead of sliding with
+it and showing a hard edge where the box ends.
 
     python tools/rig_parts.py art/rigs/grunt.json
 """
 
 import json
+import re
 import sys
 from pathlib import Path
 
 import numpy as np
 from PIL import Image
+from scipy.ndimage import binary_dilation, binary_fill_holes
 
 
 def check_cover(spec: dict, src: np.ndarray) -> None:
@@ -104,6 +113,21 @@ def room(p: dict, src: np.ndarray) -> list[int]:
     return [int(xs.min()), int(ys.min()), int(x1 - x0 - 1 - xs.max()), int(y1 - y0 - 1 - ys.max())]
 
 
+def shape(p: dict, src: np.ndarray, rooms: list[int]) -> list[list[int]]:
+    """The pixels of an `over` part the game draws: its ink, grown by its widest room (a disc of
+    that radius) and filled in, as [row, from, to) runs in the box's own pixels."""
+    x0, y0, x1, y1 = p['box']
+    ink = src[y0:y1, x0:x1, :3].astype(int).mean(axis=2) < 80
+    r = max(rooms) + 1
+    gy, gx = np.mgrid[-r:r + 1, -r:r + 1]
+    keep = binary_fill_holes(binary_dilation(ink, structure=gx * gx + gy * gy <= r * r))
+    runs = []
+    for y, row in enumerate(keep):
+        edges = np.flatnonzero(np.diff(np.concatenate([[0], row.astype(int), [0]])))
+        runs += [[y, int(a), int(b)] for a, b in zip(edges[::2], edges[1::2])]
+    return runs
+
+
 def main(path: str) -> None:
     spec = json.loads(Path(path).read_text())
     src = np.array(Image.open(spec['src']).convert('RGBA'))
@@ -129,10 +153,13 @@ def main(path: str) -> None:
         }
         if p.get('over'):
             part['room'] = room(p, src)
+            part['shape'] = shape(p, src, part['room'])
         out.append(part)
     data = {'art': spec['art'], 'size': [src.shape[1], src.shape[0]], 'feet': spec['feet'], 'parts': out}
     Path(spec['data']).parent.mkdir(parents=True, exist_ok=True)
-    Path(spec['data']).write_text(json.dumps(data, indent=2) + '\n')
+    # a shape's runs one to a line, not a number to a line
+    text = re.sub(r'\[\s+(\d+),\s+(\d+),\s+(\d+)\s+\]', r'[\1, \2, \3]', json.dumps(data, indent=2))
+    Path(spec['data']).write_text(text + '\n')
     area = sum(p['frame'][2] * p['frame'][3] for p in out)
     print(f'{spec["data"]}: {len(out)} parts, {area / (src.shape[0] * src.shape[1]):.2f}x the art in overdraw')
 

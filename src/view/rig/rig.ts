@@ -4,10 +4,13 @@
 // The parts are rectangles of the art itself (art/rigs/<name>.json, cut by tools/rig_parts.py),
 // taken straight out of whatever texture the battle has already baked for that enemy (its rim and
 // the chapter's metal, see enemyLooks.ts). So a rig costs no new file, no new texture memory and
-// no change to the bake, and at rest it draws the art back pixel for pixel.
+// no change to the bake, and at rest it draws the art back pixel for pixel. Only the eyes and
+// mouth a potion copies over its bulb are cut to their shape on a small canvas of their own
+// (shaped.ts).
 
 import { Rectangle, Texture } from 'pixi.js';
 import type { SpriteLayer } from '../art';
+import { type Runs, type ShapedPart, shapedParts } from './shaped';
 
 /** One part of the art: where it is, the joint it turns about, and where that joint rests from
  *  its parent's. All in the art's own pixels. */
@@ -18,9 +21,12 @@ export interface RigPartData {
   at: [x: number, y: number];
   parent: string | null;
   /** For a part copied over its parent rather than cut out of it (an eye, a mouth: see
-   *  tools/rig_parts.py), how far it may slide left, up, right and down, in art pixels, before
-   *  the original shows from under it. */
+   *  tools/rig_parts.py), how far its ink sits from each edge of its box (left, top, right,
+   *  bottom), in art pixels. A slide one way uncovers the opposite edge, so a slide right is
+   *  bounded by the left room, a slide down by the top one. */
   room?: [left: number, top: number, right: number, bottom: number];
+  /** For such a part, the pixels of its box it draws (shaped.ts): its ink grown by its room. */
+  shape?: Runs;
 }
 
 /** A whole rig, its parts in drawing order, back to front. */
@@ -125,6 +131,7 @@ export class Rig {
       this.atY.push(p.at[1]);
       this.up.push(p.parent ? this.names.indexOf(p.parent) : -1);
     }
+    this.shapeOver(data, base, k, padX, padY);
     const n = data.parts.length;
     this.wx = new Array(n).fill(0);
     this.wy = new Array(n).fill(0);
@@ -164,8 +171,17 @@ export class Rig {
     return i;
   }
 
-  /** How far part `i` may slide each way (left, top, right, bottom) before what it was copied
-   *  over shows: nothing for a part cut out of the art. */
+  /** Swaps the plain rectangle of each part that has a shape for one cut to it (shaped.ts),
+   *  keeping the rectangle where it cannot be cut. */
+  private shapeOver(data: RigData, base: Texture, k: number, padX: number, padY: number): void {
+    const at = data.parts.flatMap((p, i) => (p.shape ? [i] : []));
+    const parts: ShapedPart[] = at.map((i) => ({ frame: this.tex[i].frame, runs: data.parts[i].shape as Runs, k, padX, padY }));
+    const cut = shapedParts(base, parts);
+    if (cut) at.forEach((i, n) => (this.tex[i] = cut[n]));
+  }
+
+  /** How far part `i`'s ink sits from each edge of its box (left, top, right, bottom), which
+   *  bounds a slide the other way: nothing for a part cut out of the art. */
   room(i: number): readonly [number, number, number, number] {
     return this.rooms[i];
   }

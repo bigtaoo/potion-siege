@@ -30,6 +30,12 @@ export function marksShown(m: Marks): boolean {
   return m.lid > 0.01 || m.happy || m.wink !== 0 || Math.abs(m.brow) > 0.05;
 }
 
+/** Whether `m` is only its lids hung `lid` of the way down, as drawn at rest: eyes their own
+ *  size, no brow, squint or wink. */
+export function marksRest(m: Marks, lid: number): boolean {
+  return m.lid === lid && !m.happy && m.wink === 0 && Math.abs(m.brow) <= 0.05 && m.eye === 1;
+}
+
 /** How much of the room they have the eyes use. A slide right uncovers their left edge, so it is
  *  the left room that bounds it. */
 const SLACK = 0.9;

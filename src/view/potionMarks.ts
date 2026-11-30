@@ -16,13 +16,12 @@ const W = 3.2;
 const BOLT: [number, number][] = [[0.16, -0.5], [-0.34, 0.1], [-0.02, 0.1], [-0.2, 0.5], [0.36, -0.12], [0.06, -0.12], [0.4, -0.5]];
 
 /** What the strokes are drawn from: `t` the figure's time, `bh` its body height, `w` how far
- *  it is wound up, `r` how hard it recoils, `face` what to stroke over its eyes (face.ts). */
+ *  it is wound up, `r` how hard it recoils. */
 export interface Strokes {
   t: number;
   bh: number;
   w: number;
   r: number;
-  face?: Marks;
 }
 
 /** Where `t` is in the loop, 0 to 1. */
@@ -57,14 +56,17 @@ export function drawFeet(g: Graphics, look: PotionLook, t: number, bh: number): 
   }
 }
 
-/** The lids and brows, while it has any (face.ts), and the arms. */
+/** The arms. */
 export function drawFront(g: Graphics, look: PotionLook, s: Strokes): void {
   const { t, bh, w, r } = s;
   const at = (fx: number, fy: number): [number, number] => artAt(look, bh, fx, fy);
-  const line = lineFor(bh);
-  const f = g.clear();
-  if (s.face) drawLids(f, look, bh, s.face, at, line, INK);
-  drawArms(f, look, t, at, bh, w, r, line);
+  drawArms(g.clear(), look, t, at, bh, w, r, lineFor(bh));
+}
+
+/** The lids, happy arcs and brows of `m` over the eyes of a potion `bh` tall (face.ts). */
+export function drawFace(g: Graphics, look: PotionLook, bh: number, m: Marks): void {
+  const at = (fx: number, fy: number): [number, number] => artAt(look, bh, fx, fy);
+  drawLids(g.clear(), look, bh, m, at, lineFor(bh), INK);
 }
 
 /** The element mark out of the neck of a potion `bh` tall, at rest, around (0, 0): the neck. A
