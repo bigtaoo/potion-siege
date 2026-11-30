@@ -20,15 +20,16 @@ const BODY: Body = { x: 540, y: 900, h: 435, rot: 0, sx: 1, sy: 1 };
 /** The tank, id 0 (its blow at phase `t` of its one-second beat), walking unless told otherwise. */
 const tank = (over: Partial<Enemy> = {}) => ({ id: 0, kind: 'boss', x: 540, y: 300, radius: 40, atWall: false, freezeTime: 0, ...over }) as Enemy;
 
-/** The sprites tankDress puts over the tank `e` at battle time `t`. */
-function dressed(e: Enemy, t: number, tint?: number): Sprite[] {
+/** The sprites tankDress puts over the tank `e` at battle time `t`, drawn as `body` and moved
+ *  `fwd` on from where it is. */
+function dressed(e: Enemy, t: number, tint?: number, fwd?: number, body = BODY): Sprite[] {
   const rig = new Rig(TANK_RIG, blankTexture(516, 435));
   rig.rest();
   const layer = new SpriteLayer();
   layer.begin();
-  rig.draw(layer, BODY);
+  rig.draw(layer, body);
   const parts = layer.children.length;
-  tankDress(layer, rig, BODY, e, t, tint);
+  tankDress(layer, rig, body, e, t, tint, fwd);
   layer.end();
   return (layer.children as Sprite[]).slice(parts);
 }
@@ -90,6 +91,35 @@ describe('tankDress', () => {
     const at = (y: number) => tinted(dressed(tank({ y }), 0.2), BOLT).map((b) => [b.x, b.y]);
     expect(at(300)).not.toEqual(at(310));
     expect(at(300)).toEqual(at(300));
+  });
+
+  it('turns the bolts with its body as drawn, lunging at the wall or knocked back by a hit', () => {
+    const at = (y: number, fwd?: number) => tinted(dressed(tank({ y, atWall: true }), 0.2, undefined, fwd), BOLT).map((b) => [b.x, b.y]);
+    expect(at(300, 10)).toEqual(at(310));
+    expect(at(300, -4)).toEqual(at(296));
+    expect(at(300, 0)).toEqual(at(300));
+  });
+
+  it('squashes its bolts and eyes with its body', () => {
+    const squat: Body = { ...BODY, sx: 1.2, sy: 0.8 };
+    const plain = dressed(tank(), 0.2);
+    const squashed = dressed(tank(), 0.2, undefined, undefined, squat);
+    for (const tint of [BOLT, GLOW]) {
+      const [a, b] = [tinted(plain, tint)[0], tinted(squashed, tint)[0]];
+      expect(b.width / a.width, tint.toString(16)).toBeCloseTo(1.2, 6);
+      expect(b.height / a.height, tint.toString(16)).toBeCloseTo(0.8, 6);
+    }
+  });
+
+  it('darkens its seams, glow and steam with the look on it as well', () => {
+    const look = 0x808080;
+    const s = dressed(tank(), 0.2, look);
+    expect(tinted(s, mul(GLOW, look))).toHaveLength(EYES.length);
+    expect(tinted(s, mul(SEAM, look)).length).toBeGreaterThan(4);
+    expect(tinted(s, GLOW)).toHaveLength(0);
+    // nothing over it brighter than the look lets through
+    for (const p of s) for (const sh of [16, 8, 0]) expect((p.tint >> sh) & 255).toBeLessThanOrEqual(0x80);
+    expect(tinted(dressed(tank({ atWall: true }), 0.7, look), mul(0xffe08a, look))).toHaveLength(1);
   });
 
   it('darkens the bolts with the look on the tank', () => {

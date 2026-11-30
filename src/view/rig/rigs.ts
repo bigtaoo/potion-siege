@@ -38,7 +38,7 @@ interface Rigged {
   legs?: boolean;
   second?: boolean;
   sags?: number;
-  dress?: (layer: SpriteLayer, rig: Rig, body: Body, e: Enemy, t: number, tint: number) => void;
+  dress?: (layer: SpriteLayer, rig: Rig, body: Body, e: Enemy, t: number, tint: number, fwd: number) => void;
 }
 
 const RIGGED: Partial<Record<ArtLook, Rigged>> = {
@@ -118,7 +118,8 @@ export function rigSag(look: ArtLook, rig: Rig): number {
 }
 
 /** Draws over `look`'s rig, as just drawn standing as `body`, whatever its parts alone cannot show
- *  (RIGGED's `dress`), for `e` at battle time `t` with its look's `tint`. */
-export function rigDress(look: ArtLook, layer: SpriteLayer, rig: Rig, body: Body, e: Enemy, t: number, tint: number): void {
-  RIGGED[look]?.dress?.(layer, rig, body, e, t, tint);
+ *  (RIGGED's `dress`), for `e` at battle time `t` with its look's `tint`, its body moved `fwd` world
+ *  units on from where `e` is (a blow's lunge, a hit's knock back). */
+export function rigDress(look: ArtLook, layer: SpriteLayer, rig: Rig, body: Body, e: Enemy, t: number, tint: number, fwd = 0): void {
+  RIGGED[look]?.dress?.(layer, rig, body, e, t, tint, fwd);
 }

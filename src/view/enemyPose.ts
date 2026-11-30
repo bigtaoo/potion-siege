@@ -147,7 +147,7 @@ export function poseEnemy(layer: SpriteLayer, tex: Texture, e: Enemy, t: number,
     BODY.sx = sx;
     BODY.sy = sy;
     rig.draw(layer, BODY, look.alpha, look.tint);
-    rigDress(art, layer, rig, BODY, e, t, look.tint);
+    rigDress(art, layer, rig, BODY, e, t, look.tint, fwd);
   } else {
     const s = layer.put(tex, x, y, h);
     s.scale.x *= sx;

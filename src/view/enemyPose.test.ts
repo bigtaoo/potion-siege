@@ -185,6 +185,20 @@ describe('poseEnemy', () => {
     expect(rigged.sx).toBeCloseTo((TALL / 487) * 0.8);
   });
 
+  it('draws the tank in its parts and dressed when it is clear, and in one piece in the haze', () => {
+    const art = blankTexture(516, 435);
+    const drawn = (look?: Look) => {
+      const layer = new SpriteLayer();
+      layer.begin();
+      poseEnemy(layer, art, enemy('boss'), 0.2, undefined, look);
+      layer.end();
+      return layer.children.length;
+    };
+    expect(drawn(HAZY)).toBe(1);
+    // six parts, then its wheels' bolts, its eyes and its steam over them
+    expect(drawn()).toBeGreaterThan(6 + 3 * 6);
+  });
+
   it('beats on the wall: rears back, lunges into it scaled to its size, settles', () => {
     const e = enemy('boss', { atWall: true });
     const w = walk('boss', standPhase(e));

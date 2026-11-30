@@ -1,13 +1,12 @@
 // What the steam tank shows over its rig as it goes (tank.ts poses the parts): bolts on its road
 // wheels and seams on the faces of its tracks that turn and run with the ground it covers (and
-// with the lunge of its blows), steam puffing from its stacks as their caps chug, its eyes and
+// with the lunge of its blows and the knock of a hit), steam puffing from its stacks as their caps chug, its eyes and
 // lamps glowing (hotter at the wall), and the blast from its barrel as each shot lands. Sprites put
 // into the enemies' layer right over its parts, so nearer enemies still cover all of it.
 
 import { type Sprite, Texture } from 'pixi.js';
 import type { Enemy } from '../../sim/types';
 import type { SpriteLayer } from '../art';
-import { bash, bashPhase } from '../enemyGait';
 import type { Body, Rig } from './rig';
 import { PART, tankKick } from './tank';
 
@@ -109,12 +108,13 @@ export function mul(a: number, b: number): number {
   return ch(16) | ch(8) | ch(0);
 }
 
-/** A disc `d` across, centred on (x, y). */
-function dot(layer: SpriteLayer, tex: Texture, x: number, y: number, d: number, tint: number, alpha: number): Sprite | undefined {
+/** A disc `d` across, centred on (x, y), squashed with the body it sits on (`body`'s sx and sy;
+ *  none when there is none, as for steam that has left the stack). */
+function dot(layer: SpriteLayer, tex: Texture, x: number, y: number, d: number, tint: number, alpha: number, body?: Body): Sprite | undefined {
   if (alpha <= 0.01 || d <= 0) return undefined;
   const s = layer.put(tex, x, y, d);
   s.anchor.set(0.5, 0.5);
-  s.scale.set(d / tex.width, d / tex.height);
+  s.scale.set((d * (body?.sx ?? 1)) / tex.width, (d * (body?.sy ?? 1)) / tex.height);
   s.tint = tint;
   s.alpha = alpha;
   return s;
@@ -123,23 +123,22 @@ function dot(layer: SpriteLayer, tex: Texture, x: number, y: number, d: number, 
 const AT = { x: 0, y: 0 };
 
 /** Draws what the tank `e` shows over its rig `rig`, drawn standing as `body` at battle time `t`
- *  (the rig posed and laid out for it), with its look's `tint`. */
-export function tankDress(layer: SpriteLayer, rig: Rig, body: Body, e: Enemy, t: number, tint = 0xffffff): void {
+ *  (the rig posed and laid out for it), with its look's `tint`, `fwd` world units on from where it
+ *  is (the lunge of a blow, the knock back of a hit: what enemyPose has moved its body by). */
+export function tankDress(layer: SpriteLayer, rig: Rig, body: Body, e: Enemy, t: number, tint = 0xffffff, fwd = 0): void {
   const kp = body.h / rig.height;
-  const frozen = e.freezeTime > 0;
-  // the ground it has covered, and the lunge of a blow on the wall, in art pixels
-  const lunge = e.atWall && !frozen ? (bash(bashPhase(e, t)).fwd * e.radius) / 30 : 0;
-  const run = (e.y + lunge) / kp;
+  // the ground it has covered, as drawn, in art pixels
+  const run = (e.y + fwd) / kp;
   wheels(layer, rig, body, run, kp, tint);
-  tracks(layer, rig, body, run, kp);
-  if (frozen) return;
-  eyes(layer, rig, body, t, e.atWall, kp);
-  steam(layer, rig, body, t, e.atWall, kp);
-  blast(layer, rig, body, tankKick(e, t), kp);
+  tracks(layer, rig, body, run, kp, tint);
+  if (e.freezeTime > 0) return;
+  eyes(layer, rig, body, t, e.atWall, kp, tint);
+  steam(layer, rig, body, t, e.atWall, kp, tint);
+  blast(layer, rig, body, tankKick(e, t), kp, tint);
 }
 
-/** How far a wheel of radius `roll` has turned, in radians, after running `run` art pixels: back
- *  over the top as the tank comes on toward the wall. */
+/** How far a wheel of radius `roll` has turned, in radians, after running `run` art pixels: forward
+ *  over the top (the way its gun points) as the tank comes on. */
 export function wheelTurn(run: number, roll: number): number {
   return -run / roll;
 }
@@ -155,8 +154,8 @@ function wheels(layer: SpriteLayer, rig: Rig, body: Body, run: number, kp: numbe
       const a = turn + (k * 2 * Math.PI) / BOLTS;
       rig.spot(PART.hull, w.x + w.rx * Math.cos(a), w.y + w.ry * Math.sin(a), body, AT);
       const d = w.bolt * kp;
-      dot(layer, tex, AT.x, AT.y, d, dark, 1);
-      dot(layer, tex, AT.x - d * 0.15, AT.y - d * 0.15, d * 0.5, shine, 1);
+      dot(layer, tex, AT.x, AT.y, d, dark, 1, body);
+      dot(layer, tex, AT.x - d * 0.15 * body.sx, AT.y - d * 0.15 * body.sy, d * 0.5, shine, 1, body);
     }
   }
 }
@@ -168,7 +167,8 @@ export function seamOffset(run: number): number {
 
 /** The seams between the links on each track's front face, running down it as the tank comes on,
  *  faint where the face curves away at its top and bottom. */
-function tracks(layer: SpriteLayer, rig: Rig, body: Body, run: number, kp: number): void {
+function tracks(layer: SpriteLayer, rig: Rig, body: Body, run: number, kp: number, tint: number): void {
+  const seam = mul(SEAM, tint);
   const off = seamOffset(run);
   const rot = body.rot + rig.turn(PART.hull);
   for (const f of TRACKS) {
@@ -181,19 +181,20 @@ function tracks(layer: SpriteLayer, rig: Rig, body: Body, run: number, kp: numbe
       s.anchor.set(0.5, 0.5);
       s.scale.x = ((f.x1 - f.x0) * kp * body.sx) / Texture.WHITE.width;
       s.rotation = rot;
-      s.tint = SEAM;
+      s.tint = seam;
       s.alpha = alpha;
     }
   }
 }
 
 /** A glow over each eye and lamp, breathing slowly, and quick and hot while it beats on the wall. */
-function eyes(layer: SpriteLayer, rig: Rig, body: Body, t: number, angry: boolean, kp: number): void {
+function eyes(layer: SpriteLayer, rig: Rig, body: Body, t: number, angry: boolean, kp: number, tint: number): void {
   const tex = disc('glow');
+  const glow = mul(GLOW, tint);
   EYES.forEach((eye, i) => {
     const beat = Math.sin(t * (angry ? 9 : 3.2) + i * 0.7);
     rig.spot(PART.turret, eye.x, eye.y, body, AT);
-    dot(layer, tex, AT.x, AT.y, eye.d * kp * (1 + 0.15 * beat), GLOW, (angry ? 0.5 : 0.3) + (angry ? 0.25 : 0.15) * beat);
+    dot(layer, tex, AT.x, AT.y, eye.d * kp * (1 + 0.15 * beat), glow, (angry ? 0.5 : 0.3) + (angry ? 0.25 : 0.15) * beat, body);
   });
 }
 
@@ -207,7 +208,7 @@ export function puffAges(t: number, at: number): number[] {
 
 /** The steam from each stack: a puff each time its cap chugs, rising, drifting back, swelling and
  *  thinning out over PUFFS chugs; thicker while it strains at the wall. */
-function steam(layer: SpriteLayer, rig: Rig, body: Body, t: number, strain: boolean, kp: number): void {
+function steam(layer: SpriteLayer, rig: Rig, body: Body, t: number, strain: boolean, kp: number, tint: number): void {
   const tex = disc('puff');
   const big = strain ? 1.3 : 1;
   for (const st of STACKS) {
@@ -221,14 +222,14 @@ function steam(layer: SpriteLayer, rig: Rig, body: Body, t: number, strain: bool
       const y = y0 - (8 + k * 170) * kp;
       // sooty as it leaves the stack, paler as it spreads
       const g = Math.round(78 + 100 * k);
-      dot(layer, tex, x, y, (36 + 100 * k) * big * kp, (g << 16) | (g << 8) | (g - 8), alpha);
+      dot(layer, tex, x, y, (36 + 100 * k) * big * kp, mul((g << 16) | (g << 8) | (g - 8), tint), alpha);
     }
   }
 }
 
 /** The blast at the muzzle as a shot lands (`kick` 1, fading to 0 by the next): a hot flash, then
  *  smoke blown forward that rises and thins. */
-function blast(layer: SpriteLayer, rig: Rig, body: Body, kick: number, kp: number): void {
+function blast(layer: SpriteLayer, rig: Rig, body: Body, kick: number, kp: number, tint: number): void {
   if (kick <= 0) return;
   const tex = disc('glow');
   const smoke = disc('puff');
@@ -239,11 +240,11 @@ function blast(layer: SpriteLayer, rig: Rig, body: Body, kick: number, kp: numbe
   for (let j = 2; j >= 0; j--) {
     const x = AT.x - (14 + j * 22) * k * kp;
     const y = AT.y + (8 - j * 6) * k * kp - k * k * 40 * kp;
-    dot(layer, smoke, x, y, (40 + 90 * k) * (1 - j * 0.18) * kp, SMOKE, kick * 0.8);
+    dot(layer, smoke, x, y, (40 + 90 * k) * (1 - j * 0.18) * kp, mul(SMOKE, tint), kick * 0.8);
   }
   if (k < 0.3) {
     const f = 1 - k / 0.3;
-    dot(layer, tex, AT.x - 10 * kp, AT.y, (110 + 90 * k) * kp, FLASH, f);
-    dot(layer, tex, AT.x, AT.y, (50 + 30 * k) * kp, CORE, f);
+    dot(layer, tex, AT.x - 10 * kp, AT.y, (110 + 90 * k) * kp, mul(FLASH, tint), f, body);
+    dot(layer, tex, AT.x, AT.y, (50 + 30 * k) * kp, mul(CORE, tint), f, body);
   }
 }
