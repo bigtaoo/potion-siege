@@ -1,0 +1,64 @@
+{
+  "src": "art/web/potion_metal_body.png",
+  "data": "src/view/rig/potionMetal.json",
+  "feet": [
+    130,
+    298
+  ],
+  "parts": [
+    {
+      "name": "bulb",
+      "box": [
+        1,
+        88,
+        259,
+        298
+      ],
+      "pivot": [
+        130,
+        298
+      ],
+      "parent": null
+    },
+    {
+      "name": "neck",
+      "box": [
+        78,
+        36,
+        182,
+        88
+      ],
+      "pivot": [
+        130,
+        86
+      ],
+      "parent": "bulb",
+      "grow": {
+        "bottom": 17
+      }
+    },
+    {
+      "name": "lip",
+      "box": [
+        86,
+        0,
+        175,
+        36
+      ],
+      "pivot": [
+        130,
+        34
+      ],
+      "parent": "neck",
+      "grow": {
+        "bottom": 12
+      }
+    }
+  ],
+  "order": [
+    "lip",
+    "neck",
+    "bulb"
+  ],
+  "art": "potion_metal_body"
+}

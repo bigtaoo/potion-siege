@@ -1,0 +1,67 @@
+{
+  "art": "potion_light_body",
+  "size": [
+    244,
+    299
+  ],
+  "feet": [
+    122,
+    299
+  ],
+  "parts": [
+    {
+      "name": "lip",
+      "frame": [
+        75,
+        0,
+        94,
+        51
+      ],
+      "pivot": [
+        47,
+        36
+      ],
+      "at": [
+        0,
+        -28
+      ],
+      "parent": "neck"
+    },
+    {
+      "name": "neck",
+      "frame": [
+        73,
+        38,
+        98,
+        37
+      ],
+      "pivot": [
+        49,
+        26
+      ],
+      "at": [
+        0,
+        -235
+      ],
+      "parent": "bulb"
+    },
+    {
+      "name": "bulb",
+      "frame": [
+        1,
+        66,
+        242,
+        233
+      ],
+      "pivot": [
+        121,
+        233
+      ],
+      "at": [
+        0,
+        0
+      ],
+      "parent": null
+    }
+  ]
+}

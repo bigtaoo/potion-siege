@@ -1,0 +1,64 @@
+{
+  "src": "art/web/potion_lightning_body.png",
+  "data": "src/view/rig/potionLightning.json",
+  "feet": [
+    142,
+    267
+  ],
+  "parts": [
+    {
+      "name": "bulb",
+      "box": [
+        1,
+        38,
+        284,
+        267
+      ],
+      "pivot": [
+        142,
+        267
+      ],
+      "parent": null
+    },
+    {
+      "name": "neck",
+      "box": [
+        80,
+        22,
+        203,
+        38
+      ],
+      "pivot": [
+        142,
+        36
+      ],
+      "parent": "bulb",
+      "grow": {
+        "bottom": 8
+      }
+    },
+    {
+      "name": "lip",
+      "box": [
+        80,
+        0,
+        203,
+        22
+      ],
+      "pivot": [
+        142,
+        20
+      ],
+      "parent": "neck",
+      "grow": {
+        "bottom": 8
+      }
+    }
+  ],
+  "order": [
+    "lip",
+    "neck",
+    "bulb"
+  ],
+  "art": "potion_lightning_body"
+}

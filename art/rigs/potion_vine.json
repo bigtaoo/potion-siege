@@ -1,0 +1,64 @@
+{
+  "src": "art/web/potion_vine_body.png",
+  "data": "src/view/rig/potionVine.json",
+  "feet": [
+    107,
+    299
+  ],
+  "parts": [
+    {
+      "name": "bulb",
+      "box": [
+        1,
+        112,
+        213,
+        299
+      ],
+      "pivot": [
+        107,
+        299
+      ],
+      "parent": null
+    },
+    {
+      "name": "neck",
+      "box": [
+        49,
+        42,
+        158,
+        112
+      ],
+      "pivot": [
+        110,
+        110
+      ],
+      "parent": "bulb",
+      "grow": {
+        "bottom": 23
+      }
+    },
+    {
+      "name": "lip",
+      "box": [
+        71,
+        0,
+        150,
+        42
+      ],
+      "pivot": [
+        113,
+        40
+      ],
+      "parent": "neck",
+      "grow": {
+        "bottom": 14
+      }
+    }
+  ],
+  "order": [
+    "lip",
+    "neck",
+    "bulb"
+  ],
+  "art": "potion_vine_body"
+}

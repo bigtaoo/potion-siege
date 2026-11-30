@@ -1,0 +1,67 @@
+{
+  "art": "potion_poison_body",
+  "size": [
+    179,
+    284
+  ],
+  "feet": [
+    89,
+    284
+  ],
+  "parts": [
+    {
+      "name": "lip",
+      "frame": [
+        42,
+        0,
+        88,
+        45
+      ],
+      "pivot": [
+        46,
+        32
+      ],
+      "at": [
+        0,
+        -14
+      ],
+      "parent": "neck"
+    },
+    {
+      "name": "neck",
+      "frame": [
+        32,
+        34,
+        112,
+        22
+      ],
+      "pivot": [
+        56,
+        12
+      ],
+      "at": [
+        -1,
+        -238
+      ],
+      "parent": "bulb"
+    },
+    {
+      "name": "bulb",
+      "frame": [
+        1,
+        48,
+        177,
+        236
+      ],
+      "pivot": [
+        88,
+        236
+      ],
+      "at": [
+        0,
+        0
+      ],
+      "parent": null
+    }
+  ]
+}

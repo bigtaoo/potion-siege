@@ -1,0 +1,64 @@
+{
+  "src": "art/web/potion_ice_body.png",
+  "data": "src/view/rig/potionIce.json",
+  "feet": [
+    101,
+    268
+  ],
+  "parts": [
+    {
+      "name": "bulb",
+      "box": [
+        1,
+        76,
+        202,
+        268
+      ],
+      "pivot": [
+        101,
+        268
+      ],
+      "parent": null
+    },
+    {
+      "name": "neck",
+      "box": [
+        56,
+        38,
+        143,
+        76
+      ],
+      "pivot": [
+        100,
+        74
+      ],
+      "parent": "bulb",
+      "grow": {
+        "bottom": 13
+      }
+    },
+    {
+      "name": "lip",
+      "box": [
+        52,
+        0,
+        148,
+        38
+      ],
+      "pivot": [
+        100,
+        36
+      ],
+      "parent": "neck",
+      "grow": {
+        "bottom": 13
+      }
+    }
+  ],
+  "order": [
+    "lip",
+    "neck",
+    "bulb"
+  ],
+  "art": "potion_ice_body"
+}

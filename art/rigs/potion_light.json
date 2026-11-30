@@ -1,0 +1,64 @@
+{
+  "src": "art/web/potion_light_body.png",
+  "data": "src/view/rig/potionLight.json",
+  "feet": [
+    122,
+    299
+  ],
+  "parts": [
+    {
+      "name": "bulb",
+      "box": [
+        1,
+        66,
+        243,
+        299
+      ],
+      "pivot": [
+        122,
+        299
+      ],
+      "parent": null
+    },
+    {
+      "name": "neck",
+      "box": [
+        73,
+        38,
+        171,
+        66
+      ],
+      "pivot": [
+        122,
+        64
+      ],
+      "parent": "bulb",
+      "grow": {
+        "bottom": 9
+      }
+    },
+    {
+      "name": "lip",
+      "box": [
+        75,
+        0,
+        169,
+        38
+      ],
+      "pivot": [
+        122,
+        36
+      ],
+      "parent": "neck",
+      "grow": {
+        "bottom": 13
+      }
+    }
+  ],
+  "order": [
+    "lip",
+    "neck",
+    "bulb"
+  ],
+  "art": "potion_light_body"
+}

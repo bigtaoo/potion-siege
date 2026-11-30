@@ -1,0 +1,64 @@
+{
+  "src": "art/web/potion_poison_body.png",
+  "data": "src/view/rig/potionPoison.json",
+  "feet": [
+    89,
+    284
+  ],
+  "parts": [
+    {
+      "name": "bulb",
+      "box": [
+        1,
+        48,
+        178,
+        284
+      ],
+      "pivot": [
+        89,
+        284
+      ],
+      "parent": null
+    },
+    {
+      "name": "neck",
+      "box": [
+        32,
+        34,
+        144,
+        48
+      ],
+      "pivot": [
+        88,
+        46
+      ],
+      "parent": "bulb",
+      "grow": {
+        "bottom": 8
+      }
+    },
+    {
+      "name": "lip",
+      "box": [
+        42,
+        0,
+        130,
+        34
+      ],
+      "pivot": [
+        88,
+        32
+      ],
+      "parent": "neck",
+      "grow": {
+        "bottom": 11
+      }
+    }
+  ],
+  "order": [
+    "lip",
+    "neck",
+    "bulb"
+  ],
+  "art": "potion_poison_body"
+}

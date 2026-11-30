@@ -1,0 +1,67 @@
+{
+  "art": "potion_arcane_body",
+  "size": [
+    190,
+    268
+  ],
+  "feet": [
+    95,
+    268
+  ],
+  "parts": [
+    {
+      "name": "lip",
+      "frame": [
+        12,
+        0,
+        166,
+        83
+      ],
+      "pivot": [
+        83,
+        60
+      ],
+      "at": [
+        0,
+        -68
+      ],
+      "parent": "neck"
+    },
+    {
+      "name": "neck",
+      "frame": [
+        20,
+        62,
+        150,
+        91
+      ],
+      "pivot": [
+        75,
+        66
+      ],
+      "at": [
+        0,
+        -140
+      ],
+      "parent": "bulb"
+    },
+    {
+      "name": "bulb",
+      "frame": [
+        20,
+        130,
+        150,
+        138
+      ],
+      "pivot": [
+        75,
+        138
+      ],
+      "at": [
+        0,
+        0
+      ],
+      "parent": null
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "art": "potion_lightning_body",
+  "size": [
+    285,
+    267
+  ],
+  "feet": [
+    142,
+    267
+  ],
+  "parts": [
+    {
+      "name": "lip",
+      "frame": [
+        80,
+        0,
+        123,
+        30
+      ],
+      "pivot": [
+        62,
+        20
+      ],
+      "at": [
+        0,
+        -16
+      ],
+      "parent": "neck"
+    },
+    {
+      "name": "neck",
+      "frame": [
+        80,
+        22,
+        123,
+        24
+      ],
+      "pivot": [
+        62,
+        14
+      ],
+      "at": [
+        0,
+        -231
+      ],
+      "parent": "bulb"
+    },
+    {
+      "name": "bulb",
+      "frame": [
+        1,
+        38,
+        283,
+        229
+      ],
+      "pivot": [
+        141,
+        229
+      ],
+      "at": [
+        0,
+        0
+      ],
+      "parent": null
+    }
+  ]
+}

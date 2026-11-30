@@ -5,7 +5,15 @@ import { Rectangle, type Sprite, Texture, TextureSource } from 'pixi.js';
 import { describe, expect, it } from 'vitest';
 import { SpriteLayer } from '../art';
 import { GRUNT_RIG } from './grunt';
+import ARCANE from './potionArcane.json';
 import FIRE from './potionFire.json';
+import ICE from './potionIce.json';
+import LIGHT from './potionLight.json';
+import LIGHTNING from './potionLightning.json';
+import METAL from './potionMetal.json';
+import POISON from './potionPoison.json';
+import VINE from './potionVine.json';
+import WIND from './potionWind.json';
 import { type Body, Rig, type RigData, rigFits, rigHas } from './rig';
 
 /** A figure 100x200: a body standing on the feet, a head hung 140 above its joint. */
@@ -229,7 +237,15 @@ describe('rigFits', () => {
 describe('the rigs that ship', () => {
   const RIGS: [string, RigData][] = [
     ['grunt', GRUNT_RIG],
+    ['arcane bottle', ARCANE as RigData],
     ['fire bottle', FIRE as RigData],
+    ['ice bottle', ICE as RigData],
+    ['light bottle', LIGHT as RigData],
+    ['lightning bottle', LIGHTNING as RigData],
+    ['metal bottle', METAL as RigData],
+    ['poison bottle', POISON as RigData],
+    ['vine bottle', VINE as RigData],
+    ['wind bottle', WIND as RigData],
   ];
 
   for (const [name, data] of RIGS) {

@@ -1,0 +1,64 @@
+{
+  "src": "art/web/potion_arcane_body.png",
+  "data": "src/view/rig/potionArcane.json",
+  "feet": [
+    95,
+    268
+  ],
+  "parts": [
+    {
+      "name": "bulb",
+      "box": [
+        20,
+        130,
+        170,
+        268
+      ],
+      "pivot": [
+        95,
+        268
+      ],
+      "parent": null
+    },
+    {
+      "name": "neck",
+      "box": [
+        20,
+        62,
+        170,
+        130
+      ],
+      "pivot": [
+        95,
+        128
+      ],
+      "parent": "bulb",
+      "grow": {
+        "bottom": 23
+      }
+    },
+    {
+      "name": "lip",
+      "box": [
+        12,
+        0,
+        178,
+        62
+      ],
+      "pivot": [
+        95,
+        60
+      ],
+      "parent": "neck",
+      "grow": {
+        "bottom": 21
+      }
+    }
+  ],
+  "order": [
+    "lip",
+    "neck",
+    "bulb"
+  ],
+  "art": "potion_arcane_body"
+}

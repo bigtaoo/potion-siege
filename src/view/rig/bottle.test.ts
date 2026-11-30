@@ -62,9 +62,25 @@ describe('bottleRig', () => {
     expect([rig.width, rig.height]).toEqual(ART);
   });
 
-  it('leaves the bottles that have no rig to the one whole picture', () => {
-    const t = tex();
-    for (const kind of HERO_KINDS.filter((k) => k !== 'fire')) expect(bottleRig(kind, t), kind).toBeUndefined();
+  it('cuts every kind of bottle into the three parts the bend poses', () => {
+    for (const kind of HERO_KINDS) {
+      const rig = bottleRig(kind, tex());
+      expect(rig, kind).toBeDefined();
+      for (const name of ['bulb', 'neck', 'lip']) expect(rig?.index(name), `${kind} ${name}`).toBeGreaterThanOrEqual(0);
+    }
+  });
+
+  it('bends a bottle with no neck to speak of less far than a long-necked one', () => {
+    const turn = (kind: (typeof HERO_KINDS)[number]): number => {
+      const rig = bottleRig(kind, tex());
+      if (!rig) throw new Error(`${kind} has no rig`);
+      rig.rest();
+      bendBottle(rig, { t: 0, w: 1, r: 0 });
+      return Math.abs(rig.pose[rig.need('neck')].rot);
+    };
+    expect(turn('lightning')).toBeLessThan(turn('fire') * 0.8);
+    expect(turn('arcane')).toBeLessThan(turn('fire'));
+    expect(turn('lightning')).toBeGreaterThan(0);
   });
 
   it('cuts one rig per texture and keeps it', () => {

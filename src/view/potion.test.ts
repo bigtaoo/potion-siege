@@ -17,6 +17,12 @@ function pose(over: Partial<PotionPose> = {}): PotionPose {
   return { x: 300, feet: 800, height: 100, alpha: 1, dim: false, phase: 0, time: 1, wind: 0, since: 5, pop: 1, ...over };
 }
 
+/** A pose drawn as the one whole picture it was cut from: a see-through bottle is never bent
+ *  about its joints (potion.ts), so this is how to look at the plain sprite. */
+function whole(over: Partial<PotionPose> = {}): PotionPose {
+  return pose({ alpha: 0.6, ...over });
+}
+
 function parts(c: { children: unknown[] }) {
   const [back, body, bend, mark, front] = c.children as [Graphics, Sprite, Container, Graphics, Graphics];
   return { back, body, bend, mark, front };
@@ -69,7 +75,7 @@ describe('a still potion', () => {
   });
 
   it('draws a bigger look taller', () => {
-    const { body } = parts(stillPotion(look('flame', 1.5), pose()));
+    const { body } = parts(stillPotion(look('flame', 1.5), whole()));
     expect(body.y).toBeCloseTo(-15);
     expect(body.scale.x).toBeCloseTo(0.75);
   });
@@ -156,7 +162,7 @@ describe('the mark out of its neck', () => {
   });
 
   it('stands on the neck, upright as a flame or a wind, turning with the bottle otherwise', () => {
-    const p = stillPotion(look('flame'), pose({ wind: 1 }));
+    const p = stillPotion(look('flame'), whole({ wind: 1 }));
     expect([parts(p).mark.x, parts(p).mark.y]).toEqual([0, -100 * 0.1 - 0.9 * 100]);
     expect(parts(p).mark.rotation).toBeCloseTo(-p.rotation);
     expect(parts(stillPotion(look('wind'), pose({ time: 0, wind: 1 }))).mark.rotation).toBeCloseTo(0.22);

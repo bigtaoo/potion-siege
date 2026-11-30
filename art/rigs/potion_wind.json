@@ -1,0 +1,64 @@
+{
+  "src": "art/web/potion_wind_body.png",
+  "data": "src/view/rig/potionWind.json",
+  "feet": [
+    114,
+    284
+  ],
+  "parts": [
+    {
+      "name": "bulb",
+      "box": [
+        1,
+        52,
+        228,
+        284
+      ],
+      "pivot": [
+        114,
+        284
+      ],
+      "parent": null
+    },
+    {
+      "name": "neck",
+      "box": [
+        71,
+        24,
+        166,
+        52
+      ],
+      "pivot": [
+        119,
+        50
+      ],
+      "parent": "bulb",
+      "grow": {
+        "bottom": 9
+      }
+    },
+    {
+      "name": "lip",
+      "box": [
+        74,
+        0,
+        164,
+        24
+      ],
+      "pivot": [
+        119,
+        22
+      ],
+      "parent": "neck",
+      "grow": {
+        "bottom": 8
+      }
+    }
+  ],
+  "order": [
+    "lip",
+    "neck",
+    "bulb"
+  ],
+  "art": "potion_wind_body"
+}
