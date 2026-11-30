@@ -2,6 +2,7 @@ import { Container, Graphics, Sprite } from 'pixi.js';
 import { describe, expect, it, vi } from 'vitest';
 import { INK, PotionLayer, popScale, recoil, snowflake, star, stillPotion, throwingHand, type PotionLook, type PotionPose } from './potion';
 import { blankTexture, countColor, drawnColors } from './potionKit';
+import { CALM } from './temper';
 
 const LID = 0xa1a1a1;
 const LIMB = 0xb2b2b2;
@@ -9,7 +10,8 @@ const GLOW: [number, number, number] = [0xc10000, 0x00c200, 0x0000c3];
 const LEAF = 0x7fcf4a;
 
 function look(mark: PotionLook['mark'], size?: number): PotionLook {
-  return { kind: 'arcane', body: blankTexture(100, 200), eyes: [[0.35, 0.5], [0.65, 0.5]], eyeSize: [0.05, 0.04], lid: LID, limb: LIMB, mark, glow: GLOW, neck: [0.5, 0.1], size };
+  // the plain idle every potion had: these are about drawing, not temperament
+  return { kind: 'arcane', temper: CALM, body: blankTexture(100, 200), eyes: [[0.35, 0.5], [0.65, 0.5]], eyeSize: [0.05, 0.04], lid: LID, limb: LIMB, mark, glow: GLOW, neck: [0.5, 0.1], size };
 }
 
 /** Standing still, not blinking, long since its last throw. */

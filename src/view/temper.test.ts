@@ -1,4 +1,4 @@
-// The temperaments: which kinds have one of their own, and that they really differ.
+// The temperaments: every kind has one of its own, and they really differ.
 
 import { describe, expect, it } from 'vitest';
 import { HERO_KINDS } from '../sim/types';
@@ -7,11 +7,27 @@ import { CALM, temper } from './temper';
 const OWN = ['fire', 'ice', 'metal'] as const;
 
 describe('temper', () => {
-  it('gives the fire, ice and metal potions their own, and every other kind the shared calm one', () => {
-    for (const kind of HERO_KINDS) {
-      if ((OWN as readonly string[]).includes(kind)) expect(temper(kind)).not.toBe(CALM);
-      else expect(temper(kind)).toBe(CALM);
-    }
+  it('gives every kind its own, none of them the shared calm one', () => {
+    const seen = new Set(HERO_KINDS.map(temper));
+    expect(seen.size).toBe(HERO_KINDS.length);
+    expect(seen.has(CALM)).toBe(false);
+  });
+
+  it('sets each apart from all the others in how it idles', () => {
+    // what you see of it at idle: its fidget, its gaze, whether it floats or hangs its lids
+    const sign = (kind: (typeof HERO_KINDS)[number]) => {
+      const T = temper(kind);
+      return [T.fidget?.move, T.fidget?.alt, T.gaze, T.float > 0, T.droop > 0, T.bob > 0].join();
+    };
+    expect(new Set(HERO_KINDS.map(sign)).size).toBe(HERO_KINDS.length);
+  });
+
+  it('floats the wind and arcane potions, and hangs the lids of the sly, smug and sleepy ones', () => {
+    expect(HERO_KINDS.filter((k) => temper(k).float > 0).sort()).toEqual(['arcane', 'wind']);
+    expect(HERO_KINDS.filter((k) => temper(k).droop > 0).sort()).toEqual(['arcane', 'poison', 'vine']);
+    expect(temper('lightning').glance).toBeLessThan(temper('wind').glance);
+    expect(temper('light').roll).toBeLessThan(CALM.roll / 2);
+    expect(temper('vine').lag).toBeGreaterThan(CALM.lag * 2);
   });
 
   it('keeps the calm idle every potion had: its sway, breath, lag and blink', () => {
@@ -42,7 +58,7 @@ describe('temper', () => {
   });
 
   it('never plays a beat into its next one', () => {
-    for (const kind of OWN) {
+    for (const kind of HERO_KINDS) {
       const T = temper(kind);
       for (const b of [T.fidget, T.win]) if (b) expect(b.len).toBeLessThanOrEqual(b.every);
       expect(T.merge?.len).toBeGreaterThan(0);

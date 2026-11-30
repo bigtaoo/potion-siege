@@ -16,7 +16,7 @@ function fireRig(): Rig {
 }
 
 function face(over: Partial<Face> = {}): Face {
-  return { gx: 0, gy: 0, eye: 1, mouth: 1, lid: 0, happy: false, brow: 0, ...over };
+  return { gx: 0, gy: 0, eye: 1, mouth: 1, lid: 0, happy: false, wink: 0, brow: 0, ...over };
 }
 
 describe('poseFace', () => {
@@ -70,6 +70,7 @@ describe('marksShown', () => {
     expect(marksShown({ ...newMarks(), lid: 0.5 })).toBe(true);
     expect(marksShown({ ...newMarks(), happy: true })).toBe(true);
     expect(marksShown({ ...newMarks(), brow: -1 })).toBe(true);
+    expect(marksShown({ ...newMarks(), wink: 1 })).toBe(true);
     expect(marksShown({ ...newMarks(), brow: 0.02, eye: 1.3, dx: 2 })).toBe(false);
   });
 });
@@ -95,6 +96,15 @@ describe('drawLids', () => {
       expect(b.minX).toBeLessThan(40);
       expect(b.maxX).toBeGreaterThan(60);
     }
+  });
+
+  it('shuts only the eye on the side it winks', () => {
+    const right = draw({ wink: 1 }).bounds;
+    expect(right.minX).toBeGreaterThan(50);
+    expect(right.maxX).toBeGreaterThan(60);
+    const left = draw({ wink: -1 }).bounds;
+    expect(left.maxX).toBeLessThan(50);
+    expect(left.minX).toBeLessThan(40);
   });
 
   it('drops a half lid only over the top of the eye', () => {

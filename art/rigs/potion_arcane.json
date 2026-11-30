@@ -53,12 +53,60 @@
       "grow": {
         "bottom": 21
       }
+    },
+    {
+      "name": "eyeL",
+      "box": [
+        41,
+        118,
+        86,
+        169
+      ],
+      "pivot": [
+        63,
+        143
+      ],
+      "parent": "bulb",
+      "over": true
+    },
+    {
+      "name": "eyeR",
+      "box": [
+        99,
+        115,
+        148,
+        170
+      ],
+      "pivot": [
+        123,
+        142
+      ],
+      "parent": "bulb",
+      "over": true
+    },
+    {
+      "name": "mouth",
+      "box": [
+        58,
+        170,
+        132,
+        199
+      ],
+      "pivot": [
+        95,
+        184
+      ],
+      "parent": "bulb",
+      "over": true
     }
   ],
   "order": [
     "lip",
     "neck",
-    "bulb"
+    "bulb",
+    "mouth",
+    "eyeL",
+    "eyeR"
   ],
   "art": "potion_arcane_body"
 }

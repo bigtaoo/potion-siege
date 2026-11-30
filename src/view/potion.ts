@@ -11,13 +11,15 @@ import { type Feel, mood, newMood } from './mood';
 import { limbFrame, REF } from './potionFrames';
 import { drawFeet, drawFront, drawMark, neckAt } from './potionMarks';
 import { bendBottle, bottleRig, markOn } from './rig/bottle';
-import { temper } from './temper';
+import { type Temper, temper } from './temper';
 
 export { INK, snowflake, star } from './potionMarks';
 
 /** How one kind of potion looks. Positions are fractions of the body art (0,0 top left). */
 export interface PotionLook {
   kind: HeroKind;
+  /** How it carries itself, if not as its kind does (temper.ts). */
+  temper?: Temper;
   body: Texture;
   eyes: [number, number][];
   /** Eye half-size as fractions of the art's width and height. */
@@ -130,7 +132,7 @@ class PotionFigure extends Container {
     f.fear = pose.fear ?? 0;
     f.won = pose.won ?? false;
     f.aim = pose.aim ?? 0;
-    const m = mood(temper(look.kind), f, this.mood);
+    const m = mood(look.temper ?? temper(look.kind), f, this.mood);
     // the feet, arms and mark keep its beat
     const beat = m.beat;
     const grow = popScale(pose.pop);
@@ -168,6 +170,7 @@ class PotionFigure extends Container {
     const face = m.face;
     marks.lid = pose.dim ? 0 : face.lid;
     marks.happy = !pose.dim && face.happy;
+    marks.wink = pose.dim ? 0 : face.wink;
     marks.brow = pose.dim ? 0 : face.brow;
     marks.eye = Math.max(1, face.eye);
     const kp = rig ? bh / rig.height : 0;

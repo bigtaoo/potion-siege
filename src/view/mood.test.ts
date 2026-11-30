@@ -1,15 +1,13 @@
-// How a potion carries itself: the calm idle every potion had, the moves the others make, and
-// their faces.
+// How a potion carries itself: the calm idle every potion had, its temperament on top, and its
+// face. The moves themselves are moves.test.ts.
 
 import { describe, expect, it } from 'vitest';
-import { beatAt, blinkAt, type Feel, mood, newMood, type Step, step } from './mood';
+import { beatAt, blinkAt, type Feel, mood, newMood, playOf } from './mood';
 import { CALM, type Move, temper } from './temper';
 
 function feel(over: Partial<Feel> = {}): Feel {
   return { t: 1.3, phase: 0.4, w: 0, r: 0, pop: 9, fear: 0, won: false, aim: 1, ...over };
 }
-
-const rest = (): Step => ({ lift: 0, rot: 0, sq: 0, gy: 0 });
 
 describe('mood: the calm idle', () => {
   it('sways, breathes, winds up and recoils exactly as every potion did', () => {
@@ -32,7 +30,7 @@ describe('mood: the calm idle', () => {
 
   it('keeps its face as drawn but for its blink, whatever happens', () => {
     const m = mood(CALM, feel({ t: 0.5, w: 0.8, fear: 1, won: true, pop: 0.5 }), newMood());
-    expect(m.face).toEqual({ gx: 0, gy: 0, eye: 1, mouth: 1, lid: 0, happy: false, brow: 0 });
+    expect(m.face).toEqual({ gx: 0, gy: 0, eye: 1, mouth: 1, lid: 0, happy: false, wink: 0, brow: 0 });
   });
 
   it('blinks shut for 3.5 % of its old blink cycle', () => {
@@ -44,43 +42,6 @@ describe('mood: the calm idle', () => {
       shut += v;
     }
     expect(shut / n).toBeCloseTo(0.035, 2);
-  });
-});
-
-describe('step', () => {
-  it('starts and ends every move at rest', () => {
-    for (const move of ['hops', 'shiver', 'stomp', 'rock'] as Move[]) {
-      for (const f of [0, 1]) {
-        const s = step(move, f, 1, rest());
-        expect(Math.abs(s.lift) + Math.abs(s.rot) + Math.abs(s.sq) + Math.abs(s.gy)).toBeLessThan(1e-6);
-      }
-    }
-  });
-
-  it('hops twice, up between and squashed where they touch down', () => {
-    expect(step('hops', 0.25, 0.1, rest()).lift).toBeCloseTo(0.1);
-    expect(step('hops', 0.75, 0.1, rest()).lift).toBeCloseTo(0.1);
-    const down = step('hops', 0.5, 0.1, rest());
-    expect(down.lift).toBeCloseTo(0);
-    expect(down.sq).toBeGreaterThan(0);
-  });
-
-  it('stomps: rises looking up, slams down, squashes flat and nods', () => {
-    const up = step('stomp', 0.5, 0.05, rest());
-    expect(up.lift).toBeGreaterThan(0.04);
-    expect(up.gy).toBeLessThan(0);
-    const landed = step('stomp', 0.7, 0.05, rest());
-    expect(landed.lift).toBe(0);
-    expect(landed.sq).toBeGreaterThan(0);
-    expect(landed.gy).toBeGreaterThan(0.5);
-  });
-
-  it('shivers and rocks without leaving the ground', () => {
-    const shiver = step('shiver', 0.53, 1, rest());
-    const rock = step('rock', 0.25, 1, rest());
-    expect(shiver.lift + rock.lift).toBe(0);
-    expect(Math.abs(shiver.rot)).toBeGreaterThan(0);
-    expect(rock.rot).toBeCloseTo(0.08);
   });
 });
 
@@ -96,6 +57,19 @@ describe('beatAt', () => {
   it('plays out of step with its neighbours, and before its clock starts', () => {
     expect(beatAt(b, 0.5, 1)).toBe(-1);
     expect(beatAt(b, -2.5, 0)).toBeCloseTo(0.5);
+  });
+
+  it('counts its plays, so every other one can be another move', () => {
+    expect([0.5, 3.5, 6.5].map((t) => playOf(b, t, 0))).toEqual([0, 1, 2]);
+    const vine = temper('vine');
+    const still = { ...vine, fidget: null };
+    // the yawn opens its mouth wide, the waggle throws its neck aside
+    const yawn = mood(vine, feel({ t: 0.5 * vine.fidget!.len, phase: 0 }), newMood());
+    const t = vine.fidget!.every + 0.45 * vine.fidget!.len;
+    const waggle = mood(vine, feel({ t, phase: 0 }), newMood());
+    expect(yawn.face.mouth).toBeGreaterThan(2);
+    expect(waggle.face.mouth).toBe(1);
+    expect(Math.abs(waggle.late - mood(still, feel({ t, phase: 0 }), newMood()).late)).toBeGreaterThan(0.1);
   });
 });
 
@@ -199,5 +173,51 @@ describe('mood: the tempers', () => {
     const still = mood(metal, feel({ t: metal.win!.len + 0.1, phase: 0, won: true }), newMood());
     expect(still.face.happy).toBe(true);
     expect(still.lift).toBe(0);
+  });
+});
+
+describe('mood: the six later tempers', () => {
+  it('levitates the arcane and wind potions, rising and sinking, never down to the ground', () => {
+    for (const kind of ['arcane', 'wind'] as const) {
+      const T = { ...temper(kind), fidget: null };
+      const lifts = [0, 0.5, 1, 1.5, 2, 2.5, 3].map((t) => mood(T, feel({ t }), newMood()).lift);
+      expect(Math.min(...lifts)).toBeGreaterThan(T.float * 0.6);
+      expect(Math.max(...lifts) - Math.min(...lifts)).toBeGreaterThan(T.float * 0.3);
+    }
+  });
+
+  it('hangs its lids low when smug, sly or sleepy, and opens them with foes at the wall', () => {
+    for (const kind of ['poison', 'arcane', 'vine'] as const) {
+      const T = { ...temper(kind), fidget: null, blinkLen: 0 };
+      expect(mood(T, feel(), newMood()).face.lid).toBeCloseTo(T.droop);
+      expect(mood(T, feel({ fear: 1 }), newMood()).face.lid).toBeCloseTo(T.fear.squint);
+    }
+    expect(temper('poison').droop).toBeGreaterThan(temper('arcane').droop);
+  });
+
+  it('looks sidelong one way or the other, held a while', () => {
+    const T = { ...temper('arcane'), fidget: null };
+    const seen = new Set<number>();
+    for (let k = 0; k < 40; k++) seen.add(mood(T, feel({ t: (k + 0.5) * T.glance, phase: 0 }), newMood()).face.gx);
+    expect(seen).toEqual(new Set([-1, 0, 1]));
+    const a = mood(T, feel({ t: 0.1, phase: 0 }), newMood()).face.gx;
+    expect(mood(T, feel({ t: T.glance * 0.9, phase: 0 }), newMood()).face.gx).toBe(a);
+  });
+
+  it('winks as the light potion puffs its chest, and twirls the wind potion back to front', () => {
+    const light = temper('light');
+    expect(mood(light, feel({ t: 0.55 * light.fidget!.len, phase: 0 }), newMood()).face.wink).toBe(1);
+    expect(mood(light, feel({ t: 0.55 * light.fidget!.len, phase: 0, w: 1 }), newMood()).face.wink).toBe(0);
+    const wind = temper('wind');
+    const half = mood(wind, feel({ t: 0.5 * wind.fidget!.len, phase: 0 }), newMood());
+    expect(half.sx).toBeLessThan(-0.8);
+    expect(half.sy).toBeGreaterThan(0.8);
+  });
+
+  it('twitches the lightning potion with its eyes darting faster than the fire one\'s', () => {
+    const bolt = temper('lightning');
+    expect(bolt.glance).toBeLessThan(temper('fire').glance);
+    const twitch = mood(bolt, feel({ t: 0.25 * bolt.fidget!.len, phase: 0 }), newMood());
+    expect(Math.abs(twitch.rot - mood({ ...bolt, fidget: null }, feel({ t: 0.25 * bolt.fidget!.len, phase: 0 }), newMood()).rot)).toBeGreaterThan(0.03);
   });
 });

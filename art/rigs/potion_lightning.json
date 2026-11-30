@@ -53,12 +53,60 @@
       "grow": {
         "bottom": 8
       }
+    },
+    {
+      "name": "eyeL",
+      "box": [
+        49,
+        76,
+        124,
+        152
+      ],
+      "pivot": [
+        86,
+        114
+      ],
+      "parent": "bulb",
+      "over": true
+    },
+    {
+      "name": "eyeR",
+      "box": [
+        155,
+        77,
+        228,
+        149
+      ],
+      "pivot": [
+        191,
+        113
+      ],
+      "parent": "bulb",
+      "over": true
+    },
+    {
+      "name": "mouth",
+      "box": [
+        77,
+        149,
+        201,
+        211
+      ],
+      "pivot": [
+        139,
+        180
+      ],
+      "parent": "bulb",
+      "over": true
     }
   ],
   "order": [
     "lip",
     "neck",
-    "bulb"
+    "bulb",
+    "mouth",
+    "eyeL",
+    "eyeR"
   ],
   "art": "potion_lightning_body"
 }

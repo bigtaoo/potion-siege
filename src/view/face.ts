@@ -8,11 +8,13 @@ import type { Face } from './mood';
 import type { PotionLook } from './potion';
 import type { Rig } from './rig/rig';
 
-/** What of a face is stroked over its eyes: its lids down 0-1, shut in a happy arc, its brow (-1
- *  angry, 1 worried), how big its eyes are, and how far they have slid, in design units. */
+/** What of a face is stroked over its eyes: its lids down 0-1, shut in a happy arc, one eye shut
+ *  in a wink (-1 left, 1 right, 0 none), its brow (-1 angry, 1 worried), how big its eyes are, and
+ *  how far they have slid, in design units. */
 export interface Marks {
   lid: number;
   happy: boolean;
+  wink: number;
   brow: number;
   eye: number;
   dx: number;
@@ -20,12 +22,12 @@ export interface Marks {
 }
 
 export function newMarks(): Marks {
-  return { lid: 0, happy: false, brow: 0, eye: 1, dx: 0, dy: 0 };
+  return { lid: 0, happy: false, wink: 0, brow: 0, eye: 1, dx: 0, dy: 0 };
 }
 
 /** Whether there is anything to stroke over its eyes. */
 export function marksShown(m: Marks): boolean {
-  return m.lid > 0.01 || m.happy || Math.abs(m.brow) > 0.05;
+  return m.lid > 0.01 || m.happy || m.wink !== 0 || Math.abs(m.brow) > 0.05;
 }
 
 /** How much of the room they have the eyes use. A slide right uncovers their left edge, so it is
@@ -77,14 +79,15 @@ export function drawLids(f: Graphics, look: PotionLook, bh: number, m: Marks, at
     const cy = y0 + m.dy;
     const rx = look.eyeSize[0] * bw * 1.15 * m.eye;
     const ry = look.eyeSize[1] * bh * 1.15 * m.eye;
+    const side = ex < 0.5 ? -1 : 1;
     if (m.happy) {
       f.ellipse(cx, cy, rx, ry).fill(look.lid);
       f.moveTo(cx - rx * 0.8, cy + ry * 0.25).quadraticCurveTo(cx, cy - ry * 0.75, cx + rx * 0.8, cy + ry * 0.25).stroke({ width: line, color: ink, cap: 'round' });
-    } else if (m.lid >= 0.999) {
+    } else if (m.lid >= 0.999 || m.wink === side) {
       f.ellipse(cx, cy, rx, ry).fill(look.lid);
       f.moveTo(cx - rx * 0.8, cy).quadraticCurveTo(cx, cy + ry * 0.55, cx + rx * 0.8, cy).stroke({ width: line, color: ink, cap: 'round' });
     } else if (m.lid > 0.01) lid(f, cx, cy, rx, ry, m.lid, look.lid, line, ink);
-    if (Math.abs(m.brow) > 0.05) brow(f, cx, cy, rx, ry, ex < 0.5 ? -1 : 1, m.brow, line, ink);
+    if (Math.abs(m.brow) > 0.05) brow(f, cx, cy, rx, ry, side, m.brow, line, ink);
   }
 }
 
