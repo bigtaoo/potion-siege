@@ -100,11 +100,17 @@ export class HeroCells {
   private lean = 0;
   private stretch = 0;
   private last = { x: 0, y: 0 };
+  /** How many foes are at the wall, 0-1, eased so the heroes' fretting comes and goes gently, and
+   *  the view time it was last eased at. */
+  private fear = 0;
+  private feared = -1;
 
   constructor(private readonly merges: MergeAnims) {}
 
   clear(): void {
     this.anims = [];
+    this.fear = 0;
+    this.feared = -1;
     this.flights.clear();
     this.moves.clear();
   }
@@ -153,6 +159,8 @@ export class HeroCells {
    *  on `ho`, figures into `art` and `potions`. `from` is the cell being dragged, `hint` the cells
    *  to hop, `foes` whether there is anything to throw at. */
   draw(b: Battle, g: Graphics, ho: Graphics, art: SpriteLayer, potions: PotionLayer, now: number, bt: number, from: number | null, hint: number[] | null, foes: boolean): void {
+    const fear = this.fret(b, now);
+    const won = b.result === 'won';
     for (let s = 0; s < SLOT_COUNT; s++) {
       const h = b.slots[s];
       // cells not built yet are just ground
@@ -184,6 +192,8 @@ export class HeroCells {
         aim: cell.aim,
         spin: daze !== undefined ? daze + i * 0.03 : undefined,
         squash,
+        fear,
+        won,
       });
       const hop = hint?.includes(s) ? Math.abs(Math.sin(now * 7)) * 16 : 0;
       const mid = aside(c.x, c.y, 0, -10 - hop);
@@ -193,6 +203,16 @@ export class HeroCells {
       if (stunned) stunStars(ho, c.x, c.y - G.cellH / 2 - 6, now);
     }
     this.flying(b, g, ho, art, potions, now);
+  }
+
+  /** How much the heroes fret at view time `now`: four foes at the wall are as bad as it gets. */
+  private fret(b: Battle, now: number): number {
+    let at = 0;
+    for (const e of b.enemies) if (e.atWall && e.hp > 0) at++;
+    const dt = this.feared < 0 ? 0 : Math.min(0.1, Math.max(0, now - this.feared));
+    this.feared = now;
+    this.fear += (Math.min(1, at / 4) - this.fear) * Math.min(1, dt * 3);
+    return this.fear;
   }
 
   /** The anim of hero `id` new in `slot` at view time `now`: it pops in once its merge has

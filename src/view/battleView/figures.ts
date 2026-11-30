@@ -31,6 +31,9 @@ export interface FigureAnim {
   spin?: number;
   /** -1 to 1: which way (left or right on the screen) it throws, so it leans that way. */
   aim?: number;
+  /** 0-1: how many foes are at the wall; the battle is won (see PotionPose). */
+  fear?: number;
+  won?: boolean;
 }
 export const STILL: FigureAnim = { wind: 0, since: Infinity, pop: Infinity };
 

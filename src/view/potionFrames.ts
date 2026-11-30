@@ -32,7 +32,7 @@ export function limbFrame(look: PotionLook, t: number): LimbFrame {
     const at = (i * LOOP) / FRAMES;
     const [back, mark, front] = [new Graphics(), new Graphics(), new Graphics()];
     drawFeet(back, look, at, REF);
-    drawFront(front, look, { t: at, bh: REF, w: 0, r: 0, blink: false });
+    drawFront(front, look, { t: at, bh: REF, w: 0, r: 0 });
     drawMark(mark, look, at, REF);
     frame = frames[i] = { back: back.context, mark: mark.context, front: front.context };
   }

@@ -1,6 +1,6 @@
 import { Container, Graphics, type Sprite } from 'pixi.js';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { BALANCE } from '../../sim/types';
+import { BALANCE, type HeroKind } from '../../sim/types';
 import { SpriteLayer } from '../art';
 import { fakeArt } from '../fakeArt';
 import { turnView } from '../landView';
@@ -11,10 +11,10 @@ const TOP = BALANCE.maxStar;
 
 function cell() {
   const c = { under: new Graphics(), over: new Graphics(), art: new SpriteLayer(), potions: new PotionLayer() };
-  const draw = (star: number, o: { x?: number; y?: number; size?: number; dim?: boolean; anim?: (i: number) => FigureAnim } = {}) => {
+  const draw = (star: number, o: { x?: number; y?: number; size?: number; dim?: boolean; anim?: (i: number) => FigureAnim; kind?: HeroKind } = {}) => {
     c.art.begin();
     c.potions.begin();
-    drawCell(1, c.under.clear(), c.over.clear(), c.art, c.potions, 'fire', star, o.x ?? 500, o.y ?? 1000, o.size ?? 1, 1, 0, o.dim, o.anim);
+    drawCell(1, c.under.clear(), c.over.clear(), c.art, c.potions, o.kind ?? 'fire', star, o.x ?? 500, o.y ?? 1000, o.size ?? 1, 1, 0, o.dim, o.anim);
     c.art.end();
     c.potions.end();
   };
@@ -100,12 +100,13 @@ describe('the heroes of a cell', () => {
 
     it('lines the potions of a cell up across the screen, upright and on a field on its side', () => {
       const c = cell();
-      c.draw(2);
+      // a kind that stands still on the spot: the fire potion bounces each to its own beat
+      c.draw(2, { kind: 'vine' });
       const [a, b] = c.shown().potions;
       expect(b.x - a.x).toBe(56);
       expect(b.y).toBe(a.y);
       turnView(new Container(), true);
-      c.draw(2);
+      c.draw(2, { kind: 'vine' });
       const [p, q] = c.shown().potions;
       expect(p.y - q.y).toBe(56);
       expect(q.x).toBe(p.x);

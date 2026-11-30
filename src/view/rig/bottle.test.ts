@@ -53,12 +53,13 @@ function mark(bh: number, b: Partial<Bend> = {}): [number, number] {
 }
 
 describe('bottleRig', () => {
-  it('cuts the fire bottle into a bulb, a neck and a lip', () => {
+  it('cuts the fire bottle into a bulb, a neck and a lip, with its eyes and mouth copied over it', () => {
     const rig = fireRig();
     expect(rig.index('bulb')).toBeGreaterThanOrEqual(0);
     expect(rig.index('neck')).toBeGreaterThanOrEqual(0);
     expect(rig.index('lip')).toBeGreaterThanOrEqual(0);
-    expect(rig.pose).toHaveLength(3);
+    for (const part of ['eyeL', 'eyeR', 'mouth']) expect(rig.room(rig.index(part)).every((v) => v > 0)).toBe(true);
+    expect(rig.pose).toHaveLength(6);
     expect([rig.width, rig.height]).toEqual(ART);
   });
 

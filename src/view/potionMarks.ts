@@ -1,9 +1,10 @@
-// The strokes of a living potion: its feet, its arms, its blink and the element mark out of its
+// The strokes of a living potion: its feet, its arms, its lids and the element mark out of its
 // neck. Every idle motion repeats over LOOP seconds (each rate a whole number of turns in it), so
 // the mark, and an idle potion's feet and arms, can be drawn once per frame of the loop and kept
 // (potionFrames.ts).
 
 import type { Graphics } from 'pixi.js';
+import { drawLids, type Marks } from './face';
 import type { PotionLook } from './potion';
 
 export const INK = 0x0e0c12;
@@ -15,13 +16,13 @@ const W = 3.2;
 const BOLT: [number, number][] = [[0.16, -0.5], [-0.34, 0.1], [-0.02, 0.1], [-0.2, 0.5], [0.36, -0.12], [0.06, -0.12], [0.4, -0.5]];
 
 /** What the strokes are drawn from: `t` the figure's time, `bh` its body height, `w` how far
- *  it is wound up, `r` how hard it recoils. */
+ *  it is wound up, `r` how hard it recoils, `face` what to stroke over its eyes (face.ts). */
 export interface Strokes {
   t: number;
   bh: number;
   w: number;
   r: number;
-  blink: boolean;
+  face?: Marks;
 }
 
 /** Where `t` is in the loop, 0 to 1. */
@@ -56,22 +57,13 @@ export function drawFeet(g: Graphics, look: PotionLook, t: number, bh: number): 
   }
 }
 
-/** The lids, while blinking, and the arms. */
+/** The lids and brows, while it has any (face.ts), and the arms. */
 export function drawFront(g: Graphics, look: PotionLook, s: Strokes): void {
   const { t, bh, w, r } = s;
-  const bw = (bh * look.body.width) / look.body.height;
   const at = (fx: number, fy: number): [number, number] => artAt(look, bh, fx, fy);
   const line = lineFor(bh);
   const f = g.clear();
-  if (s.blink) {
-    for (const [ex, ey] of look.eyes) {
-      const [cx, cy] = at(ex, ey);
-      const rx = look.eyeSize[0] * bw * 1.15;
-      const ry = look.eyeSize[1] * bh * 1.15;
-      f.ellipse(cx, cy, rx, ry).fill(look.lid);
-      f.moveTo(cx - rx * 0.8, cy).quadraticCurveTo(cx, cy + ry * 0.55, cx + rx * 0.8, cy).stroke({ width: line, color: INK, cap: 'round' });
-    }
-  }
+  if (s.face) drawLids(f, look, bh, s.face, at, line, INK);
   drawArms(f, look, t, at, bh, w, r, line);
 }
 
