@@ -1,9 +1,10 @@
-// The strokes of a living potion: its feet, its arms, its blink and the element mark out of its
+// The strokes of a living potion: its feet, its arms, its lids and the element mark out of its
 // neck. Every idle motion repeats over LOOP seconds (each rate a whole number of turns in it), so
 // the mark, and an idle potion's feet and arms, can be drawn once per frame of the loop and kept
 // (potionFrames.ts).
 
 import type { Graphics } from 'pixi.js';
+import { drawLids, type Marks } from './face';
 import type { PotionLook } from './potion';
 
 export const INK = 0x0e0c12;
@@ -21,7 +22,6 @@ export interface Strokes {
   bh: number;
   w: number;
   r: number;
-  blink: boolean;
 }
 
 /** Where `t` is in the loop, 0 to 1. */
@@ -56,23 +56,17 @@ export function drawFeet(g: Graphics, look: PotionLook, t: number, bh: number): 
   }
 }
 
-/** The lids, while blinking, and the arms. */
+/** The arms. */
 export function drawFront(g: Graphics, look: PotionLook, s: Strokes): void {
   const { t, bh, w, r } = s;
-  const bw = (bh * look.body.width) / look.body.height;
   const at = (fx: number, fy: number): [number, number] => artAt(look, bh, fx, fy);
-  const line = lineFor(bh);
-  const f = g.clear();
-  if (s.blink) {
-    for (const [ex, ey] of look.eyes) {
-      const [cx, cy] = at(ex, ey);
-      const rx = look.eyeSize[0] * bw * 1.15;
-      const ry = look.eyeSize[1] * bh * 1.15;
-      f.ellipse(cx, cy, rx, ry).fill(look.lid);
-      f.moveTo(cx - rx * 0.8, cy).quadraticCurveTo(cx, cy + ry * 0.55, cx + rx * 0.8, cy).stroke({ width: line, color: INK, cap: 'round' });
-    }
-  }
-  drawArms(f, look, t, at, bh, w, r, line);
+  drawArms(g.clear(), look, t, at, bh, w, r, lineFor(bh));
+}
+
+/** The lids, happy arcs and brows of `m` over the eyes of a potion `bh` tall (face.ts). */
+export function drawFace(g: Graphics, look: PotionLook, bh: number, m: Marks): void {
+  const at = (fx: number, fy: number): [number, number] => artAt(look, bh, fx, fy);
+  drawLids(g.clear(), look, bh, m, at, lineFor(bh), INK);
 }
 
 /** The element mark out of the neck of a potion `bh` tall, at rest, around (0, 0): the neck. A

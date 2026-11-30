@@ -53,12 +53,60 @@
       "grow": {
         "bottom": 14
       }
+    },
+    {
+      "name": "eyeL",
+      "box": [
+        62,
+        161,
+        100,
+        191
+      ],
+      "pivot": [
+        81,
+        176
+      ],
+      "parent": "bulb",
+      "over": true
+    },
+    {
+      "name": "eyeR",
+      "box": [
+        123,
+        161,
+        161,
+        191
+      ],
+      "pivot": [
+        142,
+        176
+      ],
+      "parent": "bulb",
+      "over": true
+    },
+    {
+      "name": "mouth",
+      "box": [
+        85,
+        191,
+        138,
+        217
+      ],
+      "pivot": [
+        111,
+        204
+      ],
+      "parent": "bulb",
+      "over": true
     }
   ],
   "order": [
     "lip",
     "neck",
-    "bulb"
+    "bulb",
+    "mouth",
+    "eyeL",
+    "eyeR"
   ],
   "art": "potion_vine_body"
 }

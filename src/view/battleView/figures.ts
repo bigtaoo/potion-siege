@@ -24,6 +24,8 @@ export interface FigureAnim {
   wind: number;
   since: number;
   pop: number;
+  /** It appeared out of a merge (see PotionPose). */
+  fused?: boolean;
   /** Diving into another potion: a fixed tilt, mark out. */
   tilt?: number;
   /** Squash (above 0) or stretch (below 0), and an extra turn, as a merge lands in it. */
@@ -31,6 +33,9 @@ export interface FigureAnim {
   spin?: number;
   /** -1 to 1: which way (left or right on the screen) it throws, so it leans that way. */
   aim?: number;
+  /** 0-1: how many foes are at the wall; the battle is won (see PotionPose). */
+  fear?: number;
+  won?: boolean;
 }
 export const STILL: FigureAnim = { wind: 0, since: Infinity, pop: Infinity };
 

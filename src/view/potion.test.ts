@@ -2,6 +2,7 @@ import { Container, Graphics, Sprite } from 'pixi.js';
 import { describe, expect, it, vi } from 'vitest';
 import { INK, PotionLayer, popScale, recoil, snowflake, star, stillPotion, throwingHand, type PotionLook, type PotionPose } from './potion';
 import { blankTexture, countColor, drawnColors } from './potionKit';
+import { CALM } from './temper';
 
 const LID = 0xa1a1a1;
 const LIMB = 0xb2b2b2;
@@ -9,7 +10,8 @@ const GLOW: [number, number, number] = [0xc10000, 0x00c200, 0x0000c3];
 const LEAF = 0x7fcf4a;
 
 function look(mark: PotionLook['mark'], size?: number): PotionLook {
-  return { kind: 'arcane', body: blankTexture(100, 200), eyes: [[0.35, 0.5], [0.65, 0.5]], eyeSize: [0.05, 0.04], lid: LID, limb: LIMB, mark, glow: GLOW, neck: [0.5, 0.1], size };
+  // the plain idle every potion had: these are about drawing, not temperament
+  return { kind: 'arcane', temper: CALM, body: blankTexture(100, 200), eyes: [[0.35, 0.5], [0.65, 0.5]], eyeSize: [0.05, 0.04], lid: LID, limb: LIMB, mark, glow: GLOW, neck: [0.5, 0.1], size };
 }
 
 /** Standing still, not blinking, long since its last throw. */
@@ -24,8 +26,22 @@ function whole(over: Partial<PotionPose> = {}): PotionPose {
 }
 
 function parts(c: { children: unknown[] }) {
-  const [back, body, bend, mark, front] = c.children as [Graphics, Sprite, Container, Graphics, Graphics];
-  return { back, body, bend, mark, front };
+  const [back, body, bend, mark, lids, front] = c.children as [Graphics, Sprite, Container, Graphics, Graphics, Graphics];
+  return { back, body, bend, mark, lids, front };
+}
+
+/** Puts the same potions `frames` times and counts how often each figure redrew its arms (or
+ *  its lids). */
+function redraws(frames: number, at: (frame: number) => [PotionLook, PotionPose][], what: 'front' | 'lids' = 'front'): number[] {
+  const layer = new PotionLayer();
+  layer.begin();
+  for (const [l, p] of at(0)) layer.put(l, p);
+  const spies = layer.children.map((c) => vi.spyOn(parts(c)[what], 'clear'));
+  for (let f = 1; f <= frames; f++) {
+    layer.begin();
+    for (const [l, p] of at(f)) layer.put(l, p);
+  }
+  return spies.map((s) => s.mock.calls.length);
 }
 
 describe('popScale', () => {
@@ -143,10 +159,11 @@ describe('a still potion', () => {
   });
 
   it('blinks now and then, with lids of its liquid, but never when dimmed', () => {
-    const { front } = parts(stillPotion(look('flame'), pose({ time: 0 })));
-    expect(countColor(front, 'fill', LID)).toBe(2);
-    expect(countColor(parts(stillPotion(look('flame'), pose())).front, 'fill', LID)).toBe(0);
-    expect(countColor(parts(stillPotion(look('flame'), pose({ time: 0, dim: true }))).front, 'fill', LID)).toBe(0);
+    const { lids } = parts(stillPotion(look('flame'), pose({ time: 0 })));
+    expect(lids.visible).toBe(true);
+    expect(countColor(lids, 'fill', LID)).toBe(2);
+    expect(parts(stillPotion(look('flame'), pose())).lids.visible).toBe(false);
+    expect(parts(stillPotion(look('flame'), pose({ time: 0, dim: true }))).lids.visible).toBe(false);
   });
 
   it('holds up a vial once wound up past a quarter', () => {
@@ -275,20 +292,6 @@ describe('PotionLayer', () => {
     expect(layer.children.map((c) => c.visible)).toEqual([true, true, false]);
   });
 
-  /** Puts the same idle potion `frames` times and counts how often each figure redrew. */
-  function redraws(frames: number, at: (frame: number) => [PotionLook, PotionPose][]): number[] {
-    const layer = new PotionLayer();
-    const first = at(0);
-    layer.begin();
-    for (const [l, p] of first) layer.put(l, p);
-    const spies = layer.children.map((c) => vi.spyOn(parts(c).front, 'clear'));
-    for (let f = 1; f <= frames; f++) {
-      layer.begin();
-      for (const [l, p] of at(f)) layer.put(l, p);
-    }
-    return spies.map((s) => s.mock.calls.length);
-  }
-
   it("shows an idle figure's kept frame, shared with every figure of that look at that time, scaled to its size", () => {
     const l = look('flame');
     const layer = new PotionLayer();
@@ -331,10 +334,11 @@ describe('PotionLayer', () => {
     expect(p.front.context).toBe(kept);
   });
 
-  it('draws its strokes afresh every frame while blinking, and in a still picture', () => {
+  it('draws its lids afresh every frame while blinking, keeping its arms, and all in a still picture', () => {
     const l = look('flame');
     // blinks while (t * 0.31) % 1 < 0.035
-    expect(redraws(4, () => [[l, pose({ time: 0.05 })]])).toEqual([4]);
+    expect(redraws(4, () => [[l, pose({ time: 0.05 })]], 'lids')).toEqual([4]);
+    expect(redraws(4, () => [[l, pose({ time: 0.05 })]])).toEqual([0]);
     const still = parts(stillPotion(l, pose()));
     expect(drawnColors(still.mark, 'fill')).toContain(GLOW[0]);
     expect(drawnColors(still.front, 'fill')).toEqual([LIMB, LIMB]);
@@ -346,6 +350,37 @@ describe('PotionLayer', () => {
     expect(redraws(4, () => [[l, pose({ since: 0.1 })]])).toEqual([4]);
     expect(redraws(4, () => [[l, pose({ tilt: 0.2 })]])).toEqual([0]);
   });
+});
+
+describe('lids hung low at rest', () => {
+  const sleepy = (): PotionLook => ({ ...look('flame'), temper: { ...CALM, droop: 0.4 } });
+
+  it('keeps them as a frame shared by every figure of that look, scaled to its size', () => {
+    const l = sleepy();
+    const layer = new PotionLayer();
+    layer.begin();
+    layer.put(l, pose());
+    layer.put(l, pose({ height: 50 }));
+    const [a, b] = layer.children.map(parts);
+    expect(a.lids.visible).toBe(true);
+    expect(a.lids.context).toBe(b.lids.context);
+    expect(b.lids.scale.x).toBe(0.5);
+    expect(countColor(a.lids, 'fill', LID)).toBe(2);
+  });
+
+  it('never redraws them, nor its arms, as it idles', () => {
+    const l = sleepy();
+    const at = (f: number): [PotionLook, PotionPose][] => [[l, pose({ time: 1 + f / 30 })]];
+    expect(redraws(4, at, 'lids')).toEqual([0]);
+    expect(redraws(4, at)).toEqual([0]);
+  });
+
+  it('draws them afresh once a blink or a fright moves them', () => {
+    const l = sleepy();
+    expect(redraws(4, () => [[l, pose({ time: 0.05 })]], 'lids')).toEqual([4]);
+    expect(redraws(4, () => [[l, pose({ fear: 0.5 })]], 'lids')).toEqual([4]);
+  });
+
 });
 
 describe('a bottle that bends', () => {

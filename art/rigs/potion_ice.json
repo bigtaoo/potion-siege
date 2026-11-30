@@ -53,12 +53,60 @@
       "grow": {
         "bottom": 13
       }
+    },
+    {
+      "name": "eyeL",
+      "box": [
+        46,
+        129,
+        81,
+        169
+      ],
+      "pivot": [
+        63,
+        149
+      ],
+      "parent": "bulb",
+      "over": true
+    },
+    {
+      "name": "eyeR",
+      "box": [
+        116,
+        129,
+        153,
+        169
+      ],
+      "pivot": [
+        134,
+        149
+      ],
+      "parent": "bulb",
+      "over": true
+    },
+    {
+      "name": "mouth",
+      "box": [
+        78,
+        160,
+        119,
+        185
+      ],
+      "pivot": [
+        98,
+        172
+      ],
+      "parent": "bulb",
+      "over": true
     }
   ],
   "order": [
     "lip",
     "neck",
-    "bulb"
+    "bulb",
+    "mouth",
+    "eyeL",
+    "eyeR"
   ],
   "art": "potion_ice_body"
 }

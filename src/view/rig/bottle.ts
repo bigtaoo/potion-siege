@@ -76,11 +76,15 @@ export function bottleRig(kind: HeroKind, tex: Texture): Rig | undefined {
 }
 
 /** What the bottle is doing this frame: `t` its own clock, `w` how far it is drawn back for the
- *  next throw, `r` how hard it is still recoiling from the last one. */
+ *  next throw, `r` how hard it is still recoiling from the last one; `late` the lean its body has
+ *  left its neck behind by, and `breath` where its breath is (-1 to 1), for a bottle with a
+ *  temperament of its own (mood.ts): without them it sways and breathes as every bottle did. */
 export interface Bend {
   t: number;
   w: number;
   r: number;
+  late?: number;
+  breath?: number;
 }
 
 /** Poses `rig` for one frame of the bottle's bend. */
@@ -89,11 +93,11 @@ export function bendBottle(rig: Rig, b: Bend): void {
   const lip = rig.pose[rig.need('lip')];
   const k = freely.get(rig) ?? 1;
   // the lean the body has already left behind
-  const late = (Math.sin((b.t - LAG) * SWAY) - Math.sin(b.t * SWAY)) * ROLL * 6;
+  const late = b.late ?? (Math.sin((b.t - LAG) * SWAY) - Math.sin(b.t * SWAY)) * ROLL * 6;
   // drawn back the neck hangs forward of the lean; the throw drags it the other way, then it
   // overshoots once on the way back to rest
   const whip = b.w * 0.16 - b.r * 0.28 + b.r * (1 - b.r) * 0.45;
-  const breath = Math.sin(b.t * BREATH);
+  const breath = b.breath ?? Math.sin(b.t * BREATH);
   neck.rot = (late + whip) * k;
   neck.y = -breath * 1.4;
   lip.rot = (late * 0.9 + whip * 0.6) * k;

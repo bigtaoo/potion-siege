@@ -53,12 +53,60 @@
       "grow": {
         "bottom": 11
       }
+    },
+    {
+      "name": "eyeL",
+      "box": [
+        32,
+        107,
+        70,
+        153
+      ],
+      "pivot": [
+        51,
+        130
+      ],
+      "parent": "bulb",
+      "over": true
+    },
+    {
+      "name": "eyeR",
+      "box": [
+        103,
+        107,
+        142,
+        153
+      ],
+      "pivot": [
+        122,
+        130
+      ],
+      "parent": "bulb",
+      "over": true
+    },
+    {
+      "name": "mouth",
+      "box": [
+        42,
+        153,
+        130,
+        185
+      ],
+      "pivot": [
+        86,
+        169
+      ],
+      "parent": "bulb",
+      "over": true
     }
   ],
   "order": [
     "lip",
     "neck",
-    "bulb"
+    "bulb",
+    "mouth",
+    "eyeL",
+    "eyeR"
   ],
   "art": "potion_poison_body"
 }

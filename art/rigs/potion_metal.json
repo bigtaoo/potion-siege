@@ -53,12 +53,60 @@
       "grow": {
         "bottom": 12
       }
+    },
+    {
+      "name": "eyeL",
+      "box": [
+        73,
+        120,
+        117,
+        169
+      ],
+      "pivot": [
+        95,
+        144
+      ],
+      "parent": "bulb",
+      "over": true
+    },
+    {
+      "name": "eyeR",
+      "box": [
+        139,
+        120,
+        183,
+        169
+      ],
+      "pivot": [
+        161,
+        144
+      ],
+      "parent": "bulb",
+      "over": true
+    },
+    {
+      "name": "mouth",
+      "box": [
+        111,
+        167,
+        150,
+        186
+      ],
+      "pivot": [
+        130,
+        176
+      ],
+      "parent": "bulb",
+      "over": true
     }
   ],
   "order": [
     "lip",
     "neck",
-    "bulb"
+    "bulb",
+    "mouth",
+    "eyeL",
+    "eyeR"
   ],
   "art": "potion_metal_body"
 }

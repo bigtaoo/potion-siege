@@ -4,10 +4,13 @@
 // The parts are rectangles of the art itself (art/rigs/<name>.json, cut by tools/rig_parts.py),
 // taken straight out of whatever texture the battle has already baked for that enemy (its rim and
 // the chapter's metal, see enemyLooks.ts). So a rig costs no new file, no new texture memory and
-// no change to the bake, and at rest it draws the art back pixel for pixel.
+// no change to the bake, and at rest it draws the art back pixel for pixel. Only the eyes and
+// mouth a potion copies over its bulb are cut to their shape on a small canvas of their own
+// (shaped.ts).
 
 import { Rectangle, Texture } from 'pixi.js';
 import type { SpriteLayer } from '../art';
+import { type Runs, type ShapedPart, shapedParts } from './shaped';
 
 /** One part of the art: where it is, the joint it turns about, and where that joint rests from
  *  its parent's. All in the art's own pixels. */
@@ -17,6 +20,13 @@ export interface RigPartData {
   pivot: [x: number, y: number];
   at: [x: number, y: number];
   parent: string | null;
+  /** For a part copied over its parent rather than cut out of it (an eye, a mouth: see
+   *  tools/rig_parts.py), how far its ink sits from each edge of its box (left, top, right,
+   *  bottom), in art pixels. A slide one way uncovers the opposite edge, so a slide right is
+   *  bounded by the left room, a slide down by the top one. */
+  room?: [left: number, top: number, right: number, bottom: number];
+  /** For such a part, the pixels of its box it draws (shaped.ts): its ink grown by its room. */
+  shape?: Runs;
 }
 
 /** A whole rig, its parts in drawing order, back to front. */
@@ -28,12 +38,18 @@ export interface RigData {
   parts: RigPartData[];
 }
 
-/** How a clip holds one part: turned `rot` radians about its joint, `x`,`y` art pixels off rest. */
+/** How a clip holds one part: turned `rot` radians about its joint, `x`,`y` art pixels off rest,
+ *  and swollen `sx`, `sy` times along its own axes about its joint (only that part: what hangs
+ *  from it keeps its size). A clip that never swells a part leaves them out. */
 export interface Bone {
   rot: number;
   x: number;
   y: number;
+  sx?: number;
+  sy?: number;
 }
+
+const NO_ROOM: [number, number, number, number] = [0, 0, 0, 0];
 
 /** Where the whole figure stands: feet at `x`,`y` in design units, `h` tall, leaning `rot`,
  *  squashed by `sx` and `sy`. */
@@ -78,6 +94,7 @@ export class Rig {
   private readonly wy: number[];
   private readonly wr: number[];
   private readonly names: string[];
+  private readonly rooms: [number, number, number, number][];
   /** The art's size in its own pixels: what a figure `h` tall is scaled from, and what a point
    *  given as a fraction of the art is measured against. */
   readonly width: number;
@@ -100,6 +117,7 @@ export class Rig {
     this.feetX = data.feet[0];
     this.feetY = data.feet[1];
     this.names = data.parts.map((p) => p.name);
+    this.rooms = data.parts.map((p) => p.room ?? NO_ROOM);
     this.pose = data.parts.map(() => ({ rot: 0, x: 0, y: 0 }));
     for (const p of data.parts) {
       // the part's rectangle in the texture, one rim wider all round (the art sits padX, padY
@@ -113,6 +131,7 @@ export class Rig {
       this.atY.push(p.at[1]);
       this.up.push(p.parent ? this.names.indexOf(p.parent) : -1);
     }
+    this.shapeOver(data, base, k, padX, padY);
     const n = data.parts.length;
     this.wx = new Array(n).fill(0);
     this.wy = new Array(n).fill(0);
@@ -152,6 +171,21 @@ export class Rig {
     return i;
   }
 
+  /** Swaps the plain rectangle of each part that has a shape for one cut to it (shaped.ts),
+   *  keeping the rectangle where it cannot be cut. */
+  private shapeOver(data: RigData, base: Texture, k: number, padX: number, padY: number): void {
+    const at = data.parts.flatMap((p, i) => (p.shape ? [i] : []));
+    const parts: ShapedPart[] = at.map((i) => ({ frame: this.tex[i].frame, runs: data.parts[i].shape as Runs, k, padX, padY }));
+    const cut = shapedParts(base, parts);
+    if (cut) at.forEach((i, n) => (this.tex[i] = cut[n]));
+  }
+
+  /** How far part `i`'s ink sits from each edge of its box (left, top, right, bottom), which
+   *  bounds a slide the other way: nothing for a part cut out of the art. */
+  room(i: number): readonly [number, number, number, number] {
+    return this.rooms[i];
+  }
+
   /** Poses part `i` so its joint stands where it rests, `lift` art pixels higher, and it lies
    *  turned `turn` from how it was drawn, whatever its parent's pose has done: a foot planted on
    *  the ground (or lifted off it) while the body above it rises, shifts and leans. Pose the
@@ -187,6 +221,7 @@ export class Rig {
       b.rot = 0;
       b.x = 0;
       b.y = 0;
+      b.sx = b.sy = undefined;
     }
   }
 
@@ -194,8 +229,9 @@ export class Rig {
    *  the figure's feet. Reads the pose the last `lay` (or `draw`, which lays it) worked out: what
    *  rides a part, like the mark over a potion's neck, hangs off this. */
   carry(i: number, ax: number, ay: number, out: { x: number; y: number }): void {
-    const dx = ax - this.feetX - this.restX[i];
-    const dy = ay - this.feetY - this.restY[i];
+    // a swollen part carries its points out from its joint with it
+    const dx = (ax - this.feetX - this.restX[i]) * (this.pose[i].sx ?? 1);
+    const dy = (ay - this.feetY - this.restY[i]) * (this.pose[i].sy ?? 1);
     const c = Math.cos(this.wr[i]);
     const s = Math.sin(this.wr[i]);
     out.x = this.wx[i] + dx * c - dy * s;
@@ -279,7 +315,8 @@ export class Rig {
       const ws = Math.sin(this.wr[i]);
       const along = Math.atan2(ky * ws, kx * wc);
       const across = Math.atan2(kx * ws, ky * wc);
-      sp.scale.set(Math.hypot(kx * wc, ky * ws) / this.k, Math.hypot(kx * ws, ky * wc) / this.k);
+      const b = this.pose[i];
+      sp.scale.set((Math.hypot(kx * wc, ky * ws) / this.k) * (b.sx ?? 1), (Math.hypot(kx * ws, ky * wc) / this.k) * (b.sy ?? 1));
       sp.rotation = body.rot + along;
       sp.skew.set(along - across, 0);
       sp.alpha = alpha;
