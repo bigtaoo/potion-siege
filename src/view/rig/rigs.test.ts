@@ -3,6 +3,7 @@
 
 import { describe, expect, it } from 'vitest';
 import type { Enemy, EnemyKind } from '../../sim/types';
+import { SpriteLayer } from '../art';
 import type { ArtLook } from '../artLook';
 import { anvilSpring, flyerBeat, stepPhase } from '../enemyGait';
 import { blankTexture } from '../potionKit';
@@ -12,8 +13,8 @@ import { CLOCK_RIG } from './clock';
 import { FLYER_RIG, flyerFlap } from './flyer';
 import { GEAR_CORE_RIG } from './gearCore';
 import { GRUNT_RIG, gruntWalk } from './grunt';
-import { Rig, type RigData } from './rig';
-import { rigFor, rigSag, rigWalk, rigWalks } from './rigs';
+import { type Body, Rig, type RigData } from './rig';
+import { rigDress, rigFor, rigSag, rigWalk, rigWalks } from './rigs';
 import { RUNNER_RIG } from './runner';
 import { TANK_RIG, tankRumble } from './tank';
 import { PART as TRIPOD, TRIPOD_BARE_RIG, TRIPOD_RIG, tripodLift } from './tripod';
@@ -168,5 +169,26 @@ describe('rigSag', () => {
     const grunt = new Rig(GRUNT_RIG, tex());
     grunt.pose[0].y = 30;
     expect(rigSag('grunt', grunt)).toBe(1);
+  });
+});
+
+describe('rigDress', () => {
+  const body: Body = { x: 500, y: 900, h: 400, rot: 0, sx: 1, sy: 1 };
+  /** How many sprites `look` puts over its rig. */
+  function over(look: ArtLook, kind: EnemyKind): number {
+    const r = rigFor(look, tex(look))!;
+    const layer = new SpriteLayer();
+    layer.begin();
+    r.draw(layer, body);
+    const parts = layer.children.length;
+    rigDress(look, layer, r, body, enemy(kind), 0.3, 0xffffff);
+    layer.end();
+    return layer.children.length - parts;
+  }
+
+  it('dresses the tank over its rig, and nothing else', () => {
+    expect(over('boss', 'boss')).toBeGreaterThan(0);
+    expect(over('grunt', 'grunt')).toBe(0);
+    expect(over('clock', 'clock')).toBe(0);
   });
 });

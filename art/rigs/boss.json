@@ -24,21 +24,49 @@
       }
     },
     {
-      "name": "stackL",
+      "name": "neck",
       "box": [
         180,
+        68,
+        258,
+        110
+      ],
+      "pivot": [
+        220,
+        110
+      ],
+      "parent": "turret",
+      "grow": {
+        "top": 10
+      }
+    },
+    {
+      "name": "dome",
+      "box": [
+        258,
         0,
         323,
         110
       ],
       "pivot": [
-        250,
+        290,
         110
       ],
-      "parent": "turret",
-      "grow": {
-        "bottom": 14
-      }
+      "parent": "turret"
+    },
+    {
+      "name": "stackL",
+      "box": [
+        180,
+        0,
+        258,
+        68
+      ],
+      "pivot": [
+        220,
+        68
+      ],
+      "parent": "turret"
     },
     {
       "name": "stackR",
@@ -74,6 +102,8 @@
   ],
   "order": [
     "hull",
+    "neck",
+    "dome",
     "stackL",
     "stackR",
     "turret"

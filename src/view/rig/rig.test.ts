@@ -194,6 +194,31 @@ describe('Rig', () => {
     });
   });
 
+  describe('spot and turn', () => {
+    const out = { x: 0, y: 0 };
+
+    it('stands a point of the art where the figure is drawn, scaled, squashed and turned', () => {
+      const rig = new Rig(DATA, raw());
+      drawn(rig);
+      rig.spot(HEAD, 50, 0, { ...STAND, x: 300, y: 700 }, out);
+      expect(out).toEqual({ x: 300, y: 500 });
+      rig.spot(BODY, 20, 200, { ...STAND, h: 100, sx: 2 }, out);
+      expect(out).toEqual({ x: -30, y: 0 });
+      rig.spot(HEAD, 50, 0, { ...STAND, rot: Math.PI / 2 }, out);
+      expect(out.x).toBeCloseTo(200, 6);
+      expect(out.y).toBeCloseTo(0, 6);
+    });
+
+    it('turns each part as far as it and every part it hangs off have turned', () => {
+      const rig = new Rig(DATA, raw());
+      rig.pose[BODY].rot = 0.3;
+      rig.pose[HEAD].rot = 0.2;
+      drawn(rig);
+      expect(rig.turn(BODY)).toBeCloseTo(0.3, 9);
+      expect(rig.turn(HEAD)).toBeCloseTo(0.5, 9);
+    });
+  });
+
   describe('ride', () => {
     const out = { x: 0, y: 0, rot: 0 };
 

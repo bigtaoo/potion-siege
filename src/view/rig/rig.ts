@@ -202,6 +202,25 @@ export class Rig {
     out.y = this.wy[i] + dx * s + dy * c;
   }
 
+  /** Where part `i` has carried the art point (`ax`, `ay`) on the screen, for the figure standing
+   *  as `body` the way `draw` puts it there: what is drawn over a posed figure (the bolts on the
+   *  tank's wheels, the steam from its stacks) hangs off this. Reads the last `lay` or `draw`. */
+  spot(i: number, ax: number, ay: number, body: Body, out: { x: number; y: number }): void {
+    this.carry(i, ax, ay, out);
+    const kp = body.h / this.height;
+    const px = out.x * kp * body.sx;
+    const py = out.y * kp * body.sy;
+    const c = Math.cos(body.rot);
+    const s = Math.sin(body.rot);
+    out.x = body.x + px * c - py * s;
+    out.y = body.y + px * s + py * c;
+  }
+
+  /** How far part `i` has turned from how it was drawn, as last laid out. */
+  turn(i: number): number {
+    return this.wr[i];
+  }
+
   /** Works out where each part stands for the pose as it is now: what `carry` and `draw` read. */
   lay(): void {
     for (const i of this.chain) this.set(i);

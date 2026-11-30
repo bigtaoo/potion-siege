@@ -6,6 +6,7 @@
 
 import type { Texture } from 'pixi.js';
 import type { Enemy } from '../../sim/types';
+import type { SpriteLayer } from '../art';
 import type { ArtLook } from '../artLook';
 import { anvilSpring, flyerBeat, standPhase, stepPhase, winderJolt } from '../enemyGait';
 import { ANVIL_RIG, anvilSwing, PART as ANVIL } from './anvil';
@@ -14,9 +15,10 @@ import { CLOCK_RIG, PART as CLOCK, clockWalk } from './clock';
 import { FLYER_RIG, flyerFlap, PART as FLYER } from './flyer';
 import { GEAR_CORE_RIG, PART as GEAR_CORE, gearCorePatter } from './gearCore';
 import { GRUNT_RIG, gruntWalk, PART as GRUNT } from './grunt';
-import { Rig, type RigData, rigFits } from './rig';
+import { type Body, Rig, type RigData, rigFits } from './rig';
 import { RUNNER_RIG, runnerWalk, PART as RUNNER } from './runner';
-import { TANK_RIG, PART as TANK, tankRumble } from './tank';
+import { TANK_RIG, PART as TANK, tankKick, tankRumble } from './tank';
+import { tankDress } from './tankFx';
 import { PART as TRIPOD, TRIPOD_BARE_RIG, TRIPOD_RIG, tripodPlanted, tripodWalk } from './tripod';
 import { WINDER_RIG, winderWind, PART as WINDER } from './winder';
 
@@ -26,6 +28,8 @@ import { WINDER_RIG, winderWind, PART as WINDER } from './winder';
  *  `second` for a boss's second look, drawn with its first look's art until its own comes in.
  *  `sags` names the part whose rise and fall the art in one piece squashes with (Rig.sag), for a
  *  figure whose bulk sits on a part that moves under its root: the anvil's head on its spring.
+ *  `dress` draws over the rig as drawn what its parts alone cannot show (the tank's turning
+ *  wheels, its steam, its glowing eyes and the blast of its gun: tankFx.ts).
  *  A cut that does not hold those parts in that order is not used at all. */
 interface Rigged {
   data: RigData;
@@ -34,6 +38,7 @@ interface Rigged {
   legs?: boolean;
   second?: boolean;
   sags?: number;
+  dress?: (layer: SpriteLayer, rig: Rig, body: Body, e: Enemy, t: number, tint: number) => void;
 }
 
 const RIGGED: Partial<Record<ArtLook, Rigged>> = {
@@ -42,7 +47,7 @@ const RIGGED: Partial<Record<ArtLook, Rigged>> = {
   brute: { data: BRUTE_RIG, at: BRUTE, walk: (r, e) => bruteWalk(r, standPhase(e)), legs: true },
   flyer: { data: FLYER_RIG, at: FLYER, walk: (r, e, t) => flyerFlap(r, flyerBeat(e, t)) },
   winder: { data: WINDER_RIG, at: WINDER, walk: (r, e) => winderWind(r, stepPhase(e), winderJolt(e)) },
-  boss: { data: TANK_RIG, at: TANK, walk: (r, e, t) => tankRumble(r, stepPhase(e), t) },
+  boss: { data: TANK_RIG, at: TANK, walk: (r, e, t) => tankRumble(r, stepPhase(e), t, tankKick(e, t)), dress: tankDress },
   clock: { data: CLOCK_RIG, at: CLOCK, walk: (r, e) => clockWalk(r, standPhase(e)), legs: true },
   tripod: { data: TRIPOD_RIG, at: TRIPOD, walk: (r, e) => tripodWalk(r, tripodPhase(e)), legs: true },
   tripod_bare: { data: TRIPOD_BARE_RIG, at: TRIPOD, walk: (r, e) => tripodWalk(r, tripodPhase(e)), legs: true, second: true },
@@ -110,4 +115,10 @@ export function rigWalks(look: ArtLook): boolean {
 export function rigSag(look: ArtLook, rig: Rig): number {
   const part = RIGGED[look]?.sags;
   return part === undefined ? 1 : rig.sag(part);
+}
+
+/** Draws over `look`'s rig, as just drawn standing as `body`, whatever its parts alone cannot show
+ *  (RIGGED's `dress`), for `e` at battle time `t` with its look's `tint`. */
+export function rigDress(look: ArtLook, layer: SpriteLayer, rig: Rig, body: Body, e: Enemy, t: number, tint: number): void {
+  RIGGED[look]?.dress?.(layer, rig, body, e, t, tint);
 }

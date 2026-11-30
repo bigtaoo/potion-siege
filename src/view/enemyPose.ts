@@ -11,7 +11,8 @@ import type { SpriteLayer } from './art';
 import { artLook } from './artLook';
 import { anvilSpring, bash, bashPhase, flyerBeat, type Step, standPhase, stepPhase, walk, winderJolt } from './enemyGait';
 import { aside, isLand } from './landView';
-import { rigFor, rigSag, rigWalk, rigWalks } from './rig/rigs';
+import type { Body } from './rig/rig';
+import { rigDress, rigFor, rigSag, rigWalk, rigWalks } from './rig/rigs';
 import { ENEMY_ART } from './shapes';
 
 /** Where an enemy's whole figure stands, as it was last drawn: what its wreck tips over as, and
@@ -51,6 +52,8 @@ const PLAIN: Look = { alpha: 1, tint: 0xffffff };
 const STOOD: Snapshot = { tex: undefined as never, x: 0, y: 0, sx: 1, sy: 1, rot: 0, tint: 0xffffff };
 /** Where a rig's root has carried its art in one piece (Rig.ride), reused each call. */
 const RIDE = { x: 0, y: 0, rot: 0 };
+/** Where a rig is drawn standing, reused each call. */
+const BODY: Body = { x: 0, y: 0, h: 0, rot: 0, sx: 1, sy: 1 };
 
 /** Puts `e` (as drawn: world units, radius included) into `layer` with `tex`, posed for battle
  *  time `t` (seconds, between ticks, so it stops with the battle and keeps its pace). Gives back
@@ -137,7 +140,14 @@ export function poseEnemy(layer: SpriteLayer, tex: Texture, e: Enemy, t: number,
   // bright seam at every joint: one still coming out of the haze (hordeFx) is drawn as its art in
   // one piece, riding the rig as above, so it does not jump as it comes clear.
   if (rig && look.alpha >= 1) {
-    rig.draw(layer, { x: p.x, y: p.y, h, rot, sx, sy }, look.alpha, look.tint);
+    BODY.x = p.x;
+    BODY.y = p.y;
+    BODY.h = h;
+    BODY.rot = rot;
+    BODY.sx = sx;
+    BODY.sy = sy;
+    rig.draw(layer, BODY, look.alpha, look.tint);
+    rigDress(art, layer, rig, BODY, e, t, look.tint);
   } else {
     const s = layer.put(tex, x, y, h);
     s.scale.x *= sx;
