@@ -4,6 +4,8 @@
 import { Rectangle, type Sprite, Texture, TextureSource } from 'pixi.js';
 import { describe, expect, it } from 'vitest';
 import { SpriteLayer } from '../art';
+import { BRUTE_RIG } from './brute';
+import { FLYER_RIG } from './flyer';
 import { GRUNT_RIG } from './grunt';
 import ARCANE from './potionArcane.json';
 import FIRE from './potionFire.json';
@@ -15,6 +17,8 @@ import POISON from './potionPoison.json';
 import VINE from './potionVine.json';
 import WIND from './potionWind.json';
 import { type Body, Rig, type RigData, rigFits, rigHas } from './rig';
+import { RUNNER_RIG } from './runner';
+import { WINDER_RIG } from './winder';
 
 /** A figure 100x200: a body standing on the feet, a head hung 140 above its joint. */
 const DATA: RigData = {
@@ -190,6 +194,39 @@ describe('Rig', () => {
     });
   });
 
+  describe('ride', () => {
+    const out = { x: 0, y: 0, rot: 0 };
+
+    it('stands the art in one piece where it was drawn while the figure is at rest', () => {
+      const rig = new Rig(DATA, raw());
+      rig.ride(out);
+      expect(out).toEqual({ x: 0, y: 0, rot: 0 });
+    });
+
+    it('carries it with the root part, before anything is drawn, but not with a limb', () => {
+      const rig = new Rig(DATA, raw());
+      rig.pose[HEAD].rot = 0.4;
+      rig.pose[BODY].x = 5;
+      rig.pose[BODY].y = -8;
+      rig.pose[BODY].rot = 0.1;
+      rig.ride(out);
+      expect(out.x).toBeCloseTo(5, 6);
+      expect(out.y).toBeCloseTo(-8, 6);
+      expect(out.rot).toBeCloseTo(0.1, 6);
+    });
+
+    it('swings the feet out about a root that turns on a joint above them', () => {
+      const high: RigData = { ...DATA, parts: DATA.parts.map((p) => (p.parent ? p : { ...p, at: [0, -100] as [number, number] })) };
+      const rig = new Rig(high, raw());
+      rig.pose[BODY].rot = Math.PI / 2;
+      rig.ride(out);
+      // the feet hung 100 under the joint; turned a quarter clockwise they stand 100 to its left
+      expect(out.x).toBeCloseTo(-100, 6);
+      expect(out.y).toBeCloseTo(-100, 6);
+      expect(out.rot).toBeCloseTo(Math.PI / 2, 6);
+    });
+  });
+
   describe('index and need', () => {
     it('gives back the part a clip poses, and -1 from index for one that is not there', () => {
       const rig = new Rig(DATA, raw());
@@ -237,6 +274,10 @@ describe('rigFits', () => {
 describe('the rigs that ship', () => {
   const RIGS: [string, RigData][] = [
     ['grunt', GRUNT_RIG],
+    ['runner', RUNNER_RIG],
+    ['brute', BRUTE_RIG],
+    ['flyer', FLYER_RIG],
+    ['winder', WINDER_RIG],
     ['arcane bottle', ARCANE as RigData],
     ['fire bottle', FIRE as RigData],
     ['ice bottle', ICE as RigData],

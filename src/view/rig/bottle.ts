@@ -47,6 +47,14 @@ const RIGGED: Partial<Record<HeroKind, Cut>> = {
 /** The parts bendBottle and markOn pose by name: a cut without them all is not used at all. */
 const NEEDS = ['bulb', 'neck', 'lip'];
 
+/** The kinds whose cut holds all of NEEDS, checked once: the data never changes. */
+const FITS = new Set(
+  (Object.keys(RIGGED) as HeroKind[]).filter((kind) => {
+    const cut = RIGGED[kind];
+    return !!cut && rigHas(cut.data, NEEDS);
+  }),
+);
+
 /** One rig per kind per texture: two kinds can be drawn with the same texture (a placeholder,
  *  or art that failed to load), and each wants its own cut of it. */
 const made = new Map<HeroKind, WeakMap<Texture, Rig>>();
@@ -56,7 +64,7 @@ const freely = new WeakMap<Rig, number>();
 /** The rig for `kind` drawn with `tex`, or undefined for a kind whose bottle has none. */
 export function bottleRig(kind: HeroKind, tex: Texture): Rig | undefined {
   const cut = RIGGED[kind];
-  if (!cut || !rigHas(cut.data, NEEDS)) return undefined;
+  if (!cut || !FITS.has(kind)) return undefined;
   let byTex = made.get(kind);
   if (!byTex) made.set(kind, (byTex = new WeakMap()));
   let rig = byTex.get(tex);

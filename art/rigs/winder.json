@@ -1,0 +1,46 @@
+{
+  "src": "art/web/enemy_winder.png",
+  "data": "src/view/rig/winder.json",
+  "feet": [
+    171,
+    245
+  ],
+  "parts": [
+    {
+      "name": "ring",
+      "box": [
+        140,
+        0,
+        210,
+        55
+      ],
+      "pivot": [
+        173,
+        53
+      ],
+      "parent": "body",
+      "grow": {
+        "bottom": 16
+      }
+    },
+    {
+      "name": "body",
+      "box": [
+        0,
+        55,
+        342,
+        245
+      ],
+      "pivot": [
+        171,
+        245
+      ],
+      "parent": null
+    }
+  ],
+  "order": [
+    "ring",
+    "body"
+  ],
+  "art": "enemy_winder"
+}

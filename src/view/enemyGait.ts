@@ -2,6 +2,7 @@
 // clock: one that is frozen, slowed, waiting or at the wall stops stepping, and at the battle's
 // fast forward its feet keep pace with the ground.
 
+import { TICK_RATE } from '../sim/math/fixed';
 import { BALANCE, type Enemy, type EnemyKind } from '../sim/types';
 
 /** How a walker stands mid-step: lifted `up` over its feet, turned `rot`, scaled by `sx` and `sy`. */
@@ -24,6 +25,24 @@ export function strideRate(kind: EnemyKind): number {
  *  out of step with the others by its id. */
 export function stepPhase(e: Enemy): number {
   return e.y * strideRate(e.kind) + e.id * 1.7;
+}
+
+/** stepPhase for a walker that stands on its feet: at the wall, where it stops coming on, its
+ *  stride stops with both feet down rather than caught mid-step for as long as it beats there. */
+export function standPhase(e: Enemy): number {
+  const s = stepPhase(e);
+  return e.atWall ? Math.round(s / Math.PI) * Math.PI : s;
+}
+
+/** Where `e` is in its wingbeat at battle time `t`: a flyer beats on the clock, not on the
+ *  ground it has covered, and is out of step with the others by its id. */
+export function flyerBeat(e: Enemy, t: number): number {
+  return t * 14 + e.id * 1.7;
+}
+
+/** 0-1: how far `e` is into the jolt of winding the others back, over the last 0.3 s before it. */
+export function winderJolt(e: Enemy): number {
+  return Math.max(0, (e.windTime ?? 0) / TICK_RATE - (BALANCE.winder.every - 0.3)) / 0.3;
 }
 
 /** The step of a walker at phase `s`. The flyer, winder, anvil and gear king walk in enemyPose. */

@@ -1,10 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import { BALANCE, ENEMY_KINDS, type Enemy } from '../sim/types';
-import { BASH_EVERY, BASH_IMPACT, bash, bashPhase, stepPhase, strideRate, walk } from './enemyGait';
+import { TICK_RATE } from '../sim/math/fixed';
+import { BASH_EVERY, BASH_IMPACT, bash, bashPhase, flyerBeat, standPhase, stepPhase, strideRate, walk, winderJolt } from './enemyGait';
 
 const enemy = (over: Partial<Enemy>): Enemy => ({ id: 0, kind: 'grunt', x: 0, y: 0, ...over }) as Enemy;
 
 describe('enemyGait', () => {
+  it('stands a walker at the wall with both feet down, and leaves one on its way alone', () => {
+    const e = enemy({ id: 1, y: 123 });
+    expect(standPhase(e)).toBe(stepPhase(e));
+    const s = standPhase({ ...e, atWall: true });
+    expect(Math.sin(s)).toBeCloseTo(0, 9);
+    expect(Math.abs(s - stepPhase(e))).toBeLessThanOrEqual(Math.PI / 2);
+  });
+
   it('steps quicker kinds faster a second but longer a step', () => {
     const perSecond = (k: 'grunt' | 'runner' | 'brute') => strideRate(k) * BALANCE.enemies[k].speed;
     expect(perSecond('grunt')).toBeCloseTo(9);
@@ -51,5 +60,20 @@ describe('enemyGait', () => {
     expect(bash(0.55).fwd).toBeCloseTo(-10);
     expect(bash(1 - eps).fwd).toBeCloseTo(0, 5);
     expect(bash(1 - eps).sy).toBeCloseTo(1, 5);
+  });
+
+  it('beats a flyer on the clock, each out of step with the next', () => {
+    expect(flyerBeat(enemy({ kind: 'flyer', y: 300 }), 0.5)).toBe(flyerBeat(enemy({ kind: 'flyer', y: 0 }), 0.5));
+    expect(flyerBeat(enemy({ kind: 'flyer' }), 1) - flyerBeat(enemy({ kind: 'flyer' }), 0)).toBeCloseTo(14);
+    expect(flyerBeat(enemy({ kind: 'flyer', id: 1 }), 0)).toBeCloseTo(1.7);
+  });
+
+  it('jolts a winder over the last 0.3 s before it winds the others back', () => {
+    const at = (s: number) => winderJolt(enemy({ kind: 'winder', windTime: s * TICK_RATE }));
+    const every = BALANCE.winder.every;
+    expect(winderJolt(enemy({ kind: 'winder' }))).toBe(0);
+    expect(at(every - 1)).toBe(0);
+    expect(at(every - 0.15)).toBeCloseTo(0.5);
+    expect(at(every)).toBeCloseTo(1);
   });
 });

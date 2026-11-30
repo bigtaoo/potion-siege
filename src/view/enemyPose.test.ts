@@ -4,8 +4,8 @@ import { ticks, TICK_RATE } from '../sim/math/fixed';
 import { BRAD_FULL } from '../sim/math/trig';
 import { BALANCE, type Enemy, type EnemyKind } from '../sim/types';
 import { SpriteLayer } from './art';
-import { BASH_EVERY, bash, stepPhase, walk } from './enemyGait';
-import { bossTell, poseEnemy, type Reaction } from './enemyPose';
+import { BASH_EVERY, bash, standPhase, stepPhase, strideRate, walk } from './enemyGait';
+import { bossTell, type Look, poseEnemy, type Reaction } from './enemyPose';
 import { turnView } from './landView';
 import { blankTexture } from './potionKit';
 import { ENEMY_ART } from './shapes';
@@ -24,11 +24,15 @@ function enemy(kind: EnemyKind, over: Partial<Enemy> = {}): Enemy {
 }
 
 /** Where poseEnemy stands `e`, as its own copy (it hands the same object back each call). */
-function pose(e: Enemy, t = 0, react?: Reaction) {
+function pose(e: Enemy, t = 0, react?: Reaction, look?: Look) {
   const layer = new SpriteLayer();
   layer.begin();
-  return { ...poseEnemy(layer, TEX, e, t, react) };
+  return { ...poseEnemy(layer, TEX, e, t, react, look) };
 }
+
+/** A figure still half in the haze: drawn as its art in one piece even when its kind is rigged
+ *  (riding the rig's root, so it does not jump as it comes clear). */
+const HAZY: Look = { alpha: 0.5, tint: 0xffffff };
 
 /** The time `kind`'s blow `c` of the way through, for id 0. */
 const bashAt = (kind: EnemyKind, c: number): number => c * BASH_EVERY[kind];
@@ -36,11 +40,11 @@ const bashAt = (kind: EnemyKind, c: number): number => c * BASH_EVERY[kind];
 afterEach(() => turnView(new Container(), false));
 
 describe('poseEnemy', () => {
-  it('stands each walker in the step of its kind for how far it has come', () => {
-    for (const kind of ['runner', 'brute', 'boss', 'clock', 'tripod'] as const) {
+  it('stands each walker drawn in one piece in the step of its kind for how far it has come', () => {
+    for (const kind of ['boss', 'clock', 'tripod'] as const) {
       const e = enemy(kind, { id: 3 });
       const w = walk(kind, stepPhase(e));
-      const s = pose(e);
+      const s = pose(e, 0, undefined, HAZY);
       expect(s.tex).toBe(TEX);
       expect(s.x, kind).toBe(X);
       expect(s.y, kind).toBeCloseTo(GROUND - w.up);
@@ -51,11 +55,15 @@ describe('poseEnemy', () => {
   });
 
   it('does not step with the clock: one standing still keeps its pose', () => {
-    const e = enemy('runner', { id: 2 });
-    const a = pose(e, 0);
-    const b = pose(e, 1.37);
-    expect([b.y, b.rot, b.sy]).toEqual([a.y, a.rot, a.sy]);
-    expect(pose(enemy('runner', { id: 2, y: Y + 7 })).y).not.toBeCloseTo(a.y);
+    for (const kind of ['tripod', 'runner'] as const) {
+      const e = enemy(kind, { id: 2 });
+      const a = pose(e, 0);
+      const b = pose(e, 1.37);
+      expect([b.y, b.rot, b.sy], kind).toEqual([a.y, a.rot, a.sy]);
+      // a little further on it is somewhere else in its step: lifted by another amount
+      const on = pose(enemy(kind, { id: 2, y: Y + 7 }));
+      expect(on.y - 7, kind).not.toBeCloseTo(a.y, 1);
+    }
   });
 
   it('stands one frozen in its ice upright, unscaled, on the ground', () => {
@@ -139,16 +147,21 @@ describe('poseEnemy', () => {
   });
 
   it('beats on the wall: rears back, lunges into it scaled to its size, settles', () => {
-    const e = enemy('brute', { atWall: true });
-    const w = walk('brute', stepPhase(e));
+    const e = enemy('boss', { atWall: true });
+    const w = walk('boss', standPhase(e));
     for (const c of [0.3, 0.6, 0.7, 0.9]) {
       const b = bash(c);
-      const s = pose(e, bashAt('brute', c));
+      const s = pose(e, bashAt('boss', c));
       expect(s.y, String(c)).toBeCloseTo(GROUND + b.fwd * (R / 30) - w.up - b.up);
       expect(s.sy, String(c)).toBeCloseTo(SIZE * w.sy * b.sy);
     }
     // the lunge at the impact is the deepest
-    expect(pose(e, bashAt('brute', 0.7)).y).toBeGreaterThan(pose(e, bashAt('brute', 0.3)).y);
+    expect(pose(e, bashAt('boss', 0.7)).y).toBeGreaterThan(pose(e, bashAt('boss', 0.3)).y);
+    // one on its own legs lunges just the same, both feet down: only its step is the rig's
+    const brute = enemy('brute', { atWall: true });
+    const rigged = pose(brute, bashAt('brute', 0.7));
+    expect(rigged.y).toBeCloseTo(GROUND + bash(0.7).fwd * (R / 30) - bash(0.7).up);
+    expect(rigged.sy).toBeCloseTo(SIZE * bash(0.7).sy);
   });
 
   it('dives a flyer at the wall instead, held level', () => {
@@ -175,7 +188,7 @@ describe('poseEnemy', () => {
   });
 
   it('knocks one hit back and squashes it', () => {
-    const e = enemy('runner');
+    const e = enemy('boss');
     const calm = pose(e);
     const s = pose(e, 0, { hit: 1, push: 0, spin: 0 });
     expect(s.y).toBeCloseTo(calm.y - 5 * (R / 30));
@@ -184,7 +197,7 @@ describe('poseEnemy', () => {
   });
 
   it('throws one pushed off its feet, tumbling, and turns one in a whirlwind', () => {
-    const e = enemy('runner');
+    const e = enemy('boss');
     const calm = pose(e);
     const s = pose(e, 0, { hit: 0, push: 0.5, spin: 0 });
     expect(s.y).toBeCloseTo(calm.y - 14);
@@ -203,7 +216,7 @@ describe('poseEnemy', () => {
   it('puts each enemy in a sprite of its own in the layer', () => {
     const layer = new SpriteLayer();
     layer.begin();
-    poseEnemy(layer, TEX, enemy('runner'), 0);
+    poseEnemy(layer, TEX, enemy('boss'), 0);
     const b = poseEnemy(layer, TEX, enemy('gear', { x: 100 }), 0);
     expect(layer.children).toHaveLength(2);
     expect(layer.children.map((c) => c.x)).toEqual([X, 100]);
@@ -216,7 +229,8 @@ describe('poseEnemy', () => {
     const e = enemy('grunt', { id: 2 });
     const s = { ...poseEnemy(layer, TEX, e, 0, undefined, { alpha: 1, tint: 0x884422 }) };
     expect(layer.children.length).toBeGreaterThan(1);
-    expect([s.tex, s.x, s.y, s.rot]).toEqual([TEX, X, GROUND, 0]);
+    expect(s).toEqual(pose(e, 0, undefined, { alpha: 0.5, tint: 0x884422 }));
+    expect(s.tex).toBe(TEX);
     expect(s.tint).toBe(0x884422);
     for (const part of layer.children) {
       expect(part.alpha).toBe(1);
@@ -232,6 +246,46 @@ describe('poseEnemy', () => {
     expect(legs(0, Y + 11)).not.toEqual(legs(0, Y));
   });
 
+  it('stands a minion on legs of its own where its rig carries it: the rig does the stepping', () => {
+    for (const kind of ['grunt', 'runner', 'brute'] as const) {
+      // a quarter of the way through a stride, the body up off its feet
+      const y = Math.PI / 2 / strideRate(kind);
+      const layer = new SpriteLayer();
+      layer.begin();
+      const s = { ...poseEnemy(layer, TEX, enemy(kind, { y }), 0) };
+      expect(layer.children.length, kind).toBeGreaterThan(1);
+      expect([s.sx, s.sy], kind).toEqual([SIZE, SIZE]);
+      // its art in one piece (the flash of a hit, its wreck, an elite's core) rides the body up
+      expect(s.y, kind).toBeLessThan(y + R * ENEMY_ART.feet - 0.5);
+      expect(s.rot, kind).not.toBe(0);
+      // and stands just where it does still fading in, so it does not jump as it comes clear
+      expect(s, kind).toEqual(pose(enemy(kind, { y }), 0, undefined, HAZY));
+    }
+  });
+
+  it('stops a minion beating on the wall with both feet down, not caught mid-stride', () => {
+    for (const kind of ['grunt', 'runner', 'brute'] as const) {
+      const y = Math.PI / 2 / strideRate(kind);
+      const s = pose(enemy(kind, { y, atWall: true }), bashAt(kind, 0.95));
+      const b = bash(0.95);
+      expect(s.y, kind).toBeCloseTo(y + R * ENEMY_ART.feet + b.fwd * (R / 30) - b.up);
+      expect(s.x, kind).toBeCloseTo(X);
+      expect(s.rot, kind).toBeCloseTo(0);
+    }
+  });
+
+  it("beats the flyer's wings and swings the winder's key on their rigs, the figure still stepped whole", () => {
+    for (const kind of ['flyer', 'winder'] as const) {
+      const layer = new SpriteLayer();
+      layer.begin();
+      const e = enemy(kind, { id: 3 });
+      const s = { ...poseEnemy(layer, TEX, e, 0.2) };
+      expect(layer.children.length, kind).toBeGreaterThan(1);
+      // the whole figure flies or scuttles as it did in one piece
+      expect(s, kind).toEqual(pose(e, 0.2, undefined, HAZY));
+    }
+  });
+
   it('draws a see-through grunt as its art in one piece, so no joint shows a seam', () => {
     const layer = new SpriteLayer();
     layer.begin();
@@ -239,7 +293,7 @@ describe('poseEnemy', () => {
     expect(layer.children).toHaveLength(1);
     expect(layer.children[0].alpha).toBe(0.5);
     expect(layer.children[0].tint).toBe(0x884422);
-    expect([s.tex, s.x]).toEqual([TEX, X]);
+    expect([s.tex, layer.children[0].x, layer.children[0].y, layer.children[0].rotation]).toEqual([TEX, s.x, s.y, s.rot]);
   });
 
   it('draws a grunt on a field lying on its side as one piece too', () => {

@@ -1,12 +1,10 @@
-// The grunt's walk: which enemies are rigged at all, and that the soldier rocks from foot to
-// foot, swings its arms against the rock and trails its head and key a beat behind.
+// The grunt's walk: the soldier rocks from foot to foot, swings its arms against the rock and
+// trails its head and key a beat behind.
 
 import { describe, expect, it } from 'vitest';
-import { ENEMY_KINDS } from '../../sim/types';
 import { blankTexture } from '../potionKit';
 import { GRUNT_RIG, gruntWalk, PART } from './grunt';
 import { Rig } from './rig';
-import { rigFor } from './rigs';
 
 const tex = () => blankTexture(256, 333);
 
@@ -25,21 +23,6 @@ function expectSamePose(a: Rig, b: Rig): void {
     expect(bone.y, GRUNT_RIG.parts[i].name).toBeCloseTo(b.pose[i].y, 6);
   });
 }
-
-describe('rigFor', () => {
-  it('rigs the grunt and leaves the other kinds to their one picture', () => {
-    const t = tex();
-    expect(rigFor('grunt', t)).toBeInstanceOf(Rig);
-    for (const kind of ENEMY_KINDS.filter((k) => k !== 'grunt')) expect(rigFor(kind, t), kind).toBeUndefined();
-  });
-
-  it('cuts one rig per look and keeps it: a rig goes when its texture goes', () => {
-    const grey = tex();
-    const metal = tex();
-    expect(rigFor('grunt', grey)).toBe(rigFor('grunt', grey));
-    expect(rigFor('grunt', grey)).not.toBe(rigFor('grunt', metal));
-  });
-});
 
 describe('PART', () => {
   it('names the parts the rig data holds, in its order', () => {

@@ -4,19 +4,18 @@
 // puts one per enemy).
 
 import type { Texture } from 'pixi.js';
-import { ticks, TICK_RATE } from '../sim/math/fixed';
+import { ticks } from '../sim/math/fixed';
 import { BRAD_FULL } from '../sim/math/trig';
 import { BALANCE, type Enemy } from '../sim/types';
 import type { SpriteLayer } from './art';
-import { bash, bashPhase, stepPhase, walk } from './enemyGait';
+import { bash, bashPhase, flyerBeat, type Step, standPhase, stepPhase, walk, winderJolt } from './enemyGait';
 import { aside, isLand } from './landView';
-import { gruntWalk } from './rig/grunt';
-import { rigFor } from './rig/rigs';
+import { rigFor, rigWalk, rigWalks } from './rig/rigs';
 import { ENEMY_ART } from './shapes';
 
 /** Where an enemy's whole figure stands, as it was last drawn: what its wreck tips over as, and
  *  what the white flash of a hit is drawn from. A rigged enemy (rig.ts) is drawn in parts but
- *  stands for both of those as its art in one piece. */
+ *  stands for both of those as its art in one piece, carried along by the rig's root part. */
 export interface Snapshot {
   tex: Texture;
   x: number;
@@ -53,6 +52,8 @@ const PLAIN: Look = { alpha: 1, tint: 0xffffff };
 
 /** Where poseEnemy last stood an enemy: the same object each call, so copy what you keep. */
 const STOOD: Snapshot = { tex: undefined as never, x: 0, y: 0, sx: 1, sy: 1, rot: 0, tint: 0xffffff };
+/** Where a rig's root has carried its art in one piece (Rig.ride), reused each call. */
+const RIDE = { x: 0, y: 0, rot: 0 };
 
 /** Puts `e` (as drawn: world units, radius included) into `layer` with `tex`, posed for battle
  *  time `t` (seconds, between ticks, so it stops with the battle and keeps its pace). Gives back
@@ -68,41 +69,15 @@ export function poseEnemy(layer: SpriteLayer, tex: Texture, e: Enemy, t: number,
   let sy = 1;
   const frozen = e.freezeTime > 0;
   const blows = e.atWall && !frozen && e.kind !== 'anvil';
-  // A rig walks on its own legs; the rest are stepped by enemyGait. Its parts overlap one
-  // another (each takes a little past its own box, and a baked look's rim all round it), so a
-  // see-through figure would lay those bands over themselves and show a bright seam at every
-  // joint: one still coming out of the haze (hordeFx) fades as the art in one piece instead.
-  const rig = isLand() || look.alpha < 1 ? undefined : rigFor(e.kind, tex);
+  // A rigged enemy moves its own parts (a field on its side has art of its own, cut for no rig).
+  const rig = isLand() ? undefined : rigFor(e.kind, tex);
   if (rig) {
     if (frozen) rig.rest();
-    else gruntWalk(rig, stepPhase(e));
-  } else if (e.kind === 'flyer') {
-    // up in the air over its shadow: it bobs with the wingbeat and leans into its swing
-    const beat = frozen ? 0 : Math.sin(t * 14 + e.id * 1.7);
-    up = e.radius * ENEMY_ART.lift + beat * 6;
-    sy = 0.97 + beat * 0.03;
-    rot = e.atWall || frozen ? 0 : Math.cos(((e.phase ?? 0) / BRAD_FULL) * 2 * Math.PI + t * BALANCE.flyer.weaveRate) * 0.14;
-  } else if (frozen) {
-    // stuck fast in its block of ice
-  } else if (e.kind === 'winder') {
-    // eight legs: a quick low scuttle, and a jolt each time it winds the others back
-    const s = stepPhase(e);
-    const jolt = Math.max(0, (e.windTime ?? 0) / TICK_RATE - (BALANCE.winder.every - 0.3)) / 0.3;
-    up = Math.abs(Math.sin(s * 2)) * 0.35 * 8;
-    rot = Math.sin(s * 2) * 0.03;
-    sx = sy = 1 + jolt * 0.12;
-  } else if (e.kind === 'anvil') {
-    ({ up, sx, sy } = anvil(e));
-  } else if (e.kind === 'gear') {
-    // the cog rolls from side to side; the bare core scurries on its legs
-    const s = stepPhase(e);
-    const core = !!e.core;
-    up = Math.abs(Math.sin(s * (core ? 2 : 1))) * (core ? 10 : 4);
-    rot = core ? Math.sin(s * 2) * 0.06 : Math.sin(s * 0.8) * 0.12;
-    sx = sy = core ? 0.8 : 1;
-  } else {
-    ({ up, rot, sx, sy } = walk(e.kind, stepPhase(e)));
+    else rigWalk(e.kind, rig, e, t);
   }
+  // A rig with legs of its own carries the whole figure. Everything else is stepped by enemyGait,
+  // and so is a rig that only moves a part of one (the flyer's wings, the winder's key).
+  if (!rig || !rigWalks(e.kind)) ({ up, rot, sx, sy } = step(e, t, frozen));
   if (!frozen) {
     const tell = bossTell(e);
     if (tell > 0) {
@@ -133,24 +108,73 @@ export function poseEnemy(layer: SpriteLayer, tex: Texture, e: Enemy, t: number,
   }
   rot += react.spin;
   const p = aside(e.x, e.y + fwd, 0, e.radius * ENEMY_ART.feet - up);
+  // its art in one piece stands where the rig's root has carried it, so the flash of a hit, the
+  // wreck it leaves and an elite's core follow the body as it rises and rocks
+  let x = p.x;
+  let y = p.y;
+  let whole = rot;
+  if (rig) {
+    rig.ride(RIDE);
+    const k = h / rig.height;
+    const ox = RIDE.x * k * sx;
+    const oy = RIDE.y * k * sy;
+    const c = Math.cos(rot);
+    const s = Math.sin(rot);
+    x += ox * c - oy * s;
+    y += ox * s + oy * c;
+    whole += RIDE.rot;
+  }
   STOOD.tex = tex;
-  STOOD.x = p.x;
-  STOOD.y = p.y;
+  STOOD.x = x;
+  STOOD.y = y;
   STOOD.sx = (h / tex.height) * sx;
   STOOD.sy = (h / tex.height) * sy;
-  STOOD.rot = rot;
+  STOOD.rot = whole;
   STOOD.tint = look.tint;
-  if (rig) {
+  // Its parts overlap one another (each takes a little past its own box, and a baked look's rim
+  // all round it), so a see-through figure would lay those bands over themselves and show a
+  // bright seam at every joint: one still coming out of the haze (hordeFx) is drawn as its art in
+  // one piece, riding the rig as above, so it does not jump as it comes clear.
+  if (rig && look.alpha >= 1) {
     rig.draw(layer, { x: p.x, y: p.y, h, rot, sx, sy }, look.alpha, look.tint);
   } else {
-    const s = layer.put(tex, p.x, p.y, h);
+    const s = layer.put(tex, x, y, h);
     s.scale.x *= sx;
     s.scale.y *= sy;
-    s.rotation = rot;
+    s.rotation = whole;
     s.alpha = look.alpha;
     s.tint = look.tint;
   }
   return STOOD;
+}
+
+/** Where a figure enemyGait steps stands mid-step: the flyer's wingbeat, the winder's scuttle
+ *  and the jolt of its wind, the anvil's leap and slam, the gear king's roll, and the walk of
+ *  everything else. */
+function step(e: Enemy, t: number, frozen: boolean): Step {
+  if (e.kind === 'flyer') {
+    // up in the air over its shadow: it bobs with the wingbeat and leans into its swing
+    const beat = frozen ? 0 : Math.sin(flyerBeat(e, t));
+    const weave = Math.cos(((e.phase ?? 0) / BRAD_FULL) * 2 * Math.PI + t * BALANCE.flyer.weaveRate);
+    return { up: e.radius * ENEMY_ART.lift + beat * 6, rot: e.atWall || frozen ? 0 : weave * 0.14, sx: 1, sy: 0.97 + beat * 0.03 };
+  }
+  // stuck fast in its block of ice
+  if (frozen) return { up: 0, rot: 0, sx: 1, sy: 1 };
+  if (e.kind === 'winder') {
+    // eight legs: a quick low scuttle, and a jolt each time it winds the others back
+    const s = stepPhase(e);
+    const k = 1 + winderJolt(e) * 0.12;
+    return { up: Math.abs(Math.sin(s * 2)) * 0.35 * 8, rot: Math.sin(s * 2) * 0.03, sx: k, sy: k };
+  }
+  if (e.kind === 'anvil') return { ...anvil(e), rot: 0 };
+  if (e.kind === 'gear') {
+    // the cog rolls from side to side; the bare core scurries on its legs
+    const s = stepPhase(e);
+    const core = !!e.core;
+    const k = core ? 0.8 : 1;
+    return { up: Math.abs(Math.sin(s * (core ? 2 : 1))) * (core ? 10 : 4), rot: core ? Math.sin(s * 2) * 0.06 : Math.sin(s * 0.8) * 0.12, sx: k, sy: k };
+  }
+  return walk(e.kind, standPhase(e));
 }
 
 /** The anvil on its spring: it crouches before a leap, sails up in an arc, squashes as it lands;

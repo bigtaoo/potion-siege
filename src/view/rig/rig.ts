@@ -162,8 +162,8 @@ export class Rig {
   }
 
   /** Where part `i` has carried the art point (`ax`, `ay`), written into `out` as art pixels from
-   *  the figure's feet. Reads the pose the last `draw` worked out: what rides a part, like the
-   *  mark over a potion's neck, hangs off this. */
+   *  the figure's feet. Reads the pose the last `lay` (or `draw`, which lays it) worked out: what
+   *  rides a part, like the mark over a potion's neck, hangs off this. */
   carry(i: number, ax: number, ay: number, out: { x: number; y: number }): void {
     const dx = ax - this.feetX - this.restX[i];
     const dy = ay - this.feetY - this.restY[i];
@@ -173,8 +173,8 @@ export class Rig {
     out.y = this.wy[i] + dx * s + dy * c;
   }
 
-  /** Draws the posed figure into `layer`. */
-  draw(layer: SpriteLayer, body: Body, alpha = 1, tint = 0xffffff): void {
+  /** Works out where each part stands for the pose as it is now: what `carry` and `draw` read. */
+  lay(): void {
     for (const i of this.chain) {
       const b = this.pose[i];
       const u = this.up[i];
@@ -187,6 +187,22 @@ export class Rig {
       this.wy[i] = (u < 0 ? 0 : this.wy[u]) + dx * s + dy * c;
       this.wr[i] = pr + b.rot;
     }
+  }
+
+  /** How the art in one piece stands to ride the root part as it is posed: where the root has
+   *  carried the figure's feet (art pixels from them) and how far it has turned it. What stands
+   *  in for the figure where it is not drawn in parts (fading in, the flash of a hit, its wreck),
+   *  so that follows the body as it rises and rocks, if not each limb. Lays the pose out. */
+  ride(out: { x: number; y: number; rot: number }): void {
+    this.lay();
+    const root = this.chain[0];
+    this.carry(root, this.feetX, this.feetY, out);
+    out.rot = this.wr[root];
+  }
+
+  /** Draws the posed figure into `layer`. */
+  draw(layer: SpriteLayer, body: Body, alpha = 1, tint = 0xffffff): void {
+    this.lay();
     // joints are in art pixels, the cut parts in texture pixels
     const kp = body.h / this.height;
     const kx = kp * body.sx;

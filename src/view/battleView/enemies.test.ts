@@ -54,7 +54,8 @@ describe('the enemies as drawn', () => {
 
     it('draws each enemy in its art with its shadow, and bars on the hurt ones', () => {
       const { draw } = layer();
-      const drawn = draw([foe(1, 300, 600), foe(2, 500, 700, { hp: 50 })]);
+      // a boss: a minion is drawn as the parts of its rig
+      const drawn = draw([foe(1, 300, 600, { kind: 'boss' }), foe(2, 500, 700, { kind: 'boss', hp: 50 })]);
       expect([drawn.art.length, drawn.shadows.length, drawn.bars.length]).toEqual([2, 2, 2]);
       expect(draw([]).art.length).toBe(0);
     });
@@ -85,7 +86,7 @@ describe('the enemies as drawn', () => {
       expect(drawn.shadows.length + drawn.bars.length).toBe(0);
     });
 
-    it('draws a grunt as the parts of its rig, all of them tinted alike', () => {
+    it('draws a minion as the parts of its rig, all of them tinted alike', () => {
       const { draw } = layer();
       const parts = draw([foe(1, 400, 600, { kind: 'grunt', hp: 1 })]).art;
       expect(parts.length).toBeGreaterThan(1);

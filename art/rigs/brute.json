@@ -1,0 +1,132 @@
+{
+  "src": "art/web/enemy_brute.png",
+  "data": "src/view/rig/brute.json",
+  "feet": [
+    238,
+    414
+  ],
+  "parts": [
+    {
+      "name": "head",
+      "box": [
+        0,
+        0,
+        477,
+        148
+      ],
+      "pivot": [
+        250,
+        146
+      ],
+      "parent": "torso",
+      "grow": {
+        "bottom": 18
+      }
+    },
+    {
+      "name": "armL",
+      "box": [
+        0,
+        148,
+        152,
+        270
+      ],
+      "pivot": [
+        130,
+        170
+      ],
+      "parent": "torso",
+      "grow": {
+        "right": 18,
+        "bottom": 26
+      }
+    },
+    {
+      "name": "fistL",
+      "box": [
+        0,
+        270,
+        112,
+        414
+      ],
+      "pivot": [
+        62,
+        274
+      ],
+      "parent": "armL"
+    },
+    {
+      "name": "armR",
+      "box": [
+        330,
+        148,
+        477,
+        270
+      ],
+      "pivot": [
+        352,
+        170
+      ],
+      "parent": "torso",
+      "grow": {
+        "left": 18,
+        "bottom": 26
+      }
+    },
+    {
+      "name": "fistR",
+      "box": [
+        365,
+        270,
+        477,
+        414
+      ],
+      "pivot": [
+        420,
+        274
+      ],
+      "parent": "armR"
+    },
+    {
+      "name": "torso",
+      "box": [
+        152,
+        148,
+        330,
+        270
+      ],
+      "pivot": [
+        241,
+        268
+      ],
+      "parent": "hips",
+      "grow": {
+        "bottom": 18
+      }
+    },
+    {
+      "name": "hips",
+      "box": [
+        112,
+        270,
+        365,
+        414
+      ],
+      "pivot": [
+        238,
+        410
+      ],
+      "parent": null
+    }
+  ],
+  "order": [
+    "head",
+    "armL",
+    "fistL",
+    "armR",
+    "fistR",
+    "torso",
+    "hips"
+  ],
+  "art": "enemy_brute"
+}

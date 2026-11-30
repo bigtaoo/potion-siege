@@ -1,0 +1,82 @@
+{
+  "src": "art/web/enemy_flyer.png",
+  "data": "src/view/rig/flyer.json",
+  "feet": [
+    211,
+    226
+  ],
+  "parts": [
+    {
+      "name": "wingL",
+      "box": [
+        0,
+        0,
+        150,
+        128
+      ],
+      "pivot": [
+        150,
+        86
+      ],
+      "parent": "core",
+      "grow": {
+        "right": 24
+      }
+    },
+    {
+      "name": "wingR",
+      "box": [
+        283,
+        0,
+        423,
+        128
+      ],
+      "pivot": [
+        283,
+        86
+      ],
+      "parent": "core",
+      "grow": {
+        "left": 24
+      }
+    },
+    {
+      "name": "core",
+      "box": [
+        150,
+        0,
+        283,
+        128
+      ],
+      "pivot": [
+        211,
+        128
+      ],
+      "parent": "body",
+      "grow": {
+        "bottom": 14
+      }
+    },
+    {
+      "name": "body",
+      "box": [
+        0,
+        128,
+        423,
+        226
+      ],
+      "pivot": [
+        211,
+        226
+      ],
+      "parent": null
+    }
+  ],
+  "order": [
+    "wingL",
+    "wingR",
+    "core",
+    "body"
+  ],
+  "art": "enemy_flyer"
+}

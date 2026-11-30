@@ -1,0 +1,118 @@
+{
+  "src": "art/web/enemy_runner.png",
+  "data": "src/view/rig/runner.json",
+  "feet": [
+    140,
+    304
+  ],
+  "parts": [
+    {
+      "name": "head",
+      "box": [
+        0,
+        0,
+        281,
+        163
+      ],
+      "pivot": [
+        143,
+        161
+      ],
+      "parent": "torso",
+      "grow": {
+        "bottom": 16
+      }
+    },
+    {
+      "name": "footL",
+      "box": [
+        0,
+        265,
+        148,
+        304
+      ],
+      "pivot": [
+        108,
+        268
+      ],
+      "parent": "torso",
+      "grow": {
+        "top": 12
+      }
+    },
+    {
+      "name": "footR",
+      "box": [
+        148,
+        265,
+        281,
+        304
+      ],
+      "pivot": [
+        190,
+        268
+      ],
+      "parent": "torso",
+      "grow": {
+        "top": 12
+      }
+    },
+    {
+      "name": "armL",
+      "box": [
+        0,
+        163,
+        80,
+        265
+      ],
+      "pivot": [
+        78,
+        175
+      ],
+      "parent": "torso",
+      "grow": {
+        "right": 16
+      }
+    },
+    {
+      "name": "armR",
+      "box": [
+        213,
+        163,
+        281,
+        265
+      ],
+      "pivot": [
+        215,
+        175
+      ],
+      "parent": "torso",
+      "grow": {
+        "left": 16
+      }
+    },
+    {
+      "name": "torso",
+      "box": [
+        80,
+        163,
+        213,
+        265
+      ],
+      "pivot": [
+        147,
+        263
+      ],
+      "parent": null
+    }
+  ],
+  "order": [
+    "head",
+    "footL",
+    "footR",
+    "armL",
+    "armR",
+    "torso"
+  ],
+  "art": "enemy_runner"
+}

@@ -77,7 +77,11 @@ describe('a still potion', () => {
   it('draws a bigger look taller', () => {
     const { body } = parts(stillPotion(look('flame', 1.5), whole()));
     expect(body.y).toBeCloseTo(-15);
-    expect(body.scale.x).toBeCloseTo(0.75);
+    expect(body.scale.x).toBeCloseTo(0.75);    // and so is its bottle bent about its joints, every part half as big again
+    const cut = (size: number) => parts(stillPotion(look('flame', size), pose())).bend.children as Sprite[];
+    const [big, plain] = [cut(1.5), cut(1)];
+    expect(big.length).toBeGreaterThan(1);
+    big.forEach((part, i) => expect(part.scale.x / plain[i].scale.x).toBeCloseTo(1.5));
   });
 
   it('greys out when dimmed', () => {
