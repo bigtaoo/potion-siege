@@ -6,6 +6,7 @@ import { HERO_KINDS, LINEUP, type EnemyKind, type HeroKind } from '../sim/types'
 import type { SkillId } from '../sim/skills';
 import { isLand } from './landView';
 import type { PotionLook } from './potion';
+import { artLook } from './artLook';
 
 /** What the first battle shows from its first frame: the field, the commander, the tutorial's
  *  glove, the starting four potions and the first wave's grunts. The first frame waits for these
@@ -261,7 +262,7 @@ export function fieldTexture(key = 'bg_field'): Texture | undefined {
  *  gear king's bare core. On a field turned on its side an enemy walks left in profile, where it
  *  has that art yet. */
 export function enemyTexture(kind: EnemyKind, e?: { shieldMax?: number; shield?: number; core?: boolean }): Texture | undefined {
-  const look = kind === 'tripod' && e?.shieldMax && !e.shield ? 'tripod_bare' : kind === 'gear' && e?.core ? 'gear_core' : kind;
+  const look = artLook(kind, e);
   return (isLand() && textures.get(`enemy_${look}_side`)) || textures.get(`enemy_${look}`) || textures.get(`enemy_${kind}`);
 }
 
@@ -283,7 +284,7 @@ export class SpriteLayer extends Container {
   }
 
   /** A sprite standing with its feet at (x, y), `h` design units tall. A rig's part (rig.ts)
-   *  moves the anchor, so every call sets it back. */
+   *  moves the anchor and skews the sprite, so every call sets both back. */
   put(tex: Texture, x: number, y: number, h: number): Sprite {
     let s = this.children[this.used] as Sprite | undefined;
     if (!s) {
@@ -298,6 +299,7 @@ export class SpriteLayer extends Container {
     s.position.set(x, y);
     s.scale.set(h / tex.height);
     s.rotation = 0;
+    s.skew.set(0, 0);
     s.alpha = 1;
     s.tint = 0xffffff;
     return s;

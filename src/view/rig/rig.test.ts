@@ -227,6 +227,78 @@ describe('Rig', () => {
     });
   });
 
+  describe('plant', () => {
+    /** A third part on the head, to see a foot planted two joints down from the root. */
+    const TALL: RigData = {
+      ...DATA,
+      parts: [...DATA.parts, { name: 'hat', frame: [40, 0, 20, 10], pivot: [10, 10], at: [0, -50], parent: 'head' }],
+    };
+    const HAT = 2;
+
+    it('stands a part where it rests, lifted and turned as asked, however its parents moved', () => {
+      const rig = new Rig(TALL, raw());
+      rig.pose[BODY].x = 7;
+      rig.pose[BODY].rot = 0.3;
+      rig.pose[HEAD].rot = -0.5;
+      rig.plant(HAT, 4, 0.2);
+      rig.lay();
+      const out = { x: 0, y: 0 };
+      // its joint at rest stood 190 over the feet
+      rig.carry(HAT, 50, 10, out);
+      expect([out.x, out.y]).toEqual([expect.closeTo(0, 6), expect.closeTo(-194, 6)]);
+      expect(rig.pose[HAT].rot + 0.3 - 0.5).toBeCloseTo(0.2, 6);
+    });
+
+    it('works from its parents as posed now, not from the last time the rig was laid out', () => {
+      const rig = new Rig(TALL, raw());
+      rig.lay();
+      rig.pose[BODY].y = -20;
+      rig.plant(HAT, 0, 0);
+      expect(rig.pose[HAT].y).toBeCloseTo(20, 6);
+    });
+  });
+
+  describe('sag', () => {
+    it('is 1 at rest, less as the part sinks toward the feet, as the root carries it too', () => {
+      const rig = new Rig(DATA, raw());
+      expect(rig.sag(HEAD)).toBeCloseTo(1, 6);
+      rig.pose[HEAD].y = 50;
+      expect(rig.sag(HEAD)).toBeCloseTo(0.75, 6);
+      rig.pose[BODY].y = -30;
+      expect(rig.sag(HEAD)).toBeCloseTo(0.75, 6);
+      rig.pose[HEAD].y = -20;
+      expect(rig.sag(HEAD)).toBeCloseTo(1.1, 6);
+    });
+  });
+
+  it('squashes a turned part along the figure, not along itself', () => {
+    const rig = new Rig(DATA, raw());
+    rig.pose[BODY].rot = 0.6;
+    const body = { rot: 0.25, sx: 0.7, sy: 1.3 };
+    const head = drawn(rig, body)[HEAD];
+    head.updateLocalTransform();
+    const m = head.localTransform;
+    // want the body's turn, then its squash, then the part's own turn
+    const [kx, ky] = [body.sx, body.sy];
+    const [wc, ws] = [Math.cos(0.6), Math.sin(0.6)];
+    const [c, s] = [Math.cos(body.rot), Math.sin(body.rot)];
+    const col = (x: number, y: number) => [x * c - y * s, x * s + y * c];
+    const [a, b] = col(kx * wc, ky * ws);
+    const [cc, d] = col(-kx * ws, ky * wc);
+    expect([m.a, m.b, m.c, m.d]).toEqual([a, b, cc, d].map((v) => expect.closeTo(v, 6)));
+  });
+
+  it('leaves no skew on a sprite the layer hands out next', () => {
+    const rig = new Rig(DATA, raw());
+    rig.pose[BODY].rot = 0.6;
+    const layer = new SpriteLayer();
+    layer.begin();
+    rig.draw(layer, { ...STAND, sx: 0.5 });
+    layer.begin();
+    const s = layer.put(raw(), 0, 0, 10);
+    expect([s.skew.x, s.skew.y]).toEqual([0, 0]);
+  });
+
   describe('index and need', () => {
     it('gives back the part a clip poses, and -1 from index for one that is not there', () => {
       const rig = new Rig(DATA, raw());

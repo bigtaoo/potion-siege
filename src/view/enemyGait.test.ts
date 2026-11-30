@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { BALANCE, ENEMY_KINDS, type Enemy } from '../sim/types';
-import { TICK_RATE } from '../sim/math/fixed';
-import { BASH_EVERY, BASH_IMPACT, bash, bashPhase, flyerBeat, standPhase, stepPhase, strideRate, walk, winderJolt } from './enemyGait';
+import { TICK_RATE, ticks } from '../sim/math/fixed';
+import { anvilSpring, BASH_EVERY, BASH_IMPACT, bash, bashPhase, flyerBeat, standPhase, stepPhase, strideRate, walk, winderJolt } from './enemyGait';
 
 const enemy = (over: Partial<Enemy>): Enemy => ({ id: 0, kind: 'grunt', x: 0, y: 0, ...over }) as Enemy;
 
@@ -75,5 +75,22 @@ describe('enemyGait', () => {
     expect(at(every - 1)).toBe(0);
     expect(at(every - 0.15)).toBeCloseTo(0.5);
     expect(at(every)).toBeCloseTo(1);
+  });
+
+  it('springs an anvil on the field: a crouch in its last ticks before a leap, then up in an arc', () => {
+    const flight = ticks(BALANCE.bosses.anvil.leapTime);
+    const anvil = (over: Partial<Enemy>) => anvilSpring(enemy({ kind: 'anvil', ...over }));
+    expect(anvil({})).toEqual({ crouch: 0, air: 0, leap: true });
+    expect(anvil({ hopTime: 4, leapTime: 0 }).crouch).toBeCloseTo(0.5);
+    expect(anvil({ hopTime: 4, leapTime: flight / 2 })).toEqual({ crouch: 0, air: 1, leap: true });
+  });
+
+  it('springs an anvil at the wall: a crouch before each slam and a bound up after it', () => {
+    const every = ticks(BALANCE.bosses.anvil.slamEvery);
+    const anvil = (hopTime?: number) => anvilSpring(enemy({ kind: 'anvil', atWall: true, hopTime }));
+    expect(anvil()).toEqual({ crouch: 0, air: 0, leap: false });
+    expect(anvil(5).crouch).toBeCloseTo(0.5);
+    expect(anvil(every - 4).air).toBeCloseTo(1);
+    expect(anvil(every - 8).air).toBe(0);
   });
 });

@@ -152,6 +152,35 @@ export class Rig {
     return i;
   }
 
+  /** Poses part `i` so its joint stands where it rests, `lift` art pixels higher, and it lies
+   *  turned `turn` from how it was drawn, whatever its parent's pose has done: a foot planted on
+   *  the ground (or lifted off it) while the body above it rises, shifts and leans. Pose the
+   *  parent first; this lays out only the parent and what it hangs from, to find where it went. */
+  plant(i: number, lift: number, turn: number): void {
+    const u = this.up[i];
+    if (u >= 0) this.place(u);
+    const pr = u < 0 ? 0 : this.wr[u];
+    const dx = this.restX[i] - (u < 0 ? 0 : this.wx[u]);
+    const dy = this.restY[i] - lift - (u < 0 ? 0 : this.wy[u]);
+    const c = Math.cos(pr);
+    const s = Math.sin(pr);
+    const b = this.pose[i];
+    b.x = dx * c + dy * s - this.atX[i];
+    b.y = dy * c - dx * s - this.atY[i];
+    b.rot = turn - pr;
+  }
+
+  /** How much the art in one piece is stretched upright so its top keeps with part `i` as posed:
+   *  1 at rest, less as the part sinks toward the feet (relative to the root), more as it rises.
+   *  What the stand-ins for a figure whose bulk is not its root (the anvil's head on its spring)
+   *  squash by, so the flash of a hit still covers it. Lays the pose out. */
+  sag(i: number): number {
+    this.lay();
+    const root = this.chain[0];
+    const sunk = this.wy[i] - this.restY[i] - (this.wy[root] - this.restY[root]);
+    return 1 - sunk / this.feetY;
+  }
+
   /** Back to the art as it was drawn. */
   rest(): void {
     for (const b of this.pose) {
@@ -175,18 +204,28 @@ export class Rig {
 
   /** Works out where each part stands for the pose as it is now: what `carry` and `draw` read. */
   lay(): void {
-    for (const i of this.chain) {
-      const b = this.pose[i];
-      const u = this.up[i];
-      const pr = u < 0 ? 0 : this.wr[u];
-      const c = Math.cos(pr);
-      const s = Math.sin(pr);
-      const dx = this.atX[i] + b.x;
-      const dy = this.atY[i] + b.y;
-      this.wx[i] = (u < 0 ? 0 : this.wx[u]) + dx * c - dy * s;
-      this.wy[i] = (u < 0 ? 0 : this.wy[u]) + dx * s + dy * c;
-      this.wr[i] = pr + b.rot;
-    }
+    for (const i of this.chain) this.set(i);
+  }
+
+  /** Lays out part `i` and every part it hangs from, root first, and nothing else. */
+  private place(i: number): void {
+    const u = this.up[i];
+    if (u >= 0) this.place(u);
+    this.set(i);
+  }
+
+  /** Where part `i` stands, from its parent as last laid out. */
+  private set(i: number): void {
+    const b = this.pose[i];
+    const u = this.up[i];
+    const pr = u < 0 ? 0 : this.wr[u];
+    const c = Math.cos(pr);
+    const s = Math.sin(pr);
+    const dx = this.atX[i] + b.x;
+    const dy = this.atY[i] + b.y;
+    this.wx[i] = (u < 0 ? 0 : this.wx[u]) + dx * c - dy * s;
+    this.wy[i] = (u < 0 ? 0 : this.wy[u]) + dx * s + dy * c;
+    this.wr[i] = pr + b.rot;
   }
 
   /** How the art in one piece stands to ride the root part as it is posed: where the root has
@@ -200,15 +239,15 @@ export class Rig {
     out.rot = this.wr[root];
   }
 
-  /** Draws the posed figure into `layer`. */
+  /** Draws the posed figure into `layer`. The figure is squashed (`sx` against `sy`) as a whole,
+   *  in the body's own frame, so a part turned on its joint is skewed to keep with it: its sprite
+   *  turned and stretched along the squashed axes, not along its own. */
   draw(layer: SpriteLayer, body: Body, alpha = 1, tint = 0xffffff): void {
     this.lay();
     // joints are in art pixels, the cut parts in texture pixels
     const kp = body.h / this.height;
     const kx = kp * body.sx;
     const ky = kp * body.sy;
-    const sx = kx / this.k;
-    const sy = ky / this.k;
     const c = Math.cos(body.rot);
     const s = Math.sin(body.rot);
     for (let i = 0; i < this.tex.length; i++) {
@@ -216,8 +255,14 @@ export class Rig {
       const py = this.wy[i] * ky;
       const sp = layer.put(this.tex[i], body.x + px * c - py * s, body.y + px * s + py * c, 0);
       sp.anchor.set(this.anchorX[i], this.anchorY[i]);
-      sp.scale.set(sx, sy);
-      sp.rotation = body.rot + this.wr[i];
+      // the part's two axes, turned by its joints and then squashed: where they point, how long
+      const wc = Math.cos(this.wr[i]);
+      const ws = Math.sin(this.wr[i]);
+      const along = Math.atan2(ky * ws, kx * wc);
+      const across = Math.atan2(kx * ws, ky * wc);
+      sp.scale.set(Math.hypot(kx * wc, ky * ws) / this.k, Math.hypot(kx * ws, ky * wc) / this.k);
+      sp.rotation = body.rot + along;
+      sp.skew.set(along - across, 0);
       sp.alpha = alpha;
       sp.tint = tint;
     }

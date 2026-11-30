@@ -8,9 +8,10 @@ import { ticks } from '../sim/math/fixed';
 import { BRAD_FULL } from '../sim/math/trig';
 import { BALANCE, type Enemy } from '../sim/types';
 import type { SpriteLayer } from './art';
-import { bash, bashPhase, flyerBeat, type Step, standPhase, stepPhase, walk, winderJolt } from './enemyGait';
+import { artLook } from './artLook';
+import { anvilSpring, bash, bashPhase, flyerBeat, type Step, standPhase, stepPhase, walk, winderJolt } from './enemyGait';
 import { aside, isLand } from './landView';
-import { rigFor, rigWalk, rigWalks } from './rig/rigs';
+import { rigFor, rigSag, rigWalk, rigWalks } from './rig/rigs';
 import { ENEMY_ART } from './shapes';
 
 /** Where an enemy's whole figure stands, as it was last drawn: what its wreck tips over as, and
@@ -39,10 +40,6 @@ export const CALM: Reaction = { hit: 0, push: 0, spin: 0 };
 
 /** Seconds of warning a boss gives before it acts (the clock's brood, the tripod's new jar). */
 const TELL = 0.5;
-/** Ticks the anvil crouches before a slam at the wall, and spends up in the air after. */
-const SLAM_CROUCH = 10;
-const SLAM_UP = 8;
-
 /** How an enemy is drawn over its art: see through as it fades in, tinted by what is on it. */
 export interface Look {
   alpha: number;
@@ -70,14 +67,15 @@ export function poseEnemy(layer: SpriteLayer, tex: Texture, e: Enemy, t: number,
   const frozen = e.freezeTime > 0;
   const blows = e.atWall && !frozen && e.kind !== 'anvil';
   // A rigged enemy moves its own parts (a field on its side has art of its own, cut for no rig).
-  const rig = isLand() ? undefined : rigFor(e.kind, tex);
+  const art = artLook(e.kind, e);
+  const rig = isLand() ? undefined : rigFor(art, tex);
   if (rig) {
     if (frozen) rig.rest();
-    else rigWalk(e.kind, rig, e, t);
+    else rigWalk(art, rig, e, t);
   }
   // A rig with legs of its own carries the whole figure. Everything else is stepped by enemyGait,
   // and so is a rig that only moves a part of one (the flyer's wings, the winder's key).
-  if (!rig || !rigWalks(e.kind)) ({ up, rot, sx, sy } = step(e, t, frozen));
+  if (!rig || !rigWalks(art)) ({ up, rot, sx, sy } = step(e, t, frozen, !!rig));
   if (!frozen) {
     const tell = bossTell(e);
     if (tell > 0) {
@@ -109,11 +107,14 @@ export function poseEnemy(layer: SpriteLayer, tex: Texture, e: Enemy, t: number,
   rot += react.spin;
   const p = aside(e.x, e.y + fwd, 0, e.radius * ENEMY_ART.feet - up);
   // its art in one piece stands where the rig's root has carried it, so the flash of a hit, the
-  // wreck it leaves and an elite's core follow the body as it rises and rocks
+  // wreck it leaves and an elite's core follow the body as it rises and rocks (and squashes with
+  // the anvil's head as it sinks onto its spring)
   let x = p.x;
   let y = p.y;
   let whole = rot;
+  let sag = 1;
   if (rig) {
+    sag = rigSag(art, rig);
     rig.ride(RIDE);
     const k = h / rig.height;
     const ox = RIDE.x * k * sx;
@@ -128,7 +129,7 @@ export function poseEnemy(layer: SpriteLayer, tex: Texture, e: Enemy, t: number,
   STOOD.x = x;
   STOOD.y = y;
   STOOD.sx = (h / tex.height) * sx;
-  STOOD.sy = (h / tex.height) * sy;
+  STOOD.sy = (h / tex.height) * sy * sag;
   STOOD.rot = whole;
   STOOD.tint = look.tint;
   // Its parts overlap one another (each takes a little past its own box, and a baked look's rim
@@ -140,7 +141,7 @@ export function poseEnemy(layer: SpriteLayer, tex: Texture, e: Enemy, t: number,
   } else {
     const s = layer.put(tex, x, y, h);
     s.scale.x *= sx;
-    s.scale.y *= sy;
+    s.scale.y *= sy * sag;
     s.rotation = whole;
     s.alpha = look.alpha;
     s.tint = look.tint;
@@ -150,8 +151,8 @@ export function poseEnemy(layer: SpriteLayer, tex: Texture, e: Enemy, t: number,
 
 /** Where a figure enemyGait steps stands mid-step: the flyer's wingbeat, the winder's scuttle
  *  and the jolt of its wind, the anvil's leap and slam, the gear king's roll, and the walk of
- *  everything else. */
-function step(e: Enemy, t: number, frozen: boolean): Step {
+ *  everything else. `rigged` when a rig is drawn as well, one that shows a crouch of its own. */
+function step(e: Enemy, t: number, frozen: boolean, rigged: boolean): Step {
   if (e.kind === 'flyer') {
     // up in the air over its shadow: it bobs with the wingbeat and leans into its swing
     const beat = frozen ? 0 : Math.sin(flyerBeat(e, t));
@@ -166,32 +167,30 @@ function step(e: Enemy, t: number, frozen: boolean): Step {
     const k = 1 + winderJolt(e) * 0.12;
     return { up: Math.abs(Math.sin(s * 2)) * 0.35 * 8, rot: Math.sin(s * 2) * 0.03, sx: k, sy: k };
   }
-  if (e.kind === 'anvil') return { ...anvil(e), rot: 0 };
+  if (e.kind === 'anvil') return { ...anvil(e, rigged), rot: 0 };
   if (e.kind === 'gear') {
-    // the cog rolls from side to side; the bare core scurries on its legs
+    // the cog rolls from side to side; the bare core scurries on its legs, which its rig (when it
+    // has one) hops and rocks it on itself, its legs planted (rig/gearCore.ts)
     const s = stepPhase(e);
     const core = !!e.core;
     const k = core ? 0.8 : 1;
+    if (core && rigged) return { up: 0, rot: 0, sx: k, sy: k };
     return { up: Math.abs(Math.sin(s * (core ? 2 : 1))) * (core ? 10 : 4), rot: core ? Math.sin(s * 2) * 0.06 : Math.sin(s * 0.8) * 0.12, sx: k, sy: k };
   }
   return walk(e.kind, standPhase(e));
 }
 
 /** The anvil on its spring: it crouches before a leap, sails up in an arc, squashes as it lands;
- *  at the wall it crouches before each slam and bounds up as it comes down. */
-function anvil(e: Enemy): { up: number; sx: number; sy: number } {
-  const A = BALANCE.bosses.anvil;
-  if (e.atWall) {
-    const hop = e.hopTime ?? Infinity;
-    const crouch = hop < SLAM_CROUCH ? 1 - hop / SLAM_CROUCH : 0;
-    const since = ticks(A.slamEvery) - hop;
-    const air = since >= 0 && since < SLAM_UP ? Math.sin((Math.PI * since) / SLAM_UP) : 0;
-    return { up: air * 40, sx: 1 + crouch * 0.12, sy: 1 - crouch * 0.22 + air * 0.08 };
-  }
-  const up = e.leapTime ? Math.sin(Math.PI * (1 - e.leapTime / ticks(A.leapTime))) : 0;
-  const crouch = !e.leapTime && e.hopTime !== undefined && e.hopTime < 8 ? 1 - e.hopTime / 8 : 0;
+ *  at the wall it crouches before each slam and bounds up as it comes down. Its rig, when it has
+ *  one, crouches it by sinking its head onto the spring, so it is not squashed whole as well (what
+ *  stands in for it squashes with the head: rigSag). */
+function anvil(e: Enemy, rigged: boolean): { up: number; sx: number; sy: number } {
+  const spring = anvilSpring(e);
+  const { air, leap } = spring;
+  const crouch = rigged ? 0 : spring.crouch;
+  if (!leap) return { up: air * 40, sx: 1 + crouch * 0.12, sy: 1 - crouch * 0.22 + air * 0.08 };
   const bob = Math.abs(Math.sin(stepPhase(e) * 1.5)) * 0.4;
-  return { up: up * 130 + bob * 6, sx: 1 + crouch * 0.1 - up * 0.05, sy: 1 - crouch * 0.18 + up * 0.1 };
+  return { up: air * 130 + bob * 6, sx: 1 + crouch * 0.1 - air * 0.05, sy: 1 - crouch * 0.18 + air * 0.1 };
 }
 
 /** 0-1: how close a boss is to acting, over its last TELL seconds (the clock opening its door on

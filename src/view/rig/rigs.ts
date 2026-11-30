@@ -1,67 +1,113 @@
 // Which enemies are drawn as a cutout rig, how each one moves, and the rig for the texture the
-// battle has baked. A rig is cut out of its baked texture (see rig.ts), so there is one per kind
-// per look: grey, each chapter's metal, and an elite's. They are few and small (a handful of
-// sub-textures sharing the baked image), and they go when the look they came from does.
+// battle has baked. A rig is cut out of its baked texture (see rig.ts), so there is one per art
+// look (a boss's second state has art, and a cut, of its own) per texture: grey, each chapter's
+// metal, and an elite's. They are few and small (a handful of sub-textures sharing the baked
+// image), and they go when the look they came from does.
 
 import type { Texture } from 'pixi.js';
-import type { Enemy, EnemyKind } from '../../sim/types';
-import { flyerBeat, standPhase, stepPhase, winderJolt } from '../enemyGait';
+import type { Enemy } from '../../sim/types';
+import type { ArtLook } from '../artLook';
+import { anvilSpring, flyerBeat, standPhase, stepPhase, winderJolt } from '../enemyGait';
+import { ANVIL_RIG, anvilSwing, PART as ANVIL } from './anvil';
 import { BRUTE_RIG, bruteWalk, PART as BRUTE } from './brute';
+import { CLOCK_RIG, PART as CLOCK, clockWalk } from './clock';
 import { FLYER_RIG, flyerFlap, PART as FLYER } from './flyer';
+import { GEAR_CORE_RIG, PART as GEAR_CORE, gearCorePatter } from './gearCore';
 import { GRUNT_RIG, gruntWalk, PART as GRUNT } from './grunt';
 import { Rig, type RigData, rigFits } from './rig';
 import { RUNNER_RIG, runnerWalk, PART as RUNNER } from './runner';
+import { TANK_RIG, PART as TANK, tankRumble } from './tank';
+import { PART as TRIPOD, TRIPOD_BARE_RIG, TRIPOD_RIG, tripodPlanted, tripodWalk } from './tripod';
 import { WINDER_RIG, winderWind, PART as WINDER } from './winder';
 
-/** How a kind is rigged: how its art is cut, the parts its clip poses by the index it poses them
+/** How a look is rigged: how its art is cut, the parts its clip poses by the index it poses them
  *  by, the clip itself, and whether that clip carries the whole figure (`legs`) or only moves a
  *  part of one while enemyGait still steps the sprite (the flyer's wings, the winder's key).
+ *  `second` for a boss's second look, drawn with its first look's art until its own comes in.
+ *  `sags` names the part whose rise and fall the art in one piece squashes with (Rig.sag), for a
+ *  figure whose bulk sits on a part that moves under its root: the anvil's head on its spring.
  *  A cut that does not hold those parts in that order is not used at all. */
 interface Rigged {
   data: RigData;
   at: Record<string, number>;
   walk: (rig: Rig, e: Enemy, t: number) => void;
   legs?: boolean;
+  second?: boolean;
+  sags?: number;
 }
 
-const RIGGED: Partial<Record<EnemyKind, Rigged>> = {
+const RIGGED: Partial<Record<ArtLook, Rigged>> = {
   grunt: { data: GRUNT_RIG, at: GRUNT, walk: (r, e) => gruntWalk(r, standPhase(e)), legs: true },
   runner: { data: RUNNER_RIG, at: RUNNER, walk: (r, e) => runnerWalk(r, standPhase(e)), legs: true },
   brute: { data: BRUTE_RIG, at: BRUTE, walk: (r, e) => bruteWalk(r, standPhase(e)), legs: true },
   flyer: { data: FLYER_RIG, at: FLYER, walk: (r, e, t) => flyerFlap(r, flyerBeat(e, t)) },
   winder: { data: WINDER_RIG, at: WINDER, walk: (r, e) => winderWind(r, stepPhase(e), winderJolt(e)) },
+  boss: { data: TANK_RIG, at: TANK, walk: (r, e, t) => tankRumble(r, stepPhase(e), t) },
+  clock: { data: CLOCK_RIG, at: CLOCK, walk: (r, e) => clockWalk(r, standPhase(e)), legs: true },
+  tripod: { data: TRIPOD_RIG, at: TRIPOD, walk: (r, e) => tripodWalk(r, tripodPhase(e)), legs: true },
+  tripod_bare: { data: TRIPOD_BARE_RIG, at: TRIPOD, walk: (r, e) => tripodWalk(r, tripodPhase(e)), legs: true, second: true },
+  anvil: { data: ANVIL_RIG, at: ANVIL, walk: (r, e) => anvilWalk(r, e), sags: ANVIL.head },
+  gear_core: { data: GEAR_CORE_RIG, at: GEAR_CORE, walk: (r, e) => gearCorePatter(r, stepPhase(e)), second: true },
 };
 
-/** The kinds whose cut holds the parts their clip poses, in that order, checked once: the data
+/** The tripod's stride, stopped with all three legs down at the wall. */
+function tripodPhase(e: Enemy): number {
+  const s = stepPhase(e);
+  return e.atWall ? tripodPlanted(s) : s;
+}
+
+/** The anvil's hammers and spring, set by where it is in its leap or slam. */
+function anvilWalk(rig: Rig, e: Enemy): void {
+  const { crouch, air } = anvilSpring(e);
+  anvilSwing(rig, stepPhase(e), crouch, air);
+}
+
+/** The looks whose cut holds the parts their clip poses, in that order, checked once: the data
  *  never changes, and a cut that does not fit is not used at all. */
 const FITS = new Set(
-  (Object.keys(RIGGED) as EnemyKind[]).filter((kind) => {
-    const r = RIGGED[kind];
+  (Object.keys(RIGGED) as ArtLook[]).filter((look) => {
+    const r = RIGGED[look];
     return !!r && rigFits(r.data, r.at);
   }),
 );
 
-/** One rig per kind per texture: two kinds can be drawn with the same texture (the art as it
+/** One rig per look per texture: two looks can be drawn with the same texture (the art as it
  *  comes, when a look cannot be baked), and each wants its own cut of it. */
-const made = new Map<EnemyKind, WeakMap<Texture, Rig>>();
+const made = new Map<ArtLook, WeakMap<Texture, Rig>>();
 
-/** The rig for `kind` drawn with `tex`, or undefined for a kind that has none. */
-export function rigFor(kind: EnemyKind, tex: Texture): Rig | undefined {
-  const rigged = RIGGED[kind];
-  if (!rigged || !FITS.has(kind)) return undefined;
-  let byTex = made.get(kind);
-  if (!byTex) made.set(kind, (byTex = new WeakMap()));
+/** Whether `tex` can be the art `rigged` was cut from. A boss's second look is drawn with its
+ *  first look's art until its own has come in, and that is cut differently: told apart by shape. */
+function cutFrom(rigged: Rigged, tex: Texture): boolean {
+  if (!rigged.second) return true;
+  const [w, h] = rigged.data.size;
+  return Math.abs(tex.orig.width / tex.orig.height - w / h) < 0.02;
+}
+
+/** The rig for `look` drawn with `tex`, or undefined for a look that has none, or a texture that
+ *  is not its art. */
+export function rigFor(look: ArtLook, tex: Texture): Rig | undefined {
+  const rigged = RIGGED[look];
+  if (!rigged || !FITS.has(look) || !cutFrom(rigged, tex)) return undefined;
+  let byTex = made.get(look);
+  if (!byTex) made.set(look, (byTex = new WeakMap()));
   let rig = byTex.get(tex);
   if (!rig) byTex.set(tex, (rig = new Rig(rigged.data, tex)));
   return rig;
 }
 
 /** Poses `rig` for whatever `e` is doing this frame at battle time `t`. */
-export function rigWalk(kind: EnemyKind, rig: Rig, e: Enemy, t: number): void {
-  RIGGED[kind]?.walk(rig, e, t);
+export function rigWalk(look: ArtLook, rig: Rig, e: Enemy, t: number): void {
+  RIGGED[look]?.walk(rig, e, t);
 }
 
-/** Whether `kind`'s rig walks on legs of its own, so enemyGait does not step its sprite as well. */
-export function rigWalks(kind: EnemyKind): boolean {
-  return RIGGED[kind]?.legs === true;
+/** Whether `look`'s rig walks on legs of its own, so enemyGait does not step its sprite as well. */
+export function rigWalks(look: ArtLook): boolean {
+  return RIGGED[look]?.legs === true;
+}
+
+/** How far the art in one piece squashes upright to keep with `look`'s rig as posed (Rig.sag): 1
+ *  for a look whose bulk rides its root, as `ride` already carries it. */
+export function rigSag(look: ArtLook, rig: Rig): number {
+  const part = RIGGED[look]?.sags;
+  return part === undefined ? 1 : rig.sag(part);
 }

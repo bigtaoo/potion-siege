@@ -1,0 +1,64 @@
+{
+  "src": "art/web/enemy_clock.png",
+  "data": "src/view/rig/clock.json",
+  "feet": [
+    161,
+    497
+  ],
+  "parts": [
+    {
+      "name": "footL",
+      "box": [
+        0,
+        420,
+        161,
+        497
+      ],
+      "pivot": [
+        85,
+        428
+      ],
+      "parent": "case",
+      "grow": {
+        "top": 24
+      }
+    },
+    {
+      "name": "footR",
+      "box": [
+        161,
+        420,
+        322,
+        497
+      ],
+      "pivot": [
+        240,
+        428
+      ],
+      "parent": "case",
+      "grow": {
+        "top": 24
+      }
+    },
+    {
+      "name": "case",
+      "box": [
+        0,
+        0,
+        322,
+        420
+      ],
+      "pivot": [
+        161,
+        420
+      ],
+      "parent": null
+    }
+  ],
+  "order": [
+    "footL",
+    "footR",
+    "case"
+  ],
+  "art": "enemy_clock"
+}

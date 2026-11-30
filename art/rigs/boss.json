@@ -1,0 +1,82 @@
+{
+  "src": "art/web/enemy_boss.png",
+  "data": "src/view/rig/tank.json",
+  "feet": [
+    258,
+    435
+  ],
+  "parts": [
+    {
+      "name": "hull",
+      "box": [
+        0,
+        255,
+        516,
+        435
+      ],
+      "pivot": [
+        258,
+        435
+      ],
+      "parent": null,
+      "grow": {
+        "top": 14
+      }
+    },
+    {
+      "name": "stackL",
+      "box": [
+        180,
+        0,
+        323,
+        110
+      ],
+      "pivot": [
+        250,
+        110
+      ],
+      "parent": "turret",
+      "grow": {
+        "bottom": 14
+      }
+    },
+    {
+      "name": "stackR",
+      "box": [
+        323,
+        0,
+        516,
+        110
+      ],
+      "pivot": [
+        360,
+        110
+      ],
+      "parent": "turret",
+      "grow": {
+        "bottom": 14
+      }
+    },
+    {
+      "name": "turret",
+      "box": [
+        0,
+        110,
+        516,
+        255
+      ],
+      "pivot": [
+        285,
+        255
+      ],
+      "parent": "hull"
+    }
+  ],
+  "order": [
+    "hull",
+    "stackL",
+    "stackR",
+    "turret"
+  ],
+  "art": "enemy_boss"
+}

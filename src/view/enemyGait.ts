@@ -2,7 +2,7 @@
 // clock: one that is frozen, slowed, waiting or at the wall stops stepping, and at the battle's
 // fast forward its feet keep pace with the ground.
 
-import { TICK_RATE } from '../sim/math/fixed';
+import { TICK_RATE, ticks } from '../sim/math/fixed';
 import { BALANCE, type Enemy, type EnemyKind } from '../sim/types';
 
 /** How a walker stands mid-step: lifted `up` over its feet, turned `rot`, scaled by `sx` and `sy`. */
@@ -43,6 +43,31 @@ export function flyerBeat(e: Enemy, t: number): number {
 /** 0-1: how far `e` is into the jolt of winding the others back, over the last 0.3 s before it. */
 export function winderJolt(e: Enemy): number {
   return Math.max(0, (e.windTime ?? 0) / TICK_RATE - (BALANCE.winder.every - 0.3)) / 0.3;
+}
+
+/** Ticks the anvil crouches before a slam at the wall, and spends up in the air after. */
+const SLAM_CROUCH = 10;
+const SLAM_UP = 8;
+
+/** Where the anvil is on its spring: `crouch` 0-1 down on it before a leap or a slam, `air` 0-1
+ *  through the arc it is thrown up in after, and whether that arc is a `leap` down the field (high)
+ *  or a bound at the wall (low). */
+export function anvilSpring(e: Enemy): { crouch: number; air: number; leap: boolean } {
+  const A = BALANCE.bosses.anvil;
+  if (e.atWall) {
+    const hop = e.hopTime ?? Infinity;
+    const since = ticks(A.slamEvery) - hop;
+    return {
+      crouch: hop < SLAM_CROUCH ? 1 - hop / SLAM_CROUCH : 0,
+      air: since >= 0 && since < SLAM_UP ? Math.sin((Math.PI * since) / SLAM_UP) : 0,
+      leap: false,
+    };
+  }
+  return {
+    crouch: !e.leapTime && e.hopTime !== undefined && e.hopTime < 8 ? 1 - e.hopTime / 8 : 0,
+    air: e.leapTime ? Math.sin(Math.PI * (1 - e.leapTime / ticks(A.leapTime))) : 0,
+    leap: true,
+  };
 }
 
 /** The step of a walker at phase `s`. The flyer, winder, anvil and gear king walk in enemyPose. */

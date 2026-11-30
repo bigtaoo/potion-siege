@@ -1,0 +1,82 @@
+{
+  "src": "art/web/enemy_tripod.png",
+  "data": "src/view/rig/tripod.json",
+  "feet": [
+    159,
+    487
+  ],
+  "parts": [
+    {
+      "name": "legM",
+      "box": [
+        120,
+        315,
+        200,
+        487
+      ],
+      "pivot": [
+        160,
+        318
+      ],
+      "parent": "top",
+      "grow": {
+        "top": 20
+      }
+    },
+    {
+      "name": "legL",
+      "box": [
+        0,
+        315,
+        120,
+        487
+      ],
+      "pivot": [
+        84,
+        318
+      ],
+      "parent": "top",
+      "grow": {
+        "top": 20
+      }
+    },
+    {
+      "name": "legR",
+      "box": [
+        200,
+        315,
+        318,
+        487
+      ],
+      "pivot": [
+        234,
+        318
+      ],
+      "parent": "top",
+      "grow": {
+        "top": 20
+      }
+    },
+    {
+      "name": "top",
+      "box": [
+        0,
+        0,
+        318,
+        315
+      ],
+      "pivot": [
+        159,
+        315
+      ],
+      "parent": null
+    }
+  ],
+  "order": [
+    "legM",
+    "legL",
+    "legR",
+    "top"
+  ],
+  "art": "enemy_tripod"
+}

@@ -8,6 +8,9 @@ import { BASH_EVERY, bash, standPhase, stepPhase, strideRate, walk } from './ene
 import { bossTell, type Look, poseEnemy, type Reaction } from './enemyPose';
 import { turnView } from './landView';
 import { blankTexture } from './potionKit';
+import { ANVIL_RIG, PART as ANVIL } from './rig/anvil';
+import { Rig } from './rig/rig';
+import { rigWalk } from './rig/rigs';
 import { ENEMY_ART } from './shapes';
 
 const TEX = blankTexture(50, 100);
@@ -34,6 +37,14 @@ function pose(e: Enemy, t = 0, react?: Reaction, look?: Look) {
  *  (riding the rig's root, so it does not jump as it comes clear). */
 const HAZY: Look = { alpha: 0.5, tint: 0xffffff };
 
+/** How far the anvil's head has sunk onto its spring (or risen off it), as what stands in for
+ *  its rigged figure squashes with it: Rig.sag. */
+function anvilSag(e: Enemy): number {
+  const rig = new Rig(ANVIL_RIG, TEX);
+  rigWalk('anvil', rig, e, 0);
+  return rig.sag(ANVIL.head);
+}
+
 /** The time `kind`'s blow `c` of the way through, for id 0. */
 const bashAt = (kind: EnemyKind, c: number): number => c * BASH_EVERY[kind];
 
@@ -41,17 +52,22 @@ afterEach(() => turnView(new Container(), false));
 
 describe('poseEnemy', () => {
   it('stands each walker drawn in one piece in the step of its kind for how far it has come', () => {
+    // the tank's rig only rumbles its turret; the clock and tripod are rigged on their legs, so
+    // they step whole only on a field on its side, where their art is cut for no rig
     for (const kind of ['boss', 'clock', 'tripod'] as const) {
+      const land = kind !== 'boss';
+      turnView(new Container(), land);
       const e = enemy(kind, { id: 3 });
       const w = walk(kind, stepPhase(e));
       const s = pose(e, 0, undefined, HAZY);
       expect(s.tex).toBe(TEX);
-      expect(s.x, kind).toBe(X);
-      expect(s.y, kind).toBeCloseTo(GROUND - w.up);
+      if (land) expect([s.x, s.y], kind).toEqual([X + R * ENEMY_ART.feet - w.up, Y]);
+      else expect([s.x, s.y], kind).toEqual([X, GROUND - w.up]);
       expect(s.rot, kind).toBeCloseTo(w.rot);
       expect(s.sx, kind).toBeCloseTo(SIZE * w.sx);
       expect(s.sy, kind).toBeCloseTo(SIZE * w.sy);
     }
+    turnView(new Container(), false);
   });
 
   it('does not step with the clock: one standing still keeps its pose', () => {
@@ -102,16 +118,26 @@ describe('poseEnemy', () => {
 
   it('sails an anvil up in an arc mid-leap, stretched tall', () => {
     const flight = ticks(BALANCE.bosses.anvil.leapTime);
-    const s = pose(enemy('anvil', { leapTime: flight / 2 }));
+    const mid = enemy('anvil', { leapTime: flight / 2 });
+    const s = pose(mid);
     const bob = Math.abs(Math.sin(stepPhase(enemy('anvil')) * 1.5)) * 0.4 * 6;
     expect(s.y).toBeCloseTo(GROUND - 130 - bob);
-    expect(s.sy).toBeCloseTo(SIZE * 1.1);
+    // its head rises off the spring in the air, and the flash of a hit stretches up with it
+    expect(anvilSag(mid)).toBeGreaterThan(1);
+    expect(s.sy).toBeCloseTo(SIZE * 1.1 * anvilSag(mid));
     expect(s.sx).toBeCloseTo(SIZE * 0.95);
     expect(s.rot).toBe(0);
     expect(pose(enemy('anvil', { leapTime: flight })).y).toBeCloseTo(GROUND - bob);
   });
 
+  // its rig crouches it by sinking its head onto the spring (rig/anvil.ts), so only one drawn in a
+  // piece, on a field on its side, is squashed whole; a rigged one's flash and wreck squash only
+  // as far as its head sinks, and keep with it
   it('crouches an anvil in the last ticks before a leap', () => {
+    const crouch = enemy('anvil', { hopTime: 4, leapTime: 0 });
+    expect(anvilSag(crouch)).toBeLessThan(0.99);
+    expect(pose(crouch).sy).toBeCloseTo(SIZE * anvilSag(crouch));
+    turnView(new Container(), true);
     const s = pose(enemy('anvil', { hopTime: 4, leapTime: 0 }));
     expect(s.sy).toBeCloseTo(SIZE * 0.91);
     expect(s.sx).toBeCloseTo(SIZE * 1.05);
@@ -123,13 +149,17 @@ describe('poseEnemy', () => {
 
   it('crouches an anvil at the wall before each slam and bounds it up after', () => {
     const every = ticks(BALANCE.bosses.anvil.slamEvery);
+    const slam = enemy('anvil', { atWall: true, hopTime: 5 });
+    expect(pose(slam).sy).toBeCloseTo(SIZE * anvilSag(slam));
+    turnView(new Container(), true);
     const crouched = pose(enemy('anvil', { atWall: true, hopTime: 5 }));
     expect(crouched.sy).toBeCloseTo(SIZE * (1 - 0.5 * 0.22));
     expect(crouched.sx).toBeCloseTo(SIZE * 1.06);
-    expect(crouched.y).toBeCloseTo(GROUND);
+    expect(crouched.x).toBeCloseTo(GROUND - Y + X);
     const up = pose(enemy('anvil', { atWall: true, hopTime: every - 4 }));
-    expect(up.y).toBeCloseTo(GROUND - 40);
+    expect(up.x).toBeCloseTo(GROUND - Y + X - 40);
     expect(up.sy).toBeCloseTo(SIZE * 1.08);
+    turnView(new Container(), false);
     // it slams, it does not bash
     expect(pose(enemy('anvil', { atWall: true, hopTime: every / 2 }), bashAt('anvil', 0.7)).y).toBeCloseTo(GROUND);
   });
@@ -144,6 +174,15 @@ describe('poseEnemy', () => {
     expect(core.y).toBeCloseTo(GROUND - Math.abs(Math.sin(st * 2)) * 10);
     expect(core.rot).toBeCloseTo(Math.sin(st * 2) * 0.06);
     expect(core.sx).toBeCloseTo(SIZE * 0.8);
+    // with its own art the core is rigged, and the rig hops and rocks it on its planted legs:
+    // what stands in for it rides the hop as the sprite in one piece did
+    const art = blankTexture(475, 487);
+    const layer = new SpriteLayer();
+    layer.begin();
+    const rigged = { ...poseEnemy(layer, art, enemy('gear', { core: true }), 0) };
+    expect(rigged.y).toBeCloseTo(GROUND - Math.abs(Math.sin(st * 2)) * 18 * (TALL / 487) * 0.8, 0);
+    expect(rigged.rot).toBeCloseTo(Math.sin(st * 2) * 0.06);
+    expect(rigged.sx).toBeCloseTo((TALL / 487) * 0.8);
   });
 
   it('beats on the wall: rears back, lunges into it scaled to its size, settles', () => {
@@ -216,7 +255,7 @@ describe('poseEnemy', () => {
   it('puts each enemy in a sprite of its own in the layer', () => {
     const layer = new SpriteLayer();
     layer.begin();
-    poseEnemy(layer, TEX, enemy('boss'), 0);
+    poseEnemy(layer, TEX, enemy('gear'), 0);
     const b = poseEnemy(layer, TEX, enemy('gear', { x: 100 }), 0);
     expect(layer.children).toHaveLength(2);
     expect(layer.children.map((c) => c.x)).toEqual([X, 100]);

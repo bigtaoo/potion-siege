@@ -1,0 +1,188 @@
+{
+  "src": "art/web/enemy_anvil.png",
+  "data": "src/view/rig/anvil.json",
+  "feet": [
+    300,
+    488
+  ],
+  "parts": [
+    {
+      "name": "hammerL",
+      "box": [
+        0,
+        161,
+        142,
+        320
+      ],
+      "pivot": [
+        182,
+        215
+      ],
+      "parent": "head"
+    },
+    {
+      "name": "armL",
+      "box": [
+        142,
+        189,
+        182,
+        320
+      ],
+      "pivot": [
+        182,
+        215
+      ],
+      "parent": "hammerL",
+      "grow": {
+        "right": 14
+      }
+    },
+    {
+      "name": "hammerR",
+      "box": [
+        486,
+        139,
+        601,
+        310
+      ],
+      "pivot": [
+        424,
+        211
+      ],
+      "parent": "head"
+    },
+    {
+      "name": "armR",
+      "box": [
+        424,
+        185,
+        486,
+        310
+      ],
+      "pivot": [
+        424,
+        211
+      ],
+      "parent": "hammerR",
+      "grow": {
+        "left": 14
+      }
+    },
+    {
+      "name": "spring",
+      "box": [
+        180,
+        320,
+        430,
+        430
+      ],
+      "pivot": [
+        305,
+        430
+      ],
+      "parent": "base",
+      "grow": {
+        "top": 16,
+        "bottom": 12
+      }
+    },
+    {
+      "name": "base",
+      "box": [
+        0,
+        430,
+        601,
+        488
+      ],
+      "pivot": [
+        305,
+        460
+      ],
+      "parent": null
+    },
+    {
+      "name": "hornL",
+      "box": [
+        0,
+        0,
+        182,
+        161
+      ],
+      "pivot": [
+        182,
+        120
+      ],
+      "parent": "head"
+    },
+    {
+      "name": "hornLb",
+      "box": [
+        142,
+        161,
+        182,
+        189
+      ],
+      "pivot": [
+        182,
+        175
+      ],
+      "parent": "head"
+    },
+    {
+      "name": "hornR",
+      "box": [
+        424,
+        0,
+        601,
+        139
+      ],
+      "pivot": [
+        424,
+        110
+      ],
+      "parent": "head"
+    },
+    {
+      "name": "hornRb",
+      "box": [
+        424,
+        139,
+        486,
+        185
+      ],
+      "pivot": [
+        424,
+        160
+      ],
+      "parent": "head"
+    },
+    {
+      "name": "head",
+      "box": [
+        182,
+        0,
+        424,
+        320
+      ],
+      "pivot": [
+        305,
+        320
+      ],
+      "parent": "spring"
+    }
+  ],
+  "order": [
+    "hammerL",
+    "armL",
+    "hammerR",
+    "armR",
+    "spring",
+    "base",
+    "hornL",
+    "hornLb",
+    "hornR",
+    "hornRb",
+    "head"
+  ],
+  "art": "enemy_anvil"
+}

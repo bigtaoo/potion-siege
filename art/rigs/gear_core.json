@@ -1,0 +1,64 @@
+{
+  "src": "art/web/enemy_gear_core.png",
+  "data": "src/view/rig/gearCore.json",
+  "feet": [
+    237,
+    487
+  ],
+  "parts": [
+    {
+      "name": "legsL",
+      "box": [
+        0,
+        398,
+        237,
+        487
+      ],
+      "pivot": [
+        110,
+        398
+      ],
+      "parent": "body",
+      "grow": {
+        "top": 20
+      }
+    },
+    {
+      "name": "legsR",
+      "box": [
+        237,
+        398,
+        475,
+        487
+      ],
+      "pivot": [
+        360,
+        398
+      ],
+      "parent": "body",
+      "grow": {
+        "top": 20
+      }
+    },
+    {
+      "name": "body",
+      "box": [
+        0,
+        0,
+        475,
+        398
+      ],
+      "pivot": [
+        237,
+        398
+      ],
+      "parent": null
+    }
+  ],
+  "order": [
+    "legsL",
+    "legsR",
+    "body"
+  ],
+  "art": "enemy_gear_core"
+}
