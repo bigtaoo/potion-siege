@@ -10,10 +10,11 @@ import { turnView } from '../landView';
 import { endlessSetup } from '../../sim/endless';
 import { EnemyLayer, battleChapter } from './enemies';
 
-/** An enemy at (x, y) in world units, stored in the sim's fixed point. */
+/** An enemy at (x, y) in world units, stored in the sim's fixed point. A runner by default: a
+ *  grunt is rigged (rig/), so it comes out as its parts rather than one sprite. */
 function foe(id: number, x: number, y: number, o: Partial<Enemy> = {}): Enemy {
   return {
-    id, kind: 'grunt', x: x * FP, y: y * FP, px: x * FP, py: y * FP, hp: 100, maxHp: 100, radius: 40 * FP,
+    id, kind: 'runner', x: x * FP, y: y * FP, px: x * FP, py: y * FP, hp: 100, maxHp: 100, radius: 40 * FP,
     freezeTime: 0, slowTime: 0, burnTime: 0, chargeTime: 0, markTime: 0, rust: 0, poisonTime: 0, ...o,
   } as Enemy;
 }
@@ -82,6 +83,21 @@ describe('the enemies as drawn', () => {
       expect(drawn.art.length).toBe(1);
       expect(drawn.art[0].alpha).toBeCloseTo(0.5);
       expect(drawn.shadows.length + drawn.bars.length).toBe(0);
+    });
+
+    it('draws a grunt as the parts of its rig, all of them tinted alike', () => {
+      const { draw } = layer();
+      const parts = draw([foe(1, 400, 600, { kind: 'grunt', hp: 1 })]).art;
+      expect(parts.length).toBeGreaterThan(1);
+      for (const p of parts) expect(p.alpha).toBe(1);
+      expect(new Set(parts.map((p) => p.tint)).size).toBe(1);
+    });
+
+    it('draws a grunt still out in the haze as one sprite: its parts would overlap themselves', () => {
+      const { draw } = layer();
+      const art = draw([foe(1, 400, BALANCE.field.top - 40 - BALANCE.waves.horde.rowGap / 2, { kind: 'grunt', hp: 1 })]).art;
+      expect(art.length).toBe(1);
+      expect(art[0].alpha).toBeCloseTo(0.5);
     });
 
     it('frames an elite under and over its art', () => {
@@ -157,11 +173,11 @@ describe('the enemies as drawn', () => {
       const { enemies, draw } = layer();
       const onBlow = vi.fn();
       enemies.onBlow = onBlow;
-      const every = BASH_EVERY.grunt;
+      const every = BASH_EVERY.runner;
       // id 0 starts its swing at 0
       for (const c of [0.5, 0.75, 0.8]) draw([foe(0, 400, 600, { atWall: true })], c, c * every);
       expect(onBlow).toHaveBeenCalledTimes(1);
-      expect(onBlow).toHaveBeenCalledWith(400, 600, 40, 'grunt');
+      expect(onBlow).toHaveBeenCalledWith(400, 600, 40, 'runner');
       for (const c of [1.5, 1.75]) draw([foe(0, 400, 600, { atWall: true, freezeTime: 5 })], c, c * every);
       for (const c of [2.5, 2.75]) draw([foe(0, 400, 600, { atWall: true, kind: 'anvil' })], c, c * BASH_EVERY.anvil);
       expect(onBlow).toHaveBeenCalledTimes(1);

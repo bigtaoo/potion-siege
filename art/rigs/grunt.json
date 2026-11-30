@@ -1,0 +1,172 @@
+{
+  "src": "art/web/enemy_grunt.png",
+  "data": "src/view/rig/grunt.json",
+  "feet": [
+    128,
+    331
+  ],
+  "parts": [
+    {
+      "name": "thighL",
+      "box": [
+        20,
+        274,
+        133,
+        302
+      ],
+      "pivot": [
+        82,
+        278
+      ],
+      "parent": "torso",
+      "grow": {
+        "top": 14
+      }
+    },
+    {
+      "name": "footL",
+      "box": [
+        20,
+        302,
+        133,
+        333
+      ],
+      "pivot": [
+        78,
+        306
+      ],
+      "parent": "thighL",
+      "grow": {
+        "top": 10
+      }
+    },
+    {
+      "name": "thighR",
+      "box": [
+        133,
+        274,
+        248,
+        302
+      ],
+      "pivot": [
+        190,
+        278
+      ],
+      "parent": "torso",
+      "grow": {
+        "top": 14
+      }
+    },
+    {
+      "name": "footR",
+      "box": [
+        133,
+        302,
+        248,
+        333
+      ],
+      "pivot": [
+        194,
+        306
+      ],
+      "parent": "thighR",
+      "grow": {
+        "top": 10
+      }
+    },
+    {
+      "name": "torso",
+      "box": [
+        72,
+        168,
+        200,
+        274
+      ],
+      "pivot": [
+        134,
+        270
+      ],
+      "parent": null
+    },
+    {
+      "name": "armL",
+      "box": [
+        0,
+        168,
+        72,
+        274
+      ],
+      "pivot": [
+        68,
+        186
+      ],
+      "parent": "torso",
+      "grow": {
+        "right": 12
+      }
+    },
+    {
+      "name": "armR",
+      "box": [
+        200,
+        168,
+        256,
+        274
+      ],
+      "pivot": [
+        204,
+        190
+      ],
+      "parent": "torso",
+      "grow": {
+        "left": 12
+      }
+    },
+    {
+      "name": "head",
+      "box": [
+        14,
+        34,
+        248,
+        168
+      ],
+      "pivot": [
+        132,
+        164
+      ],
+      "parent": "torso",
+      "grow": {
+        "bottom": 12
+      }
+    },
+    {
+      "name": "key",
+      "box": [
+        90,
+        0,
+        170,
+        34
+      ],
+      "pivot": [
+        128,
+        32
+      ],
+      "parent": "head",
+      "grow": {
+        "bottom": 10
+      }
+    }
+  ],
+  "order": [
+    "key",
+    "head",
+    "footL",
+    "thighL",
+    "footR",
+    "thighR",
+    "armL",
+    "armR",
+    "torso"
+  ],
+  "art": "enemy_grunt"
+}

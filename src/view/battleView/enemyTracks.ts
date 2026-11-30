@@ -2,11 +2,9 @@
 // the blow that just hit it, the HP it just lost (left as a trail on its bar), the wind that threw it
 // back, the blows it beats on the wall, and the sprite it last stood as, for its wreck.
 
-import type { Sprite } from 'pixi.js';
 import type { Enemy } from '../../sim/types';
 import { BASH_IMPACT, bashPhase } from '../enemyGait';
-import type { Reaction } from '../enemyPose';
-import type { Snapshot } from './wrecks';
+import type { Reaction, Snapshot } from '../enemyPose';
 
 /** Seconds a hit shows on an enemy, a knock back takes, its lost HP waits before draining. */
 export const HIT_TIME = 0.12;
@@ -34,15 +32,15 @@ interface Track {
 
 const NONE: Snapshot = { tex: undefined as never, x: 0, y: 0, sx: 1, sy: 1, rot: 0, tint: 0xffffff };
 
-/** Where `s` stands now, kept in `into`. */
-export function keep(s: Sprite, into: Snapshot): void {
-  into.tex = s.texture;
-  into.x = s.x;
-  into.y = s.y;
-  into.sx = s.scale.x;
-  into.sy = s.scale.y;
-  into.rot = s.rotation;
-  into.tint = s.tint as number;
+/** Where an enemy stands now (poseEnemy hands back the one object), kept in `into`. */
+export function keep(stood: Snapshot, into: Snapshot): void {
+  into.tex = stood.tex;
+  into.x = stood.x;
+  into.y = stood.y;
+  into.sx = stood.sx;
+  into.sy = stood.sy;
+  into.rot = stood.rot;
+  into.tint = stood.tint;
 }
 
 export class EnemyTracks {

@@ -3,13 +3,17 @@
 // and merge motion.
 
 import { Container, Graphics, Sprite, type Texture } from 'pixi.js';
+import type { HeroKind } from '../sim/types';
+import { SpriteLayer } from './art';
 import { limbFrame, REF } from './potionFrames';
 import { drawFeet, drawFront, drawMark, neckAt } from './potionMarks';
+import { bendBottle, bottleRig, markOn } from './rig/bottle';
 
 export { INK, snowflake, star } from './potionMarks';
 
 /** How one kind of potion looks. Positions are fractions of the body art (0,0 top left). */
 export interface PotionLook {
+  kind: HeroKind;
   body: Texture;
   eyes: [number, number][];
   /** Eye half-size as fractions of the art's width and height. */
@@ -82,6 +86,8 @@ export function throwingHand(look: PotionLook, height: number): { x: number; y: 
 class PotionFigure extends Container {
   private readonly back = new Graphics();
   private readonly body = new Sprite();
+  /** The bottle cut into parts, for a kind whose bottle bends (rig/bottle.ts). */
+  private readonly bend = new SpriteLayer();
   private readonly mark = new Graphics();
   private readonly front = new Graphics();
   /** The contexts it draws its own strokes into; the kept frames are swapped in over them. */
@@ -90,7 +96,7 @@ class PotionFigure extends Container {
   constructor() {
     super();
     this.body.anchor.set(0.5, 1);
-    this.addChild(this.back, this.body, this.mark, this.front);
+    this.addChild(this.back, this.body, this.bend, this.mark, this.front);
   }
 
   /** `kept`: whether it may show the kept frames. */
@@ -113,9 +119,23 @@ class PotionFigure extends Container {
     this.alpha = pose.alpha;
     this.tint = pose.dim ? 0x5a5a5a : 0xffffff;
 
-    this.body.texture = look.body;
-    this.body.position.set(0, -lift);
-    this.body.scale.set(bh / look.body.height);
+    // The bottle: one picture, or its parts bent about their joints so its neck lags its bulb.
+    // The parts overlap where the neck meets the bulb and the lip the neck, so a see-through
+    // bottle (the ghost left where a drag began, a pair fading out of a merge) would show those
+    // bands laid over themselves: that one is drawn as the one picture it was cut from.
+    const rig = pose.alpha < 1 ? undefined : bottleRig(look.kind, look.body);
+    this.body.visible = !rig;
+    this.bend.visible = rig !== undefined;
+    if (rig) {
+      bendBottle(rig, { t, w, r });
+      this.bend.begin();
+      rig.draw(this.bend, { x: 0, y: -lift, h: bh, rot: 0, sx: 1, sy: 1 });
+      this.bend.end();
+    } else {
+      this.body.texture = look.body;
+      this.body.position.set(0, -lift);
+      this.body.scale.set(bh / look.body.height);
+    }
 
     // blink every few seconds, out of step with the others
     const blink = !pose.dim && (t * 0.31 + pose.phase * 0.17) % 1 < 0.035;
@@ -132,7 +152,7 @@ class PotionFigure extends Container {
     // would; it goes out while pouring
     this.mark.visible = pose.tilt === undefined;
     if (this.mark.visible) {
-      const [nx, ny] = neckAt(look, bh);
+      const [nx, ny] = rig ? markOn(rig, look.neck, bh, lift) : neckAt(look, bh);
       this.mark.position.set(nx, ny - r * bh * 0.07);
       this.mark.scale.set(size * (1 + 0.45 * r + 0.2 * w));
       this.mark.rotation = look.mark === 'flame' || look.mark === 'wind' ? -this.rotation : 0;

@@ -1,4 +1,4 @@
-import { Graphics, Sprite } from 'pixi.js';
+import { Container, Graphics, Sprite } from 'pixi.js';
 import { describe, expect, it, vi } from 'vitest';
 import { INK, PotionLayer, popScale, recoil, snowflake, star, stillPotion, throwingHand, type PotionLook, type PotionPose } from './potion';
 import { blankTexture, countColor, drawnColors } from './potionKit';
@@ -9,7 +9,7 @@ const GLOW: [number, number, number] = [0xc10000, 0x00c200, 0x0000c3];
 const LEAF = 0x7fcf4a;
 
 function look(mark: PotionLook['mark'], size?: number): PotionLook {
-  return { body: blankTexture(100, 200), eyes: [[0.35, 0.5], [0.65, 0.5]], eyeSize: [0.05, 0.04], lid: LID, limb: LIMB, mark, glow: GLOW, neck: [0.5, 0.1], size };
+  return { kind: 'arcane', body: blankTexture(100, 200), eyes: [[0.35, 0.5], [0.65, 0.5]], eyeSize: [0.05, 0.04], lid: LID, limb: LIMB, mark, glow: GLOW, neck: [0.5, 0.1], size };
 }
 
 /** Standing still, not blinking, long since its last throw. */
@@ -18,8 +18,8 @@ function pose(over: Partial<PotionPose> = {}): PotionPose {
 }
 
 function parts(c: { children: unknown[] }) {
-  const [back, body, mark, front] = c.children as [Graphics, Sprite, Graphics, Graphics];
-  return { back, body, mark, front };
+  const [back, body, bend, mark, front] = c.children as [Graphics, Sprite, Container, Graphics, Graphics];
+  return { back, body, bend, mark, front };
 }
 
 describe('popScale', () => {
@@ -335,5 +335,25 @@ describe('PotionLayer', () => {
     expect(redraws(4, () => [[l, pose({ wind: 0.1 })]])).toEqual([4]);
     expect(redraws(4, () => [[l, pose({ since: 0.1 })]])).toEqual([4]);
     expect(redraws(4, () => [[l, pose({ tilt: 0.2 })]])).toEqual([0]);
+  });
+});
+
+describe('a bottle that bends', () => {
+  /** A fire potion: the one kind cut into parts (rig/bottle.ts). */
+  const fire = (): PotionLook => ({ ...look('flame'), kind: 'fire', body: blankTexture(204, 268) });
+
+  it('draws it as its parts instead of the one picture', () => {
+    const { body, bend } = parts(stillPotion(fire(), pose()));
+    expect(body.visible).toBe(false);
+    expect(bend.visible).toBe(true);
+    expect(bend.children.filter((c) => c.visible).length).toBeGreaterThan(1);
+  });
+
+  it('draws a see-through one as the one picture, so no joint shows a seam', () => {
+    const l = fire();
+    const { body, bend } = parts(stillPotion(l, pose({ alpha: 0.35 })));
+    expect(body.visible).toBe(true);
+    expect(body.texture).toBe(l.body);
+    expect(bend.visible).toBe(false);
   });
 });

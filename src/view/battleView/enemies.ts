@@ -112,12 +112,10 @@ export class EnemyLayer {
       const boss = isBoss(e.kind);
       const tint = statusTint(e);
       const tex = boss ? art : enemyLook(art, BALANCE.enemies[e.kind].radius, tint === 0xffffff ? chapter : 0, e.elite);
-      const s = poseEnemy(this.art, tex, e, bt, react);
+      const s = poseEnemy(this.art, tex, e, bt, react, { alpha: fade, tint });
       if (e.freezeTime > 0) {
         drawUpright(w, e.x, e.y, (ox, oy) => iceShell(w, ox, oy + e.radius * ENEMY_ART.feet, e.radius * 2.3, e.radius * ENEMY_ART.height * 0.92));
       }
-      s.alpha = fade;
-      s.tint = tint;
       // an elite carries a glowing core in its chest
       if (e.elite && !boss && fade >= 1) eliteCore(w, s.x, s.y, e.radius * ENEMY_ART.height, now + e.id);
       keep(s, track.snap);

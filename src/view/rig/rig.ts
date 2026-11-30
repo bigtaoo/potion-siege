@@ -1,0 +1,209 @@
+// A cutout rig: one piece of character art cut into parts that turn about their joints, so a
+// walker swings its legs and arms instead of being slid and squashed whole (enemyGait).
+//
+// The parts are rectangles of the art itself (art/rigs/<name>.json, cut by tools/rig_parts.py),
+// taken straight out of whatever texture the battle has already baked for that enemy (its rim and
+// the chapter's metal, see enemyLooks.ts). So a rig costs no new file, no new texture memory and
+// no change to the bake, and at rest it draws the art back pixel for pixel.
+
+import { Rectangle, Texture } from 'pixi.js';
+import type { SpriteLayer } from '../art';
+
+/** One part of the art: where it is, the joint it turns about, and where that joint rests from
+ *  its parent's. All in the art's own pixels. */
+export interface RigPartData {
+  name: string;
+  frame: [x: number, y: number, w: number, h: number];
+  pivot: [x: number, y: number];
+  at: [x: number, y: number];
+  parent: string | null;
+}
+
+/** A whole rig, its parts in drawing order, back to front. */
+export interface RigData {
+  art: string;
+  size: [w: number, h: number];
+  /** Where the figure stands in the art: the point the parts hang from. */
+  feet: [x: number, y: number];
+  parts: RigPartData[];
+}
+
+/** How a clip holds one part: turned `rot` radians about its joint, `x`,`y` art pixels off rest. */
+export interface Bone {
+  rot: number;
+  x: number;
+  y: number;
+}
+
+/** Where the whole figure stands: feet at `x`,`y` in design units, `h` tall, leaning `rot`,
+ *  squashed by `sx` and `sy`. */
+export interface Body {
+  x: number;
+  y: number;
+  h: number;
+  rot: number;
+  sx: number;
+  sy: number;
+}
+
+/** Whether `data` has a part for each of `names`: what a clip that poses by name needs of it,
+ *  checked before a rig is cut so a cut that does not fit is simply not used. */
+export function rigHas(data: RigData, names: readonly string[]): boolean {
+  return names.every((n) => data.parts.some((p) => p.name === n));
+}
+
+/** Whether `data` holds each of `at`'s parts at the index it is posed by, and nothing else: what
+ *  a clip that poses by index (grunt.ts) needs of it. */
+export function rigFits(data: RigData, at: Record<string, number>): boolean {
+  const named = Object.entries(at);
+  return named.length === data.parts.length && named.every(([name, i]) => data.parts[i]?.name === name);
+}
+
+/** The art cut up and ready to draw, for one baked texture. */
+export class Rig {
+  /** The parts in drawing order; a clip poses them by index (see `index`). */
+  readonly pose: Bone[];
+  private readonly tex: Texture[] = [];
+  private readonly anchorX: number[] = [];
+  private readonly anchorY: number[] = [];
+  private readonly atX: number[] = [];
+  private readonly atY: number[] = [];
+  /** Each joint at rest, in art pixels from the figure's feet: what `carry` measures against. */
+  private readonly restX: number[] = [];
+  private readonly restY: number[] = [];
+  private readonly up: number[] = [];
+  /** Parents before their children, so a part's joint is placed before what hangs from it. */
+  private readonly chain: number[] = [];
+  private readonly wx: number[];
+  private readonly wy: number[];
+  private readonly wr: number[];
+  private readonly names: string[];
+  /** The art's size in its own pixels: what a figure `h` tall is scaled from, and what a point
+   *  given as a fraction of the art is measured against. */
+  readonly width: number;
+  readonly height: number;
+  /** Texture pixels to an art pixel: the parts are cut at this scale, the joints are not. */
+  private readonly k: number;
+  private readonly feetX: number;
+  private readonly feetY: number;
+
+  constructor(data: RigData, base: Texture) {
+    const k = (this.k = base.orig.width / data.size[0]);
+    // where the art starts in the source, and how far its rim spills past its own edges: a baked
+    // look (enemyLooks) sits in a padded canvas, raw art has no pad at all
+    const artX = base.frame.x - (base.trim?.x ?? 0);
+    const artY = base.frame.y - (base.trim?.y ?? 0);
+    const padX = Math.max(0, -(base.trim?.x ?? 0));
+    const padY = Math.max(0, -(base.trim?.y ?? 0));
+    this.width = data.size[0];
+    this.height = data.size[1];
+    this.feetX = data.feet[0];
+    this.feetY = data.feet[1];
+    this.names = data.parts.map((p) => p.name);
+    this.pose = data.parts.map(() => ({ rot: 0, x: 0, y: 0 }));
+    for (const p of data.parts) {
+      // the part's rectangle in the texture, one rim wider all round (the art sits padX, padY
+      // into a baked texture, and its rim spills that far out of the figure's own edges)
+      const [fx, fy, fw, fh] = p.frame;
+      const frame = new Rectangle(artX + fx * k - padX, artY + fy * k - padY, fw * k + padX * 2, fh * k + padY * 2);
+      this.tex.push(new Texture({ source: base.source, frame }));
+      this.anchorX.push((p.pivot[0] * k + padX) / frame.width);
+      this.anchorY.push((p.pivot[1] * k + padY) / frame.height);
+      this.atX.push(p.at[0]);
+      this.atY.push(p.at[1]);
+      this.up.push(p.parent ? this.names.indexOf(p.parent) : -1);
+    }
+    const n = data.parts.length;
+    this.wx = new Array(n).fill(0);
+    this.wy = new Array(n).fill(0);
+    this.wr = new Array(n).fill(0);
+    const done = new Set<number>();
+    while (this.chain.length < n) {
+      const had = this.chain.length;
+      for (let i = 0; i < n; i++) {
+        if (!done.has(i) && (this.up[i] < 0 || done.has(this.up[i]))) {
+          this.chain.push(i);
+          done.add(i);
+        }
+      }
+      // a whole pass placed nothing: some parts hang off one another in a ring, and waiting for
+      // their parents would spin here for ever
+      if (this.chain.length === had) throw new Error(`rig ${data.art}: parts hang off one another in a ring`);
+    }
+    this.restX.length = this.restY.length = n;
+    for (const i of this.chain) {
+      const u = this.up[i];
+      this.restX[i] = (u < 0 ? 0 : this.restX[u]) + this.atX[i];
+      this.restY[i] = (u < 0 ? 0 : this.restY[u]) + this.atY[i];
+    }
+  }
+
+  /** The part called `name`, to pose it; -1 when the rig has no such part. */
+  index(name: string): number {
+    return this.names.indexOf(name);
+  }
+
+  /** The part called `name`, for a clip that cannot do without it: it says so rather than posing
+   *  `pose[-1]` or carrying a point to NaN. Callers that pick a rig (rigs.ts, bottle.ts) check
+   *  the names they pose up front, so this only ever fires on rig data that does not fit. */
+  need(name: string): number {
+    const i = this.names.indexOf(name);
+    if (i < 0) throw new Error(`rig has no part called ${name}`);
+    return i;
+  }
+
+  /** Back to the art as it was drawn. */
+  rest(): void {
+    for (const b of this.pose) {
+      b.rot = 0;
+      b.x = 0;
+      b.y = 0;
+    }
+  }
+
+  /** Where part `i` has carried the art point (`ax`, `ay`), written into `out` as art pixels from
+   *  the figure's feet. Reads the pose the last `draw` worked out: what rides a part, like the
+   *  mark over a potion's neck, hangs off this. */
+  carry(i: number, ax: number, ay: number, out: { x: number; y: number }): void {
+    const dx = ax - this.feetX - this.restX[i];
+    const dy = ay - this.feetY - this.restY[i];
+    const c = Math.cos(this.wr[i]);
+    const s = Math.sin(this.wr[i]);
+    out.x = this.wx[i] + dx * c - dy * s;
+    out.y = this.wy[i] + dx * s + dy * c;
+  }
+
+  /** Draws the posed figure into `layer`. */
+  draw(layer: SpriteLayer, body: Body, alpha = 1, tint = 0xffffff): void {
+    for (const i of this.chain) {
+      const b = this.pose[i];
+      const u = this.up[i];
+      const pr = u < 0 ? 0 : this.wr[u];
+      const c = Math.cos(pr);
+      const s = Math.sin(pr);
+      const dx = this.atX[i] + b.x;
+      const dy = this.atY[i] + b.y;
+      this.wx[i] = (u < 0 ? 0 : this.wx[u]) + dx * c - dy * s;
+      this.wy[i] = (u < 0 ? 0 : this.wy[u]) + dx * s + dy * c;
+      this.wr[i] = pr + b.rot;
+    }
+    // joints are in art pixels, the cut parts in texture pixels
+    const kp = body.h / this.height;
+    const kx = kp * body.sx;
+    const ky = kp * body.sy;
+    const sx = kx / this.k;
+    const sy = ky / this.k;
+    const c = Math.cos(body.rot);
+    const s = Math.sin(body.rot);
+    for (let i = 0; i < this.tex.length; i++) {
+      const px = this.wx[i] * kx;
+      const py = this.wy[i] * ky;
+      const sp = layer.put(this.tex[i], body.x + px * c - py * s, body.y + px * s + py * c, 0);
+      sp.anchor.set(this.anchorX[i], this.anchorY[i]);
+      sp.scale.set(sx, sy);
+      sp.rotation = body.rot + this.wr[i];
+      sp.alpha = alpha;
+      sp.tint = tint;
+    }
+  }
+}

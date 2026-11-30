@@ -23,10 +23,11 @@ function enemy(kind: EnemyKind, over: Partial<Enemy> = {}): Enemy {
   return { id: 0, kind, x: X, y: Y, radius: R, atWall: false, freezeTime: 0, ...over } as Enemy;
 }
 
+/** Where poseEnemy stands `e`, as its own copy (it hands the same object back each call). */
 function pose(e: Enemy, t = 0, react?: Reaction) {
   const layer = new SpriteLayer();
   layer.begin();
-  return poseEnemy(layer, TEX, e, t, react);
+  return { ...poseEnemy(layer, TEX, e, t, react) };
 }
 
 /** The time `kind`'s blow `c` of the way through, for id 0. */
@@ -36,25 +37,25 @@ afterEach(() => turnView(new Container(), false));
 
 describe('poseEnemy', () => {
   it('stands each walker in the step of its kind for how far it has come', () => {
-    for (const kind of ['grunt', 'runner', 'brute', 'boss', 'clock', 'tripod'] as const) {
+    for (const kind of ['runner', 'brute', 'boss', 'clock', 'tripod'] as const) {
       const e = enemy(kind, { id: 3 });
       const w = walk(kind, stepPhase(e));
       const s = pose(e);
-      expect(s.texture).toBe(TEX);
+      expect(s.tex).toBe(TEX);
       expect(s.x, kind).toBe(X);
       expect(s.y, kind).toBeCloseTo(GROUND - w.up);
-      expect(s.rotation, kind).toBeCloseTo(w.rot);
-      expect(s.scale.x, kind).toBeCloseTo(SIZE * w.sx);
-      expect(s.scale.y, kind).toBeCloseTo(SIZE * w.sy);
+      expect(s.rot, kind).toBeCloseTo(w.rot);
+      expect(s.sx, kind).toBeCloseTo(SIZE * w.sx);
+      expect(s.sy, kind).toBeCloseTo(SIZE * w.sy);
     }
   });
 
   it('does not step with the clock: one standing still keeps its pose', () => {
-    const e = enemy('grunt', { id: 2 });
+    const e = enemy('runner', { id: 2 });
     const a = pose(e, 0);
     const b = pose(e, 1.37);
-    expect([b.y, b.rotation, b.scale.y]).toEqual([a.y, a.rotation, a.scale.y]);
-    expect(pose(enemy('grunt', { id: 2, y: Y + 7 })).y).not.toBeCloseTo(a.y);
+    expect([b.y, b.rot, b.sy]).toEqual([a.y, a.rot, a.sy]);
+    expect(pose(enemy('runner', { id: 2, y: Y + 7 })).y).not.toBeCloseTo(a.y);
   });
 
   it('stands one frozen in its ice upright, unscaled, on the ground', () => {
@@ -62,19 +63,19 @@ describe('poseEnemy', () => {
       const s = pose(enemy(kind, { id: 1, freezeTime: 5, leapTime: 4, hopTime: 3, atWall: kind === 'grunt' }), 0.3);
       const lift = kind === 'flyer' ? R * ENEMY_ART.lift : 0;
       expect(s.y, kind).toBeCloseTo(GROUND - lift);
-      expect(s.rotation, kind).toBe(0);
-      if (kind !== 'flyer') expect(s.scale.y, kind).toBeCloseTo(SIZE);
+      expect(s.rot, kind).toBe(0);
+      if (kind !== 'flyer') expect(s.sy, kind).toBeCloseTo(SIZE);
     }
   });
 
   it('flies a flyer over its shadow, bobbing with its wings and leaning into its weave', () => {
     const s = pose(enemy('flyer'));
     expect(s.y).toBeCloseTo(GROUND - R * ENEMY_ART.lift);
-    expect(s.scale.y).toBeCloseTo(SIZE * 0.97);
-    expect(s.rotation).toBeCloseTo(0.14);
-    expect(pose(enemy('flyer', { phase: BRAD_FULL / 2 })).rotation).toBeCloseTo(-0.14);
+    expect(s.sy).toBeCloseTo(SIZE * 0.97);
+    expect(s.rot).toBeCloseTo(0.14);
+    expect(pose(enemy('flyer', { phase: BRAD_FULL / 2 })).rot).toBeCloseTo(-0.14);
     const later = Math.cos(2 * BALANCE.flyer.weaveRate) * 0.14;
-    expect(pose(enemy('flyer'), 2).rotation).toBeCloseTo(later);
+    expect(pose(enemy('flyer'), 2).rot).toBeCloseTo(later);
     expect(pose(enemy('flyer'), 0.1).y).toBeCloseTo(GROUND - R * ENEMY_ART.lift - Math.sin(1.4) * 6);
   });
 
@@ -83,12 +84,12 @@ describe('poseEnemy', () => {
     const st = stepPhase(e);
     const s = pose(e);
     expect(s.y).toBeCloseTo(GROUND - Math.abs(Math.sin(st * 2)) * 0.35 * 8);
-    expect(s.rotation).toBeCloseTo(Math.sin(st * 2) * 0.03);
-    expect(s.scale.x).toBeCloseTo(SIZE);
+    expect(s.rot).toBeCloseTo(Math.sin(st * 2) * 0.03);
+    expect(s.sx).toBeCloseTo(SIZE);
     const every = BALANCE.winder.every;
-    expect(pose(enemy('winder', { windTime: ticks(every - 1) })).scale.x).toBeCloseTo(SIZE);
-    expect(pose(enemy('winder', { windTime: every * TICK_RATE })).scale.x).toBeCloseTo(SIZE * 1.12);
-    expect(pose(enemy('winder', { windTime: (every - 0.15) * TICK_RATE })).scale.x).toBeCloseTo(SIZE * 1.06);
+    expect(pose(enemy('winder', { windTime: ticks(every - 1) })).sx).toBeCloseTo(SIZE);
+    expect(pose(enemy('winder', { windTime: every * TICK_RATE })).sx).toBeCloseTo(SIZE * 1.12);
+    expect(pose(enemy('winder', { windTime: (every - 0.15) * TICK_RATE })).sx).toBeCloseTo(SIZE * 1.06);
   });
 
   it('sails an anvil up in an arc mid-leap, stretched tall', () => {
@@ -96,31 +97,31 @@ describe('poseEnemy', () => {
     const s = pose(enemy('anvil', { leapTime: flight / 2 }));
     const bob = Math.abs(Math.sin(stepPhase(enemy('anvil')) * 1.5)) * 0.4 * 6;
     expect(s.y).toBeCloseTo(GROUND - 130 - bob);
-    expect(s.scale.y).toBeCloseTo(SIZE * 1.1);
-    expect(s.scale.x).toBeCloseTo(SIZE * 0.95);
-    expect(s.rotation).toBe(0);
+    expect(s.sy).toBeCloseTo(SIZE * 1.1);
+    expect(s.sx).toBeCloseTo(SIZE * 0.95);
+    expect(s.rot).toBe(0);
     expect(pose(enemy('anvil', { leapTime: flight })).y).toBeCloseTo(GROUND - bob);
   });
 
   it('crouches an anvil in the last ticks before a leap', () => {
     const s = pose(enemy('anvil', { hopTime: 4, leapTime: 0 }));
-    expect(s.scale.y).toBeCloseTo(SIZE * 0.91);
-    expect(s.scale.x).toBeCloseTo(SIZE * 1.05);
+    expect(s.sy).toBeCloseTo(SIZE * 0.91);
+    expect(s.sx).toBeCloseTo(SIZE * 1.05);
     for (const over of [{ hopTime: 8 }, {}]) {
       const still = pose(enemy('anvil', over));
-      expect(still.scale.y).toBeCloseTo(SIZE);
+      expect(still.sy).toBeCloseTo(SIZE);
     }
   });
 
   it('crouches an anvil at the wall before each slam and bounds it up after', () => {
     const every = ticks(BALANCE.bosses.anvil.slamEvery);
     const crouched = pose(enemy('anvil', { atWall: true, hopTime: 5 }));
-    expect(crouched.scale.y).toBeCloseTo(SIZE * (1 - 0.5 * 0.22));
-    expect(crouched.scale.x).toBeCloseTo(SIZE * 1.06);
+    expect(crouched.sy).toBeCloseTo(SIZE * (1 - 0.5 * 0.22));
+    expect(crouched.sx).toBeCloseTo(SIZE * 1.06);
     expect(crouched.y).toBeCloseTo(GROUND);
     const up = pose(enemy('anvil', { atWall: true, hopTime: every - 4 }));
     expect(up.y).toBeCloseTo(GROUND - 40);
-    expect(up.scale.y).toBeCloseTo(SIZE * 1.08);
+    expect(up.sy).toBeCloseTo(SIZE * 1.08);
     // it slams, it does not bash
     expect(pose(enemy('anvil', { atWall: true, hopTime: every / 2 }), bashAt('anvil', 0.7)).y).toBeCloseTo(GROUND);
   });
@@ -129,32 +130,32 @@ describe('poseEnemy', () => {
     const st = stepPhase(enemy('gear'));
     const rim = pose(enemy('gear'));
     expect(rim.y).toBeCloseTo(GROUND - Math.abs(Math.sin(st)) * 4);
-    expect(rim.rotation).toBeCloseTo(Math.sin(st * 0.8) * 0.12);
-    expect(rim.scale.x).toBeCloseTo(SIZE);
+    expect(rim.rot).toBeCloseTo(Math.sin(st * 0.8) * 0.12);
+    expect(rim.sx).toBeCloseTo(SIZE);
     const core = pose(enemy('gear', { core: true }));
     expect(core.y).toBeCloseTo(GROUND - Math.abs(Math.sin(st * 2)) * 10);
-    expect(core.rotation).toBeCloseTo(Math.sin(st * 2) * 0.06);
-    expect(core.scale.x).toBeCloseTo(SIZE * 0.8);
+    expect(core.rot).toBeCloseTo(Math.sin(st * 2) * 0.06);
+    expect(core.sx).toBeCloseTo(SIZE * 0.8);
   });
 
   it('beats on the wall: rears back, lunges into it scaled to its size, settles', () => {
-    const e = enemy('grunt', { atWall: true });
-    const w = walk('grunt', stepPhase(e));
+    const e = enemy('brute', { atWall: true });
+    const w = walk('brute', stepPhase(e));
     for (const c of [0.3, 0.6, 0.7, 0.9]) {
       const b = bash(c);
-      const s = pose(e, bashAt('grunt', c));
+      const s = pose(e, bashAt('brute', c));
       expect(s.y, String(c)).toBeCloseTo(GROUND + b.fwd * (R / 30) - w.up - b.up);
-      expect(s.scale.y, String(c)).toBeCloseTo(SIZE * w.sy * b.sy);
+      expect(s.sy, String(c)).toBeCloseTo(SIZE * w.sy * b.sy);
     }
     // the lunge at the impact is the deepest
-    expect(pose(e, bashAt('grunt', 0.7)).y).toBeGreaterThan(pose(e, bashAt('grunt', 0.3)).y);
+    expect(pose(e, bashAt('brute', 0.7)).y).toBeGreaterThan(pose(e, bashAt('brute', 0.3)).y);
   });
 
   it('dives a flyer at the wall instead, held level', () => {
     const e = enemy('flyer', { atWall: true });
     const b = bash(0.7);
     const s = pose(e, bashAt('flyer', 0.7));
-    expect(s.rotation).toBe(0);
+    expect(s.rot).toBe(0);
     expect(s.y).toBeCloseTo(GROUND + b.fwd * (R / 30) - R * ENEMY_ART.lift - Math.sin(0.7 * BASH_EVERY.flyer * 14) * 6 + b.fwd * 0.8);
   });
 
@@ -167,29 +168,29 @@ describe('poseEnemy', () => {
     expect(bossTell(enemy('grunt'))).toBe(0);
     const calm = pose(enemy('clock'), 0.01);
     const s = pose(enemy('clock', { broodTime: 0 }), 0.01);
-    expect(s.scale.x).toBeCloseTo(calm.scale.x * 1.1);
-    expect(s.scale.y).toBeCloseTo(calm.scale.y * 1.08);
-    expect(s.rotation).toBeCloseTo(calm.rotation + Math.sin(0.4) * 0.05);
-    expect(pose(enemy('clock', { broodTime: 0, freezeTime: 3 })).scale.x).toBeCloseTo(SIZE);
+    expect(s.sx).toBeCloseTo(calm.sx * 1.1);
+    expect(s.sy).toBeCloseTo(calm.sy * 1.08);
+    expect(s.rot).toBeCloseTo(calm.rot + Math.sin(0.4) * 0.05);
+    expect(pose(enemy('clock', { broodTime: 0, freezeTime: 3 })).sx).toBeCloseTo(SIZE);
   });
 
   it('knocks one hit back and squashes it', () => {
-    const e = enemy('grunt');
+    const e = enemy('runner');
     const calm = pose(e);
     const s = pose(e, 0, { hit: 1, push: 0, spin: 0 });
     expect(s.y).toBeCloseTo(calm.y - 5 * (R / 30));
-    expect(s.scale.x).toBeCloseTo(calm.scale.x * 1.08);
-    expect(s.scale.y).toBeCloseTo(calm.scale.y * 0.9);
+    expect(s.sx).toBeCloseTo(calm.sx * 1.08);
+    expect(s.sy).toBeCloseTo(calm.sy * 0.9);
   });
 
   it('throws one pushed off its feet, tumbling, and turns one in a whirlwind', () => {
-    const e = enemy('grunt');
+    const e = enemy('runner');
     const calm = pose(e);
     const s = pose(e, 0, { hit: 0, push: 0.5, spin: 0 });
     expect(s.y).toBeCloseTo(calm.y - 14);
-    expect(s.rotation).toBeCloseTo(calm.rotation + Math.sin(Math.PI * 1.5) * 0.125);
+    expect(s.rot).toBeCloseTo(calm.rot + Math.sin(Math.PI * 1.5) * 0.125);
     expect(pose(e, 0, { hit: 0, push: 1, spin: 0 }).y).toBeCloseTo(calm.y);
-    expect(pose(e, 0, { hit: 0, push: 0, spin: 0.2 }).rotation).toBeCloseTo(calm.rotation + 0.2);
+    expect(pose(e, 0, { hit: 0, push: 0, spin: 0.2 }).rot).toBeCloseTo(calm.rot + 0.2);
   });
 
   it('lifts it sideways on a field lying on its side', () => {
@@ -202,10 +203,50 @@ describe('poseEnemy', () => {
   it('puts each enemy in a sprite of its own in the layer', () => {
     const layer = new SpriteLayer();
     layer.begin();
-    const a = poseEnemy(layer, TEX, enemy('grunt'), 0);
+    poseEnemy(layer, TEX, enemy('runner'), 0);
     const b = poseEnemy(layer, TEX, enemy('gear', { x: 100 }), 0);
-    expect(a).not.toBe(b);
-    expect(layer.children).toEqual([a, b]);
+    expect(layer.children).toHaveLength(2);
+    expect(layer.children.map((c) => c.x)).toEqual([X, 100]);
     expect(b.x).toBe(100);
+  });
+
+  it('draws a rigged grunt as its parts, standing where the whole figure would', () => {
+    const layer = new SpriteLayer();
+    layer.begin();
+    const e = enemy('grunt', { id: 2 });
+    const s = { ...poseEnemy(layer, TEX, e, 0, undefined, { alpha: 1, tint: 0x884422 }) };
+    expect(layer.children.length).toBeGreaterThan(1);
+    expect([s.tex, s.x, s.y, s.rot]).toEqual([TEX, X, GROUND, 0]);
+    expect(s.tint).toBe(0x884422);
+    for (const part of layer.children) {
+      expect(part.alpha).toBe(1);
+      expect(part.tint).toBe(0x884422);
+    }
+    // its legs swing with how far it has come, not with the clock
+    const legs = (t: number, y: number) => {
+      layer.begin();
+      poseEnemy(layer, TEX, enemy('grunt', { id: 2, y }), t);
+      return layer.children.map((c) => c.rotation);
+    };
+    expect(legs(1.4, Y)).toEqual(legs(0, Y));
+    expect(legs(0, Y + 11)).not.toEqual(legs(0, Y));
+  });
+
+  it('draws a see-through grunt as its art in one piece, so no joint shows a seam', () => {
+    const layer = new SpriteLayer();
+    layer.begin();
+    const s = { ...poseEnemy(layer, TEX, enemy('grunt', { id: 2 }), 0, undefined, { alpha: 0.5, tint: 0x884422 }) };
+    expect(layer.children).toHaveLength(1);
+    expect(layer.children[0].alpha).toBe(0.5);
+    expect(layer.children[0].tint).toBe(0x884422);
+    expect([s.tex, s.x]).toEqual([TEX, X]);
+  });
+
+  it('draws a grunt on a field lying on its side as one piece too', () => {
+    turnView(new Container(), true);
+    const layer = new SpriteLayer();
+    layer.begin();
+    poseEnemy(layer, TEX, enemy('grunt', { id: 2 }), 0);
+    expect(layer.children).toHaveLength(1);
   });
 });

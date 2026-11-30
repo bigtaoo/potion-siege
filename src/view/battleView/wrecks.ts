@@ -2,8 +2,8 @@
 // tips over, slumps and fades while its gears fly (gearBurst); a boss shudders a while before it
 // goes. Also the white flash over an enemy that is hit.
 
-import type { Texture } from 'pixi.js';
 import type { SpriteLayer } from '../art';
+import type { Snapshot } from '../enemyPose';
 import { aside } from '../landView';
 
 /** Seconds a wreck stays, a boss's longer. */
@@ -11,17 +11,6 @@ export const WRECK_TIME = 0.3;
 export const BOSS_WRECK_TIME = 0.8;
 /** Wrecks on the field at most; a horde's past that just vanish. */
 export const MAX_WRECKS = 24;
-
-/** An enemy's sprite as it was last drawn. */
-export interface Snapshot {
-  tex: Texture;
-  x: number;
-  y: number;
-  sx: number;
-  sy: number;
-  rot: number;
-  tint: number;
-}
 
 interface Wreck extends Snapshot {
   at: number;

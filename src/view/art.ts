@@ -113,7 +113,7 @@ export function ultimateTexture(kind: HeroKind): Texture | undefined {
 }
 
 /** Kinds drawn as living potions at levels 1-3: the bottle art and where its parts are. */
-const POTIONS: Partial<Record<HeroKind, Omit<PotionLook, 'body'> & { file: string }>> = {
+const POTIONS: Partial<Record<HeroKind, Omit<PotionLook, 'body' | 'kind'> & { file: string }>> = {
   arcane: {
     file: 'potion_arcane_body',
     eyes: [[0.336, 0.53], [0.649, 0.53]],
@@ -219,7 +219,7 @@ export function potionLook(kind: HeroKind): PotionLook | undefined {
   const body = p && textures.get(p.file);
   if (!p || !body) return undefined;
   let look = looks.get(kind);
-  if (look?.body !== body) looks.set(kind, (look = { ...p, body }));
+  if (look?.body !== body) looks.set(kind, (look = { ...p, body, kind }));
   return look;
 }
 
@@ -282,7 +282,8 @@ export class SpriteLayer extends Container {
     this.used = 0;
   }
 
-  /** A sprite standing with its feet at (x, y), `h` design units tall. */
+  /** A sprite standing with its feet at (x, y), `h` design units tall. A rig's part (rig.ts)
+   *  moves the anchor, so every call sets it back. */
   put(tex: Texture, x: number, y: number, h: number): Sprite {
     let s = this.children[this.used] as Sprite | undefined;
     if (!s) {
@@ -293,6 +294,7 @@ export class SpriteLayer extends Container {
     this.used++;
     s.texture = tex;
     s.visible = true;
+    s.anchor.set(0.5, 1);
     s.position.set(x, y);
     s.scale.set(h / tex.height);
     s.rotation = 0;

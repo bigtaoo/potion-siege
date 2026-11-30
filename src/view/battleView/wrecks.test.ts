@@ -2,7 +2,8 @@ import { Container, Texture, type Sprite } from 'pixi.js';
 import { afterEach, describe, expect, it } from 'vitest';
 import { SpriteLayer } from '../art';
 import { turnView } from '../landView';
-import { BOSS_WRECK_TIME, MAX_WRECKS, WRECK_TIME, Wrecks, flashOver, type Snapshot } from './wrecks';
+import type { Snapshot } from '../enemyPose';
+import { BOSS_WRECK_TIME, MAX_WRECKS, WRECK_TIME, Wrecks, flashOver } from './wrecks';
 
 const SNAP: Snapshot = { tex: Texture.WHITE, x: 100, y: 200, sx: 2, sy: 3, rot: 0.1, tint: 0xffb27a };
 

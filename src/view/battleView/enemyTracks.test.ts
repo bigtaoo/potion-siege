@@ -1,4 +1,4 @@
-import { Sprite, Texture } from 'pixi.js';
+import { Texture } from 'pixi.js';
 import { describe, expect, it, vi } from 'vitest';
 import type { Enemy } from '../../sim/types';
 import { BASH_EVERY } from '../enemyGait';
@@ -103,14 +103,11 @@ describe('EnemyTracks', () => {
     expect(wreck).toHaveBeenCalledTimes(1);
   });
 
-  it('keeps where a sprite stands', () => {
-    const s = new Sprite(Texture.WHITE);
-    s.position.set(3, 4);
-    s.scale.set(2, 0.5);
-    s.rotation = 0.3;
-    s.tint = 0xff0000;
+  it('keeps where an enemy stands', () => {
+    const stood = { tex: Texture.WHITE, x: 3, y: 4, sx: 2, sy: 0.5, rot: 0.3, tint: 0xff0000 };
     const into = { tex: Texture.EMPTY, x: 0, y: 0, sx: 1, sy: 1, rot: 0, tint: 0 };
-    keep(s, into);
-    expect(into).toEqual({ tex: Texture.WHITE, x: 3, y: 4, sx: 2, sy: 0.5, rot: 0.3, tint: 0xff0000 });
+    keep(stood, into);
+    expect(into).toEqual(stood);
+    expect(into).not.toBe(stood);
   });
 });

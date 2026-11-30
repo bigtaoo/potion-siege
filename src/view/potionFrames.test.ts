@@ -8,7 +8,7 @@ import { drawMark, LOOP } from './potionMarks';
 const GLOW: [number, number, number] = [0xc10000, 0x00c200, 0x0000c3];
 
 function look(mark: PotionLook['mark']): PotionLook {
-  return { body: blankTexture(100, 200), eyes: [[0.35, 0.5], [0.65, 0.5]], eyeSize: [0.05, 0.04], lid: 0xa1a1a1, limb: 0xb2b2b2, mark, glow: GLOW, neck: [0.5, 0.1] };
+  return { kind: 'arcane', body: blankTexture(100, 200), eyes: [[0.35, 0.5], [0.65, 0.5]], eyeSize: [0.05, 0.04], lid: 0xa1a1a1, limb: 0xb2b2b2, mark, glow: GLOW, neck: [0.5, 0.1] };
 }
 
 describe('limbFrame', () => {

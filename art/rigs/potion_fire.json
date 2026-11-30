@@ -1,0 +1,64 @@
+{
+  "src": "art/web/potion_fire_body.png",
+  "data": "src/view/rig/potionFire.json",
+  "feet": [
+    102,
+    268
+  ],
+  "parts": [
+    {
+      "name": "bulb",
+      "box": [
+        0,
+        80,
+        204,
+        268
+      ],
+      "pivot": [
+        102,
+        268
+      ],
+      "parent": null
+    },
+    {
+      "name": "neck",
+      "box": [
+        66,
+        38,
+        140,
+        80
+      ],
+      "pivot": [
+        103,
+        78
+      ],
+      "parent": "bulb",
+      "grow": {
+        "bottom": 14
+      }
+    },
+    {
+      "name": "lip",
+      "box": [
+        54,
+        0,
+        152,
+        38
+      ],
+      "pivot": [
+        103,
+        36
+      ],
+      "parent": "neck",
+      "grow": {
+        "bottom": 12
+      }
+    }
+  ],
+  "order": [
+    "lip",
+    "neck",
+    "bulb"
+  ],
+  "art": "potion_fire_body"
+}

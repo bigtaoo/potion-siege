@@ -3,14 +3,29 @@
 // act, its blows on the wall, and how it takes a hit, a knock back or a whirlwind (BattleView
 // puts one per enemy).
 
-import type { Sprite, Texture } from 'pixi.js';
+import type { Texture } from 'pixi.js';
 import { ticks, TICK_RATE } from '../sim/math/fixed';
 import { BRAD_FULL } from '../sim/math/trig';
 import { BALANCE, type Enemy } from '../sim/types';
 import type { SpriteLayer } from './art';
 import { bash, bashPhase, stepPhase, walk } from './enemyGait';
-import { aside } from './landView';
+import { aside, isLand } from './landView';
+import { gruntWalk } from './rig/grunt';
+import { rigFor } from './rig/rigs';
 import { ENEMY_ART } from './shapes';
+
+/** Where an enemy's whole figure stands, as it was last drawn: what its wreck tips over as, and
+ *  what the white flash of a hit is drawn from. A rigged enemy (rig.ts) is drawn in parts but
+ *  stands for both of those as its art in one piece. */
+export interface Snapshot {
+  tex: Texture;
+  x: number;
+  y: number;
+  sx: number;
+  sy: number;
+  rot: number;
+  tint: number;
+}
 
 /** What is happening to an enemy besides its walk, each 0 when nothing is. */
 export interface Reaction {
@@ -29,9 +44,20 @@ const TELL = 0.5;
 const SLAM_CROUCH = 10;
 const SLAM_UP = 8;
 
+/** How an enemy is drawn over its art: see through as it fades in, tinted by what is on it. */
+export interface Look {
+  alpha: number;
+  tint: number;
+}
+const PLAIN: Look = { alpha: 1, tint: 0xffffff };
+
+/** Where poseEnemy last stood an enemy: the same object each call, so copy what you keep. */
+const STOOD: Snapshot = { tex: undefined as never, x: 0, y: 0, sx: 1, sy: 1, rot: 0, tint: 0xffffff };
+
 /** Puts `e` (as drawn: world units, radius included) into `layer` with `tex`, posed for battle
- *  time `t` (seconds, between ticks, so it stops with the battle and keeps its pace). */
-export function poseEnemy(layer: SpriteLayer, tex: Texture, e: Enemy, t: number, react: Reaction = CALM): Sprite {
+ *  time `t` (seconds, between ticks, so it stops with the battle and keeps its pace). Gives back
+ *  where its whole figure stands (STOOD: read it or copy it before the next call). */
+export function poseEnemy(layer: SpriteLayer, tex: Texture, e: Enemy, t: number, react: Reaction = CALM, look: Look = PLAIN): Snapshot {
   const h = e.radius * ENEMY_ART.height;
   // how far it reaches toward the wall, scaled to its size
   const reach = e.radius / 30;
@@ -42,7 +68,15 @@ export function poseEnemy(layer: SpriteLayer, tex: Texture, e: Enemy, t: number,
   let sy = 1;
   const frozen = e.freezeTime > 0;
   const blows = e.atWall && !frozen && e.kind !== 'anvil';
-  if (e.kind === 'flyer') {
+  // A rig walks on its own legs; the rest are stepped by enemyGait. Its parts overlap one
+  // another (each takes a little past its own box, and a baked look's rim all round it), so a
+  // see-through figure would lay those bands over themselves and show a bright seam at every
+  // joint: one still coming out of the haze (hordeFx) fades as the art in one piece instead.
+  const rig = isLand() || look.alpha < 1 ? undefined : rigFor(e.kind, tex);
+  if (rig) {
+    if (frozen) rig.rest();
+    else gruntWalk(rig, stepPhase(e));
+  } else if (e.kind === 'flyer') {
     // up in the air over its shadow: it bobs with the wingbeat and leans into its swing
     const beat = frozen ? 0 : Math.sin(t * 14 + e.id * 1.7);
     up = e.radius * ENEMY_ART.lift + beat * 6;
@@ -99,11 +133,24 @@ export function poseEnemy(layer: SpriteLayer, tex: Texture, e: Enemy, t: number,
   }
   rot += react.spin;
   const p = aside(e.x, e.y + fwd, 0, e.radius * ENEMY_ART.feet - up);
-  const s = layer.put(tex, p.x, p.y, h);
-  s.scale.x *= sx;
-  s.scale.y *= sy;
-  s.rotation = rot;
-  return s;
+  STOOD.tex = tex;
+  STOOD.x = p.x;
+  STOOD.y = p.y;
+  STOOD.sx = (h / tex.height) * sx;
+  STOOD.sy = (h / tex.height) * sy;
+  STOOD.rot = rot;
+  STOOD.tint = look.tint;
+  if (rig) {
+    rig.draw(layer, { x: p.x, y: p.y, h, rot, sx, sy }, look.alpha, look.tint);
+  } else {
+    const s = layer.put(tex, p.x, p.y, h);
+    s.scale.x *= sx;
+    s.scale.y *= sy;
+    s.rotation = rot;
+    s.alpha = look.alpha;
+    s.tint = look.tint;
+  }
+  return STOOD;
 }
 
 /** The anvil on its spring: it crouches before a leap, sails up in an arc, squashes as it lands;
