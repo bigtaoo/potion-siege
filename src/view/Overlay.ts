@@ -32,6 +32,7 @@ import { skillCard } from './overlay/skillCard';
 import { catalystCard } from './overlay/catalystCard';
 import { catalystCount, type CatalystId } from '../sim/tower';
 import { cardLook } from './overlay/cardFit';
+import { EndShow } from './overlay/endShow';
 
 /** The skill pick's box, centred on the page (shrunk to fit), which the tutorial keeps clear of. */
 export const SKILL_BOX = { w: 1060, h: 1080 };
@@ -45,6 +46,12 @@ export class Overlay extends Container {
   private redo: (() => void) | null = null;
   /** The hand over the suggested skill card, while the pick is up. */
   private nudge: CardNudge | null = null;
+  /** The dimmed page under the panel that is up. */
+  private shade: Graphics | null = null;
+  /** The result board coming up (overlay/endShow.ts), until it stands at rest. */
+  private show: EndShow | null = null;
+  /** Whether the panel up is the result board, so a rebuild of it comes up at rest. */
+  private ending = false;
   /** The line under the cards on battle 3's first pick, once (game/battleTips.ts). */
   pickTip: (() => string) | null = null;
 
@@ -70,6 +77,8 @@ export class Overlay extends Container {
     this.visible = false;
     this.redo = null;
     this.nudge = null;
+    this.show = null;
+    this.ending = false;
     this.removeChildren().forEach((c) => c.destroy({ children: true }));
   }
 
@@ -80,6 +89,7 @@ export class Overlay extends Container {
     const shade = new Graphics().rect(0, 0, this.w, this.h).fill({ color: COLORS.dim, alpha: dim });
     shade.eventMode = 'static'; // swallow taps meant for the board
     this.addChild(shade);
+    this.shade = shade;
   }
 
   /** A box centred on the page for content `w` x `h` across (centred on the box's origin),
@@ -95,6 +105,10 @@ export class Overlay extends Container {
   /** The hand over the suggested card, or the result's way on, taps on. */
   tick(dt: number): void {
     if (this.nudge && !this.nudge.destroyed) this.nudge.update(dt);
+    if (this.show) {
+      this.show.update(dt);
+      if (this.show.done) this.show = null;
+    }
   }
 
   /** The tower's pick of three catalysts (sim/tower.ts); `held` the climb's so far. */
@@ -158,7 +172,9 @@ export class Overlay extends Container {
    *  then the rewarded revive when there is one and Continue (to the home screen). On a wide
    *  screen the damage and the tips stand in a second column. */
   showEnd(won: boolean, stats: string, reward: Reward, onContinue: () => void, onRevive: (() => void) | null, more: EndExtras): void {
+    const again = this.ending;
     this.open(0.72, () => this.showEnd(won, stats, reward, onContinue, onRevive, more));
+    this.ending = true;
     const W = 900;
     const cw = W - 120;
     const ch = more.challenge;
@@ -206,6 +222,12 @@ export class Overlay extends Container {
         y += sec.h;
       }
     });
+    // the first time up, the board comes in after the field's last beat; built again, at rest
+    if (!again && this.shade) {
+      const cheer = ch ? ch.result.tier > 0 : en ? en.result.record : won;
+      this.show = new EndShow(this.shade, box, won || !!cheer, cheer, this.w, this.h);
+      this.addChild(this.show);
+    }
     const lit = tipRows?.lit;
     const wait = more.pointWait;
     if (wait != null && lit) {

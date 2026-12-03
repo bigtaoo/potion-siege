@@ -66,6 +66,9 @@ import { showCatalysts, showSkills } from './game/skillOffer';
 import { createAnalytics, device, loadedBeacon, showLocale, trackSessionStart } from './game/startup';
 import { pageLink, staleNotice, TabLock } from './game/tabLock';
 import { beginTutorial, endTutorial, lesson, pace } from './game/tutorialFlow';
+import { readFxTier } from './view/battleView/impactTier';
+import { BannerStage } from './view/battleView/bannerStage';
+import { Wipe } from './view/overlay/wipe';
 
 export async function boot(platform: Platform): Promise<GameHandle> {
   // the URL switches; a release build reads only ?lang (game/switches.ts)
@@ -108,6 +111,7 @@ export async function boot(platform: Platform): Promise<GameHandle> {
   const quality = new QualityRuntime(app, levelRange(QUALITY_MODES.includes(mode) ? mode : 'auto', device(app)), () => game.calm(), () => game.place().place !== 'run', densityCap(platform.name));
   quality.onFault = game.fault;
   game.view.scenery = () => quality.governor.level;
+  readFxTier(() => quality.settings.name);
   if (import.meta.env.DEV) Object.assign(window, { __game: game });
   platform.loaded();
   trackSessionStart(analytics, platform, app, lang);
@@ -155,6 +159,10 @@ export class Game {
   readonly hud: Hud;
   /** On the whole screen like the menus, over the battle. */
   readonly overlay = new Overlay();
+  /** The boss bar and the wave plates, in the screen's frame between the field and the Hud. */
+  readonly banners = new BannerStage();
+  /** The doors that slide open on the cut between the home screen and the battle. */
+  private readonly wipe = new Wipe();
   /** The pause panel and the upright cover, over everything (game/pause.ts). */
   readonly pause = new PauseLayer();
   private readonly haptics: Haptics;
@@ -261,11 +269,14 @@ export class Game {
       () => openPause(this),
     );
     this.haptics = new Haptics(platform.vibrate, () => this.save.sound.haptics);
-    this.view.shakes = () => shakeOn(this.save.sound.shake);
+    // the A line's calm setting stills the shake too (off while the save has none)
+    this.view.shakes = () => shakeOn(this.save.sound.shake) && !(this.save.sound as { calm?: boolean }).calm;
     this.view.kills.landed = () => this.hud.coinLanded();
-    this.root.addChild(this.view, this.hud);
+    // the coins fly to the HUD's coin wherever it stands, the field turned or not
+    this.view.kills.target = () => this.view.kills.toLocal(this.hud.toGlobal(this.hud.coinAt()));
+    this.root.addChild(this.view, this.banners, this.hud);
     this.menu.visible = false;
-    app.stage.addChild(this.wall, this.side, this.root, this.overlay, this.lessons, this.menu, this.pause);
+    app.stage.addChild(this.wall, this.side, this.root, this.overlay, this.lessons, this.menu, this.wipe, this.pause);
     app.ticker.add((ticker) => {
       try {
         this.tick(Math.min(ticker.deltaMS / 1000, 0.1));
@@ -341,6 +352,7 @@ export class Game {
     this.view.attach(this.battle);
     this.view.starMark = () => !ch && cause !== 'endless' && !this.revived;
     this.hud.attach(this.battle);
+    this.banners.clear();
     // today's tasks exist before the first battle counts toward them (a fresh save has none)
     rollDay(this.save, gameDay(this.save, new Date()));
   }
@@ -374,6 +386,7 @@ export class Game {
     this.side.update(this.battle, fit.x / m.scale, m, this.wall.visible && !this.menu.visible, dt);
     // the workshop tune on the menus and the title, the battle loop while a battle runs
     this.audio.music(this.menu.visible || !this.run ? 'workshop' : this.ended ? null : 'battle');
+    this.wipe.update(dt, this.menu.visible, this.app.screen.width, this.app.screen.height);
 
     if (this.menu.visible) {
       this.lessons.visible = false;
@@ -392,7 +405,8 @@ export class Game {
       if (this.autoplay && (b.choices || b.catalystChoices)) botAct(b);
       // a tutorial step slows the battle (the same ticks, fewer a second) or, short of the wall,
       // stops it up front: no time added, so the drawn board stands still too
-      const p = b.paused ? 0 : pace(this, b);
+      // and the view holds it a moment on a big hit or slows it after a boss falls (view.warp)
+      const p = b.paused ? 0 : pace(this, b) * this.view.warp;
       if (p > 0) {
         const steps = this.loop.advance(dt * 1000, this.speed * p * (this.hud.fast ? FAST : 1));
         for (let i = 0; i < steps; i++) {
@@ -411,6 +425,7 @@ export class Game {
       this.audio.battle(events);
       this.haptics.react(events);
       this.hud.react(events);
+      this.banners.react(events);
       // an offer made on the tick's last step (or by the bot's own upgrade) would otherwise open the overlay
       if (this.autoplay && (b.choices || b.catalystChoices)) botAct(b);
       if (b.choices) showSkills(this, b);
@@ -421,6 +436,8 @@ export class Game {
     this.overlay.tick(dt);
     this.view.update(dt, this.loop.alpha);
     this.hud.update(dt);
+    this.banners.x = this.hud.x;
+    this.banners.update(dt, this.view.boss, !b || b.paused);
   }
 
   /** Fills the bars beside the board with the workshop wall, the board casting a shadow on it. */

@@ -69,13 +69,8 @@ export function drawEnemy(g: Graphics, e: Enemy, art: 'under' | 'over' | null = 
     drawUpright(g, x, y, (ox, oy) => g.ellipse(ox, oy + r * 0.8, r * 1.15, r * 0.4).stroke({ width: 6, color: COLORS.gold, alpha: 0.9 }));
   }
   if (art === 'under') return;
-  if (art) {
-    if (e.elite) {
-      const box = enemyBarBox(e, artBarTop(e));
-      drawUpright(g, x, y, (ox, oy) => eliteFrame(g, { ...box, x: box.x - x + ox, top: box.top - y + oy }));
-    }
-    return;
-  }
+  // an art enemy's elite bar is thicker and brass-rimmed instead (battleView/enemyMarks.ts)
+  if (art) return;
   if (e.kind === 'runner') g.poly(polygon(x, y, r * 1.1, 3, Math.PI / 2));
   else if (e.kind === 'brute') g.roundRect(x - r, y - r, r * 2, r * 2, r * 0.4);
   else g.circle(x, y, r);
@@ -98,10 +93,11 @@ export function artBarTop(e: Enemy): number {
   return e.y - e.radius * (ENEMY_ART.height - ENEMY_ART.feet + (e.kind === 'flyer' ? ENEMY_ART.lift : 0)) - 18;
 }
 
-/** An untouched enemy shows no bars, so a full road is not a wall of them; an elite always does,
- *  in its gold frame. */
+/** An untouched enemy shows no bars, so a full road is not a wall of them, an elite neither (its
+ *  gold ring marks it): the same rule as the art's bars (battleView/enemyMarks.ts), which also
+ *  fade a while after the last hit; these placeholders have no clock and keep theirs. */
 export function barsShown(e: Enemy): boolean {
-  return !!e.elite || e.hp < e.maxHp || (!!e.shieldMax && (e.shield ?? 0) < e.shieldMax);
+  return e.hp < e.maxHp || (!!e.shieldMax && (e.shield ?? 0) < e.shieldMax);
 }
 
 /** The top bar with the wave title: no HP bar goes over it. */

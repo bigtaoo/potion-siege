@@ -8,6 +8,7 @@ import { FP } from '../sim/math/fixed';
 import { battleSetup, newMeta } from '../sim/meta';
 import { BALANCE, type BattleEvent, type HeroKind } from '../sim/types';
 import { BattleView } from './BattleView';
+import { HITSTOP, SHAKE_MAX, SLOW_PACE } from './battleView/impact';
 import { badgeAt, commanderMid } from './battleView/commander';
 import { fakeArt } from './fakeArt';
 import { isLand, turnView } from './landView';
@@ -56,11 +57,11 @@ describe('the battle view before a battle', () => {
 });
 
 describe('the battle events the view draws', () => {
-  it('turns the bosses and the clockwork army into effects and shakes', () => {
+  it('turns the bosses and the clockwork army into effects, shakes, a hitstop and a slow-mo', () => {
     const { v, b } = stage();
     put(b, 12);
     put(b, 13, 'ice');
-    const shake = () => v['shake'];
+    const shake = () => (v.impact['left'] > 0 ? v.impact['amp'] : 0);
     const events: BattleEvent[] = [
       { type: 'brood', x: 500, y: 600 },
       { type: 'jar', x: 500, y: 600, up: true },
@@ -68,20 +69,45 @@ describe('the battle events the view draws', () => {
       { type: 'gust', x: 500, y: 600, depth: 200 },
       { type: 'push', x: 500, y: 600, id: 9999 },
       { type: 'cellOpen', slot: 12, last: true },
+      { type: 'flask', skill: 'frost', how: 'tap', x: 500, y: 600, radius: 100, hits: [] },
     ];
     v.react(events);
     expect(shake()).toBe(0);
     v.react([{ type: 'jar', x: 500, y: 600, up: false }]);
-    expect(shake()).toBeCloseTo(0.15);
+    expect(shake()).toBe(3);
     v.react([{ type: 'slam', x: 500, y: 900, slots: [12, 13] }]);
-    expect(shake()).toBeCloseTo(0.35);
+    expect(shake()).toBe(5);
+    // a weaker shake does not cut a stronger one short
     v.react([{ type: 'crack', x: 500, y: 600 }]);
-    expect(shake()).toBeCloseTo(0.4);
+    expect(shake()).toBe(5);
+    expect(v.warp).toBe(1);
     v.react([{ type: 'kill', kind: 'grunt' as never, x: 500, y: 600, gold: 30, boss: true }]);
-    expect(shake()).toBeCloseTo(0.5);
-    v.react([{ type: 'kill', kind: 'grunt' as never, x: 500, y: 600, gold: 0, boss: true }]);
+    expect([shake(), v.warp]).toEqual([SHAKE_MAX, 0]);
+    v.update(HITSTOP.boss + 0.001);
+    expect(v.warp).toBe(SLOW_PACE);
     for (let i = 0; i < 20; i++) v.update(0.1);
-    expect(shake()).toBe(0);
+    expect([shake(), v.warp, v.position.x, v.position.y]).toEqual([0, 1, 0, 0]);
+  });
+
+  it('holds the battle a moment on a bomb landing and on a max-star merge, without shaking for one', () => {
+    const { v } = stage();
+    v.react([{ type: 'flask', skill: 'bomb', how: 'tap', x: 500, y: 600, radius: 100, hits: [] }]);
+    expect(v.warp).toBe(0);
+    v.update(0.25);
+    expect(v.warp).toBe(1);
+    v.react([{ type: 'merge', slot: 3, star: BALANCE.maxStar, kind: 'fire' }]);
+    expect([v.warp, v.impact['left']]).toEqual([0, 0]);
+    v.update(0.1);
+    v.react([{ type: 'merge', slot: 3, star: 2, kind: 'fire' }]);
+    expect(v.warp).toBe(1);
+  });
+
+  it('keeps the screen still when the player turned the shake off', () => {
+    const { v } = stage();
+    v.shakes = () => false;
+    v.react([{ type: 'kill', kind: 'grunt' as never, x: 500, y: 600, gold: 0, boss: true }]);
+    v.update(0.016);
+    expect([v.position.x, v.position.y]).toEqual([0, 0]);
   });
 
   it('trails the push lines behind an enemy still on the field', () => {

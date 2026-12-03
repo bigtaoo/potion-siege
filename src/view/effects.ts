@@ -4,7 +4,11 @@
 
 import type { Graphics } from 'pixi.js';
 import type { HeroKind } from '../sim/types';
-import { INK, snowflake, star } from './potion';
+import { P } from './kit/palette';
+import { snowflake, star } from './potion';
+
+/** Every effect's outline: the palette's line, as the kit's panels and the HUD are drawn. */
+const INK = P.line;
 
 // a deep cyan-blue, not the potion's own pale frost: white on the snow field vanished
 export const ICE: [number, number, number] = [0x1a6fa8, 0x3aa8e0, 0xd8f6ff];
@@ -89,6 +93,8 @@ export function hitEffect(g: Graphics, kind: HeroKind | 'poison', x: number, y: 
         const d = 10 + 58 * e;
         if (p < 0.85) star(g, x + Math.cos(ang) * d, y + Math.sin(ang) * d, 22 * (1 - p * 0.6), p * 4 + i, ARCANE, 3.5);
       }
+      // a flat core where it struck, edged like the rest
+      if (p < 0.85) g.circle(x, y, 16 * (1 - p)).fill({ color: ARCANE[2], alpha: a }).stroke({ width: 3, color: INK, alpha: a });
       break;
     }
     case 'wind': {
@@ -196,8 +202,20 @@ function gear(g: Graphics, x: number, y: number, r: number, angle: number, color
   g.circle(x, y, r * 0.3).fill({ color: 0x3a4250, alpha }).stroke({ width: 2.5, color: INK, alpha });
 }
 
-/** A clockwork enemy coming apart: a puff of smoke, gears and springs thrown up and falling. */
-export function gearBurst(g: Graphics, x: number, y: number, boss: boolean, p: number): void {
+/** A screw spun loose: a shaft and its head across it, centred on (x, y). */
+function screw(g: Graphics, x: number, y: number, len: number, angle: number, alpha: number): void {
+  const c = Math.cos(angle) * len * 0.5;
+  const s = Math.sin(angle) * len * 0.5;
+  const hx = -s * 0.45;
+  const hy = c * 0.45;
+  g.moveTo(x - c, y - s).lineTo(x + c, y + s).moveTo(x + c + hx, y + s + hy).lineTo(x + c - hx, y + s - hy).stroke({ width: 10, color: INK, alpha, cap: 'round' });
+  g.moveTo(x - c, y - s).lineTo(x + c, y + s).stroke({ width: 4, color: 0xb8c2d0, alpha, cap: 'round' });
+  g.moveTo(x + c + hx, y + s + hy).lineTo(x + c - hx, y + s - hy).stroke({ width: 5, color: 0xc9a24a, alpha, cap: 'round' });
+}
+
+/** A clockwork enemy coming apart: a puff of smoke, gears, springs and screws thrown up and
+ *  falling, `pieces` of them (fewer on a lower quality level, see impactTier). */
+export function gearBurst(g: Graphics, x: number, y: number, boss: boolean, p: number, pieces = boss ? 9 : 5): void {
   const k = boss ? 2.2 : 1;
   const a = fade(p);
   const e = easeOut(Math.min(1, p * 2.5));
@@ -207,7 +225,6 @@ export function gearBurst(g: Graphics, x: number, y: number, boss: boolean, p: n
       g.circle(x + dx * k * (0.6 + e), y + dy * k * (0.6 + e), r * k * (0.5 + 0.6 * e) * q).fill({ color: 0xe8e4dc, alpha: q }).stroke({ width: 4, color: INK, alpha: q });
     }
   }
-  const pieces = boss ? 9 : 5;
   for (let i = 0; i < pieces; i++) {
     const ang = -Math.PI / 2 + (i - (pieces - 1) / 2) * 0.55;
     const v = (160 + (i % 3) * 50) * k;
@@ -224,6 +241,8 @@ export function gearBurst(g: Graphics, x: number, y: number, boss: boolean, p: n
       }
       g.poly(pts, false).stroke({ width: 10, color: INK, alpha: a, join: 'round', cap: 'round' });
       g.poly(pts, false).stroke({ width: 4.5, color: 0xb8c2d0, alpha: a, join: 'round', cap: 'round' });
+    } else if (i % 4 === 3) {
+      screw(g, px, py, 30 * k, spin, a);
     } else {
       gear(g, px, py, (i % 2 ? 17 : 23) * k, spin, i % 4 === 1 ? 0xc9a24a : 0x9aa6b8, a);
     }

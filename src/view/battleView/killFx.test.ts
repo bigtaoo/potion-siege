@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { Graphics } from 'pixi.js';
 import { KillFx, MILESTONES, STREAK_GAP, STREAK_SHOWN } from './killFx';
 
 describe('the kills as drawn', () => {
@@ -29,5 +30,25 @@ describe('the kills as drawn', () => {
     fx.clear();
     fx.update(5);
     expect(landed).toBe(2);
+  });
+
+  it('flies each coin in an arc to wherever the HUD says its counter is', () => {
+    const fx = new KillFx();
+    const to = { x: 900, y: 100 };
+    fx.target = () => to;
+    fx.kill(300, 1500, 1);
+    const at = () => {
+      const b = (fx['g'] as Graphics).bounds;
+      return { x: (b.minX + b.maxX) / 2, y: (b.minY + b.maxY) / 2 };
+    };
+    // halfway through its flight it is well off the straight line from the wreck to the counter
+    for (let i = 0; i < 32; i++) fx.update(1 / 60);
+    const mid = at();
+    const off = Math.abs((mid.x - 300) * (to.y - 1500) - (mid.y - 1500) * (to.x - 300)) / Math.hypot(to.x - 300, to.y - 1500);
+    expect(off).toBeGreaterThan(60);
+    for (let i = 0; i < 14; i++) fx.update(1 / 60);
+    const end = at();
+    // a frame short of landing it is nearly there
+    expect(Math.hypot(end.x - to.x, end.y - to.y)).toBeLessThan(120);
   });
 });
