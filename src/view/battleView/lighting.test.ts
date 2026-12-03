@@ -2,7 +2,7 @@ import { Container, Graphics } from 'pixi.js';
 import { describe, expect, it, vi } from 'vitest';
 import { roadDecals } from './ambientDecals';
 import { WALL_BOTTOM } from './wall';
-import { Scenery } from './lighting';
+import { Scenery, WALL_LIGHT, mix } from './lighting';
 import { CORNER, vignetteTexture } from './lightingBake';
 
 /** A view holding the field's ground, the floor under the wall's back and the wall, in order. */
@@ -41,6 +41,27 @@ describe('the scenery round a battle', () => {
     s.level = () => 0;
     s.update(0.1);
     expect(s.ambient.layer.visible).toBe(false);
+  });
+
+  it("lays the chapter's light on the wall and the floor, fading it in only with a fading field", () => {
+    const { s, view } = scene();
+    const lit = () => ['wall', 'ground', 'floor'].map((l) => view.getChildByLabel(l)!.tint);
+    s.chapter('bg_snow');
+    expect(lit()).toEqual([WALL_LIGHT.bg_snow, WALL_LIGHT.bg_snow, WALL_LIGHT.bg_snow]);
+    s.chapter('bg_foundry');
+    expect(lit()[0]).toBe(WALL_LIGHT.bg_foundry);
+    s.chapter('bg_clock', true);
+    expect(lit()[0]).toBe(WALL_LIGHT.bg_foundry);
+    s.update(0.8);
+    expect(lit()[0]).toBe(mix(WALL_LIGHT.bg_foundry, WALL_LIGHT.bg_clock, 0.5));
+    s.update(1);
+    expect(lit()).toEqual([WALL_LIGHT.bg_clock, WALL_LIGHT.bg_clock, WALL_LIGHT.bg_clock]);
+    s.chapter('bg_nowhere');
+    expect(lit()[0]).toBe(0xffffff);
+  });
+
+  it('mixes two colours channel by channel', () => {
+    expect([mix(0x000000, 0xffffff, 0), mix(0x000000, 0xffffff, 1), mix(0x204060, 0x406080, 0.5)]).toEqual([0, 0xffffff, 0x305070]);
   });
 
   it('has no vignette where there is nothing to bake it on, and darkens the corners by a quarter', () => {

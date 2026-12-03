@@ -14,7 +14,7 @@ import { fieldTexture, loadField, loadedField } from '../art';
 import { innerFace, workshopFloor } from '../stone';
 import { COLORS } from '../ui';
 import { DESIGN_H, DESIGN_W } from '../viewport';
-import { Scenery } from './lighting';
+import { LazyScenery } from './lightingLazy';
 import { BAR_H, BAR_Y, WALL_BOTTOM, WALL_TOP } from './wall';
 
 const F = BALANCE.field;
@@ -73,8 +73,9 @@ export class FieldArt {
   private readonly below = new Graphics();
   private top = 0;
   private bottom = 0;
-  /** The light, the road's wear and the life over the field (lighting.ts), laid in with the art. */
-  readonly scenery = new Scenery();
+  /** The light, the road's wear and the life over the field (lighting.ts), laid in with the art
+   *  and fetched once the first frames are up (lightingLazy.ts). */
+  readonly scenery = new LazyScenery();
 
   /** Draws the ground, and lays the field art under it in `view`, which already holds `ground`;
    *  with the `wall` (in `view` too) and the governor's `level`, the scenery over them as well. */
@@ -145,7 +146,7 @@ export class FieldArt {
    *  that into the art when it comes. */
   show(key: string, fade = false): void {
     this.key = key;
-    this.scenery.chapter(key);
+    this.scenery.chapter(key, fade);
     this.wait = null;
     const ask = ++this.asked;
     const have = loadedField(key) ?? (key === 'bg_field' ? fieldTexture() : undefined);

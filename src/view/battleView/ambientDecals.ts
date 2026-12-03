@@ -34,14 +34,19 @@ export function roadDecals(g: Graphics, key: string): void {
   for (let i = 0; i < 6; i++) nut(g, MID + (r(170 + i) - 0.5) * 2.4 * SPAN, Y0 + r(180 + i) * (Y1 - Y0), 4 + r(190 + i) * 2.5, r(200 + i));
 }
 
-/** Two wheel ruts down the road, wandering a little side to side. */
+/** Two wheel ruts down the road, wandering a little side to side, worn in patches and fading out
+ *  toward both ends rather than stopping short. */
 function ruts(g: Graphics, r: (k: number) => number): void {
+  const step = 40;
   for (const side of [-1, 1]) {
     const x = (y: number): number => MID + side * RUT + Math.sin(y / 260 + r(1) * 6) * 18;
-    for (const [w, a] of [[22, 0.06], [5, 0.05]] as const) {
-      g.moveTo(x(Y0), Y0);
-      for (let y = Y0 + 40; y <= Y1; y += 40) g.lineTo(x(y), y);
-      g.stroke({ width: w, color: DIRT, alpha: a, cap: 'round', join: 'round' });
+    for (let y = Y0; y < Y1; y += step) {
+      const along = Math.sin((Math.PI * (y + step / 2 - Y0)) / (Y1 - Y0)) ** 0.8;
+      const patch = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(y / 170 + r(2 + side) * 9));
+      const fade = along * patch;
+      for (const [w, a] of [[22, 0.07], [5, 0.06]] as const) {
+        g.moveTo(x(y), y).lineTo(x(y + step), y + step).stroke({ width: w, color: DIRT, alpha: a * fade, cap: 'butt' });
+      }
     }
   }
 }
@@ -71,9 +76,9 @@ function crack(g: Graphics, x: number, y: number, a: number, r: (k: number) => n
       g.moveTo(px, py);
     }
   }
-  g.stroke({ width: 2.5, color: DIRT, alpha: 0.35, cap: 'round', join: 'round' });
+  g.stroke({ width: 2, color: DIRT, alpha: 0.22, cap: 'round', join: 'round' });
   // the crack's far lip catches the light from the top left
-  g.moveTo(x + 1.5, y + 1.5).lineTo(x + 1.5 + Math.cos(a) * 20, y + 1.5 + Math.sin(a) * 20).stroke({ width: 1, color: LIT, alpha: 0.18 });
+  g.moveTo(x + 1.5, y + 1.5).lineTo(x + 1.5 + Math.cos(a) * 20, y + 1.5 + Math.sin(a) * 20).stroke({ width: 1, color: LIT, alpha: 0.14 });
 }
 
 /** A cog of radius `rad` half sunk in the road at (x, y), turned `turn` of a tooth. */

@@ -12,6 +12,25 @@ import { roadDecals } from './ambientDecals';
 import { Workshop } from './ambientWorkshop';
 import { vignetteTexture } from './lightingBake';
 
+/** The chapter's light on the wall and the floor (a tint, so it only darkens and shifts the hue):
+ *  the stone takes the field's time of day instead of standing pale against a dark field. */
+export const WALL_LIGHT: Record<string, number> = {
+  bg_field: 0xfff4e4, // warm dusk
+  bg_snow: 0xeaf0fa, // cold blue
+  bg_rail: 0xf2ebe2, // grey-brown
+  bg_foundry: 0xf2d9c4, // embers
+  bg_clock: 0xcfd5e4, // night
+};
+/** Seconds the wall's light takes to change with the field (FIELD_FADE in field.ts). */
+const LIGHT_FADE = 1.6;
+
+/** `a` toward `b` by `t`, channel by channel. */
+export function mix(a: number, b: number, t: number): number {
+  let out = 0;
+  for (const sh of [16, 8, 0]) out |= Math.round(((a >> sh) & 255) + (((b >> sh) & 255) - ((a >> sh) & 255)) * t) << sh;
+  return out;
+}
+
 export class Scenery {
   /** The vignette: a drawn layer, so it turns with a turned field (keepUpright skips those). */
   readonly vignette = new Graphics();
@@ -27,6 +46,12 @@ export class Scenery {
   private top = 0;
   private bottom = 0;
   private key = '';
+  /** The wall and the floor the chapter's light falls on, and that light fading from one
+   *  chapter's to the next. */
+  private lit: Container[] = [];
+  private from = 0xffffff;
+  private to = 0xffffff;
+  private fade = 0;
 
   /** Lays the layers into `view`: the decals right over the field art (under `ground`), the
    *  workshop and the ambient layer over the floor (after `floor`), the vignette right over
@@ -37,6 +62,8 @@ export class Scenery {
     view.addChildAt(this.workshop.lit, view.getChildIndex(floor) + 1);
     view.addChildAt(this.workshop.g, view.getChildIndex(floor) + 1);
     view.addChildAt(this.vignette, view.getChildIndex(wall) + 1);
+    this.lit = [wall, ground, floor];
+    this.light(this.to);
     this.place();
   }
 
@@ -47,15 +74,34 @@ export class Scenery {
     this.place();
   }
 
-  /** The chapter's field `key` is under the battle now. */
-  chapter(key: string): void {
+  /** The chapter's field `key` is under the battle now; with `fade`, fading in over the last one
+   *  (endless mode moving on a chapter), when the wall's light fades with it. */
+  chapter(key: string, fade = false): void {
     if (key === this.key) return;
     this.key = key;
     roadDecals(this.decals.clear(), key);
     this.ambient.chapter(key);
+    const to = WALL_LIGHT[key] ?? 0xffffff;
+    this.from = this.fade > 0 ? this.now() : this.to;
+    this.to = to;
+    this.fade = fade && this.from !== to ? LIGHT_FADE : 0;
+    this.light(this.now());
+  }
+
+  /** The wall's light now, part way from the last chapter's to this one's. */
+  private now(): number {
+    return mix(this.to, this.from, this.fade / LIGHT_FADE);
+  }
+
+  private light(c: number): void {
+    for (const l of this.lit) l.tint = c;
   }
 
   update(dt: number): void {
+    if (this.fade > 0) {
+      this.fade = Math.max(0, this.fade - dt);
+      this.light(this.now());
+    }
     this.ambient.update(dt, this.level());
     this.workshop.update(dt, this.level());
   }
