@@ -107,6 +107,7 @@ export async function boot(platform: Platform): Promise<GameHandle> {
   const mode = params.get('quality') as QualityMode;
   const quality = new QualityRuntime(app, levelRange(QUALITY_MODES.includes(mode) ? mode : 'auto', device(app)), () => game.calm(), () => game.place().place !== 'run', densityCap(platform.name));
   quality.onFault = game.fault;
+  game.view.scenery = () => quality.governor.level;
   if (import.meta.env.DEV) Object.assign(window, { __game: game });
   platform.loaded();
   trackSessionStart(analytics, platform, app, lang);

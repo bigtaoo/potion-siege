@@ -14,6 +14,7 @@ import { fieldTexture, loadField, loadedField } from '../art';
 import { innerFace, workshopFloor } from '../stone';
 import { COLORS } from '../ui';
 import { DESIGN_H, DESIGN_W } from '../viewport';
+import { Scenery } from './lighting';
 import { BAR_H, BAR_Y, WALL_BOTTOM, WALL_TOP } from './wall';
 
 const F = BALANCE.field;
@@ -30,11 +31,11 @@ export const FIELD_WAIT = 1.5;
 const COLOR_FADE = 0.4;
 /** Each field's main colour (its average), what stands in for it while it is still on its way. */
 export const FIELD_COLORS: Record<string, number> = {
-  bg_field: 0x838e5f,
-  bg_snow: 0xafb2b3,
-  bg_rail: 0x7b7873,
-  bg_foundry: 0x75706b,
-  bg_clock: 0x848c8a,
+  bg_field: 0x858655,
+  bg_snow: 0xa3aeba,
+  bg_rail: 0x766e64,
+  bg_foundry: 0x746154,
+  bg_clock: 0x64676d,
 };
 
 /** Lays `t` on `s` across the field, `top` more of it above the board: the art, or with `color`
@@ -72,9 +73,12 @@ export class FieldArt {
   private readonly below = new Graphics();
   private top = 0;
   private bottom = 0;
+  /** The light, the road's wear and the life over the field (lighting.ts), laid in with the art. */
+  readonly scenery = new Scenery();
 
-  /** Draws the ground, and lays the field art under it in `view`, which already holds `ground`. */
-  build(view: Container): void {
+  /** Draws the ground, and lays the field art under it in `view`, which already holds `ground`;
+   *  with the `wall` (in `view` too) and the governor's `level`, the scenery over them as well. */
+  build(view: Container, wall?: Container, level?: () => number): void {
     const g = this.ground;
     // the field runs right down to the wall, so built cells stand out on it
     const bg = fieldTexture();
@@ -94,6 +98,8 @@ export class FieldArt {
       innerFace(g, DESIGN_W, WALL_BOTTOM, FLOOR_Y, { x: F.left, y: BAR_Y, w: F.right - F.left, h: BAR_H });
       workshopFloor(g, DESIGN_W, FLOOR_Y, DESIGN_H + 40);
       view.addChildAt(this.below, view.getChildIndex(g) + 1);
+      if (wall) this.scenery.mount(view, g, this.below, wall);
+      if (level) this.scenery.level = level;
       return;
     }
     // without the art: a stone band with towers at both ends, the bottom row of cells set into it
@@ -112,6 +118,7 @@ export class FieldArt {
     top = Math.max(0, Math.round(top));
     bottom = Math.max(0, Math.round(bottom));
     if (top === this.top && bottom === this.bottom) return;
+    this.scenery.reach(top, bottom);
     this.top = top;
     if (this.field) {
       stretch(this.field, top);
@@ -138,6 +145,7 @@ export class FieldArt {
    *  that into the art when it comes. */
   show(key: string, fade = false): void {
     this.key = key;
+    this.scenery.chapter(key);
     this.wait = null;
     const ask = ++this.asked;
     const have = loadedField(key) ?? (key === 'bg_field' ? fieldTexture() : undefined);
@@ -182,6 +190,7 @@ export class FieldArt {
 
   /** Runs the fade into the next field `dt` seconds on. */
   update(dt: number): void {
+    this.scenery.update(dt);
     if (this.wait !== null && this.field) {
       this.wait += dt;
       this.field.alpha = Math.max(0, Math.min(1, (this.wait - FIELD_WAIT) / COLOR_FADE));

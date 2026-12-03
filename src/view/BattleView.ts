@@ -77,6 +77,8 @@ export class BattleView extends Container {
   private shake = 0;
   /** Whether the screen shakes at all: the player's setting (view/media.shakeOn). */
   shakes: () => boolean = () => true;
+  /** The frame governor's level (view/quality.ts): the scenery's life steps down with it. */
+  scenery: () => number = () => 2;
   /** When the rushes of the horde (the first wave) come in, each with a cloud of dust. */
   private rushes = new RushWatch();
   private battle: Battle | null = null;
@@ -92,7 +94,7 @@ export class BattleView extends Container {
     this.addChildAt(this.cmd.count, this.children.indexOf(this.wallText));
     this.addChildAt(this.cmd.castTap, this.children.indexOf(this.wallText));
     this.addChildAt(this.cmd.hints, this.children.indexOf(this.wallText));
-    this.field.build(this);
+    this.field.build(this, this.wall, () => this.scenery());
     this.enemies.onBlow = (x, y, r, kind) => this.blow(x, y, r, kind);
     this.eventMode = 'static';
     // the grid for the drags, the commander for the casts, everything while a spell is picked up
