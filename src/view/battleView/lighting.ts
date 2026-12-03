@@ -21,8 +21,6 @@ export const WALL_LIGHT: Record<string, number> = {
   bg_foundry: 0xf2d9c4, // embers
   bg_clock: 0xcfd5e4, // night
 };
-/** Seconds the wall's light takes to change with the field (FIELD_FADE in field.ts). */
-const LIGHT_FADE = 1.6;
 
 /** `a` toward `b` by `t`, channel by channel. */
 export function mix(a: number, b: number, t: number): number {
@@ -52,6 +50,7 @@ export class Scenery {
   private from = 0xffffff;
   private to = 0xffffff;
   private fade = 0;
+  private fadeFor = 0;
 
   /** Lays the layers into `view`: the decals right over the field art (under `ground`), the
    *  workshop and the ambient layer over the floor (after `floor`), the vignette right over
@@ -74,23 +73,26 @@ export class Scenery {
     this.place();
   }
 
-  /** The chapter's field `key` is under the battle now; with `fade`, fading in over the last one
-   *  (endless mode moving on a chapter), when the wall's light fades with it. */
-  chapter(key: string, fade = false): void {
+  /** The chapter's field `key` is under the battle now ('' for none yet): its road wear, motes
+   *  and light, the light fading in from the last chapter's over `fade` seconds (with the field,
+   *  as endless mode moves on a chapter). */
+  chapter(key: string, fade = 0): void {
     if (key === this.key) return;
     this.key = key;
-    roadDecals(this.decals.clear(), key);
+    const g = this.decals.clear();
+    if (key) roadDecals(g, key);
     this.ambient.chapter(key);
     const to = WALL_LIGHT[key] ?? 0xffffff;
     this.from = this.fade > 0 ? this.now() : this.to;
     this.to = to;
-    this.fade = fade && this.from !== to ? LIGHT_FADE : 0;
+    this.fadeFor = fade;
+    this.fade = fade > 0 && this.from !== to ? fade : 0;
     this.light(this.now());
   }
 
   /** The wall's light now, part way from the last chapter's to this one's. */
   private now(): number {
-    return mix(this.to, this.from, this.fade / LIGHT_FADE);
+    return this.fade > 0 ? mix(this.to, this.from, this.fade / this.fadeFor) : this.to;
   }
 
   private light(c: number): void {

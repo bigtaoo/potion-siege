@@ -50,7 +50,7 @@ describe('the scenery round a battle', () => {
     expect(lit()).toEqual([WALL_LIGHT.bg_snow, WALL_LIGHT.bg_snow, WALL_LIGHT.bg_snow]);
     s.chapter('bg_foundry');
     expect(lit()[0]).toBe(WALL_LIGHT.bg_foundry);
-    s.chapter('bg_clock', true);
+    s.chapter('bg_clock', 1.6);
     expect(lit()[0]).toBe(WALL_LIGHT.bg_foundry);
     s.update(0.8);
     expect(lit()[0]).toBe(mix(WALL_LIGHT.bg_foundry, WALL_LIGHT.bg_clock, 0.5));
@@ -58,6 +58,13 @@ describe('the scenery round a battle', () => {
     expect(lit()).toEqual([WALL_LIGHT.bg_clock, WALL_LIGHT.bg_clock, WALL_LIGHT.bg_clock]);
     s.chapter('bg_nowhere');
     expect(lit()[0]).toBe(0xffffff);
+  });
+
+  it('wears no road and lights nothing with no chapter yet', () => {
+    const { s, view } = scene();
+    s.chapter('bg_rail');
+    s.chapter('');
+    expect([s.decals.bounds.width, view.getChildByLabel('wall')!.tint]).toEqual([0, 0xffffff]);
   });
 
   it('mixes two colours channel by channel', () => {

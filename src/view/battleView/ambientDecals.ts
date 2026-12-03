@@ -65,8 +65,10 @@ function crack(g: Graphics, x: number, y: number, a: number, r: (k: number) => n
   let px = x;
   let py = y;
   g.moveTo(px, py);
+  let first = a;
   for (let k = 0; k < 5; k++) {
     a += (r(k) - 0.5) * 1.2;
+    if (k === 0) first = a;
     const l = 12 + r(k + 5) * 14;
     px += Math.cos(a) * l;
     py += Math.sin(a) * l;
@@ -77,8 +79,8 @@ function crack(g: Graphics, x: number, y: number, a: number, r: (k: number) => n
     }
   }
   g.stroke({ width: 2, color: DIRT, alpha: 0.22, cap: 'round', join: 'round' });
-  // the crack's far lip catches the light from the top left
-  g.moveTo(x + 1.5, y + 1.5).lineTo(x + 1.5 + Math.cos(a) * 20, y + 1.5 + Math.sin(a) * 20).stroke({ width: 1, color: LIT, alpha: 0.14 });
+  // the far lip of its first step catches the light from the top left
+  g.moveTo(x + 1.5, y + 1.5).lineTo(x + 1.5 + Math.cos(first) * 12, y + 1.5 + Math.sin(first) * 12).stroke({ width: 1, color: LIT, alpha: 0.14 });
 }
 
 /** A cog of radius `rad` half sunk in the road at (x, y), turned `turn` of a tooth. */

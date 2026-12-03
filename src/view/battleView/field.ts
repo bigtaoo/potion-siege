@@ -146,11 +146,16 @@ export class FieldArt {
    *  that into the art when it comes. */
   show(key: string, fade = false): void {
     this.key = key;
-    this.scenery.chapter(key, fade);
     this.wait = null;
     const ask = ++this.asked;
     const have = loadedField(key) ?? (key === 'bg_field' ? fieldTexture() : undefined);
-    if (have) return this.set(have, fade);
+    if (have) {
+      this.scenery.chapter(key, fade ? FIELD_FADE : 0);
+      return this.set(have, fade);
+    }
+    // the scenery comes with the art, and keeps to the old field while that stays up: no snow
+    // over the factory, no ruts over an empty field
+    if (!fade) this.scenery.chapter('');
     if (!fade && this.field) {
       paint(this.field, Texture.WHITE, FIELD_COLORS[key] ?? COLORS.field, this.top);
       this.field.alpha = 0;
@@ -159,9 +164,12 @@ export class FieldArt {
       this.wait = 0;
     }
     void loadField(key).then((t) => {
-      if (this.asked !== ask || !t) return;
-      // the colour is up (or fading in): fade from it into the art
+      if (this.asked !== ask) return;
+      // the colour is up (or fading in): fade from it into the art; or, with no art coming, the
+      // chapter's scenery over its colour
       const late = this.wait !== null && this.wait > FIELD_WAIT;
+      this.scenery.chapter(key, fade || late || !t ? FIELD_FADE : 0);
+      if (!t) return;
       this.wait = null;
       this.set(t, fade || late);
     });
