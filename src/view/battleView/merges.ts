@@ -15,6 +15,13 @@ import type { FxLayer } from './fxLayer';
 const FLY = 0.15;
 /** Seconds from the drop until the result pops out: after the dive the two swirl together. */
 const FUSE = 0.3;
+/** The light caught on the liquid, the same as on the glass (tools/glass_potions.py). */
+export const GLINT = 0xfffdf4;
+
+/** The glint on a drop `r` round at (x, y): a fleck of light on its upper left, so it looks wet. */
+function glint(g: Graphics, x: number, y: number, r: number, alpha = 1): void {
+  g.circle(x - r * 0.35, y - r * 0.35, r * 0.32).fill({ color: GLINT, alpha: 0.85 * alpha });
+}
 
 /** A merge the player dropped, still fusing: the potion dropped (the one it lands on is the
  *  same), into which slot, where the finger let go, when, and whether it has landed yet. */
@@ -79,6 +86,7 @@ export class MergeAnims {
       for (let j = 1; j <= 3; j++) {
         const [dx, dy] = at(Math.max(0, f - j * 0.12));
         over.circle(dx, dy + 30, 10 - j * 2).fill(color).stroke({ width: 3, color: INK });
+        glint(over, dx, dy + 30, 10 - j * 2);
       }
       // head over heels, stretched by the speed, gone as it goes in
       const [x, y] = at(f);
@@ -125,6 +133,9 @@ export class MergeAnims {
         }
         over.poly(pts, false).stroke({ width: 15, color: INK, cap: 'round', join: 'round' });
         over.poly(pts, false).stroke({ width: 8, color: rc, cap: 'round', join: 'round' });
+        // a line of light along its upper side, from its head back, so it pours glossy
+        const shine = pts.slice(0, 12).map((v, j) => v - (j % 2 ? 2 : 1.5));
+        over.poly(shine, false).stroke({ width: 2.5, color: GLINT, alpha: 0.75, cap: 'round', join: 'round' });
       });
       over.circle(c.x, cy - 10, 40 + 50 * e).fill({ color: 0xffffff, alpha: (this.soft ? 0.2 : 0.5) * e * e });
     }
@@ -174,7 +185,10 @@ export class MergeAnims {
         const s = 1 - life;
         g.ellipse(x, y, 26 + 80 * s, 10 + 26 * s).stroke({ width: 4 + 8 * life, color, alpha: life });
         for (let i = 0; i < 4; i++) {
-          g.circle(x + (i - 1.5) * 40 * s, y - 160 * s + 300 * s * s, 7 * life + 2).fill(color).stroke({ width: 2, color: INK });
+          const dx = x + (i - 1.5) * 40 * s;
+          const dy = y - 160 * s + 300 * s * s;
+          g.circle(dx, dy, 7 * life + 2).fill(color).stroke({ width: 2, color: INK });
+          glint(g, dx, dy, 7 * life + 2, life);
         }
       },
     });
@@ -196,7 +210,8 @@ export class MergeAnims {
           // from a rim round the new potion, so they do not hide its face as it pops out
           const dx = x + Math.cos(d.a) * (45 + d.v * s);
           const dy = y + Math.sin(d.a) * (45 + d.v * s) + 900 * s * s;
-          g.circle(dx, dy, 6 * life + 2).fill(color).stroke({ width: 2, color: 0x0e0c12 });
+          g.circle(dx, dy, 6 * life + 2).fill(color).stroke({ width: 2, color: INK });
+          glint(g, dx, dy, 6 * life + 2, life);
         }
       },
     });
