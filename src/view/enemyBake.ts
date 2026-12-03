@@ -3,6 +3,8 @@
 // later chapters, and its metal turned to the chapter's own (copper, steel blue, rust, black iron,
 // gilt). Its coloured parts (the red eyes, the brass keys) keep their colours.
 
+import { P } from './kit/palette';
+
 /** A chapter's metal, dark to light: what the shadows, the body and the shine of grey turn to. */
 export type Metal = readonly [shadow: number, base: number, light: number];
 
@@ -99,9 +101,10 @@ export function rimmed(px: Pixels, pad: number, { color, alpha } = RIM): Pixels 
   return { data: out, width: w, height: h };
 }
 
-/** Where lightness 0-1 falls on `metal`: black ink stays black, then shadow, body and shine. */
+/** Where lightness 0-1 falls on `metal`: ink turns the house line colour (P.line, never black),
+ *  then shadow, body and shine. */
 export function metalAt(metal: Metal, lum: number): [number, number, number] {
-  const stops: [number, number][] = [[0, 0x000000], [0.25, metal[0]], [0.55, metal[1]], [0.9, metal[2]]];
+  const stops: [number, number][] = [[0, P.line], [0.25, metal[0]], [0.55, metal[1]], [0.9, metal[2]]];
   let k = stops.length - 1;
   while (k > 0 && lum < stops[k][0]) k--;
   const [t0, c0] = stops[k];

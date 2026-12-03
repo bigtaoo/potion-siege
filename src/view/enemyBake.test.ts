@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { METALS, RIM, SOFT_RIM, metalAt, metalled, rimmed, type Pixels } from './enemyBake';
+import { P } from './kit/palette';
 
 /** A w x h picture, each pixel [r, g, b, a] from `at`. */
 function pic(w: number, h: number, at: (x: number, y: number) => number[]): Pixels {
@@ -50,9 +51,9 @@ describe('the rim', () => {
 describe('the metal', () => {
   const copper = METALS[0];
 
-  it('runs black, shadow, body, shine up the lightness', () => {
-    expect(metalAt(copper, 0)).toEqual([0, 0, 0]);
+  it('runs line colour (never black), shadow, body, shine up the lightness', () => {
     const hex = (c: number) => [(c >> 16) & 255, (c >> 8) & 255, c & 255];
+    expect(metalAt(copper, 0)).toEqual(hex(P.line));
     expect(metalAt(copper, 0.25)).toEqual(hex(copper[0]));
     expect(metalAt(copper, 0.55)).toEqual(hex(copper[1]));
     expect(metalAt(copper, 1)).toEqual(hex(copper[2]));

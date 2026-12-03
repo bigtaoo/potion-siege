@@ -63,10 +63,10 @@ describe('the enemies as drawn', () => {
     it('draws the farther ones first: higher on an upright field, farther right on one on its side', () => {
       const { draw } = layer();
       const foes = () => [foe(1, 300, 900), foe(2, 700, 400), foe(3, 500, 600)];
-      // the shadows go in the same order as the art, at the feet
-      expect(draw(foes()).shadows.map((s) => s.y)).toEqual([432, 632, 932]);
+      // the shadows go in the same order as the art, at the feet (a little down and right of them)
+      expect(draw(foes()).shadows.map((s) => Math.round(s.y))).toEqual([445, 645, 945]);
       turnView(new Container(), true);
-      expect(draw(foes()).shadows.map((s) => s.x)).toEqual([332, 532, 732]);
+      expect(draw(foes()).shadows.map((s) => Math.round(s.x))).toEqual([345, 545, 745]);
     });
 
     it('draws an enemy between its last two ticks', () => {
@@ -74,7 +74,7 @@ describe('the enemies as drawn', () => {
       const b = new Battle(1, battleSetup(newMeta(), 1));
       b.enemies = [foe(1, 400, 700, { py: 600 * FP })];
       enemies.draw(b, 0.25, 1, 1, w, u);
-      expect(enemies.marks.shadows.children[0].y).toBe(625 + 32);
+      expect(enemies.marks.shadows.children[0].y).toBeCloseTo(625 + 45.12);
     });
 
     it('fades a rank of the horde in out of the haze, its shadow and bars waiting until it is out', () => {

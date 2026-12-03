@@ -3,17 +3,20 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { Enemy } from '../../sim/types';
 import { noCanvas } from '../fakeArt';
 import { turnView } from '../landView';
-import { EnemyMarks } from './enemyMarks';
+import { EnemyMarks, SHADOW } from './enemyMarks';
 
 function foe(o: Partial<Enemy> = {}): Enemy {
   return { id: 1, kind: 'grunt', x: 500, y: 800, radius: 40, hp: 100, maxHp: 100, ...o } as Enemy;
 }
 
+/** Every foe's art here is 3 wide by 4 high: a radius-40 one is drawn 152 x 114. */
+const ASPECT = 0.75;
+
 /** One frame of marks for `foes`: their shadows and bars. */
 function frame(marks: EnemyMarks, foes: Enemy[]): void {
   marks.begin();
   for (const e of foes) {
-    marks.shadow(e);
+    marks.shadow(e, ASPECT);
     marks.hp(e);
   }
   marks.end();
@@ -69,6 +72,16 @@ describe('the marks under and over each enemy', () => {
     const [walker, flyer] = shown(marks.shadows);
     expect(flyer.width).toBeLessThan(walker.width);
     expect(flyer.alpha).toBeLessThan(walker.alpha);
+    expect(flyer.alpha).toBeGreaterThanOrEqual(SHADOW.faint);
+  });
+
+  it('casts a flat warm ellipse 0.7 of the figure wide, never black', () => {
+    const marks = new EnemyMarks();
+    frame(marks, [foe()]);
+    const [s] = shown(marks.shadows);
+    expect(s.width).toBeCloseTo(114 * 0.7);
+    expect(s.height).toBeCloseTo(114 * 0.7 * 0.22);
+    expect([s.tint, s.alpha]).toEqual([0x1a120c, 0.28]);
   });
 
   it('hides the sprites a frame with fewer enemies no longer needs, and reuses them', () => {
@@ -86,13 +99,17 @@ describe('the marks under and over each enemy', () => {
     const e = foe({ hp: 50 });
     frame(marks, [e]);
     const [upShadow, upBar] = [shown(marks.shadows)[0], shown(marks.bars)[0]];
-    expect([upShadow.x, upShadow.y]).toEqual([e.x, e.y + 32]);
+    // at its feet (0.9 of the radius below it), and 0.06 of its width (114) down and right of them
+    const off = 114 * 0.06;
+    expect(upShadow.x).toBeCloseTo(e.x + off);
+    expect(upShadow.y).toBeCloseTo(e.y + 36 + off);
     expect(upBar.y).toBeLessThan(e.y);
     turnView(new Container(), true);
     frame(marks, [e]);
     const [shadow, bar] = [shown(marks.shadows)[0], shown(marks.bars)[0]];
     // below on the screen is +x in the view, above is -x
-    expect([shadow.x, shadow.y]).toEqual([e.x + 32, e.y]);
+    expect(shadow.x).toBeCloseTo(e.x + 36 + off);
+    expect(shadow.y).toBeCloseTo(e.y - off);
     expect(bar.x).toBeLessThan(e.x);
     expect(bar.y).toBeGreaterThan(e.y);
   });
