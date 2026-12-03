@@ -12,7 +12,7 @@
         0,
         0,
         477,
-        148
+        142
       ],
       "pivot": [
         250,
@@ -20,7 +20,7 @@
       ],
       "parent": "torso",
       "grow": {
-        "bottom": 18
+        "bottom": 24
       }
     },
     {
@@ -173,14 +173,44 @@
         300
       ],
       "parent": "hips"
+    },
+    {
+      "name": "chin",
+      "box": [
+        0,
+        142,
+        351,
+        148
+      ],
+      "pivot": [
+        240,
+        144
+      ],
+      "parent": "head"
+    },
+    {
+      "name": "shoulderR",
+      "box": [
+        351,
+        142,
+        477,
+        148
+      ],
+      "pivot": [
+        400,
+        146
+      ],
+      "parent": "armR"
     }
   ],
   "order": [
     "head",
+    "chin",
     "armL",
     "fistL",
     "fistL2",
     "armR",
+    "shoulderR",
     "fistR",
     "fistR2",
     "torso",

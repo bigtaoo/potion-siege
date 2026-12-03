@@ -28,6 +28,24 @@
       "parent": "torso"
     },
     {
+      "name": "chin",
+      "frame": [
+        0,
+        142,
+        351,
+        6
+      ],
+      "pivot": [
+        240,
+        2
+      ],
+      "at": [
+        -10,
+        -2
+      ],
+      "parent": "head"
+    },
+    {
       "name": "armL",
       "frame": [
         0,
@@ -98,6 +116,24 @@
         -98
       ],
       "parent": "torso"
+    },
+    {
+      "name": "shoulderR",
+      "frame": [
+        351,
+        142,
+        126,
+        6
+      ],
+      "pivot": [
+        49,
+        4
+      ],
+      "at": [
+        48,
+        -24
+      ],
+      "parent": "armR"
     },
     {
       "name": "fistR",
