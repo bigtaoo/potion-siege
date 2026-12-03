@@ -47,8 +47,11 @@ describe('an enemy shape in its states', () => {
     expect(width({ slowTime: 1 })).toBeGreaterThan(width({ burnTime: 1 }));
   });
 
-  it('frames an elite bar in gold, and draws nothing over the art of any (its bar is a sprite)', () => {
-    expect(width({ elite: true })).toBeGreaterThan(width({ hp: 50 }));
+  it("frames a hurt elite's bar in gold, and draws nothing over the art of any (its bar is a sprite)", () => {
+    expect(width({ elite: true, hp: 50 })).toBeGreaterThan(width({ hp: 50 }));
+    // like the art's: no bar on an untouched one, elite or not (its ring marks it)
+    expect(barsShown(enemy({ elite: true }))).toBe(false);
+    expect(barsShown(enemy({ elite: true, hp: 99 }))).toBe(true);
     expect(width({}, 'over')).toBe(0);
     expect(width({ elite: true }, 'over')).toBe(0);
   });

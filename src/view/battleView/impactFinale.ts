@@ -82,6 +82,11 @@ export class Finale extends Graphics {
     });
   }
 
+  /** Whether the battle's end is shown (until cleared, as a revive puts the battle back on). */
+  get over(): boolean {
+    return this.result !== null;
+  }
+
   /** How high the potions stand off the wall now (0 but in a win's cheer). */
   get hop(): number {
     if (this.result !== 'won') return 0;

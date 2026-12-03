@@ -30,6 +30,18 @@ function layer() {
 }
 
 describe('the heroes\' shots as drawn', () => {
+  it('hands out where each shot gone since the frame before was drawn last, once', () => {
+    const { shots, draw } = layer();
+    draw([shot(), shot({ id: 2, x: 600 * FP, px: 600 * FP })], 0);
+    expect(shots.landed).toEqual([]);
+    draw([shot({ id: 2, x: 600 * FP, px: 600 * FP })], 0.1);
+    expect(shots.landed).toEqual([{ x: 400, y: 900 }]);
+    draw([], 0.2);
+    expect(shots.landed).toEqual([{ x: 600, y: 900 }]);
+    draw([], 0.3);
+    expect(shots.landed).toEqual([]);
+  });
+
   it('draws placeholder shapes while there is no art', () => {
     const { w, draw } = layer();
     expect(draw([shot()], 0).length).toBe(0);

@@ -137,14 +137,16 @@ export class Scars extends Container {
     return this.list.length;
   }
 
-  /** Marks the road at (x, y), `r` across. One of its kind close by takes it in and starts over. */
+  /** Marks the road at (x, y), `r` across. One of its kind close by takes it in and grows a
+   *  little, keeping its age, so a spot under steady fire still fades in its 8-12 s; one already
+   *  fading takes nothing in, and a fresh mark goes down over it. */
   add(kind: ScarKind, x: number, y: number, r: number): void {
     for (const s of this.list) {
-      if (s.kind !== kind) continue;
+      if (s.kind !== kind || s.life - s.age < FADE_OUT) continue;
       const d = Math.hypot(s.x - x, s.y - y);
       if (d > (s.r + r) * 0.5) continue;
+      s.base = Math.max(s.base, r);
       s.r = Math.min(s.base * GROW, Math.max(s.r, r, s.r + r * 0.1));
-      s.age = Math.min(s.age, FADE_IN);
       return;
     }
     const h = hash(x, y);

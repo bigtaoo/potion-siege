@@ -14,6 +14,8 @@ export class Wipe extends Graphics {
   private age = WIPE_TIME;
   /** Whether the home screen showed last frame; null before the first frame (no doors on load). */
   private home: boolean | null = null;
+  /** Whether the doors were drawn last frame, so they are cleared once and not every frame. */
+  private drawn = false;
 
   constructor() {
     super();
@@ -30,8 +32,14 @@ export class Wipe extends Graphics {
     if (this.home !== null && home !== this.home) this.age = 0;
     else if (this.age < WIPE_TIME) this.age += dt;
     this.home = home;
+    if (this.age >= WIPE_TIME) {
+      // cleared once as the doors finish, then left alone
+      if (this.drawn) this.clear();
+      this.drawn = false;
+      return;
+    }
     this.clear();
-    if (this.age >= WIPE_TIME) return;
+    this.drawn = true;
     const p = this.age / WIPE_TIME;
     // eased out: quick at first, settling at the frame's edges
     const open = 1 - (1 - p) * (1 - p) * (1 - p);

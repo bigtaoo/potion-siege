@@ -38,6 +38,23 @@ describe('the marks on the road', () => {
     expect(shown(s)[0].width).toBeGreaterThan(120);
   });
 
+  it('fade in their time under steady fire, and grow to at least the biggest hit in them', () => {
+    const s = new Scars();
+    s.add('scorch', 300, 600, 40);
+    s.add('scorch', 300, 600, 100);
+    s.update(0.1);
+    expect(shown(s)[0].width).toBeGreaterThanOrEqual(200);
+    // hit every half second on the same spot: the first mark still goes by SCAR_LIFE[1]
+    let t = 0;
+    while (t < SCAR_LIFE[1] + 0.5) {
+      s.add('scorch', 300, 600, 40);
+      s.update(0.5);
+      t += 0.5;
+    }
+    expect(s.count).toBe(1);
+    expect(shown(s)[0].width).toBeLessThan(200);
+  });
+
   it('keep at most MAX_SCARS, the one nearest its end making way', () => {
     const s = new Scars();
     s.add('acid', 0, 0, 40);

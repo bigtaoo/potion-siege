@@ -47,7 +47,10 @@ describe("the battle's last beat on the field", () => {
     f.update(CHEER.time * CHEER.count);
     expect(f.hop).toBe(0);
     expect(f.context.instructions).toHaveLength(0);
+    expect(f.over).toBe(true);
     f.clear();
     expect(f.hop).toBe(0);
+    // a revive clears it: the battle is on again
+    expect(f.over).toBe(false);
   });
 });

@@ -35,8 +35,10 @@ describe('a kill by its tier', () => {
     expect(fx.mid.context.instructions.length).toBeGreaterThan(0);
   });
 
-  it('sparks on every hit', () => {
+  it('sparks on every hit, but not on the saver level', () => {
     expect(added((fx) => hitSpark(fx, 100, 100))).toHaveLength(1);
+    readFxTier(() => 'saver');
+    expect(added((fx) => hitSpark(fx, 100, 100))).toHaveLength(0);
   });
 });
 

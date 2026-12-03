@@ -27,6 +27,14 @@ describe('the shake', () => {
 });
 
 describe('the hitstop and the slow-mo', () => {
+  it('neither holds nor slows the battle when the player stilled the shake', () => {
+    const im = new Impact();
+    im.still = () => true;
+    im.hitstop(HITSTOP.boss);
+    im.slowmo();
+    expect(im.warp).toBe(1);
+  });
+
   it('holds the battle 40-70 ms, then slows it for SLOW_TIME after a boss, then lets it run', () => {
     const im = new Impact();
     expect(im.warp).toBe(1);
@@ -41,13 +49,6 @@ describe('the hitstop and the slow-mo', () => {
     expect(im.warp).toBe(1);
     im.hitstop(0);
     im.update(0.039);
-    expect(im.warp).toBe(0);
-  });
-
-  it('still holds the battle with the shake turned off: it is no motion of the screen', () => {
-    const im = new Impact();
-    im.still = () => true;
-    im.hitstop(HITSTOP.bomb);
     expect(im.warp).toBe(0);
   });
 });

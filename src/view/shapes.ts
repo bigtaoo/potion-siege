@@ -93,10 +93,11 @@ export function artBarTop(e: Enemy): number {
   return e.y - e.radius * (ENEMY_ART.height - ENEMY_ART.feet + (e.kind === 'flyer' ? ENEMY_ART.lift : 0)) - 18;
 }
 
-/** An untouched enemy shows no bars, so a full road is not a wall of them; an elite always does,
- *  in its gold frame. */
+/** An untouched enemy shows no bars, so a full road is not a wall of them, an elite neither (its
+ *  gold ring marks it): the same rule as the art's bars (battleView/enemyMarks.ts), which also
+ *  fade a while after the last hit; these placeholders have no clock and keep theirs. */
 export function barsShown(e: Enemy): boolean {
-  return !!e.elite || e.hp < e.maxHp || (!!e.shieldMax && (e.shield ?? 0) < e.shieldMax);
+  return e.hp < e.maxHp || (!!e.shieldMax && (e.shield ?? 0) < e.shieldMax);
 }
 
 /** The top bar with the wave title: no HP bar goes over it. */

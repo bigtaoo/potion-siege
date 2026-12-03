@@ -39,7 +39,7 @@ import { ShotLayer } from './battleView/shots';
 import { starMark } from './battleView/starMark';
 import { BAR_H, BAR_Y, WALL_TOP, drawWallTop } from './battleView/wall';
 import { reducedMotion } from './media';
-import { isLand, keepUpright } from './landView';
+import { aside, isLand, keepUpright } from './landView';
 
 const F = BALANCE.field;
 const G = BALANCE.grid;
@@ -64,6 +64,9 @@ export class BattleView extends Container {
   private readonly potions = new PotionLayer();
   private readonly shots = new ShotLayer();
   private readonly heroOver = new Graphics();
+  /** The commander's art and marks, apart from the potions' so a win's cheer hops only the potions. */
+  private readonly cmdArt = new SpriteLayer();
+  private readonly cmdOver = new Graphics();
   private readonly dragArt = new SpriteLayer();
   private readonly dragPotions = new PotionLayer();
   private readonly fx = new FxLayer();
@@ -97,7 +100,7 @@ export class BattleView extends Container {
   constructor() {
     super();
     this.wallText = label('', 40, { stroke: { color: P.umber, width: 6 } });
-    this.addChild(this.field.ground, this.scars, this.wall, this.finale, this.enemies.marks.shadows, this.under, this.fx.ground, this.enemies.dead, this.enemies.art, this.enemies.flash, this.world, this.enemies.marks.bars, this.shots.art, this.fx.mid, this.grid, this.heroArt, this.potions, this.heroOver, this.fx.top, this.aim.g, this.wallText, this.kills, this.floaters, this.drag, this.dragArt, this.dragPotions);
+    this.addChild(this.field.ground, this.scars, this.wall, this.finale, this.enemies.marks.shadows, this.under, this.fx.ground, this.enemies.dead, this.enemies.art, this.enemies.flash, this.world, this.enemies.marks.bars, this.shots.art, this.fx.mid, this.grid, this.heroArt, this.cmdArt, this.potions, this.heroOver, this.cmdOver, this.fx.top, this.aim.g, this.wallText, this.kills, this.floaters, this.drag, this.dragArt, this.dragPotions);
     this.addChildAt(this.cmd.count, this.children.indexOf(this.wallText));
     this.addChildAt(this.cmd.castTap, this.children.indexOf(this.wallText));
     this.addChildAt(this.cmd.hints, this.children.indexOf(this.wallText));
@@ -171,7 +174,6 @@ export class BattleView extends Container {
           break;
         case 'hit':
           this.enemies.tracks.strike(ev.x, ev.y, ev.radius);
-          hitSpark(this.fx, ev.x, ev.y);
           if (SCAR_OF[ev.kind]) this.scars.add(SCAR_OF[ev.kind]!, ev.x, ev.y, Math.min(110, Math.max(36, ev.radius * 0.8)));
           // the fire blast is wide, so it goes on the ground and the enemies in it stay visible
           this.fx.effect(HIT_TIME[ev.kind], (g, life) => hitEffect(g, ev.kind, ev.x, ev.y, ev.radius, 1 - life), ev.kind === 'fire');
@@ -210,7 +212,7 @@ export class BattleView extends Container {
         }
         case 'kill':
           this.enemies.tracks.died(ev.x, ev.y);
-          killBurst(this.fx, ev.x, ev.y, ev.boss ? 'boss' : this.enemies.marks.eliteAt(ev.x, ev.y) ? 'elite' : 'plain');
+          killBurst(this.fx, ev.x, ev.y, ev.boss ? 'boss' : this.battle && this.enemies.marks.diedElite(ev.kind, ev.x, ev.y, this.battle.enemies) ? 'elite' : 'plain');
           if (ev.boss) {
             if (ev.gold > 0) this.floaters.show(`+${ev.gold}`, ev.x, ev.y, COLORS.gold);
             this.impact.shake(SHAKE_MAX);
@@ -352,6 +354,7 @@ export class BattleView extends Container {
     this.enemies.marks.now = t;
     this.enemies.draw(b, alpha, bt, t, w, u);
     this.shots.draw(b, alpha, t, w);
+    for (const at of this.shots.landed) hitSpark(this.fx, at.x, at.y);
     this.cmd.drawThrown(w, t, this.shots.art);
     this.aim.draw(b);
     this.shots.art.end();
@@ -377,6 +380,8 @@ export class BattleView extends Container {
 
     this.fx.update(dt);
     this.scars.update(dt);
+    // a revive puts the same battle back on: the wall stands whole again
+    if (!b.result && this.finale.over) this.finale.clear();
     this.finale.update(dt);
     for (const p of b.pools) acidPool(this.fx.ground, p.x / FP, p.y / FP, BALANCE.commander.acid.radius, t, Math.min(1, p.time / TICK_RATE / 0.5));
     for (const v of b.vortices) vortexSwirl(this.fx.ground, v.x / FP, v.y / FP, BALANCE.skills.vortexRadius, t, Math.min(1, v.time / TICK_RATE / 0.4));
@@ -393,10 +398,14 @@ export class BattleView extends Container {
     this.drawWall(b);
     const foes = b.enemies.some((e) => e.hp > 0);
     this.heroes.draw(b, g, ho, this.heroArt, this.potions, t, bt, from, hint, foes);
-    this.heroArt.y = this.potions.y = ho.y = -this.finale.hop;
+    // a win's cheer: the potions hop up on the screen, on a lying field too
+    const up = aside(0, 0, 0, -this.finale.hop);
+    for (const l of [this.heroArt, this.potions, ho]) l.position.set(up.x, up.y);
     this.merges.swirls(g, ho, this.heroArt, this.potions, b, this.time);
     this.cmd.aiming = this.aim.active;
-    this.cmd.draw(g, ho, this.heroArt, b, dt, this.time);
+    this.cmdArt.begin();
+    this.cmd.draw(g, this.cmdOver.clear(), this.cmdArt, b, dt, this.time);
+    this.cmdArt.end();
     this.heroArt.end();
     this.potions.end();
 

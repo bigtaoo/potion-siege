@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { P } from '../kit/palette';
 import { WIPE_TIME, Wipe } from './wipe';
 
@@ -28,6 +28,16 @@ describe('the doors between the home screen and the battle', () => {
     // and back home
     w.update(0.016, true, 1080, 1920);
     expect(w.moving).toBe(true);
+  });
+
+  it('is not cleared again frame after frame once the doors are gone', () => {
+    const w = new Wipe();
+    w.update(0.016, true, 1080, 1920);
+    w.update(0.016, false, 1080, 1920);
+    w.update(WIPE_TIME, false, 1080, 1920);
+    const clear = vi.spyOn(w, 'clear');
+    for (let i = 0; i < 5; i++) w.update(0.016, false, 1080, 1920);
+    expect(clear).not.toHaveBeenCalled();
   });
 
   it('never takes a tap', () => {

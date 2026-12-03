@@ -57,8 +57,9 @@ export function blast(g: Graphics, x: number, y: number, r: number, p: number): 
   }
 }
 
-/** The small spark of a hit landing. */
+/** The small spark of a hit landing; none on the saver quality level. */
 export function hitSpark(fx: FxLayer, x: number, y: number): void {
+  if (!particles(1)) return;
   fx.effect(SPARK_TIME, (g, life) => spark(g, x, y, 16, life));
 }
 

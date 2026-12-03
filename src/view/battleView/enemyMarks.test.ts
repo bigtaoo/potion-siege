@@ -101,14 +101,27 @@ describe('the marks under and over each enemy', () => {
     expect(marks.boss).toBeNull();
   });
 
-  it('tells where an elite stood last frame, and forgets the ones no longer drawn', () => {
+  it('tells whether the enemy that just died was an elite, not one living beside it', () => {
     const marks = new EnemyMarks();
-    frame(marks, [foe({ elite: true }), foe({ id: 2, x: 200 })]);
-    expect(marks.eliteAt(503, 798)).toBe(true);
-    expect(marks.eliteAt(200, 800)).toBe(false);
+    const elite = foe({ elite: true });
+    const plain = foe({ id: 2, x: 530 });
+    frame(marks, [elite, plain]);
+    // the plain one died right by the living elite
+    expect(marks.diedElite('grunt', 530, 800, [elite])).toBe(false);
+    // the elite died, a long step on from where it was drawn
+    expect(marks.diedElite('grunt', 580, 800, [])).toBe(true);
+    // each death is matched once, and only to its own kind
+    expect(marks.diedElite('grunt', 500, 800, [])).toBe(false);
+    frame(marks, [foe({ id: 3, kind: 'brute', elite: true })]);
+    expect(marks.diedElite('grunt', 500, 800, [])).toBe(false);
+    expect(marks.diedElite('brute', 500, 800, [])).toBe(true);
+  });
+
+  it('forgets the enemies no longer drawn', () => {
+    const marks = new EnemyMarks();
+    frame(marks, [foe({ elite: true })]);
     frame(marks, []);
-    frame(marks, []);
-    expect(marks.eliteAt(500, 800)).toBe(false);
+    expect(marks.diedElite('grunt', 500, 800, [])).toBe(false);
   });
 
   it('casts a flyer\'s shadow smaller and fainter', () => {

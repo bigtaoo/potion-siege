@@ -6,7 +6,7 @@
 // thicker, and a boss's hangs at the top of the screen instead (bannerStage.ts).
 
 import { Container, Sprite, Texture } from 'pixi.js';
-import { isBoss, type Enemy } from '../../sim/types';
+import { isBoss, type Enemy, type EnemyKind } from '../../sim/types';
 import { P } from '../kit/palette';
 import { aside } from '../landView';
 import { artBarTop, enemyBarBox } from '../shapes';
@@ -30,8 +30,9 @@ const HP_LIT = 0xff8a7a;
 const TRAIL = P.cream;
 
 /** What the marks remember of an enemy between frames: its HP and jar as last drawn, when it was
- *  last hurt, where it stood and whether it is an elite. */
+ *  last hurt, where it stood, its kind and whether it is an elite. */
 interface Seen {
+  kind: EnemyKind;
   hp: number;
   shield: number;
   at: number;
@@ -128,7 +129,7 @@ export class EnemyMarks {
     const shield = e.shield ?? 0;
     let s = this.seen.get(e.id);
     // first seen full: one that walks in hurt shows its bar at once
-    if (!s) this.seen.set(e.id, (s = { hp: e.maxHp, shield: e.shieldMax ?? 0, at: -99, frame: 0, x: 0, y: 0, elite: false }));
+    if (!s) this.seen.set(e.id, (s = { hp: e.maxHp, shield: e.shieldMax ?? 0, at: -99, frame: 0, x: 0, y: 0, kind: e.kind, elite: false }));
     if (e.hp < s.hp || shield < s.shield) s.at = this.now;
     s.hp = e.hp;
     s.shield = shield;
@@ -153,10 +154,23 @@ export class EnemyMarks {
     if (e.shieldMax) this.bar(e, dx, y - look.h - look.rim * 2 - 2, w, look, shield / e.shieldMax, 0, JAR, alpha);
   }
 
-  /** Whether an elite was drawn last frame within `r` of (x, y): the one that just died there. */
-  eliteAt(x: number, y: number, r = 40): boolean {
-    for (const s of this.seen.values()) if (s.elite && Math.abs(s.x - x) < r && Math.abs(s.y - y) < r) return true;
-    return false;
+  /** Whether the `kind` that just died at (x, y) was an elite: the nearest one of that kind drawn
+   *  lately and no longer among `living`, within `r`. It is forgotten then, so it is not found
+   *  twice. Only enemies drawn in their art are seen: one without art reads as plain. */
+  diedElite(kind: EnemyKind, x: number, y: number, living: readonly Enemy[], r = 120): boolean {
+    let best = -1;
+    let near = r * r;
+    for (const [id, s] of this.seen) {
+      if (s.kind !== kind) continue;
+      const d = (s.x - x) ** 2 + (s.y - y) ** 2;
+      if (d < near && !living.some((e) => e.id === id && e.hp > 0)) {
+        near = d;
+        best = id;
+      }
+    }
+    const s = this.seen.get(best);
+    this.seen.delete(best);
+    return !!s?.elite;
   }
 
   /** One rimmed bar `w` wide with its top left (dx, y) off the enemy on the screen, filled to

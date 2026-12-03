@@ -19,7 +19,8 @@ export class Impact {
   private slow = 0;
   /** Where the screen is this frame, reused. */
   private readonly at = { x: 0, y: 0 };
-  /** Whether the player turned the shake off or down (the shake setting, or `calm`). */
+  /** Whether the player turned the shake off or down (the shake setting, or `calm`): no shake,
+   *  hitstop or slow-mo then. */
   still: () => boolean = () => false;
 
   clear(): void {
@@ -35,13 +36,15 @@ export class Impact {
     this.left = SHAKE_TIME;
   }
 
-  /** Holds the battle's clock `s` seconds (40-70 ms). */
+  /** Holds the battle's clock `s` seconds (40-70 ms); not with the shake turned off. */
   hitstop(s: number): void {
+    if (this.still()) return;
     this.stop = Math.max(this.stop, Math.min(0.07, Math.max(0.04, s)));
   }
 
-  /** Slows the battle for SLOW_TIME, after any hitstop. */
+  /** Slows the battle for SLOW_TIME, after any hitstop; not with the shake turned off. */
   slowmo(): void {
+    if (this.still()) return;
     this.slow = SLOW_TIME;
   }
 
