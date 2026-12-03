@@ -25,9 +25,6 @@ export interface Rim {
 
 /** The rim round an elite: warm cream, like the white edge of a sticker. */
 export const RIM: Rim = { color: 0xffe6bc, alpha: 0.9 };
-/** The rim round the rest: a dim tan, enough to part them from the ground without a crowd of
- *  them glaring. */
-export const SOFT_RIM: Rim = { color: 0xd2bc94, alpha: 0.45 };
 
 /** An RGBA picture: what a canvas's getImageData hands back, and what goes back into it. */
 export interface Pixels {

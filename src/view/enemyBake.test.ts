@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { METALS, RIM, SOFT_RIM, metalAt, metalled, rimmed, type Pixels } from './enemyBake';
+import { METALS, RIM, metalAt, metalled, rimmed, type Pixels } from './enemyBake';
 import { P } from './kit/palette';
 
 /** A w x h picture, each pixel [r, g, b, a] from `at`. */
@@ -29,12 +29,11 @@ describe('the rim', () => {
     expect(px(r, 0, 0)[3]).toBe(0);
   });
 
-  it('rings it fainter and dimmer with the soft rim', () => {
-    const [hard, soft] = [rimmed(dot, 3), rimmed(dot, 3, SOFT_RIM)];
-    expect(px(soft, 7, 5)[3]).toBeLessThan(px(hard, 7, 5)[3] * 0.6);
-    const lum = (p: number[]) => p[0] + p[1] + p[2];
-    expect(lum(px(soft, 7, 5))).toBeLessThan(lum(px(hard, 7, 5)));
-    expect(px(soft, 5, 5)).toEqual([10, 20, 30, 255]);
+  it('rings it in another rim when given one', () => {
+    const r = rimmed(dot, 3, { color: 0x204060, alpha: 0.5 });
+    expect(px(r, 7, 5).slice(0, 3)).toEqual([0x20, 0x40, 0x60]);
+    expect(px(r, 7, 5)[3]).toBeLessThan(px(rimmed(dot, 3), 7, 5)[3] * 0.6);
+    expect(px(r, 5, 5)).toEqual([10, 20, 30, 255]);
   });
 
   it('counts a faint pixel as empty, but keeps it over the rim', () => {
