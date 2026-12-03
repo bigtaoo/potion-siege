@@ -6,8 +6,12 @@ import data from './brute.json';
 
 export const BRUTE_RIG = data as RigData;
 
-/** The parts in the order brute.json draws them. */
-export const PART = { head: 0, armL: 1, fistL: 2, armR: 3, fistR: 4, torso: 5, hips: 6 } as const;
+/** The parts in the order brute.json draws them. A fist rests against its leg along a slant, so
+ *  each side is cut along the gap in two boxes, the second riding the first unposed: a box cut
+ *  straight down would leave a sliver of fist on the hips (or of leg on the fist) as it swings. */
+export const PART = {
+  head: 0, armL: 1, fistL: 2, fistL2: 3, armR: 4, fistR: 5, fistR2: 6, torso: 7, hips: 8, hipsL: 9, hipsR: 10,
+} as const;
 
 /** Poses `rig` at phase `s` of the walk (enemyGait.stepPhase): a step every π. */
 export function bruteWalk(rig: Rig, s: number): void {

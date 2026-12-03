@@ -46,8 +46,8 @@
       "box": [
         0,
         270,
-        112,
-        414
+        119,
+        383
       ],
       "pivot": [
         62,
@@ -76,10 +76,10 @@
     {
       "name": "fistR",
       "box": [
-        365,
+        374,
         270,
         477,
-        414
+        336
       ],
       "pivot": [
         420,
@@ -107,9 +107,9 @@
     {
       "name": "hips",
       "box": [
-        112,
+        119,
         270,
-        365,
+        360,
         414
       ],
       "pivot": [
@@ -117,16 +117,76 @@
         410
       ],
       "parent": null
+    },
+    {
+      "name": "fistL2",
+      "box": [
+        0,
+        383,
+        109,
+        414
+      ],
+      "pivot": [
+        62,
+        385
+      ],
+      "parent": "fistL"
+    },
+    {
+      "name": "fistR2",
+      "box": [
+        360,
+        336,
+        477,
+        414
+      ],
+      "pivot": [
+        420,
+        338
+      ],
+      "parent": "fistR"
+    },
+    {
+      "name": "hipsL",
+      "box": [
+        109,
+        383,
+        119,
+        414
+      ],
+      "pivot": [
+        114,
+        410
+      ],
+      "parent": "hips"
+    },
+    {
+      "name": "hipsR",
+      "box": [
+        360,
+        270,
+        374,
+        336
+      ],
+      "pivot": [
+        367,
+        300
+      ],
+      "parent": "hips"
     }
   ],
   "order": [
     "head",
     "armL",
     "fistL",
+    "fistL2",
     "armR",
     "fistR",
+    "fistR2",
     "torso",
-    "hips"
+    "hips",
+    "hipsL",
+    "hipsR"
   ],
   "art": "enemy_brute"
 }
