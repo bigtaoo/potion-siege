@@ -29,6 +29,35 @@ export const P = {
   locked: 0x8a7d6a,
   /** The dark umber the battle's labels and the commander's badge are outlined in. */
   umber: 0x3e3128,
+  /** The walnut's grain: thin strips 6% lighter and darker than `wood`. */
+  grainLight: 0x613e25,
+  grainDark: 0x56371f,
+  /** Every cast shadow: under a unit on the field, under a button or a plate. */
+  shade: 0x1a120c,
+  /** The gold of coins and the numbers that count them; its glint. */
+  gold: 0xffcf3f,
+  goldLight: 0xfff3b0,
+  /** The highlight band along the top of a lit button. */
+  gloss: 0xffffff,
+  /** The upgrade button's violet and its lip; a red button's lip. */
+  violet: 0x8f5ce0,
+  violetDark: 0x5a35a0,
+  redDark: 0x9a2a2e,
+  /** A button that cannot be used at all (not just short of gold): the beige and its lip. */
+  off: 0xa8987f,
+  offDark: 0x6e604f,
+  /** The workshop's window light: the shaft across the room and the pool it leaves on the floor. */
+  sunlight: 0xffe3a8,
+  /** The sky in the workshop's window panes. */
+  pane: 0xbfdbe0,
+  /** The blue of a potion on the workshop's shelves (the others are violet, green, red and gold). */
+  glassBlue: 0x3f8fd0,
+  /** The wall's health tube in its three bands (kit/hpBand.ts): the full green's shine, the
+   *  amber of a wall half down and its shine, the red's shine. */
+  greenLight: 0xa6ee8c,
+  amber: 0xf0a531,
+  amberLight: 0xffd68a,
+  redLight: 0xff9a8a,
 } as const;
 
 /** The light board's colours: the cream face, its seams and the soft insets on it. */

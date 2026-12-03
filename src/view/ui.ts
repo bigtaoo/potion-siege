@@ -1,4 +1,4 @@
-import { Container, Graphics, Text, type TextStyleOptions } from 'pixi.js';
+import { Graphics, Text, type TextStyleOptions } from 'pixi.js';
 import { getLocale, type Locale } from '../i18n';
 
 export const COLORS = {
@@ -12,7 +12,6 @@ export const COLORS = {
   text: 0xffffff,
   dim: 0x000000,
   button: 0x2f9e5b,
-  buttonOff: 0xa39480,
   card: 0x1f3550,
   hpBack: 0x3a1010,
   hp: 0xe5484d,
@@ -54,59 +53,6 @@ export function label(text: string, size: number, style: TextStyleOptions = {}):
   });
   out.anchor.set(0.5);
   return out;
-}
-
-/** A rounded button centred on its position; `setEnabled` greys it out. A tap on it while it is
- *  grey goes to `onBlocked`, if given, so the screen can say why. */
-export class Button extends Container {
-  private readonly bg = new Graphics();
-  readonly text: Text;
-  private enabled = true;
-
-  constructor(
-    caption: string,
-    private readonly w: number,
-    private readonly h: number,
-    private readonly color: number,
-    onTap: () => void,
-    size = 56,
-    onBlocked?: () => void,
-  ) {
-    super();
-    this.text = label(caption, size);
-    this.addChild(this.bg, this.text);
-    this.eventMode = 'static';
-    this.cursor = 'pointer';
-    this.on('pointertap', () => {
-      if (this.enabled) onTap();
-      else onBlocked?.();
-    });
-    this.draw();
-  }
-
-  setEnabled(on: boolean): void {
-    if (on === this.enabled) return;
-    this.enabled = on;
-    this.cursor = on ? 'pointer' : 'default';
-    this.draw();
-  }
-
-  private draw(): void {
-    const { w, h } = this;
-    this.bg
-      .clear()
-      .roundRect(-w / 2, -h / 2 + 10, w, h, 36)
-      .fill({ color: 0x3e3128, alpha: 0.45 })
-      .roundRect(-w / 2, -h / 2, w, h, 36)
-      .fill(this.enabled ? this.color : COLORS.buttonOff)
-      // the darker lip along the bottom, then a light band along the top, like the cel-shaded art
-      .roundRect(-w / 2 + 4, h / 2 - 22, w - 8, 18, 14)
-      .fill({ color: 0x000000, alpha: 0.18 })
-      .roundRect(-w / 2 + 18, -h / 2 + 10, w - 36, 14, 7)
-      .fill({ color: 0xffffff, alpha: 0.3 })
-      .roundRect(-w / 2, -h / 2, w, h, 36)
-      .stroke({ width: 6, color: 0x4a3424 });
-  }
 }
 
 /** The crystal, the currency kept between battles: a cut gem in the cel-shaded style. */

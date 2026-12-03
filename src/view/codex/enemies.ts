@@ -124,7 +124,7 @@ export function art(kind: EnemyKind, stage: number, bw: number, bh: number, x: n
   const c = new Container();
   c.position.set(x, y);
   const sprite = enemySprite(kind, bw, bh);
-  c.addChild(new Graphics().ellipse(0, bh * 0.4, bw * 0.34, bh * 0.07).fill({ color: 0x000000, alpha: 0.2 }), sprite);
+  c.addChild(new Graphics().ellipse(0, bh * 0.4, bw * 0.34, bh * 0.07).fill({ color: P.shade, alpha: 0.3 }), sprite);
   if (tagged && isBoss(kind)) {
     const tag = bossTag(26);
     tag.position.set(bw / 2 - 54, -bh / 2 + 20);

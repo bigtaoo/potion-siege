@@ -13,7 +13,7 @@ import { ENEMY_KINDS, isBoss } from '../../sim/types';
 import { onStage } from '../../sim/waves';
 import { commanderTexture } from '../art';
 import type { HomeActions, HomeExtras } from './types';
-import { bossTag, bottle, calendarIcon, enemySprite, fit as fitText, flask, infinityIcon, ink, LIGHT, medal, P, PillButton, plate, redDot, tappable } from '../kit';
+import { bossTag, bottle, brassFrame, calendarIcon, enemySprite, fit as fitText, flask, infinityIcon, ink, LIGHT, medal, P, PillButton, plate, redDot, tappable } from '../kit';
 import { challengeShown } from '../nudges';
 import { gem, label } from '../ui';
 import { hardToggle, plateStars, TOGGLE_ROOM, toggleShown } from './hardToggle';
@@ -71,9 +71,10 @@ function stageCard(root: Container, m: MetaSave, act: HomeActions, x: number, y:
   const arrow = (dx: number, text: string, on: boolean, d: number) => {
     const c = tappable(new Container(), () => on && act.stage(d));
     c.position.set(x + dx, y);
-    const sign = label(text, 46, { fill: on ? P.cream : P.inkSoft, stroke: { color: P.line, width: 6 } });
-    c.addChild(medal(52), sign);
-    if (!on) c.alpha = 0.6;
+    // a lit brass medal with a bright arrow when there is a stage that way; a flat grey one when not
+    const sign = label(text, 46, { fill: on ? P.brassLight : P.soft, stroke: { color: on ? P.line : P.offDark, width: 6 } });
+    c.addChild(medal(52, P.wood, !on), sign);
+    if (!on) sign.alpha = 0.7;
     root.addChild(c);
   };
   const kinds = ENEMY_KINDS.filter((k) => onStage(k, m.stage));
@@ -90,7 +91,7 @@ function stageCard(root: Container, m: MetaSave, act: HomeActions, x: number, y:
   const ly = 100;
   card.hitArea = new Rectangle(-cw / 2, ly - 30, cw, CARD_BOTTOM - ly + 30);
   // the chapter line: its name on the left, a pip a stage, the count on the right
-  card.addChild(new Graphics().roundRect(-cw / 2, ly - 28, cw, 56, 28).fill({ color: LIGHT.face, alpha: 0.6 }).stroke({ width: 3, color: LIGHT.insetEdge }));
+  card.addChild(new Graphics().roundRect(-cw / 2, ly - 28, cw, 56, 28).fill({ color: LIGHT.face, alpha: 0.92 }).stroke({ width: 3, color: LIGHT.insetEdge }));
   const [first] = chapterStages(ch);
   let won = 0;
   for (let i = 0; i < CHAPTER_SIZE; i++) if (done(first + i)) won++;
@@ -170,7 +171,7 @@ function commander(root: Container, m: MetaSave, act: HomeActions, x: number, to
     s.anchor.set(0.5, 1);
     s.scale.set(h / tex.height);
     s.position.set(x, feet);
-    root.addChild(new Graphics().ellipse(x, feet - 6, h * 0.36, h * 0.07).fill({ color: 0x000000, alpha: 0.2 }), s);
+    root.addChild(spotlight(x, feet, h), s);
   }
   const team = tappable(new Container(), () => act.tab('potions'));
   team.label = 'lineupRow';
@@ -180,7 +181,7 @@ function commander(root: Container, m: MetaSave, act: HomeActions, x: number, to
     const off = i - (m.lineup.length - 1) / 2;
     // the outer two a step back, so the four stand around the commander's feet
     const py = Math.abs(off) > 1 ? -size * 0.2 : 0;
-    team.addChild(new Graphics().ellipse(off * gap, py + size * 0.42, size * 0.32, size * 0.08).fill({ color: 0x000000, alpha: 0.2 }));
+    team.addChild(new Graphics().ellipse(off * gap, py + size * 0.42, size * 0.32, size * 0.08).fill({ color: P.shade, alpha: 0.35 }));
     const b = bottle(kind, size);
     b.position.set(off * gap, py);
     team.addChild(b);
@@ -188,7 +189,22 @@ function commander(root: Container, m: MetaSave, act: HomeActions, x: number, to
   root.addChild(team);
 }
 
+/** The light the commander stands in: a soft cone from above onto a pool round the feet, and the
+ *  shadow the feet cast on the floor, see-through layers only. */
+function spotlight(x: number, feet: number, h: number): Graphics {
+  const g = new Graphics();
+  for (let i = 0; i < 3; i++) {
+    const k = 1 - i * 0.2;
+    g.poly([x - h * 0.16 * k, feet - h * 1.1, x + h * 0.16 * k, feet - h * 1.1, x + h * 0.48 * k, feet, x - h * 0.48 * k, feet]).fill({ color: P.sunlight, alpha: 0.05 });
+    g.ellipse(x, feet - 4, h * 0.5 * k, h * 0.1 * k).fill({ color: P.sunlight, alpha: 0.12 });
+  }
+  g.ellipse(x + h * 0.03, feet - 4, h * 0.3, h * 0.055).fill({ color: P.shade, alpha: 0.3 });
+  return g.ellipse(x + h * 0.02, feet - 5, h * 0.2, h * 0.035).fill({ color: P.shade, alpha: 0.35 });
+}
+
+/** The big green fight button in a brass frame, the one thing on the page that says "go". */
 function startButton(root: Container, act: HomeActions, x: number, y: number, w: number): void {
+  root.addChild(brassFrame(new Graphics(), x - w / 2, y - START_H / 2, w, START_H, START_H / 2, 12));
   const b = new PillButton(t('start'), w, START_H, 'green', act.play, 86);
   b.position.set(x, y);
   b.label = 'start';

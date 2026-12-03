@@ -63,7 +63,7 @@ interface UpdateActions {
 function updatePanel(s: Exclude<UpdateStep, { step: 'none' }>, m: MenuFit, a: UpdateActions): Container {
   const root = new Container();
   // the shade takes every tap: nothing under it while the panel asks
-  const shade = new Graphics().rect(0, 0, m.w, m.h).fill({ color: 0x3a2614, alpha: 0.6 });
+  const shade = new Graphics().rect(0, 0, m.w, m.h).fill({ color: P.shade, alpha: 0.55 });
   shade.eventMode = 'static';
   const box = new Container();
   box.position.set(m.w / 2, m.h / 2 + 20);

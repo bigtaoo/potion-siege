@@ -48,6 +48,25 @@ describe('PillButton', () => {
     expect(b.cursor).toBe('pointer');
   });
 
+  it('goes dark with a red price while short of it, and back once it can be paid', () => {
+    const onTap = vi.fn();
+    const why = vi.fn();
+    const b = new PillButton('50', 400, 120, 'green', onTap, 56, true).whenOff(why);
+    const text = b.children.find((c) => c instanceof Text) as Text;
+    const white = text.style.fill;
+    expect(b.setPoor(true)).toBe(b);
+    expect(text.style.fill).toBe(P.red);
+    expect(fillColors(b.children[0] as Graphics)).not.toContain(P.green);
+    tap(b);
+    expect(why).toHaveBeenCalledOnce();
+    b.setPoor(true);
+    b.setPoor(false);
+    expect(text.style.fill).toBe(white);
+    expect(fillColors(b.children[0] as Graphics)).toContain(P.green);
+    tap(b);
+    expect(onTap).toHaveBeenCalledOnce();
+  });
+
   it('takes an off tap quietly when nothing says why', () => {
     const b = new PillButton('Go', 400, 120, 'red', () => {}).setEnabled(false);
     expect(() => tap(b)).not.toThrow();

@@ -87,7 +87,7 @@ function heroRow(m: MetaSave, kind: HeroKind, rw: number, rh: number, name: Text
       for (let i = 0; i < s; i++) {
         // the middle one of three stands a little behind the others
         const back = s === 3 && i === 1;
-        r.addChild(new Graphics().ellipse(cx + (i - (s - 1) / 2) * step, feet - 2, fh * 0.32, fh * 0.08).fill({ color: 0x000000, alpha: 0.22 }));
+        r.addChild(new Graphics().ellipse(cx + (i - (s - 1) / 2) * step, feet - 2, fh * 0.32, fh * 0.08).fill({ color: P.shade, alpha: 0.32 }));
         potions.addChild(stillPotion(look, { x: cx + (i - (s - 1) / 2) * step, feet: feet - (back ? 6 : 0), height: fh, alpha: 1, dim: false, phase: i + 1, time: 0, wind: 0, since: 9, pop: 1 }));
       }
     } else {

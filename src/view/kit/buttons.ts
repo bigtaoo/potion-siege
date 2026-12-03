@@ -1,25 +1,23 @@
 // What the workshop menus are tapped through: the glossy pill button, making any container
 // tappable, the shake and note of a refused tap, and the red dot that says something waits.
 
-import { Container, Graphics } from 'pixi.js';
-import { gem, label } from '../ui';
+import { Container, Graphics, type Text } from 'pixi.js';
+import { COLORS, gem, label } from '../ui';
+import { drawFace, type FaceKind } from './buttonFace';
 import { LIGHT, P } from './palette';
 import { fit, ink } from './text';
 
-/** The button colours: body, the darker lip under it, and the glossy band on top. */
-const BUTTON = {
-  green: [P.green, P.greenDark],
-  brass: [P.brass, P.brassDark],
-  purple: [0x8f5ce0, 0x5a35a0],
-  red: [P.red, 0x9a2a2e],
-  off: [0xa8987f, 0x6e604f],
-} as const;
-export type ButtonKind = Exclude<keyof typeof BUTTON, 'off'>;
+/** The pill kinds and the face each is drawn with (buttonFace.ts). */
+const KIND = { green: 'green', brass: 'brass', purple: 'violet', red: 'red' } as const satisfies Record<string, FaceKind>;
+export type ButtonKind = keyof typeof KIND;
 
 /** A glossy capsule button centred on its position, with an optional crystal price. */
 export class PillButton extends Container {
   private readonly bg = new Graphics();
+  private readonly text: Text;
   private enabled = true;
+  /** Short of what it costs: the face darkened, the price red (it still takes the off tap). */
+  private poor = false;
   private offTap: (() => void) | null = null;
 
   constructor(
@@ -32,7 +30,7 @@ export class PillButton extends Container {
     price = false,
   ) {
     super();
-    const text = label(caption, size, { stroke: { color: P.line, width: Math.max(4, size / 8) } });
+    const text = (this.text = label(caption, size, { stroke: { color: P.line, width: Math.max(4, size / 8) } }));
     text.y = -4;
     // a long caption (a translation, say) shrinks to stay inside the rounded ends
     fit(text, price ? w - 60 : w - h * 0.6); // a price sits beside its gem
@@ -65,6 +63,19 @@ export class PillButton extends Container {
     return this;
   }
 
+  /** Off because the player is short of what it costs: drawn darkened with its price in red,
+   *  rather than as the beige of a button that does nothing. */
+  setPoor(poor: boolean): this {
+    this.setEnabled(!poor);
+    if (poor !== this.poor) {
+      this.poor = poor;
+      if (poor) this.text.style.fill = P.red;
+      else this.text.style.fill = COLORS.text;
+      this.draw();
+    }
+    return this;
+  }
+
   /** What a tap on the button does while it is off, such as saying why. */
   whenOff(fn: () => void): this {
     this.offTap = fn;
@@ -72,21 +83,7 @@ export class PillButton extends Container {
   }
 
   private draw(): void {
-    const { w, h } = this;
-    const r = h / 2;
-    const [body, lip] = BUTTON[this.enabled ? this.kind : 'off'];
-    this.bg
-      .clear()
-      .roundRect(-w / 2, -h / 2 + 8, w, h, r)
-      .fill({ color: P.line, alpha: 0.5 })
-      .roundRect(-w / 2, -h / 2, w, h, r)
-      .fill(lip)
-      .roundRect(-w / 2, -h / 2, w, h - 10, r)
-      .fill(body)
-      .roundRect(-w / 2 + r * 0.6, -h / 2 + 8, w - r * 1.2, Math.max(8, h * 0.14), 6)
-      .fill({ color: 0xffffff, alpha: 0.35 })
-      .roundRect(-w / 2, -h / 2, w, h, r)
-      .stroke({ width: 6, color: P.line });
+    drawFace(this.bg, this.w, this.h, this.h / 2, KIND[this.kind], this.enabled ? 'ready' : this.poor ? 'poor' : 'off');
   }
 }
 

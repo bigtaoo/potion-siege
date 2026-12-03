@@ -34,7 +34,7 @@ export interface PauseAbout {
  *  "tap again" while it waits for the second tap; none in a new player's first battle. */
 export function pausePanel(m: MetaSave, act: PauseActions, fit: MenuFit, vibrate: boolean, canGiveUp: boolean, confirming: boolean, about: PauseAbout | null = null): Container {
   const p = new Container();
-  const shade = new Graphics().rect(0, 0, fit.w, fit.h).fill({ color: 0x1a120a, alpha: 0.6 });
+  const shade = new Graphics().rect(0, 0, fit.w, fit.h).fill({ color: P.shade, alpha: 0.6 });
   shade.eventMode = 'static'; // the battle under it takes no taps
   const switches = soundSwitches(vibrate);
   const [info, infoH] = about ? aboutRows(about) : [null, 0];

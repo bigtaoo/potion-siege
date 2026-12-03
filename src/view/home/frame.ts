@@ -10,7 +10,7 @@ import type { HomeActions } from './types';
  *  plate; tapping outside it closes it. */
 export function frame(act: HomeActions, title: string, h: number, fit: MenuFit, tone: 'brass' | 'red' = 'brass'): { panel: Container; box: Container } {
   const p = new Container();
-  const shade = new Graphics().rect(0, 0, fit.w, fit.h).fill({ color: 0x3a2614, alpha: 0.45 });
+  const shade = new Graphics().rect(0, 0, fit.w, fit.h).fill({ color: P.shade, alpha: 0.5 });
   shade.eventMode = 'static';
   shade.on('pointertap', () => act.panel(null));
   const box = new Container();

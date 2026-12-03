@@ -11,7 +11,7 @@ import { FIRST_STAGE, FIRST_WAVE, waveCount } from '../sim/waves';
 import { COIN_TARGET } from './battleView/killFx';
 import { Hud } from './Hud';
 import { bandSpots, BAND_RIGHT } from './hudLand';
-import type { Button } from './ui';
+import type { HudButton } from './hudButton';
 import { DESIGN_H, DESIGN_W } from './viewport';
 import { BAND_BUTTON } from './wideLayout';
 
@@ -23,8 +23,8 @@ function hud(battle = new Battle(1, battleSetup(newMeta(), 1))) {
   const banner = h['banner'] as Text;
   const newcomer = h['newcomer'] as Text;
   const card = h['bossCard'] as Container;
-  const summon = h['summonButton'] as Button;
-  const upgrade = h['upgradeButton'] as Button;
+  const summon = h['summonButton'] as HudButton;
+  const upgrade = h['upgradeButton'] as HudButton;
   const pointing = () => (h['nudgeHand'] as Container).visible;
   return { h, b: battle, banner, newcomer, card, summon, upgrade, pointing };
 }
@@ -164,20 +164,20 @@ describe('the summon button', () => {
   it('shows its cost, or on a full grid what to do instead', () => {
     const { h, b, summon } = hud();
     h.update(0);
-    expect(summon.text.text).toBe(`${t('summon')}\n● ${b.summonCost()}`);
+    expect([summon.caption.text, summon.price.text]).toEqual([t('summon'), `${b.summonCost()}`]);
     fill(b, true);
     h.update(0);
-    expect(summon.text.text).toBe(t('full.merge'));
+    expect([summon.caption.text, summon.price.text]).toEqual([t('full.merge'), '']);
     fill(b, false);
     h.update(0);
-    expect(summon.text.text).toBe(t('full.upgrade'));
+    expect(summon.caption.text).toBe(t('full.upgrade'));
   });
 
   it('keeps both captions on their buttons', () => {
     const { h, summon, upgrade } = hud();
     h.legible(3);
     h.update(0);
-    for (const btn of [summon, upgrade]) expect(btn.text.width).toBeLessThan(320);
+    for (const btn of [summon, upgrade]) expect(btn.caption.width).toBeLessThan(320);
   });
 });
 

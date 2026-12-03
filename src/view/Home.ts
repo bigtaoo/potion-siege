@@ -10,7 +10,7 @@ import { Container } from 'pixi.js';
 import type { MetaSave } from '../sim/meta';
 import type { HeroKind } from '../sim/types';
 import { buildCodex, enemyPanel, isEnemy, scrollFeats } from './codex';
-import { workshopWall } from './kit';
+import { workshopRoom } from './kit';
 import { homeDots } from './homeDots';
 import type { MenuFit } from './viewport';
 import { battleTab } from './home/battleTab';
@@ -58,8 +58,8 @@ export function buildHome(
 ): Container {
   const root = new Container();
   const { w, h, wide } = fit;
-  root.addChild(workshopWall(w, h));
   const left = wide ? RAIL : 0;
+  root.addChild(workshopRoom(w, h, left));
   // under the wide page's bigger top bar
   const top = wide ? TOP + 20 : TOP;
   const area: Area = { x: left, y: top, w: w - left, h: (wide ? h : h - NAV) - top, wide };

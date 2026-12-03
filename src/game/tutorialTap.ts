@@ -6,7 +6,7 @@
 import type { FederatedPointerEvent } from 'pixi.js';
 import type { Game } from '../app';
 import { WALL_BOTTOM } from '../view/battleView/wall';
-import { Button } from '../view/ui';
+import { HudButton } from '../view/hudButton';
 import { DESIGN_W } from '../view/viewport';
 
 /** Whether the summon step points right now, with nothing over the battle. */
@@ -41,7 +41,7 @@ export function tapToSummon(g: Game): void {
 /** The tap was on a button or on the tutorial's card (its skip), which do their own thing. */
 function onControl(g: Game, e: FederatedPointerEvent): boolean {
   for (let o = e.target as unknown as { parent: unknown } | null; o; o = o.parent as typeof o) {
-    if (o instanceof Button || o === g.lessons) return true;
+    if (o instanceof HudButton || o === g.lessons) return true;
   }
   return false;
 }

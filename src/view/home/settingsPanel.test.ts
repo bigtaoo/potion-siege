@@ -10,7 +10,8 @@ import { home } from '../../game/homeScreen';
 import { buttons, englishPage, flush, tap, texts, veteran, world, type Host, type World } from '../../game/testWorld';
 import type { Notifier } from '../../platform/types';
 import { TOP_PICK_UNTIL } from '../nudges';
-import { switchOn, type SoundSwitch } from '../soundSwitches';
+import { flipSwitch, switchOn, type SoundSwitch } from '../soundSwitches';
+import { shakeOn } from '../media';
 
 beforeAll(englishPage);
 afterEach(() => void setLocale('en'));
@@ -76,6 +77,18 @@ describe('the settings panel', () => {
     expect(reads(w, caption)).toBe(t(was ? 'sound.off' : 'sound.on'));
     tap(w.stage, caption);
     expect(switchOn(w.save(), which)).toBe(was);
+  });
+
+  it('reads 「减少晃动」 on the shake switch: on stops the screen shaking, and unset it follows the system', () => {
+    const w = settings();
+    const m = w.game.save;
+    m.sound.shake = null;
+    expect(switchOn(m, 'shake')).toBe(!shakeOn(null));
+    m.sound.shake = true;
+    expect(switchOn(m, 'shake')).toBe(false);
+    flipSwitch(m, 'shake');
+    expect(m.sound.shake).toBe(false);
+    expect(switchOn(m, 'shake')).toBe(true);
   });
 
   it('says the hints are on anyway in the first battles, and keeps the choice for later', () => {

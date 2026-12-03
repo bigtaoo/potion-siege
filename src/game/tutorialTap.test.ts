@@ -4,7 +4,7 @@ import type { Container } from 'pixi.js';
 import type { Game } from '../app';
 import { newMeta } from '../sim/meta';
 import { WALL_BOTTOM } from '../view/battleView/wall';
-import { Button } from '../view/ui';
+import { HudButton } from '../view/hudButton';
 import { onField, summonStep, tapToSummon } from './tutorialTap';
 import { englishPage, veteran, world } from './testWorld';
 
@@ -88,7 +88,7 @@ describe('tapToSummon', () => {
     const { g, tap, summons } = first();
     tap(540, WALL_BOTTOM + 100);
     tap(540, 600, g.lessons);
-    expect(g.hud['summonButton']).toBeInstanceOf(Button);
+    expect(g.hud['summonButton']).toBeInstanceOf(HudButton);
     tap(540, 600, g.hud['summonButton'].children[0]);
     expect(summons()).toBe(0);
   });

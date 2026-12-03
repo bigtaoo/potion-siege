@@ -26,7 +26,17 @@ describe('workshop surfaces', () => {
     expect(short).toContain(P.brass);
     const seams = (f: number[]) => f.filter((c) => c === P.woodDark).length;
     expect(seams(tall) - seams(short)).toBeGreaterThan(4);
-    expect(short.filter((c) => c === P.brassLight)).toHaveLength(5); // the band and four rivets
+    // the top and left lights and four rivets' glints
+    expect(short.filter((c) => c === P.brassLight)).toHaveLength(6);
+  });
+
+  it('casts the boards shadows in the shade, not the line, and lights their rims from the upper left', () => {
+    for (const g of [woodPanel(500, 300), lightPanel(500, 300)]) {
+      const f = fillColors(g);
+      expect(f.slice(0, 3)).toEqual([P.shade, P.shade, P.shade]);
+      expect(f).not.toContain(P.line);
+      expect(f).toContain(P.brassLight);
+    }
   });
 
   it('centres the boards on their position, the shadow under them', () => {
@@ -83,5 +93,13 @@ describe('medal', () => {
     expect(fillColors(medal(40)).pop()).toBe(P.wood);
     expect(fillColors(medal(40, P.red)).pop()).toBe(P.red);
     expect(size(medal(40)).w).toBeGreaterThanOrEqual(80);
+  });
+
+  it('goes flat grey with no brass or shine when it cannot be tapped', () => {
+    const dull = fillColors(medal(40, P.wood, true));
+    expect(dull).not.toContain(P.brass);
+    expect(dull).not.toContain(P.shade);
+    expect(dull).toContain(P.off);
+    expect(size(medal(40, P.wood, true)).w).toBeGreaterThanOrEqual(80);
   });
 });
