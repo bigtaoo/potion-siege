@@ -359,9 +359,9 @@ export class Hud extends Container {
     const full = !b.paused && !b.result && b.freeSlots().length === 0;
     const pair = full ? mergeablePair(b) : null;
     this.summonButton.set(summonLook(b, pair !== null));
-    if (this.spots) flowWords(this.goldText, this.waveText, this.stageText, this.spots.upgrade - (BUTTON.w * BAND_BUTTON) / 2 - BAND_GAP, Math.min(this.boost, 1.25));
+    if (this.spots) flowWords(this.goldText, this.waveText, this.stageText, this.spots.upgrade - (BUTTON.w * BAND_BUTTON) / 2 - BAND_GAP, Math.min(this.boost, 1.25), this.goldBump.at, this.waveBump.at);
     this.mods.update(b, (p) => (this.band === null || !this.field ? p : this.toLocal(this.field.toGlobal(p))), dt);
-    this.plates.fit([{ text: this.waveText }, { text: this.stageText }, { text: this.goldText, coin: { ...this.coinAt(), r: 26 * Math.min(this.boost, 1.25) } }]);
+    this.plates.fit([{ text: this.waveText, bump: this.waveBump.at }, { text: this.stageText }, { text: this.goldText, bump: this.goldBump.at, coin: { ...this.coinAt(), r: 26 * Math.min(this.boost, 1.25) } }]);
     this.shake = Math.max(0, this.shake - dt);
     this.summonButton.x = this.summonX + Math.sin(this.shake * 60) * 14 * (this.shake / 0.35);
     // the next move: at once in the first battles, else for a player who has stopped

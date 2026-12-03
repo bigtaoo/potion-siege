@@ -69,7 +69,8 @@ const CARD_BOTTOM = 268;
  *  of a waiting chapter chest on it. */
 function stageCard(root: Container, m: MetaSave, act: HomeActions, x: number, y: number, chestDot: boolean, ax = 340): void {
   const arrow = (dx: number, text: string, on: boolean, d: number) => {
-    const c = tappable(new Container(), () => on && act.stage(d));
+    // a grey arrow takes no tap, not even the click
+    const c = on ? tappable(new Container(), () => act.stage(d)) : new Container();
     c.position.set(x + dx, y);
     // a lit brass medal with a bright arrow when there is a stage that way; a flat grey one when not
     const sign = label(text, 46, { fill: on ? P.brassLight : P.soft, stroke: { color: on ? P.line : P.offDark, width: 6 } });

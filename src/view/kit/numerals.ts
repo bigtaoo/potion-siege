@@ -32,6 +32,11 @@ export class Bump {
 
   step(dt: number): number {
     this.left = Math.max(0, this.left - dt);
+    return this.at;
+  }
+
+  /** The scale it gives now, 1 once settled: what to divide a bumped size by for its size at rest. */
+  get at(): number {
     return 1 + (NUMBER_BUMP * this.left) / BUMP_TIME;
   }
 }

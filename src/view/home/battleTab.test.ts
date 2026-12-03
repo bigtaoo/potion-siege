@@ -55,6 +55,14 @@ describe('the stage arrows and the fight button', () => {
     expect(arrowsOff(built(m))).toEqual([false, false]);
   });
 
+  it('lets only a lit arrow take a tap', () => {
+    const m = newMeta();
+    m.cleared = 5;
+    m.stage = 6;
+    const arrows = built(m).children.filter((c) => c instanceof Container && !(c instanceof Graphics) && Math.abs(c.y - 230) < 1 && Math.abs(Math.abs(c.x - 540) - 340) < 1);
+    expect(arrows.sort((a, b) => a.x - b.x).map((c) => c.eventMode === 'static')).toEqual([true, false]);
+  });
+
   it('frames the green fight button in brass', () => {
     const root = built();
     const start = root.children.findIndex((c) => c.label === 'start');

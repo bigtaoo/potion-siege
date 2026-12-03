@@ -55,4 +55,14 @@ describe('HudPlates', () => {
     p.fit([{ text: right }]);
     expect(p.getLocalBounds().maxX).toBeGreaterThan(500);
   });
+
+  it("keeps a bumped number's plate at the number's size at rest", () => {
+    const p = new HudPlates();
+    const gold = text('120', 120, 60);
+    p.fit([{ text: gold }]);
+    const rest = p.getLocalBounds();
+    gold.scale.set(1.15);
+    p.fit([{ text: gold, bump: 1.15 }]);
+    expect(p.getLocalBounds()).toMatchObject({ minX: rest.minX, maxX: rest.maxX, minY: rest.minY, maxY: rest.maxY });
+  });
 });

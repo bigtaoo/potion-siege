@@ -16,6 +16,7 @@ describe('numerals', () => {
     expect(b.moving).toBe(true);
     expect(b.step(0)).toBeCloseTo(1 + NUMBER_BUMP);
     expect(b.step(BUMP_TIME / 2)).toBeCloseTo(1 + NUMBER_BUMP / 2);
+    expect(b.at).toBeCloseTo(1 + NUMBER_BUMP / 2);
     expect(b.step(BUMP_TIME)).toBe(1);
     expect(b.moving).toBe(false);
   });

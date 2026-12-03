@@ -10,10 +10,12 @@ const STEP = 24;
 const PAD_X = 22;
 const PAD_Y = 8;
 
-/** A span on the HUD a plate goes behind: a text, or a text with its coin at `coin`. */
+/** A span on the HUD a plate goes behind: a text, or a text with its coin at `coin`; `bump`, the
+ *  scale a number's bump (kit Bump) has it at now, so the plate keeps the size of the number at rest. */
 export interface PlateSpan {
   text: Text;
   coin?: { x: number; y: number; r: number };
+  bump?: number;
 }
 
 export class HudPlates extends Graphics {
@@ -31,9 +33,9 @@ export class HudPlates extends Graphics {
 }
 
 /** A span's plate: x, y, w, h. */
-function box({ text, coin }: PlateSpan): [number, number, number, number] {
-  const w = text.width;
-  const h = text.height;
+function box({ text, coin, bump = 1 }: PlateSpan): [number, number, number, number] {
+  const w = text.width / bump;
+  const h = text.height / bump;
   let left = text.x - text.anchor.x * w;
   let right = left + w;
   let top = text.y - text.anchor.y * h;

@@ -34,12 +34,13 @@ export function bandSpots(y: number, top: number, buttonW: number): BandSpots {
 }
 
 /** The wave and the stage after the gold, each on its own plate at `top`, the stage narrowed to
- *  stop before `right`. */
-export function flowWords(gold: Text, wave: Text, stage: Text, right: number, top: number): void {
+ *  stop before `right`. They go by the gold's and the wave's widths at rest (`goldBump` and
+ *  `waveBump` the scale each number's bump has it at now), so a bump does not push them along. */
+export function flowWords(gold: Text, wave: Text, stage: Text, right: number, top: number, goldBump = 1, waveBump = 1): void {
   stage.scale.set(top);
   const step = 2 * PLATE_PAD + BAND_GAP / 2;
-  wave.x = gold.x + gold.width + step;
-  stage.x = wave.x + wave.width + step;
+  wave.x = gold.x + gold.width / goldBump + step;
+  stage.x = wave.x + wave.width / waveBump + step;
   const over = stage.x + stage.width + PLATE_PAD - right;
   if (over > 0) stage.scale.set(top * Math.max(0.5, 1 - over / stage.width));
 }

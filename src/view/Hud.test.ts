@@ -329,6 +329,17 @@ describe('the layout', () => {
     expect(right(wave)).toBeLessThan(stage.x);
     expect(right(stage)).toBeLessThanOrEqual(upgrade.x - 160 * BAND_BUTTON);
     expect([gold.y, wave.y, stage.y]).toEqual([700, 700, 700]);
+    // a bump of the gold or the wave pushes nothing along, and leaves the plates as they were
+    b.gold -= 5;
+    b.wave += 1;
+    h.update(0.01);
+    expect(gold.scale.x).toBeGreaterThan(1);
+    expect(wave.scale.x).toBeGreaterThan(1);
+    const plates = () => (h['plates'] as Container).getLocalBounds().width;
+    const bumped = [wave.x, stage.x, plates()];
+    h.update(1);
+    expect(gold.scale.x).toBe(1);
+    expect([wave.x, stage.x, plates()]).toEqual(bumped);
     h.place(null);
     h.update(0);
     expect([wave.x, wave.anchor.x, stage.anchor.x]).toEqual([DESIGN_W / 2, 0.5, 1]);
