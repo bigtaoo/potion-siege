@@ -202,7 +202,7 @@ export const de: Table = {
   allDone: 'Komplettbonus',
   allDoneCount: '{n}/{total} abgeholt',
   lang: { name: 'Deutsch' },
-  sound: { language: 'Sprache', settings: 'Einstellungen', music: 'Musik', sfx: 'Effekte', shake: 'Bildschirmwackeln', haptics: 'Vibration', hints: 'Hinweise', hintsEarly: 'In den ersten {n} Kämpfen immer an', on: 'AN', off: 'AUS', privacy: 'Werbung & Datenschutz', policy: 'Datenschutz', policyPage: 'https://p.gamestao.com/privacy' },
+  sound: { language: 'Sprache', settings: 'Einstellungen', music: 'Musik', sfx: 'Effekte', shake: 'Weniger Wackeln', haptics: 'Vibration', hints: 'Hinweise', hintsEarly: 'In den ersten {n} Kämpfen immer an', on: 'AN', off: 'AUS', privacy: 'Werbung & Datenschutz', policy: 'Datenschutz', policyPage: 'https://p.gamestao.com/privacy' },
   pause: { title: 'Pause', resume: 'Weiter', giveUp: 'Aufgeben', confirm: 'Nochmal tippen zum Aufgeben' },
   rotate: 'Bitte das Handy hochkant halten',
   privacy: {

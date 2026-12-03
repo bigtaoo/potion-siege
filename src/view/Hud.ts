@@ -13,17 +13,19 @@ import { isHordeWave } from '../sim/horde';
 import { handTexture } from './art';
 import { handOff } from './battleView/cmdHints';
 import { COIN_TARGET } from './battleView/killFx';
-import { bossTag, enemySprite, fit, ink, LIGHT, lightTile, medal, P, tappable } from './kit';
+import { Bump, LIGHT, medal, numeral, P, readout, tappable } from './kit';
 import { drawArc, pointingHand, quad } from './Tutorial';
 import { BossPreview } from './bossPreview';
+import { bossCard } from './hudBossCard';
+import { HudButton } from './hudButton';
 import { buttonFill, drawFill } from './buttonFill';
 import { BAND_GAP, BAND_RIGHT, bandSpots, flowWords, type BandSpots } from './hudLand';
 import { MOD_CHIP, ModChips } from './hudMods';
 import { HudPlates } from './hudPlates';
 import { NextMove } from './nextMove';
 import { SpeedButton } from './speedButton';
-import { summonPrice } from './summonPrice';
-import { Button, COLORS, label } from './ui';
+import { summonLook, upgradeLook } from './summonPrice';
+import { label } from './ui';
 import { DESIGN_H, DESIGN_W } from './viewport';
 import { BAND_BUTTON } from './wideLayout';
 
@@ -47,22 +49,27 @@ export const VETERAN_MERGES = 20;
 export class Hud extends Container {
   private readonly plates = new HudPlates();
   private readonly coin = new Graphics();
-  private readonly waveText = label('', 56);
-  private readonly stageText = label('', 44, { fill: COLORS.gold });
-  private readonly goldText = label('', 56, { fill: COLORS.gold });
-  /** The opening hint as a banner: cream words on a dark plate with a brass rim, under the wave line. */
-  private readonly hintText = label(t('hint'), 46, { fill: 0xfff3d6, wordWrap: true, wordWrapWidth: 860, breakWords: true, align: 'center', lineHeight: 60 });
+  private readonly waveText = label('', 56, numeral(56));
+  private readonly stageText = label('', 44, { fill: P.gold, ...numeral(44) });
+  private readonly goldText = label('', 56, { fill: P.gold, ...numeral(56) });
+  /** The gold and the wave bump as they change. */
+  private readonly goldBump = new Bump();
+  private readonly waveBump = new Bump();
+  /** The opening hint as a banner: cream words on a readout plate, under the wave line. */
+  private readonly hintText = label(t('hint'), 46, { fill: P.cream, stroke: { color: P.line, width: 6 }, wordWrap: true, wordWrapWidth: 860, breakWords: true, align: 'center', lineHeight: 60 });
   private readonly hintPlate = new Graphics();
   private readonly hintBox = new Container();
   private hintSize = '';
-  private readonly banner = label('', 76, { fill: COLORS.gold });
+  private readonly banner = label('', 76, { fill: P.gold });
   /** Under the wave banner, on the wave a kind first comes in: its name and what it fears. */
   private readonly newcomer = label('', 44, { wordWrap: true, wordWrapWidth: 960, breakWords: true, align: 'center' });
   /** In a daily challenge, its modifiers as chips under the stage. */
   private readonly mods = new ModChips();
-  private readonly summonButton: Button;
-  private readonly upgradeButton: Button;
-  /** Under each, the bar of what a grey button waits for (buttonFill.ts). */
+  private readonly summonButton: HudButton;
+  private readonly upgradeButton: HudButton;
+  /** The buttons' size: smaller in the band under a field turned on its side. */
+  private buttonScale = 1;
+  /** Under each, the bar of the gold coming in toward a darkened button's price (buttonFill.ts). */
   private readonly summonFill = new Graphics();
   private readonly upgradeFill = new Graphics();
   /** Top right, the stage line to its left: opens the pause panel. */
@@ -130,16 +137,17 @@ export class Hud extends Container {
     this.pauseButton.label = 'pause';
     this.pauseButton.position.set(DESIGN_W - 62, 62);
     this.pauseButton.addChild(medal(44), new Graphics().roundRect(-15, -17, 11, 34, 3).roundRect(4, -17, 11, 34, 3).fill(P.cream).stroke({ width: 4, color: P.line }));
-    this.upgradeButton = new Button('', BUTTON.w, BUTTON.h, 0x7a4fd0, onUpgrade, 46);
+    this.upgradeButton = new HudButton(BUTTON.w, BUTTON.h, 'violet', onUpgrade);
     this.upgradeButton.position.set(190, BUTTON.y);
-    this.summonButton = new Button('', BUTTON.w, BUTTON.h, COLORS.button, onSummon, 46, () => this.blocked());
+    this.summonButton = new HudButton(BUTTON.w, BUTTON.h, 'green', onSummon, 46, () => this.blocked());
     this.summonButton.position.set(DESIGN_W - 190, BUTTON.y);
     this.summonButton.addChild(this.summonFill);
     this.upgradeButton.addChild(this.upgradeFill);
     this.waveText.position.set(DESIGN_W / 2, 60);
     this.stageText.anchor.set(1, 0.5);
     this.stageText.position.set(DESIGN_W - 125, 60);
-    this.coin.circle(90, 60, 26).fill(COLORS.gold).stroke({ width: 5, color: 0x0a1320 });
+    this.coin.circle(90, 60, 26).fill(P.gold).stroke({ width: 5, color: P.line });
+    this.coin.circle(83, 53, 8).fill(P.goldLight);
     this.goldText.anchor.set(0, 0.5);
     this.goldText.position.set(130, 60);
     // hung from its top, under the wave line, so a bigger hint grows down the field
@@ -166,7 +174,7 @@ export class Hud extends Container {
     const y = band ?? BUTTON.y;
     this.upgradeButton.position.set(190, y);
     this.summonButton.position.set((this.summonX = DESIGN_W - 190), y);
-    this.upgradeButton.scale.set(band === null ? 1 : BAND_BUTTON);
+    this.upgradeButton.scale.set((this.buttonScale = band === null ? 1 : BAND_BUTTON));
     // the challenge's chips: under the stage upright, else in the board's free top right corner
     this.mods.place((band === null ? DESIGN_W : BAND_RIGHT) - MOD_CHIP.right, band === null ? MOD_CHIP.top : MOD_CHIP.landTop);
     // on the band the words run on from the left; upright the wave is centred, the stage right
@@ -181,8 +189,8 @@ export class Hud extends Container {
   }
 
   /** The gold at the top line's size; in the band a long sum narrows to stop short of the upgrade button. */
-  private fitGold(): void {
-    const top = Math.min(this.boost, 1.25);
+  private fitGold(bump = 1): void {
+    const top = Math.min(this.boost, 1.25) * bump;
     this.goldText.scale.set(top);
     if (this.band === null) return;
     const room = 300 * top;
@@ -224,6 +232,8 @@ export class Hud extends Container {
     this.stageText.scale.set(top);
     this.pauseButton.scale.set(top);
     this.speedButton.scale.set(top);
+    this.summonButton.legible(k);
+    this.upgradeButton.legible(k);
     const s = (this.spots = this.band === null ? null : bandSpots(this.band, top, BUTTON.w * BAND_BUTTON));
     if (s) {
       this.pauseButton.position.set(s.pause, s.coin.y);
@@ -303,29 +313,9 @@ export class Hud extends Container {
   }
 
   private showBoss(kind: BossKind, weak: string): void {
-    const c = this.bossCard;
-    c.removeChildren().forEach((o) => o.destroy({ children: true }));
-    const w = 900;
-    const tx = -w / 2 + 250;
-    const room = w / 2 - 30 - tx;
-    const head = fit(ink(t('bossNew'), 34, { fill: LIGHT.edge }), room);
-    const name = fit(ink(t(`enemy.${kind}`), 52), room);
-    const lines = [head, name];
-    if (kind !== 'boss') lines.push(fit(ink(t(`codex.trait.${kind}`), 34), room));
-    lines.push(fit(ink(t('bossWeak', { weak }), 34, { fill: P.redInk }), room));
-    const h = 64 + (lines.length - 1) * 62;
-    const art = enemySprite(kind, 200, Math.min(220, h - 30));
-    art.position.set(-w / 2 + 130, 0);
-    const tag = bossTag(22);
-    tag.position.set(-w / 2 + 130, h / 2 - 26);
-    c.addChild(lightTile(w, h, 28), art, tag);
-    lines.forEach((l, i) => {
-      l.anchor.set(0, 0.5);
-      l.position.set(tx, -h / 2 + 36 + i * 62);
-      c.addChild(l);
-    });
+    bossCard(this.bossCard, kind, weak);
     // under the BOSS WAVE banner
-    c.position.set(DESIGN_W / 2, BOSS_CARD_Y);
+    this.bossCard.position.set(DESIGN_W / 2, BOSS_CARD_Y);
   }
 
   /** A coin flying off a kill (BattleView's kills) reached the counter: the coin bumps. */
@@ -348,12 +338,19 @@ export class Hud extends Container {
       this.coinPop = Math.max(0, this.coinPop - dt * 6);
       this.sizeCoin();
     }
-    this.waveText.text = this.waveLabel(b.wave);
+    const wave = this.waveLabel(b.wave);
+    if (wave !== this.waveText.text) {
+      if (this.waveText.text !== '') this.waveBump.kick();
+      this.waveText.text = wave;
+    }
+    if (this.waveBump.moving) this.waveText.scale.set(Math.min(this.boost, 1.25) * this.waveBump.step(dt));
     const gold = `${b.gold}`;
     if (gold !== this.goldText.text) {
+      if (this.goldText.text !== '') this.goldBump.kick();
       this.goldText.text = gold;
       this.fitGold();
     }
+    if (this.goldBump.moving) this.fitGold(this.goldBump.step(dt));
     // nothing to pause once the battle is over
     this.pauseButton.visible = !b.result;
     this.speedButton.visible = this.hurry && !b.result;
@@ -361,32 +358,28 @@ export class Hud extends Container {
     // a full grid says so on the button, and what to do about it, rather than just going grey
     const full = !b.paused && !b.result && b.freeSlots().length === 0;
     const pair = full ? mergeablePair(b) : null;
-    this.summonButton.text.text = full ? t(pair ? 'full.merge' : 'full.upgrade') : `${t('summon')}${summonPrice(b)}`;
-    this.summonButton.setEnabled(b.canSummon());
-    if (this.spots) flowWords(this.goldText, this.waveText, this.stageText, this.spots.upgrade - (BUTTON.w * BAND_BUTTON) / 2 - BAND_GAP, Math.min(this.boost, 1.25));
+    this.summonButton.set(summonLook(b, pair !== null));
+    if (this.spots) flowWords(this.goldText, this.waveText, this.stageText, this.spots.upgrade - (BUTTON.w * BAND_BUTTON) / 2 - BAND_GAP, Math.min(this.boost, 1.25), this.goldBump.at, this.waveBump.at);
     this.mods.update(b, (p) => (this.band === null || !this.field ? p : this.toLocal(this.field.toGlobal(p))), dt);
-    this.plates.fit([{ text: this.waveText }, { text: this.stageText }, { text: this.goldText, coin: { ...this.coinAt(), r: 26 * Math.min(this.boost, 1.25) } }]);
+    this.plates.fit([{ text: this.waveText, bump: this.waveBump.at }, { text: this.stageText }, { text: this.goldText, bump: this.goldBump.at, coin: { ...this.coinAt(), r: 26 * Math.min(this.boost, 1.25) } }]);
     this.shake = Math.max(0, this.shake - dt);
     this.summonButton.x = this.summonX + Math.sin(this.shake * 60) * 14 * (this.shake / 0.35);
     // the next move: at once in the first battles, else for a player who has stopped
     const shown = this.next.update(b, this.early, this.nudge && (this.early || this.hints), dt);
     this.pulseTime = this.pulse || shown === 'summon' ? this.pulseTime + dt : 0;
-    this.summonButton.scale.set(this.upgradeButton.scale.x * (1 + 0.08 * Math.sin(this.pulseTime * Math.PI * 1.5) ** 2));
+    this.summonButton.update(dt, this.buttonScale * (1 + 0.08 * Math.sin(this.pulseTime * Math.PI * 1.5) ** 2));
+    this.upgradeButton.update(dt, this.buttonScale);
     if (!full) this.asked = false;
     this.fullTime = pair && b.gold >= b.summonCost() ? this.fullTime + dt : 0;
     const nudgePair = this.nudge && pair && (this.asked || this.fullTime >= (this.veteran ? VETERAN_NUDGE_AFTER : NUDGE_AFTER)) ? pair : null;
     this.pointAt(nudgePair ?? shown, dt);
-    this.upgradeButton.text.text = `${t('upgrade')}\n● ${b.upgradeCost()}`;
-    this.upgradeButton.setEnabled(b.canUpgrade());
-    drawFill(this.summonFill, buttonFill(b, 'summon', this.early), BUTTON.w, BUTTON.h);
+    this.upgradeButton.set(upgradeLook(b));
+    // a gift on its way fills the locked button's face; the gold coming in, a bar under it
+    const fill = buttonFill(b, 'summon', this.early);
+    const locked = b.giftLeft() > 0 && b.freeSlots().length > 0;
+    this.summonButton.wait(locked ? fill : null);
+    drawFill(this.summonFill, locked ? null : fill, BUTTON.w, BUTTON.h);
     drawFill(this.upgradeFill, buttonFill(b, 'upgrade', this.early), BUTTON.w, BUTTON.h);
-    for (const btn of [this.summonButton, this.upgradeButton]) {
-      // as big as the boost asks while the caption still fits on the button
-      const raw = btn.text.scale.x;
-      const w = btn.text.width / raw;
-      const h = btn.text.height / raw;
-      btn.text.scale.set(Math.min(this.boost, (BUTTON.w - 36) / w, (BUTTON.h - 12) / h));
-    }
     // the opening hint, or a word on what to do while the board points at a pair
     const pointing = this.nudgeArc.visible;
     const opening = this.hint && b.seconds < HINT_SECONDS;
@@ -471,7 +464,7 @@ export class Hud extends Container {
     if (size === this.hintSize) return;
     this.hintSize = size;
     this.hintText.y = 15;
-    this.hintPlate.clear().roundRect(-w / 2, 0, w, h, 28).fill({ color: 0x14202c, alpha: 0.82 }).stroke({ width: 5, color: P.brass });
+    readout(this.hintPlate.clear(), -w / 2, 0, w, h);
   }
 
   /** Where a button is on the board, for the tutorial to point at. */

@@ -18,7 +18,7 @@ import { Overlay } from '../Overlay';
 import { Hud } from '../Hud';
 import { pausePanel, uprightCover, type PauseActions } from '../pausePanel';
 import { PillButton } from '../kit';
-import { Button } from '../ui';
+import { HudButton } from '../hudButton';
 import { DESIGN_H, DESIGN_W, type MenuFit } from '../viewport';
 import { overflows } from './check';
 import { unknownChars } from './measure';
@@ -221,7 +221,7 @@ describe('every language fits its boxes', () => {
       const found: string[] = [];
       for (const s of [...homeScreens(), ...overlayScreens(), ...hudScreens(), ...pauseScreens()]) {
         const root = s.build();
-        for (const o of overflows(root, { x: 0, y: 0, width: s.w, height: s.h }, [PillButton, Button])) {
+        for (const o of overflows(root, { x: 0, y: 0, width: s.w, height: s.h }, [PillButton, HudButton])) {
           found.push(`${s.name}: ${JSON.stringify(o.text)} ${o.side === 'button' ? 'runs into a button by' : `sticks out ${o.side} by`} ${o.by}px`);
         }
         root.destroy({ children: true });

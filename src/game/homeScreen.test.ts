@@ -104,8 +104,9 @@ describe('the home buttons', () => {
     tap(w.stage, '◀');
     expect(w.save().stage).toBe(19);
     tap(w.stage, '▶');
-    tap(w.stage, '▶');
     expect(w.save().stage).toBe(20);
+    // the last open stage: the grey ▶ takes no tap at all
+    expect(buttons(w.stage, '▶')).toHaveLength(0);
   });
 
   it('picks an open stage from the chapters, not a locked one', () => {

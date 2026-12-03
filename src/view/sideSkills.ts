@@ -13,7 +13,9 @@ import { SIDE, sideHead, sidePanel, sideTile } from './sideLook';
 import { HERO_COLORS } from './ui';
 
 /** The smallest a skill's name is ever drawn; a longer one wraps instead. */
-export const NAME_FLOOR = 24;
+export const NAME_FLOOR = 28;
+/** A skill's name while its row has room (visual-polish-plan A.2: the words bigger than before). */
+const NAME = 34;
 /** A skill's row: this tall while there is room, and from COMPACT down, its name at the floor. */
 const ROW = 100;
 const COMPACT = 84;
@@ -65,7 +67,7 @@ export function skillsBoard(b: Battle, w: number, h: number): { board: Container
     const tile = sideTile(iw, 120, 18);
     tile.alpha = 0.6;
     tile.y = listTop + 60;
-    const none = ink(t('side.noSkills'), 28, { fill: SIDE.soft, wordWrap: true, wordWrapWidth: iw - 40, align: 'center' });
+    const none = ink(t('side.noSkills'), 32, { fill: SIDE.soft, wordWrap: true, wordWrapWidth: iw - 40, align: 'center' });
     none.y = tile.y;
     if (none.height > 110) none.scale.set(110 / none.height);
     c.addChild(tile, none);
@@ -87,10 +89,10 @@ export function skillsBoard(b: Battle, w: number, h: number): { board: Container
     }
     // the name on its line, the pips under it
     const nx = -iw / 2 + size + 28;
-    const name = skillName(t(`skill.${id}.name`), compact ? NAME_FLOOR : 28, iw / 2 - 14 - nx);
+    const name = skillName(t(`skill.${id}.name`), compact ? NAME_FLOOR : NAME, iw / 2 - 14 - nx);
     const r = compact ? 6 : 9;
     const lines = name.style.wordWrap ? 2 : 1;
-    const nameH = lines === 2 ? name.height : Math.min(name.height, 36);
+    const nameH = lines === 2 ? name.height : Math.min(name.height, NAME + 8);
     const block = nameH + 4 + 2 * r;
     name.anchor.set(0, 0.5);
     name.position.set(nx, y - block / 2 + nameH / 2);
@@ -108,7 +110,7 @@ export function skillsBoard(b: Battle, w: number, h: number): { board: Container
   c.addChild(title, well);
   const rows: Live['rows'] = new Map();
   for (const kind of b.setup.lineup) {
-    const r = { bar: new Graphics(), bottle: bottle(kind, rh - 8), pct: ink('', 30, { fill: SIDE.ink }) };
+    const r = { bar: new Graphics(), bottle: bottle(kind, rh - 8), pct: ink('', 32, { fill: SIDE.ink }) };
     r.bottle.x = -iw / 2 + 38;
     r.pct.anchor.set(1, 0.5);
     r.pct.x = iw / 2 - 16;
@@ -151,7 +153,7 @@ export function refresh(b: Battle, live: Live, order: HeroKind[]): void {
 /** What a skill's level is drawn on: pips, or ×n for the repair that has no real cap. */
 function pips(max: number, compact: boolean): Graphics | Text {
   if (max <= 6) return new Graphics();
-  const n = ink('', compact ? NAME_FLOOR : 28, { fill: SIDE.accent });
+  const n = ink('', compact ? NAME_FLOOR : NAME, { fill: SIDE.accent });
   n.anchor.set(0, 0.5);
   return n;
 }

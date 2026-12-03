@@ -1,6 +1,6 @@
 // the commander's first-time tip measures its words to fit its bubble
 import './layout/measure';
-import { Graphics, Text } from 'pixi.js';
+import { Graphics } from 'pixi.js';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { Battle, slotCenter } from '../sim/battle';
 import { endlessSetup } from '../sim/endless';
@@ -135,19 +135,19 @@ describe('the cells as the view draws them', () => {
     expect((v['grid'] as Graphics).bounds.width).toBeGreaterThan(0);
   });
 
-  it('stands the wall’s numbers in the strip behind a turned bar, and smaller', () => {
+  it('pops the wall’s losses smaller on a turned bar', () => {
     const { v } = stage();
     turnView(v, true);
     try {
       expect(isLand()).toBe(true);
       v.legible(2);
-      expect((v['wallText'] as Text).scale.x).toBeCloseTo(1.1);
+      expect((v['wallText'] as unknown as { k: number }).k).toBeCloseTo(1.1);
       v.update(0.1);
     } finally {
       turnView(v, false);
     }
     v.legible(2);
-    expect((v['wallText'] as Text).scale.x).toBeCloseTo(1.4);
+    expect((v['wallText'] as unknown as { k: number }).k).toBeCloseTo(1.4);
   });
 });
 

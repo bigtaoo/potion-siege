@@ -52,7 +52,7 @@ export function markClaimed(tile: Container, amount: Text): void {
 
 /** A crystal-price button, off while the crystals fall short; a tap on it then says so. */
 export function priced(b: PillButton, affordable: boolean): PillButton {
-  return b.setEnabled(affordable).whenOff(() => refuse(b, t('noCrystals')));
+  return b.setPoor(!affordable).whenOff(() => refuse(b, t('noCrystals')));
 }
 
 /** A little screen with a play sign: the rewarded ad. */

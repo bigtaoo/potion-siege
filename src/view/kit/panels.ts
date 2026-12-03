@@ -5,6 +5,7 @@ import { Container, Graphics } from 'pixi.js';
 import { label } from '../ui';
 import { LIGHT, P } from './palette';
 import { fit } from './text';
+import { walnut } from './materials';
 
 /** The workshop wall behind the menus (and beside the battle on a wide screen): pale planks,
  *  lit warm in the middle. */
@@ -14,26 +15,48 @@ export function workshopWall(w: number, h: number): Graphics {
     g.rect(x, 0, 150, h).fill(i % 2 ? LIGHT.wall : LIGHT.wallAlt);
     g.rect(x, 0, 5, h).fill(LIGHT.wallSeam);
   }
-  for (let i = 6; i > 0; i--) g.ellipse(w / 2, h * 0.45, w * 0.1 * i, h * 0.08 * i).fill({ color: 0xfff6e0, alpha: 0.06 });
+  for (let i = 6; i > 0; i--) g.ellipse(w / 2, h * 0.45, w * 0.1 * i, h * 0.08 * i).fill({ color: P.cream, alpha: 0.06 });
   return g;
+}
+
+/** The brass frame both boards share, `w`×`h` centred on its position (plan A.4): a soft shadow
+ *  cast down and to the right, a bevelled brass rim lit along its top and left and shaded along
+ *  its bottom, and the face's rect inside it (where the board's own face goes). */
+function boardFrame(g: Graphics, w: number, h: number): { x: number; y: number; w: number; h: number } {
+  const x = -w / 2;
+  const y = -h / 2;
+  // the shadow: a few see-through layers, softer the further they fall, down and a little right
+  // (inside the board's old footprint, so nothing laid out round a panel moves)
+  for (let i = 0; i < 3; i++) g.roundRect(x + 2 + i * 3, y + 6 + i * 3, w - 2 - i * 3, h, 40).fill({ color: P.shade, alpha: 0.24 - i * 0.06 });
+  g.roundRect(x, y, w, h, 40).fill(P.brassDark).stroke({ width: 6, color: P.line });
+  g.roundRect(x + 6, y + 6, w - 12, h - 18, 34).fill(P.brass);
+  // the light along the top and down the left side, from the upper left
+  g.roundRect(x + 20, y + 10, w - 40, 8, 4).fill({ color: P.brassLight, alpha: 0.85 });
+  g.roundRect(x + 9, y + 34, 6, h - 80, 3).fill({ color: P.brassLight, alpha: 0.5 });
+  return { x: x + 22, y: y + 24, w: w - 44, h: h - 46 };
+}
+
+/** A brass rivet in each corner of a `w`×`h` board, lit on its upper left. */
+function rivets(g: Graphics, w: number, h: number): void {
+  const x = -w / 2;
+  const y = -h / 2;
+  for (const [rx, ry] of [[x + 22, y + 22], [x + w - 22, y + 22], [x + 22, y + h - 26], [x + w - 22, y + h - 26]]) {
+    g.circle(rx, ry, 10).fill(P.brassDark).stroke({ width: 4, color: P.line });
+    g.circle(rx - 2, ry - 2, 6).fill(P.brassLight);
+  }
 }
 
 /** A walnut board in a brass frame with a rivet in each corner, centred on its position. */
 export function woodPanel(w: number, h: number): Graphics {
   const g = new Graphics();
-  const x = -w / 2;
-  const y = -h / 2;
-  g.roundRect(x, y + 12, w, h, 40).fill({ color: P.line, alpha: 0.6 });
-  g.roundRect(x, y, w, h, 40).fill(P.brassDark).stroke({ width: 6, color: P.line });
-  g.roundRect(x + 6, y + 6, w - 12, h - 18, 34).fill(P.brass);
-  g.roundRect(x + 20, y + 12, w - 40, 8, 4).fill({ color: P.brassLight, alpha: 0.8 });
-  g.roundRect(x + 22, y + 24, w - 44, h - 46, 24).fill(P.wood).stroke({ width: 4, color: P.line });
-  // planks: a seam every so often, and a darker shade along the top under the frame
-  g.roundRect(x + 24, y + 26, w - 48, 18, 8).fill({ color: P.woodDark, alpha: 0.7 });
-  for (let py = y + 130; py < y + h - 60; py += 110) g.rect(x + 30, py, w - 60, 4).fill({ color: P.woodDark, alpha: 0.55 });
-  for (const [rx, ry] of [[x + 22, y + 22], [x + w - 22, y + 22], [x + 22, y + h - 26], [x + w - 22, y + h - 26]]) {
-    g.circle(rx, ry, 10).fill(P.brassLight).stroke({ width: 4, color: P.line });
-  }
+  const f = boardFrame(g, w, h);
+  walnut(g, f.x, f.y, f.w, f.h, 24);
+  g.roundRect(f.x, f.y, f.w, f.h, 24).stroke({ width: 4, color: P.line });
+  // the frame's shadow inside it, along the top and the left
+  g.roundRect(f.x + 2, f.y + 2, f.w - 4, 18, 8).fill({ color: P.shade, alpha: 0.35 });
+  g.roundRect(f.x + 2, f.y + 10, 10, f.h - 20, 5).fill({ color: P.shade, alpha: 0.2 });
+  for (let py = f.y + 106; py < f.y + f.h - 36; py += 110) g.rect(f.x + 8, py, f.w - 16, 4).fill({ color: P.woodDark, alpha: 0.55 });
+  rivets(g, w, h);
   return g;
 }
 
@@ -41,18 +64,15 @@ export function woodPanel(w: number, h: number): Graphics {
  *  light panel for content in dark ink. */
 export function lightPanel(w: number, h: number): Graphics {
   const g = new Graphics();
-  const x = -w / 2;
-  const y = -h / 2;
-  g.roundRect(x, y + 12, w, h, 40).fill({ color: P.line, alpha: 0.6 });
-  g.roundRect(x, y, w, h, 40).fill(P.brassDark).stroke({ width: 6, color: P.line });
-  g.roundRect(x + 6, y + 6, w - 12, h - 18, 34).fill(P.brass);
-  g.roundRect(x + 20, y + 12, w - 40, 8, 4).fill({ color: P.brassLight, alpha: 0.8 });
-  g.roundRect(x + 22, y + 24, w - 44, h - 46, 24).fill(LIGHT.face).stroke({ width: 4, color: LIGHT.edge });
+  const f = boardFrame(g, w, h);
+  g.roundRect(f.x, f.y, f.w, f.h, 24).fill(LIGHT.face).stroke({ width: 4, color: LIGHT.edge });
+  // the frame's shadow on the page along the top and the left; the page warmer toward its foot
+  g.roundRect(f.x + 2, f.y + 2, f.w - 4, 14, 8).fill({ color: P.shade, alpha: 0.1 });
+  g.roundRect(f.x + 2, f.y + 8, 8, f.h - 16, 4).fill({ color: P.shade, alpha: 0.06 });
+  g.roundRect(f.x + 4, f.y + f.h - 40, f.w - 8, 36, 20).fill({ color: LIGHT.seam, alpha: 0.6 });
   // a soft line inside the edge, like a page in a book
-  g.roundRect(x + 38, y + 40, w - 76, h - 78, 16).stroke({ width: 3, color: LIGHT.seam });
-  for (const [rx, ry] of [[x + 22, y + 22], [x + w - 22, y + 22], [x + 22, y + h - 26], [x + w - 22, y + h - 26]]) {
-    g.circle(rx, ry, 10).fill(P.brassLight).stroke({ width: 4, color: P.line });
-  }
+  g.roundRect(f.x + 16, f.y + 16, f.w - 32, f.h - 32, 16).stroke({ width: 3, color: LIGHT.seam });
+  rivets(g, w, h);
   return g;
 }
 
@@ -122,16 +142,31 @@ export function plate(text: string, size = 56, minW = 360, tone: keyof typeof PL
   return c;
 }
 
-/** A round brass medallion, the frame for icon buttons; the icon goes on top of it. */
-export function medal(r: number, face: number = P.wood): Graphics {
-  return new Graphics()
-    .circle(0, 6, r)
-    .fill({ color: P.line, alpha: 0.5 })
+/** A round brass medallion, the frame for icon buttons; the icon goes on top of it. Its shadow
+ *  falls down and to the right; the light catches the rim's upper left. `dull`: one that can't be
+ *  tapped now — a flat grey ring, no shine, no shadow, so it reads as off at a glance. */
+export function medal(r: number, face: number = P.wood, dull = false): Graphics {
+  const g = new Graphics();
+  if (dull) {
+    return g
+      .circle(0, 0, r)
+      .fill(P.offDark)
+      .stroke({ width: 5, color: P.line, alpha: 0.6 })
+      .circle(0, 0, r - 6)
+      .fill(P.off)
+      .circle(0, 0, r * 0.72)
+      .fill(P.offDark)
+      .stroke({ width: 4, color: P.line, alpha: 0.6 });
+  }
+  g.circle(r * 0.06, 6, r)
+    .fill({ color: P.shade, alpha: 0.45 })
     .circle(0, 0, r)
     .fill(P.brassDark)
     .stroke({ width: 5, color: P.line })
     .circle(0, -3, r - 6)
-    .fill(P.brass)
+    .fill(P.brass);
+  g.arc(0, -3, r - 10, Math.PI * 1.02, Math.PI * 1.62).stroke({ width: Math.max(3, r * 0.09), color: P.brassLight, cap: 'round' });
+  return g
     .circle(0, 0, r * 0.72)
     .fill(face)
     .stroke({ width: 4, color: P.line });

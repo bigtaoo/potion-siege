@@ -2,7 +2,7 @@
 // between cells into moves and merges. The layers and effects are drawn in battleView/; this
 // stacks them, turns the battle's events into effects and handles the touches.
 
-import { Container, Graphics, Rectangle, type FederatedPointerEvent, type Text } from 'pixi.js';
+import { Container, Graphics, Rectangle, type FederatedPointerEvent } from 'pixi.js';
 import { t as tr } from '../i18n';
 import { SLOT_COUNT, slotCenter, type Battle } from '../sim/battle';
 import { mergeablePair } from '../sim/tutorial';
@@ -13,8 +13,7 @@ import { HIT_TIME, beamLine, chainBolt, gearBurst, glassShards, gustWave, hitEff
 import { PotionLayer, throwingHand } from './potion';
 import { healthTube } from './stone';
 import { DUST_TIME, RUSH_SHAKE, RushWatch, hordeDust } from './hordeFx';
-import { COLORS, label } from './ui';
-import { P } from './kit/palette';
+import { COLORS } from './ui';
 import { DESIGN_W } from './viewport';
 import { CommanderArt, badgeAt, commanderMid, onCommander } from './battleView/commander';
 import { CastAim } from './battleView/castAim';
@@ -34,6 +33,7 @@ import { ShotLayer } from './battleView/shots';
 import { starMark } from './battleView/starMark';
 import { BAR_H, BAR_Y, WALL_TOP, drawWallTop } from './battleView/wall';
 import { reducedMotion } from './media';
+import { WallLoss } from './wallLoss';
 import { isLand, keepUpright } from './landView';
 
 const F = BALANCE.field;
@@ -51,8 +51,6 @@ export class BattleView extends Container {
   private readonly wall = new Graphics();
   /** The open cells the wall was drawn for, one bit each. */
   private wallKey = -1;
-  /** The wall's hit points and maximum its label shows. */
-  private wallShown = [-1, -1];
   private readonly enemies = new EnemyLayer();
   private readonly world = new Graphics();
   private readonly heroArt = new SpriteLayer();
@@ -65,7 +63,8 @@ export class BattleView extends Container {
   private readonly merges = new MergeAnims(this.fx);
   private readonly heroes = new HeroCells(this.merges);
   private readonly drag = new Graphics();
-  private readonly wallText: Text;
+  /** The wall's losses popping beside its tube (wallLoss.ts); the tube alone shows what is left. */
+  private readonly wallText = new WallLoss();
   private readonly cmd = new CommanderArt();
   private readonly aim = new CastAim();
   private readonly floaters = new Floaters();
@@ -87,7 +86,6 @@ export class BattleView extends Container {
 
   constructor() {
     super();
-    this.wallText = label('', 40, { stroke: { color: P.umber, width: 6 } });
     this.addChild(this.field.ground, this.wall, this.enemies.marks.shadows, this.under, this.fx.ground, this.enemies.dead, this.enemies.art, this.enemies.flash, this.world, this.enemies.marks.bars, this.shots.art, this.fx.mid, this.grid, this.heroArt, this.potions, this.heroOver, this.fx.top, this.aim.g, this.wallText, this.kills, this.floaters, this.drag, this.dragArt, this.dragPotions);
     this.addChildAt(this.cmd.count, this.children.indexOf(this.wallText));
     this.addChildAt(this.cmd.castTap, this.children.indexOf(this.wallText));
@@ -113,6 +111,7 @@ export class BattleView extends Container {
     this.field.show(fieldOf(battle));
     this.fx.clear();
     this.dragFrom = null;
+    this.wallText.reset();
     this.cmd.reset();
     this.aim.reset();
     this.heroes.clear();
@@ -131,7 +130,7 @@ export class BattleView extends Container {
   /** Grows the wall's numbers and the commander's count for a small board. */
   legible(k: number): void {
     // on a turned field they stand in the strip behind the bar, no wider than it
-    this.wallText.scale.set(Math.min(k, isLand() ? 1.1 : 1.4));
+    this.wallText.legible(Math.min(k, isLand() ? 1.1 : 1.4));
     this.cmd.legible(k);
   }
 
@@ -327,20 +326,8 @@ export class BattleView extends Container {
     const barY = BAR_Y;
     healthTube(w, F.left, barY, F.right - F.left, BAR_H, frac);
     if (this.starMark()) starMark(w, F.left, barY, F.right - F.left, BAR_H, frac);
-    const hp = Math.ceil(Math.max(0, b.wall) / FP);
-    const max = Math.round(b.wallMax / FP);
-    if (hp !== this.wallShown[0] || max !== this.wallShown[1]) {
-      this.wallShown[0] = hp;
-      this.wallShown[1] = max;
-      this.wallText.text = `${hp} / ${max}`;
-    }
-    // on a turned field the bar stands upright on the screen, too thin for the numbers across it:
-    // they read up along its top end, just beside it (the view's y runs leftward there), well clear
-    // of the commander, so they read as the bar's and not its count (keepUpright keeps this turn)
-    const land = isLand();
-    this.wallText.rotation = land ? -Math.PI / 2 : 0;
-    const numbers = land ? { x: F.left + LAND_NUMBERS_GAP + this.wallText.width / 2, y: barY + BAR_H + LAND_NUMBERS_GAP + this.wallText.height / 2 } : { x: DESIGN_W / 2, y: barY + BAR_H / 2 };
-    this.wallText.position.set(numbers.x, numbers.y);
+    const tubeEnd = F.left + Math.max(BAR_H, (F.right - F.left) * frac);
+    this.wallText.update(Math.ceil(Math.max(0, b.wall) / FP), tubeEnd, isLand() ? barY + BAR_H + LAND_NUMBERS_GAP + 24 : barY - 26, isLand(), dt);
 
     this.fx.update(dt);
     for (const p of b.pools) acidPool(this.fx.ground, p.x / FP, p.y / FP, BALANCE.commander.acid.radius, t, Math.min(1, p.time / TICK_RATE / 0.5));

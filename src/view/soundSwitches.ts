@@ -1,4 +1,4 @@
-// The switches the settings panel and the pause panel share: music, sound effects, screen shake,
+// The switches the settings panel and the pause panel share: music, sound effects, reduce shake,
 // where the device can vibration, and the hints when the player stands still, each with its icon.
 
 import { Graphics, type Container, type Text } from 'pixi.js';
@@ -15,9 +15,10 @@ export function soundSwitches(vibrate: boolean): SoundSwitch[] {
   return vibrate ? ['music', 'sfx', 'shake', 'haptics', 'hints'] : ['music', 'sfx', 'shake', 'hints'];
 }
 
-/** What a switch shows: screen shake follows the system's reduced motion until it is set. */
+/** What a switch shows. The `shake` switch reads 「减少晃动」 (reduce shake): on when the screen
+ *  does not shake, which until it is set follows the system's reduced motion. */
 export function switchOn(m: MetaSave, which: SoundSwitch): boolean {
-  return which === 'shake' ? shakeOn(m.sound.shake) : m.sound[which];
+  return which === 'shake' ? !shakeOn(m.sound.shake) : m.sound[which];
 }
 
 /** Flips a switch in the save; screen shake from what it showed. */
@@ -43,7 +44,7 @@ export function earlyNote(m: MetaSave, which: SoundSwitch, name: Text, sw: Conta
 export function switchIcon(which: SoundSwitch, on: boolean): Graphics {
   if (which === 'music') return noteIcon();
   if (which === 'sfx') return speakerIcon(on);
-  if (which === 'shake') return shakeIcon();
+  if (which === 'shake') return shakeIcon(on);
   if (which === 'hints') return bulbIcon();
   return phoneIcon();
 }
@@ -82,9 +83,11 @@ function speakerIcon(on: boolean): Graphics {
 }
 
 /** A tilted frame with motion strokes either side: the screen shaking. */
-function shakeIcon(): Graphics {
+function shakeIcon(calm: boolean): Graphics {
   const g = new Graphics();
   g.roundRect(-16, -20, 32, 40, 5).fill(P.cream).stroke({ width: 4, color: P.line });
+  // reduced: the screen stands still and upright
+  if (calm) return g;
   g.rotation = -0.18;
   g.moveTo(-26, -14).lineTo(-26, 14).moveTo(-34, -8).lineTo(-34, 8);
   g.moveTo(26, -14).lineTo(26, 14).moveTo(34, -8).lineTo(34, 8);

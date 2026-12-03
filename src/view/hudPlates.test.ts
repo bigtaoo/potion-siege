@@ -11,7 +11,7 @@ function text(words: string, x: number, y: number, ax = 0): Text {
 }
 
 describe('HudPlates', () => {
-  it('puts a capsule behind each shown text and around the coin', () => {
+  it('puts a readout plate behind each shown text and around the coin', () => {
     const p = new HudPlates();
     const wave = text('Wave 3/10', 540, 60, 0.5);
     const gold = text('120', 120, 60);
@@ -41,5 +41,28 @@ describe('HudPlates', () => {
     h.text = 'Stage 45';
     p.fit([{ text: a }, { text: h }]);
     expect(cleared).toBe(1);
+  });
+
+  it('grows a plate in steps, so one more digit seldom redraws it', () => {
+    const p = new HudPlates();
+    const gold = text('120', 120, 60);
+    p.fit([{ text: gold }]);
+    const w = p.getLocalBounds().width;
+    gold.text = '121';
+    p.fit([{ text: gold }]);
+    expect(p.getLocalBounds().width).toBe(w);
+    const right = text('9', 500, 60, 1);
+    p.fit([{ text: right }]);
+    expect(p.getLocalBounds().maxX).toBeGreaterThan(500);
+  });
+
+  it("keeps a bumped number's plate at the number's size at rest", () => {
+    const p = new HudPlates();
+    const gold = text('120', 120, 60);
+    p.fit([{ text: gold }]);
+    const rest = p.getLocalBounds();
+    gold.scale.set(1.15);
+    p.fit([{ text: gold, bump: 1.15 }]);
+    expect(p.getLocalBounds()).toMatchObject({ minX: rest.minX, maxX: rest.maxX, minY: rest.minY, maxY: rest.maxY });
   });
 });
