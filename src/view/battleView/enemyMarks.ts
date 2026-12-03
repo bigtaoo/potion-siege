@@ -11,6 +11,7 @@ import { P } from '../kit/palette';
 import { aside } from '../landView';
 import { ENEMY_ART, artBarTop, enemyBarBox } from '../shapes';
 import { COLORS } from '../ui';
+import { trims } from './impactTier';
 
 /** The ground shadow (visual plan 1.1): a warm dark ellipse `wide` of the figure's drawn width,
  *  `flat` as tall as it is wide, set down and to the right of its feet by `off` of that width (the
@@ -184,18 +185,22 @@ export class EnemyMarks {
   }
 
   /** One rimmed bar `w` wide with its top left (dx, y) off the enemy on the screen, filled to
-   *  `frac` in `fill`, with the trail to `trail` behind it. */
+   *  `frac` in `fill`, with the trail to `trail` behind it. The rim and the lit top only where the
+   *  quality level draws trims (impactTier.ts): a horde of hurt grunts costs three sprites a bar
+   *  instead of five on a phone that has stepped down. */
   private bar(e: Enemy, dx: number, y: number, w: number, look: BarLook, frac: number, trail: number, fill: number, alpha: number): void {
     const { h, rim } = look;
-    let p = aside(e.x, e.y, dx - rim, y - rim - e.y);
-    this.bars.put(p.x, p.y, w + rim * 2, h + rim * 2, look.rimColor, alpha);
-    p = aside(e.x, e.y, dx, y - e.y);
-    const { x: bx, y: by } = p;
+    const trim = trims();
+    if (trim) {
+      const r = aside(e.x, e.y, dx - rim, y - rim - e.y);
+      this.bars.put(r.x, r.y, w + rim * 2, h + rim * 2, look.rimColor, alpha);
+    }
+    const { x: bx, y: by } = aside(e.x, e.y, dx, y - e.y);
     this.bars.put(bx, by, w, h, P.line, alpha);
     if (trail > frac) this.bars.put(bx, by, w * trail, h, TRAIL, alpha);
     const f = w * Math.max(0, frac);
     this.bars.put(bx, by, f, h, fill, alpha);
-    if (fill === COLORS.hp) this.bars.put(bx, by, f, Math.ceil(h / 3), HP_LIT, alpha);
+    if (trim && fill === COLORS.hp) this.bars.put(bx, by, f, Math.ceil(h / 3), HP_LIT, alpha);
   }
 
   end(): void {

@@ -21,7 +21,15 @@
       "parent": "torso",
       "grow": {
         "bottom": 24
-      }
+      },
+      "also": [
+        [
+          0,
+          142,
+          351,
+          148
+        ]
+      ]
     },
     {
       "name": "armL",
@@ -53,7 +61,15 @@
         62,
         274
       ],
-      "parent": "armL"
+      "parent": "armL",
+      "also": [
+        [
+          0,
+          383,
+          109,
+          414
+        ]
+      ]
     },
     {
       "name": "armR",
@@ -71,7 +87,15 @@
       "grow": {
         "left": 18,
         "bottom": 26
-      }
+      },
+      "also": [
+        [
+          351,
+          142,
+          477,
+          148
+        ]
+      ]
     },
     {
       "name": "fistR",
@@ -85,7 +109,15 @@
         420,
         274
       ],
-      "parent": "armR"
+      "parent": "armR",
+      "also": [
+        [
+          360,
+          336,
+          477,
+          414
+        ]
+      ]
     },
     {
       "name": "torso",
@@ -116,107 +148,31 @@
         238,
         410
       ],
-      "parent": null
-    },
-    {
-      "name": "fistL2",
-      "box": [
-        0,
-        383,
-        109,
-        414
-      ],
-      "pivot": [
-        62,
-        385
-      ],
-      "parent": "fistL"
-    },
-    {
-      "name": "fistR2",
-      "box": [
-        360,
-        336,
-        477,
-        414
-      ],
-      "pivot": [
-        420,
-        338
-      ],
-      "parent": "fistR"
-    },
-    {
-      "name": "hipsL",
-      "box": [
-        109,
-        383,
-        119,
-        414
-      ],
-      "pivot": [
-        114,
-        410
-      ],
-      "parent": "hips"
-    },
-    {
-      "name": "hipsR",
-      "box": [
-        360,
-        270,
-        374,
-        336
-      ],
-      "pivot": [
-        367,
-        300
-      ],
-      "parent": "hips"
-    },
-    {
-      "name": "chin",
-      "box": [
-        0,
-        142,
-        351,
-        148
-      ],
-      "pivot": [
-        240,
-        144
-      ],
-      "parent": "head"
-    },
-    {
-      "name": "shoulderR",
-      "box": [
-        351,
-        142,
-        477,
-        148
-      ],
-      "pivot": [
-        400,
-        146
-      ],
-      "parent": "armR"
+      "parent": null,
+      "also": [
+        [
+          109,
+          383,
+          119,
+          414
+        ],
+        [
+          360,
+          270,
+          374,
+          336
+        ]
+      ]
     }
   ],
   "order": [
     "head",
-    "chin",
     "armL",
     "fistL",
-    "fistL2",
     "armR",
-    "shoulderR",
     "fistR",
-    "fistR2",
     "torso",
-    "hips",
-    "hipsL",
-    "hipsR"
+    "hips"
   ],
   "art": "enemy_brute"
 }

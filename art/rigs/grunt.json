@@ -86,7 +86,33 @@
         134,
         270
       ],
-      "parent": null
+      "parent": null,
+      "also": [
+        [
+          34,
+          168,
+          72,
+          201
+        ],
+        [
+          200,
+          168,
+          256,
+          198
+        ],
+        [
+          0,
+          267,
+          72,
+          274
+        ],
+        [
+          200,
+          258,
+          256,
+          274
+        ]
+      ]
     },
     {
       "name": "armL",
@@ -103,7 +129,15 @@
       "parent": "torso",
       "grow": {
         "right": 12
-      }
+      },
+      "also": [
+        [
+          0,
+          168,
+          34,
+          201
+        ]
+      ]
     },
     {
       "name": "armR",
@@ -155,76 +189,6 @@
       "grow": {
         "bottom": 10
       }
-    },
-    {
-      "name": "wrench",
-      "box": [
-        0,
-        168,
-        34,
-        201
-      ],
-      "pivot": [
-        20,
-        198
-      ],
-      "parent": "armL"
-    },
-    {
-      "name": "shoulderL",
-      "box": [
-        34,
-        168,
-        72,
-        201
-      ],
-      "pivot": [
-        68,
-        186
-      ],
-      "parent": "torso"
-    },
-    {
-      "name": "shoulderR",
-      "box": [
-        200,
-        168,
-        256,
-        198
-      ],
-      "pivot": [
-        204,
-        190
-      ],
-      "parent": "torso"
-    },
-    {
-      "name": "hemL",
-      "box": [
-        0,
-        267,
-        72,
-        274
-      ],
-      "pivot": [
-        68,
-        270
-      ],
-      "parent": "torso"
-    },
-    {
-      "name": "hemR",
-      "box": [
-        200,
-        258,
-        256,
-        274
-      ],
-      "pivot": [
-        204,
-        264
-      ],
-      "parent": "torso"
     }
   ],
   "order": [
@@ -235,13 +199,8 @@
     "footR",
     "thighR",
     "armL",
-    "wrench",
     "armR",
-    "torso",
-    "shoulderL",
-    "shoulderR",
-    "hemL",
-    "hemR"
+    "torso"
   ],
   "art": "enemy_grunt"
 }

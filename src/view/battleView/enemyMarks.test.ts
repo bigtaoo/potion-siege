@@ -6,6 +6,7 @@ import { turnView } from '../landView';
 import { P } from '../kit/palette';
 import { COLORS } from '../ui';
 import { BAR, BAR_FADE, BAR_SHOWN, ELITE_BAR, EnemyMarks, SHADOW } from './enemyMarks';
+import { readFxTier } from './impactTier';
 
 function foe(o: Partial<Enemy> = {}): Enemy {
   return { id: 1, kind: 'grunt', x: 500, y: 800, radius: 40, hp: 100, maxHp: 100, ...o } as Enemy;
@@ -40,6 +41,19 @@ describe('the marks under and over each enemy', () => {
     expect([rim.tint, back.tint, hp.tint]).toEqual([BAR.rimColor, P.line, COLORS.hp]);
     expect([back.height, rim.height]).toEqual([BAR.h, BAR.h + BAR.rim * 2]);
     expect(lit.height).toBeLessThan(hp.height);
+  });
+
+  it('drops the rim and the lit top below high quality, keeping the back and the red', () => {
+    const marks = new EnemyMarks();
+    readFxTier(() => 'low');
+    try {
+      frame(marks, [foe({ hp: 40 })]);
+    } finally {
+      readFxTier(() => 'high');
+    }
+    const bars = shown(marks.bars);
+    expect(bars.map((b) => b.tint)).toEqual([P.line, COLORS.hp]);
+    expect(bars[1].width / bars[0].width).toBeCloseTo(0.4);
   });
 
   it('fills the HP bar by what is left of it, and adds a jar bar above for a shield', () => {

@@ -5,7 +5,8 @@
 // taken straight out of whatever texture the battle has already baked for that enemy (its rim and
 // the chapter's metal, see enemyLooks.ts). So a rig costs no new file, no new texture memory and
 // no change to the bake, and at rest it draws the art back pixel for pixel. Only the eyes and
-// mouth a potion copies over its bulb are cut to their shape on a small canvas of their own
+// mouth a potion copies over its bulb, and a part that carries strips of the art beside it (the
+// grunt's shoulders on its torso), are cut to their shape on a small canvas of their own
 // (shaped.ts).
 
 import { Rectangle, Texture } from 'pixi.js';
@@ -25,7 +26,8 @@ export interface RigPartData {
    *  bottom), in art pixels. A slide one way uncovers the opposite edge, so a slide right is
    *  bounded by the left room, a slide down by the top one. */
   room?: [left: number, top: number, right: number, bottom: number];
-  /** For such a part, the pixels of its box it draws (shaped.ts): its ink grown by its room. */
+  /** The pixels of its box a part draws (shaped.ts): for an eye or a mouth its ink grown by its
+   *  room, for a part with strips riding it those boxes. */
   shape?: Runs;
 }
 

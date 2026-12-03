@@ -49,7 +49,7 @@ export function shapedParts(base: Texture, parts: readonly ShapedPart[]): Textur
       x += Math.ceil(f.width * res) + GAP;
     }
   } catch (err) {
-    console.warn('rig: could not cut the eyes to shape, copying them whole', err);
+    console.warn('rig: could not cut parts to shape, copying them whole', err);
     return undefined;
   }
   const source = new CanvasSource({ resource: c, resolution: res, scaleMode: base.source.scaleMode });

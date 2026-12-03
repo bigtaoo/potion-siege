@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { HITSTOP, Impact, SHAKE_MAX, SHAKE_TIME, SLOW_PACE, SLOW_TIME } from './impact';
-import { particles, readFxTier } from './impactTier';
+import { particles, readFxTier, trims } from './impactTier';
 
 describe('the shake', () => {
   it('moves the screen at most SHAKE_MAX for SHAKE_TIME, dying away, then holds it still', () => {
@@ -64,5 +64,15 @@ describe('the particles by quality level', () => {
     expect(particles(9)).toBe(5);
     level = 'saver';
     expect(particles(9)).toBe(0);
+  });
+
+  it('draws the small trims on high only', () => {
+    let level = 'high';
+    readFxTier(() => level);
+    expect(trims()).toBe(true);
+    level = 'low';
+    expect(trims()).toBe(false);
+    level = 'saver';
+    expect(trims()).toBe(false);
   });
 });

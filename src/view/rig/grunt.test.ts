@@ -32,6 +32,40 @@ describe('PART', () => {
   });
 });
 
+describe('the strips riding a part', () => {
+  /** The art pixels `name`'s shape draws, as "x,y" in the art. */
+  function drawn(name: string): Set<string> {
+    const p = GRUNT_RIG.parts.find((q) => q.name === name)!;
+    const out = new Set<string>();
+    for (const [row, from, to] of p.shape ?? []) for (let x = from; x < to; x++) out.add(`${p.frame[0] + x},${p.frame[1] + row}`);
+    return out;
+  }
+  const has = (set: Set<string>, x: number, y: number) => set.has(`${x},${y}`);
+
+  it('cuts the torso to its own box and the shoulder and hem strips beside the arms, not the arms', () => {
+    const torso = drawn('torso');
+    expect(has(torso, 130, 220)).toBe(true); // the chest
+    expect(has(torso, 50, 180)).toBe(true); // the left shoulder
+    expect(has(torso, 220, 180)).toBe(true); // the right shoulder
+    expect(has(torso, 30, 270)).toBe(true); // the left hem
+    expect(has(torso, 30, 230)).toBe(false); // the left arm under the shoulder
+    expect(has(torso, 230, 230)).toBe(false); // the right arm
+  });
+
+  it('runs on past the edge of the art, where an elite rim is baked', () => {
+    const torso = drawn('torso');
+    expect(has(torso, -4, 270)).toBe(true);
+    expect(has(torso, 259, 180)).toBe(true);
+  });
+
+  it('carries the wrench with the left arm, but not the shoulder beside it', () => {
+    const arm = drawn('armL');
+    expect(has(arm, 10, 180)).toBe(true);
+    expect(has(arm, 30, 230)).toBe(true);
+    expect(has(arm, 50, 180)).toBe(false);
+  });
+});
+
 describe('gruntWalk', () => {
   it('steps the same way every stride', () => {
     expectSamePose(walked(0.4 + 2 * Math.PI), walked(0.4));

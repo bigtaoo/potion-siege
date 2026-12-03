@@ -14,6 +14,12 @@ The parts are rectangles of the source art itself: the game cuts them out of the
 already baked (rim and chapter metal, see enemyLooks.ts), so a rig costs no new file, no new
 texture memory and no change to the bake.
 
+A part may carry `also`: more boxes of the art that ride it unposed (a shoulder beside an arm's
+box, the hem below it). They are drawn as one sprite with it: its frame is the bounding box of
+them all, and its `shape` the boxes themselves, so whatever else that bounding box catches (the
+arm the shoulder sits over) is not drawn twice. Where a box meets the edge of the art the shape
+runs on past it, so an elite's rim, baked beyond the art's edges, still comes along.
+
 A part marked `over` (an eye, a mouth) is not cut out of its parent but copied from it and drawn
 on top: the parent keeps those pixels, so the part can slide or swell a little and still hide the
 original under it. Its box must be fully opaque (drawn twice at rest it is still the art pixel for
@@ -47,8 +53,8 @@ def check_cover(spec: dict, src: np.ndarray) -> None:
     for p in spec['parts']:
         if p.get('over'):
             continue
-        x0, y0, x1, y1 = p['box']
-        hits[y0:y1, x0:x1] += 1
+        for x0, y0, x1, y1 in boxes(p):
+            hits[y0:y1, x0:x1] += 1
     opaque = src[:, :, 3] > 8
     missed = int((opaque & (hits == 0)).sum())
     twice = int((opaque & (hits > 1)).sum())
@@ -56,6 +62,11 @@ def check_cover(spec: dict, src: np.ndarray) -> None:
         ys, xs = np.nonzero(opaque & (hits == 0))
         where = f' first at ({xs[0]}, {ys[0]})' if missed else ''
         raise SystemExit(f'{missed} pixel(s) in no box{where}, {twice} in two')
+
+
+def boxes(p: dict) -> list[list[int]]:
+    """The part's own box and the ones riding it."""
+    return [p['box'], *p.get('also', [])]
 
 
 def grown(p: dict, shape: tuple[int, int]) -> tuple[int, int, int, int]:
@@ -84,14 +95,15 @@ def check_grow(spec: dict, src: np.ndarray) -> None:
         x0, y0, x1, y1 = p['box']
         took = np.zeros(src.shape[:2], bool)
         took[gy0:gy1, gx0:gx1] = True
-        took[y0:y1, x0:x1] = False
+        for bx0, by0, bx1, by1 in boxes(p):
+            took[by0:by1, bx0:bx1] = False
         later = np.zeros(src.shape[:2], bool)
         for after in order[i + 1:]:
             # an over part is a copy laid on top, not the art itself: it hides nothing for good
             if by_name[after].get('over'):
                 continue
-            ax0, ay0, ax1, ay1 = by_name[after]['box']
-            later[ay0:ay1, ax0:ax1] = True
+            for ax0, ay0, ax1, ay1 in boxes(by_name[after]):
+                later[ay0:ay1, ax0:ax1] = True
         loose = took & opaque & ~later
         if loose.any():
             ys, xs = np.nonzero(loose)
@@ -128,6 +140,35 @@ def shape(p: dict, src: np.ndarray, rooms: list[int]) -> list[list[int]]:
     return runs
 
 
+# how far a shape runs on past the edge of the art: more than an elite's rim (enemyLooks.ts)
+EDGE = 16
+
+
+def union(p: dict, src: np.ndarray) -> tuple[list[int], list[list[int]]]:
+    """A part with `also`: the bounding box of its grown box and the boxes riding it, and the
+    pixels of that box it draws, as [row, from, to) runs, run on past the art's own edges."""
+    h, w = src.shape[:2]
+    rects = [list(grown(p, (h, w))), *p['also']]
+    fx0, fy0 = min(r[0] for r in rects), min(r[1] for r in rects)
+    fx1, fy1 = max(r[2] for r in rects), max(r[3] for r in rects)
+    keep = np.zeros((fy1 - fy0, fx1 - fx0), bool)
+    for x0, y0, x1, y1 in rects:
+        keep[y0 - fy0:y1 - fy0, x0 - fx0:x1 - fx0] = True
+    runs = []
+    for y, row in enumerate(keep):
+        edges = np.flatnonzero(np.diff(np.concatenate([[0], row.astype(int), [0]])))
+        for a, b in zip(edges[::2], edges[1::2]):
+            a = -EDGE if fx0 + a == 0 else int(a)
+            b = int(b) + EDGE if fx0 + b == w else int(b)
+            rows = [y]
+            if fy0 + y == 0:
+                rows = list(range(-EDGE, y + 1))
+            elif fy0 + y == h - 1:
+                rows = list(range(y, y + EDGE + 1))
+            runs += [[r, a, b] for r in rows]
+    return [fx0, fy0, fx1 - fx0, fy1 - fy0], runs
+
+
 def main(path: str) -> None:
     spec = json.loads(Path(path).read_text())
     src = np.array(Image.open(spec['src']).convert('RGBA'))
@@ -139,6 +180,12 @@ def main(path: str) -> None:
     for name in spec['order']:
         p = by_name[name]
         gx0, gy0, gx1, gy1 = grown(p, src.shape[:2])
+        runs = None
+        if p.get('also'):
+            if p.get('over'):
+                raise SystemExit(f'{name}: an over part carries no other boxes')
+            (gx0, gy0, gw, gh), runs = union(p, src)
+            gx1, gy1 = gx0 + gw, gy0 + gh
         px, py = p['pivot']
         parent = p.get('parent')
         base = joint[parent] if parent else spec['feet']
@@ -151,6 +198,8 @@ def main(path: str) -> None:
             'at': [px - base[0], py - base[1]],
             'parent': parent,
         }
+        if runs is not None:
+            part['shape'] = runs
         if p.get('over'):
             part['room'] = room(p, src)
             part['shape'] = shape(p, src, part['room'])
@@ -158,7 +207,7 @@ def main(path: str) -> None:
     data = {'art': spec['art'], 'size': [src.shape[1], src.shape[0]], 'feet': spec['feet'], 'parts': out}
     Path(spec['data']).parent.mkdir(parents=True, exist_ok=True)
     # a shape's runs one to a line, not a number to a line
-    text = re.sub(r'\[\s+(\d+),\s+(\d+),\s+(\d+)\s+\]', r'[\1, \2, \3]', json.dumps(data, indent=2))
+    text = re.sub(r'\[\s+(-?\d+),\s+(-?\d+),\s+(-?\d+)\s+\]', r'[\1, \2, \3]', json.dumps(data, indent=2))
     Path(spec['data']).write_text(text + '\n')
     area = sum(p['frame'][2] * p['frame'][3] for p in out)
     print(f'{spec["data"]}: {len(out)} parts, {area / (src.shape[0] * src.shape[1]):.2f}x the art in overdraw')

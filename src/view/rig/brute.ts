@@ -7,14 +7,12 @@ import data from './brute.json';
 export const BRUTE_RIG = data as RigData;
 
 /** The parts in the order brute.json draws them. A fist rests against its leg along a slant, so
- *  each side is cut along the gap in two boxes, the second riding the first unposed: a box cut
- *  straight down would leave a sliver of fist on the hips (or of leg on the fist) as it swings.
- *  The right shoulder rises above where the head's box ends, so the strip under the head is cut
- *  the same way: its chin rides the head, the top of that shoulder rides its arm. */
-export const PART = {
-  head: 0, chin: 1, armL: 2, fistL: 3, fistL2: 4, armR: 5, shoulderR: 6, fistR: 7, fistR2: 8, torso: 9, hips: 10,
-  hipsL: 11, hipsR: 12,
-} as const;
+ *  each side is cut along the gap in two boxes, the second riding the first as part of its sprite
+ *  (rig_parts.py `also`): a box cut straight down would leave a sliver of fist on the hips (or of
+ *  leg on the fist) as it swings. The right shoulder rises above where the head's box ends, so
+ *  the strip under the head is cut the same way: its chin rides the head, the top of that shoulder
+ *  rides its arm, and the hips carry the slivers of leg beside the fists. */
+export const PART = { head: 0, armL: 1, fistL: 2, armR: 3, fistR: 4, torso: 5, hips: 6 } as const;
 
 /** Poses `rig` at phase `s` of the walk (enemyGait.stepPhase): a step every π. */
 export function bruteWalk(rig: Rig, s: number): void {
