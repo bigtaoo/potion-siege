@@ -1,7 +1,7 @@
 import { Sprite, Texture } from 'pixi.js';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { noCanvas } from './fakeArt';
-import { stillPotion, type PotionLook, type PotionPose } from './potion';
+import { PotionLayer, stillPotion, type PotionLook, type PotionPose } from './potion';
 import { blankTexture } from './potionKit';
 import { layTwinkle, SHINE, TWINKLE, TWINKLE_TINT, twinkleAt, twinkleTexture, ultTwinkle } from './potionTwinkle';
 import type { Rig } from './rig/rig';
@@ -18,9 +18,13 @@ function pose(over: Partial<PotionPose> = {}): PotionPose {
   return { x: 300, feet: 800, height: 100, alpha: 1, dim: false, phase: 0, time: PEAK, wind: 0, since: 5, pop: 5, ...over };
 }
 
-/** The twinkle on a still potion: its last child. */
+/** The twinkle on a potion in the battle: its last child. */
 function twinkle(l: PotionLook, p: PotionPose): Sprite {
-  const f = stillPotion(l, p);
+  const layer = new PotionLayer();
+  layer.begin();
+  layer.put(l, p);
+  layer.end();
+  const f = layer.children[0];
   return f.children[f.children.length - 1] as Sprite;
 }
 
@@ -56,6 +60,11 @@ describe('the twinkle on a potion\'s glass', () => {
     expect(twinkle(look(), pose({ dim: true })).visible).toBe(false);
     expect(twinkle(look(), pose({ alpha: 0.6 })).visible).toBe(false);
     expect(twinkle(look(), pose({ tilt: 1.2 })).visible).toBe(false);
+  });
+
+  it('is never open on a still potion, which a page draws once and leaves', () => {
+    const f = stillPotion(look(), pose());
+    expect(f.children[f.children.length - 1].visible).toBe(false);
   });
 
   it('is carried by the bulb of a bottle that bends', () => {

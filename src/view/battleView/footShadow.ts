@@ -4,6 +4,7 @@
 
 import { Texture } from 'pixi.js';
 import type { SpriteLayer } from '../art';
+import { bakeCanvas } from '../bakeCanvas';
 import { aside, isLand } from '../landView';
 
 /** Warm dark brown, never black or purple. */
@@ -17,10 +18,9 @@ let disc: Texture | undefined;
 function discTexture(): Texture {
   if (disc) return disc;
   const size = 64;
-  const c = document.createElement('canvas');
-  c.width = c.height = size;
-  const ctx = c.getContext('2d');
-  if (!ctx) return (disc = Texture.WHITE);
+  const baked = bakeCanvas(size);
+  if (!baked) return (disc = Texture.WHITE);
+  const { c, ctx } = baked;
   ctx.fillStyle = '#fff';
   ctx.beginPath();
   ctx.arc(size / 2, size / 2, size / 2 - 1, 0, Math.PI * 2);

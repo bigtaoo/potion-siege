@@ -59,13 +59,15 @@ export function drawCell(time: number, under: Graphics, over: Graphics, layer: S
     under.circle(glow.x, glow.y, 64 * size * pulse * grow).fill({ color: COLORS.gold, alpha: 0.5 * alpha });
     under.circle(glow.x, glow.y, 46 * size * grow).fill({ color: 0xfff3c0, alpha: 0.5 * alpha });
     const tex = ultimateTexture(kind);
-    if (tex) ultRays(layer, glow.x, glow.y, 64 * size * grow, time + phase, alpha);
+    // a dimmed one steps back without its rays
+    if (tex && !dim) ultRays(layer, glow.x, glow.y, 64 * size * grow, time + phase, alpha);
     const h = tex ? Math.min(ULTIMATE_HEIGHT, (ULTIMATE_WIDTH * tex.height) / tex.width) : ULTIMATE_HEIGHT;
     const f = spot(0, 0);
     const hero = figure(time, over, layer, tex, kind, f.x, f.y, h * size, alpha, phase, dim, a);
     const at = ULT_SHINE[kind];
-    // a glint now and then on its glass, over it
-    if (hero && at && !dim && twinkleAt(time, phase) > 0) ultTwinkle(layer.put(twinkleTexture(), 0, 0, 1), hero, at, time, phase);
+    // a glint now and then on its glass, over it; none while it is dimmed, see-through or diving,
+    // as on the bottles
+    if (hero && at && !dim && alpha === 1 && a.tilt === undefined && twinkleAt(time, phase) > 0) ultTwinkle(layer.put(twinkleTexture(), 0, 0, 1), hero, at, time, phase);
     return;
   }
   const { spots, height } = FIGURES[star - 1];

@@ -4,6 +4,7 @@
 // because it moves: the liquid keeps level as the bottle sways, and sloshes when it throws.
 
 import { Sprite, Texture } from 'pixi.js';
+import { bakeCanvas } from './bakeCanvas';
 import type { Rig } from './rig/rig';
 
 /** Where the liquid's surface is, as fractions of the bottle art: its middle (`x`, `y`) and its
@@ -26,11 +27,9 @@ export function crescentTexture(): Texture {
   if (crescent) return crescent;
   const w = 128;
   const h = Math.round(w * THICK);
-  const c = document.createElement('canvas');
-  c.width = w;
-  c.height = h;
-  const ctx = c.getContext('2d');
-  if (!ctx) return (crescent = Texture.WHITE);
+  const baked = bakeCanvas(w, h);
+  if (!baked) return (crescent = Texture.WHITE);
+  const { c, ctx } = baked;
   ctx.fillStyle = '#fff';
   ctx.beginPath();
   ctx.ellipse(w / 2, 0, w / 2 - 1, h - 1, 0, 0, Math.PI);

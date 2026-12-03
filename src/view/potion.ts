@@ -71,6 +71,8 @@ export interface PotionPose {
   won?: boolean;
   /** It stands behind the others of its cell, so it is a little darker. */
   back?: boolean;
+  /** Drawn once on a page that does not animate it (stillPotion): no twinkle, which would stay. */
+  still?: boolean;
 }
 
 /** A potion behind the others of its cell is this much darker. */
@@ -201,7 +203,7 @@ class PotionFigure extends Container {
     }
 
     // not on a dimmed, see-through or pouring one
-    if (!pose.dim && pose.alpha === 1 && pose.tilt === undefined) layTwinkle(this.twinkle, SHINE[look.kind], rig, rig ?? look.body, bh, lift, t, pose.phase);
+    if (!pose.still && !pose.dim && pose.alpha === 1 && pose.tilt === undefined) layTwinkle(this.twinkle, SHINE[look.kind], rig, rig ?? look.body, bh, lift, t, pose.phase);
     else this.twinkle.visible = false;
 
     const frame = kept ? limbFrame(look, beat) : null;
@@ -266,10 +268,11 @@ class PotionFigure extends Container {
   }
 }
 
-/** One potion drawn once in a pose, for a page that does not animate it. */
+/** One potion drawn once in a pose, for a page that does not animate it: with no twinkle, which
+ *  would stay open there. */
 export function stillPotion(look: PotionLook, pose: PotionPose): Container {
   const p = new PotionFigure();
-  p.draw(look, pose);
+  p.draw(look, { ...pose, still: true });
   return p;
 }
 

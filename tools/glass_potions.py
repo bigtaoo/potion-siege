@@ -155,17 +155,20 @@ def liquid_glow(px, inside, depth, t, liquid, keep):
     return out
 
 
-def facets(px, inside, lum):
+def facets(px, inside):
     """Light a cut gem facet by facet: those facing the light paler, those turned away deeper.
-    The facets are the light patches between its drawn edges; the biggest, the face, is left."""
+    The facets are the light patches between its drawn edges, read off the picture as it is now;
+    the one biggest, the face, is left, and which way each faces is from the middle of them all."""
+    lum = px[..., :3] @ np.array([0.299, 0.587, 0.114])
     lab, n = ndi.label(inside & (lum > 110))
     if n < 2:
         return px
     sizes = ndi.sum(np.ones_like(lum), lab, range(1, n + 1))
-    centre = np.array(np.nonzero(inside)).mean(1)
+    face = int(np.argmax(sizes)) + 1
+    centre = np.array(np.nonzero(lab > 0)).mean(1)
     out = px.copy()
     for i in range(1, n + 1):
-        if sizes[i - 1] < 300 or sizes[i - 1] == sizes.max():
+        if sizes[i - 1] < 300 or i == face:
             continue
         m = lab == i
         d = np.array(np.nonzero(m)).mean(1) - centre
@@ -242,7 +245,7 @@ def bake(kind, part):
         rev = np.clip((-facing - 0.3) / 0.35, 0, 1) * 0.7
         px = liquid_glow(px, inside, depth, t, LIQUID[kind], 1)
         if kind in GEMS:
-            px = facets(px, inside, lum)
+            px = facets(px, inside)
         px = sheen(px, inside, lum, arc, dark_band * rev, keep)
     elif kind in ULT_VESSEL:
         cx, cy, rx, ry = ULT_VESSEL[kind]

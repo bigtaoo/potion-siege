@@ -4,6 +4,7 @@
 
 import { type Sprite, Texture } from 'pixi.js';
 import type { HeroKind } from '../sim/types';
+import { bakeCanvas } from './bakeCanvas';
 import type { Rig } from './rig/rig';
 
 /** How often a figure twinkles (seconds), how long one lasts, how big it opens (of the bottle's
@@ -42,13 +43,10 @@ let star: Texture | undefined;
 /** A white four-pointed star, its long points up and down, with a round heart. Made on first use. */
 export function twinkleTexture(): Texture {
   if (star) return star;
-  // no page to draw on (the tests, in node): a plain square stands in
-  if (typeof document === 'undefined') return Texture.WHITE;
   const size = 64;
-  const c = document.createElement('canvas');
-  c.width = c.height = size;
-  const ctx = c.getContext('2d');
-  if (!ctx) return (star = Texture.WHITE);
+  const baked = bakeCanvas(size);
+  if (!baked) return (star = Texture.WHITE);
+  const { c, ctx } = baked;
   const m = size / 2;
   ctx.fillStyle = '#fff';
   // the points curve in between them, as a glint does

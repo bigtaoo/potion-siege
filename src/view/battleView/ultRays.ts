@@ -3,6 +3,7 @@
 
 import { Texture } from 'pixi.js';
 import type { SpriteLayer } from '../art';
+import { bakeCanvas } from '../bakeCanvas';
 import { COLORS } from '../ui';
 
 /** How many rays, how far out they reach (of the aura's 64), where they start (of their reach),
@@ -15,10 +16,9 @@ let star: Texture | undefined;
 export function raysTexture(): Texture {
   if (star) return star;
   const size = 256;
-  const c = document.createElement('canvas');
-  c.width = c.height = size;
-  const ctx = c.getContext('2d');
-  if (!ctx) return (star = Texture.WHITE);
+  const baked = bakeCanvas(size);
+  if (!baked) return (star = Texture.WHITE);
+  const { c, ctx } = baked;
   const m = size / 2;
   const r0 = m * RAYS.inner;
   const r1 = m - 1;
