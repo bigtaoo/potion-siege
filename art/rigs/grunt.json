@@ -20,7 +20,7 @@
       ],
       "parent": "torso",
       "grow": {
-        "top": 14
+        "top": 7
       }
     },
     {
@@ -92,13 +92,13 @@
       "name": "armL",
       "box": [
         0,
-        168,
+        201,
         72,
-        274
+        267
       ],
       "pivot": [
         68,
-        186
+        204
       ],
       "parent": "torso",
       "grow": {
@@ -109,13 +109,13 @@
       "name": "armR",
       "box": [
         200,
-        168,
+        198,
         256,
-        274
+        258
       ],
       "pivot": [
         204,
-        190
+        201
       ],
       "parent": "torso",
       "grow": {
@@ -136,7 +136,7 @@
       ],
       "parent": "torso",
       "grow": {
-        "bottom": 12
+        "bottom": 5
       }
     },
     {
@@ -155,6 +155,76 @@
       "grow": {
         "bottom": 10
       }
+    },
+    {
+      "name": "wrench",
+      "box": [
+        0,
+        168,
+        34,
+        201
+      ],
+      "pivot": [
+        20,
+        198
+      ],
+      "parent": "armL"
+    },
+    {
+      "name": "shoulderL",
+      "box": [
+        34,
+        168,
+        72,
+        201
+      ],
+      "pivot": [
+        68,
+        186
+      ],
+      "parent": "torso"
+    },
+    {
+      "name": "shoulderR",
+      "box": [
+        200,
+        168,
+        256,
+        198
+      ],
+      "pivot": [
+        204,
+        190
+      ],
+      "parent": "torso"
+    },
+    {
+      "name": "hemL",
+      "box": [
+        0,
+        267,
+        72,
+        274
+      ],
+      "pivot": [
+        68,
+        270
+      ],
+      "parent": "torso"
+    },
+    {
+      "name": "hemR",
+      "box": [
+        200,
+        258,
+        256,
+        274
+      ],
+      "pivot": [
+        204,
+        264
+      ],
+      "parent": "torso"
     }
   ],
   "order": [
@@ -165,8 +235,13 @@
     "footR",
     "thighR",
     "armL",
+    "wrench",
     "armR",
-    "torso"
+    "torso",
+    "shoulderL",
+    "shoulderR",
+    "hemL",
+    "hemR"
   ],
   "art": "enemy_grunt"
 }

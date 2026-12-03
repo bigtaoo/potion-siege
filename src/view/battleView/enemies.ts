@@ -99,7 +99,7 @@ export class EnemyLayer {
         continue;
       }
       if (fade >= 1) {
-        this.marks.shadow(e);
+        this.marks.shadow(e, art.width / art.height);
         this.marks.hp(e, track.trail);
         if (e.elite) {
           drawEnemy(u, e, 'under');

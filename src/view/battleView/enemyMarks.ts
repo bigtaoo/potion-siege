@@ -7,8 +7,14 @@
 import { Container, Sprite, Texture } from 'pixi.js';
 import type { Enemy } from '../../sim/types';
 import { aside } from '../landView';
-import { artBarTop, barsShown, enemyBarBox } from '../shapes';
+import { ENEMY_ART, artBarTop, barsShown, enemyBarBox } from '../shapes';
 import { COLORS } from '../ui';
+
+/** The ground shadow (visual plan 1.1): a warm dark ellipse `wide` of the figure's drawn width,
+ *  `flat` as tall as it is wide, set down and to the right of its feet by `off` of that width (the
+ *  light comes from the top left). A flyer's is smaller and fainter, cast from up in the air:
+ *  `shrink` and the alpha down to `faint` at half its height off the ground. */
+export const SHADOW = { wide: 0.7, flat: 0.22, off: 0.06, tint: 0x1a120c, alpha: 0.28, faint: 0.12, shrink: 0.4 };
 
 /** A white disc, stretched and tinted into each shadow. Made on first use. */
 let disc: Texture | undefined;
@@ -72,12 +78,16 @@ export class EnemyMarks {
     this.bars.begin();
   }
 
-  /** A flyer's shadow is smaller and fainter, cast from up in the air. */
-  shadow(e: Enemy): void {
-    const { x, y, radius: r } = e;
-    const fly = e.kind === 'flyer';
-    const p = aside(x, y, 0, r * 0.8);
-    this.shadows.put(p.x, p.y, r * (fly ? 1.4 : 1.8), r * (fly ? 0.44 : 0.6), 0x000000, fly ? 0.2 : 0.3);
+  /** The shadow at its feet (SHADOW). `aspect`: its art's width over its height. */
+  shadow(e: Enemy, aspect: number): void {
+    const r = e.radius;
+    const width = r * ENEMY_ART.height * aspect;
+    // how high it flies, as a share of half its height: 0 on the ground
+    const up = e.kind === 'flyer' ? Math.min(1, (2 * ENEMY_ART.lift) / ENEMY_ART.height) : 0;
+    const w = width * SHADOW.wide * (1 - SHADOW.shrink * up);
+    const off = width * SHADOW.off;
+    const p = aside(e.x, e.y, off, r * ENEMY_ART.feet + off);
+    this.shadows.put(p.x, p.y, w, w * SHADOW.flat, SHADOW.tint, SHADOW.alpha - (SHADOW.alpha - SHADOW.faint) * up);
   }
 
   /** The HP bar over an enemy's art (and the tripod's jar bar over that), unless untouched; an
