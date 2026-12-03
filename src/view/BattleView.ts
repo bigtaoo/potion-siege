@@ -9,10 +9,10 @@ import { mergeablePair } from '../sim/tutorial';
 import { FP, TICK_RATE } from '../sim/math/fixed';
 import { BALANCE, type BattleEvent, type EnemyKind } from '../sim/types';
 import { SpriteLayer, loadField, potionLook } from './art';
-import { HIT_TIME, beamLine, chainBolt, gearBurst, glassShards, gustWave, hitEffect, pushLines, rewindWave, vortexSwirl } from './effects';
+import { HIT_TIME, beamLine, chainBolt, glassShards, gustWave, hitEffect, pushLines, rewindWave, vortexSwirl } from './effects';
 import { PotionLayer, throwingHand } from './potion';
 import { healthTube } from './stone';
-import { DUST_TIME, RUSH_SHAKE, RushWatch, hordeDust } from './hordeFx';
+import { DUST_TIME, RushWatch, hordeDust } from './hordeFx';
 import { COLORS, label } from './ui';
 import { P } from './kit/palette';
 import { DESIGN_W } from './viewport';
@@ -29,6 +29,11 @@ import { Floaters } from './battleView/floaters';
 import { KillFx } from './battleView/killFx';
 import { ReactionFx } from './battleView/reactionFx';
 import { FxLayer } from './battleView/fxLayer';
+import { HITSTOP, Impact, SHAKE_MAX } from './battleView/impact';
+import { hitSpark, killBurst } from './battleView/impactKill';
+import { SCAR_OF, Scars } from './battleView/impactScars';
+import { Finale } from './battleView/impactFinale';
+import type { BossShown } from './battleView/bannerStage';
 import { MergeAnims } from './battleView/merges';
 import { ShotLayer } from './battleView/shots';
 import { starMark } from './battleView/starMark';
@@ -74,7 +79,11 @@ export class BattleView extends Container {
   readonly kills = new KillFx();
   private dragFrom: number | null = null;
   private dragPos = { x: 0, y: 0 };
-  private shake = 0;
+  /** The shake, the hitstop and a boss's slow-mo: the view's only (see `warp`). */
+  readonly impact = new Impact();
+  /** Scorch, frost and acid marks left on the road. */
+  private readonly scars = new Scars();
+  private readonly finale = new Finale();
   /** Whether the screen shakes at all: the player's setting (view/media.shakeOn). */
   shakes: () => boolean = () => true;
   /** When the rushes of the horde (the first wave) come in, each with a cloud of dust. */
@@ -88,12 +97,13 @@ export class BattleView extends Container {
   constructor() {
     super();
     this.wallText = label('', 40, { stroke: { color: P.umber, width: 6 } });
-    this.addChild(this.field.ground, this.wall, this.enemies.marks.shadows, this.under, this.fx.ground, this.enemies.dead, this.enemies.art, this.enemies.flash, this.world, this.enemies.marks.bars, this.shots.art, this.fx.mid, this.grid, this.heroArt, this.potions, this.heroOver, this.fx.top, this.aim.g, this.wallText, this.kills, this.floaters, this.drag, this.dragArt, this.dragPotions);
+    this.addChild(this.field.ground, this.scars, this.wall, this.finale, this.enemies.marks.shadows, this.under, this.fx.ground, this.enemies.dead, this.enemies.art, this.enemies.flash, this.world, this.enemies.marks.bars, this.shots.art, this.fx.mid, this.grid, this.heroArt, this.potions, this.heroOver, this.fx.top, this.aim.g, this.wallText, this.kills, this.floaters, this.drag, this.dragArt, this.dragPotions);
     this.addChildAt(this.cmd.count, this.children.indexOf(this.wallText));
     this.addChildAt(this.cmd.castTap, this.children.indexOf(this.wallText));
     this.addChildAt(this.cmd.hints, this.children.indexOf(this.wallText));
     this.field.build(this);
     this.enemies.onBlow = (x, y, r, kind) => this.blow(x, y, r, kind);
+    this.impact.still = () => !this.shakes();
     this.eventMode = 'static';
     // the grid for the drags, the commander for the casts, everything while a spell is picked up
     const grid = new Rectangle(G.x0, G.y0, G.cellW * G.cols, G.cellH * G.rows);
@@ -121,6 +131,19 @@ export class BattleView extends Container {
     this.floaters.hideAll();
     this.kills.clear();
     this.reactions.clear();
+    this.impact.clear();
+    this.scars.clear();
+    this.finale.clear();
+  }
+
+  /** The boss whose bar hangs at the top of the screen (bannerStage.ts), drawn this frame. */
+  get boss(): BossShown {
+    return { boss: this.enemies.marks.boss, trail: this.enemies.marks.bossTrail };
+  }
+
+  /** The battle's pace the view asks for this frame: held in a hitstop, slowed after a boss. */
+  get warp(): number {
+    return this.impact.warp;
   }
 
   /** Lets the field and the floor reach past the board's ends into the screen's spare room. */
@@ -148,6 +171,8 @@ export class BattleView extends Container {
           break;
         case 'hit':
           this.enemies.tracks.strike(ev.x, ev.y, ev.radius);
+          hitSpark(this.fx, ev.x, ev.y);
+          if (SCAR_OF[ev.kind]) this.scars.add(SCAR_OF[ev.kind]!, ev.x, ev.y, Math.min(110, Math.max(36, ev.radius * 0.8)));
           // the fire blast is wide, so it goes on the ground and the enemies in it stay visible
           this.fx.effect(HIT_TIME[ev.kind], (g, life) => hitEffect(g, ev.kind, ev.x, ev.y, ev.radius, 1 - life), ev.kind === 'fire');
           break;
@@ -185,11 +210,13 @@ export class BattleView extends Container {
         }
         case 'kill':
           this.enemies.tracks.died(ev.x, ev.y);
-          this.fx.effect(ev.boss ? 0.9 : 0.6, (g, life) => gearBurst(g, ev.x, ev.y, ev.boss, 1 - life));
+          killBurst(this.fx, ev.x, ev.y, ev.boss ? 'boss' : this.enemies.marks.eliteAt(ev.x, ev.y) ? 'elite' : 'plain');
           if (ev.boss) {
             if (ev.gold > 0) this.floaters.show(`+${ev.gold}`, ev.x, ev.y, COLORS.gold);
-            this.shake = 0.5;
-          } else if (this.kills.kill(ev.x, ev.y, ev.gold)) this.shake = Math.max(this.shake, 0.12);
+            this.impact.shake(SHAKE_MAX);
+            this.impact.hitstop(HITSTOP.boss);
+            this.impact.slowmo();
+          } else this.kills.kill(ev.x, ev.y, ev.gold);
           break;
         case 'summon': {
           const c = slotCenter(ev.slot);
@@ -209,6 +236,7 @@ export class BattleView extends Container {
           // a dropped merge flashes once its potions have swirled together, see MergeAnims.swirls;
           // one the player did not drop (the bot's) flashes at once
           if (!this.merges.fusing(ev.slot)) this.merges.fused(this.battle, ev.slot);
+          if (ev.star >= BALANCE.maxStar) this.impact.hitstop(HITSTOP.merge);
           break;
         case 'cast': {
           // the commander draws back and flings the flask at its mark
@@ -227,7 +255,11 @@ export class BattleView extends Container {
           if (ev.skill === 'bomb') flaskBurst(this.fx, this.floaters, ev.x, ev.y, ev.radius, ev.hits);
           else if (ev.skill === 'frost') frostBurst(this.fx, ev.x, ev.y, ev.radius, ev.hits);
           else acidSplash(this.fx, ev.x, ev.y, ev.radius);
-          this.shake = Math.max(this.shake, ev.skill === 'bomb' && ev.hits.length > 0 ? 0.4 : 0.25);
+          this.scars.add(ev.skill === 'bomb' ? 'scorch' : ev.skill, ev.x, ev.y, ev.radius);
+          if (ev.skill === 'bomb') {
+            this.impact.shake(5);
+            this.impact.hitstop(HITSTOP.bomb);
+          }
           break;
         }
         case 'cellOpen': {
@@ -253,7 +285,7 @@ export class BattleView extends Container {
             // the bell jar bursts into glass
             const { x, y } = ev;
             this.fx.effect(0.6, (g, life) => glassShards(g, x, y - 120, 1 - life));
-            this.shake = Math.max(this.shake, 0.15);
+            this.impact.shake(3);
           }
           break;
         case 'leap':
@@ -261,7 +293,7 @@ export class BattleView extends Container {
           break;
         case 'slam': {
           // the anvil comes down on the wall: the potions under it see stars
-          this.shake = Math.max(this.shake, 0.35);
+          this.impact.shake(5);
           this.fx.burst(ev.x, ev.y + 60, 160, 0xff7a2a, 0.4);
           for (const slot of ev.slots) {
             const c = slotCenter(slot);
@@ -269,12 +301,16 @@ export class BattleView extends Container {
           }
           break;
         }
+        case 'end':
+          this.finale.end(ev.won, this.battle);
+          if (!ev.won) this.impact.shake(4);
+          break;
         case 'crack': {
           // the rim shatters off the gear king and the crowned core runs on
           const { x, y } = ev;
-          this.fx.effect(0.9, (g, life) => gearBurst(g, x, y, true, 1 - life));
+          killBurst(this.fx, x, y, 'elite');
           this.fx.burst(x, y - 100, 200, 0xb58cff, 0.5);
-          this.shake = Math.max(this.shake, 0.4);
+          this.impact.shake(4);
           break;
         }
         case 'reaction':
@@ -299,13 +335,9 @@ export class BattleView extends Container {
   update(dt: number, alpha = 1): void {
     const b = this.battle;
     if (!b) return;
-    if (this.rushes.arrived(b)) {
-      this.shake = Math.max(this.shake, RUSH_SHAKE);
-      this.fx.effect(DUST_TIME, hordeDust, true);
-    }
-    this.shake = Math.max(0, this.shake - dt);
-    const k = this.shakes() ? this.shake * 40 : 0;
-    this.position.set((Math.random() - 0.5) * k, (Math.random() - 0.5) * k);
+    if (this.rushes.arrived(b)) this.fx.effect(DUST_TIME, hordeDust, true);
+    const at = this.impact.update(dt);
+    this.position.set(at.x, at.y);
     this.merges.soft = reducedMotion();
 
     this.time += dt;
@@ -317,6 +349,7 @@ export class BattleView extends Container {
     const w = this.world.clear();
     const u = this.under.clear();
     this.enemies.soft = reducedMotion();
+    this.enemies.marks.now = t;
     this.enemies.draw(b, alpha, bt, t, w, u);
     this.shots.draw(b, alpha, t, w);
     this.cmd.drawThrown(w, t, this.shots.art);
@@ -343,6 +376,8 @@ export class BattleView extends Container {
     this.wallText.position.set(numbers.x, numbers.y);
 
     this.fx.update(dt);
+    this.scars.update(dt);
+    this.finale.update(dt);
     for (const p of b.pools) acidPool(this.fx.ground, p.x / FP, p.y / FP, BALANCE.commander.acid.radius, t, Math.min(1, p.time / TICK_RATE / 0.5));
     for (const v of b.vortices) vortexSwirl(this.fx.ground, v.x / FP, v.y / FP, BALANCE.skills.vortexRadius, t, Math.min(1, v.time / TICK_RATE / 0.4));
     this.floaters.update(dt);
@@ -358,6 +393,7 @@ export class BattleView extends Container {
     this.drawWall(b);
     const foes = b.enemies.some((e) => e.hp > 0);
     this.heroes.draw(b, g, ho, this.heroArt, this.potions, t, bt, from, hint, foes);
+    this.heroArt.y = this.potions.y = ho.y = -this.finale.hop;
     this.merges.swirls(g, ho, this.heroArt, this.potions, b, this.time);
     this.cmd.aiming = this.aim.active;
     this.cmd.draw(g, ho, this.heroArt, b, dt, this.time);
@@ -383,7 +419,7 @@ export class BattleView extends Container {
   private blow(x: number, y: number, r: number, kind: EnemyKind): void {
     if (this.blows++ >= BLOWS_PER_FRAME) return;
     wallBlow(this.fx, x, y, r, kind);
-    if (HEAVY.has(kind)) this.shake = Math.max(this.shake, 0.06);
+    if (HEAVY.has(kind)) this.impact.shake(2);
   }
 
   /** The wall from above, redrawn only when a cell is built (see drawWallTop). */

@@ -176,7 +176,7 @@ export class Hud extends Container {
   }
 
   /** Where the coin's centre is: top left of the board, or left of the buttons in the band. */
-  private coinAt(): { x: number; y: number } {
+  coinAt(): { x: number; y: number } {
     return this.spots?.coin ?? { x: 90, y: 60 * Math.min(this.boost, 1.25) };
   }
 

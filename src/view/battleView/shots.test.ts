@@ -5,7 +5,9 @@ import { FP } from '../../sim/math/fixed';
 import { battleSetup, newMeta } from '../../sim/meta';
 import type { Projectile } from '../../sim/types';
 import { fakeArt } from '../fakeArt';
-import { ShotLayer } from './shots';
+import { P } from '../kit/palette';
+import { potionLook } from '../art';
+import { ShotLayer, TRAIL } from './shots';
 
 const LEAVE_HAND = 0.15;
 
@@ -67,6 +69,18 @@ describe('the heroes\' shots as drawn', () => {
       shots.launch(3, -40, 0, 0);
       shots.clear();
       expect(draw([shot({ id: 3 })], 0)[0].x).toBe(400);
+    });
+
+    it('trails each vial with a short streak in the colours of its potion, edged in the palette line', () => {
+      const { w, draw } = layer();
+      draw([shot()], 1);
+      const ins = w.context.instructions;
+      const styles = ins.map((i) => (i.data as { style: { color: number } }).style.color);
+      const look = potionLook('fire')!;
+      expect(ins.map((i) => i.action)).toEqual(['fill', 'stroke', 'fill']);
+      expect(styles).toEqual([look.glow[1], P.line, look.glow[2]]);
+      // behind the vial, away from where it flies (the target is up the screen)
+      expect(w.bounds.maxY).toBeCloseTo(900 + TRAIL.len + 2, 0);
     });
   });
 });

@@ -1,5 +1,5 @@
 // The horde (wave 1, sim/waves.ts and sim/horde.ts) as BattleView draws it: each rush comes over
-// the top edge in a cloud of dust with the board trembling, and the ranks still behind the edge
+// the top edge in a cloud of dust, and the ranks still behind the edge
 // fade in out of the haze. Its banner is the HUD's (Hud.ts), its drums and horns cues.ts's.
 
 import type { Graphics } from 'pixi.js';
@@ -11,8 +11,6 @@ import { BALANCE, type Enemy } from '../sim/types';
 const H = BALANCE.waves.horde;
 const F = BALANCE.field;
 
-/** How hard the board trembles as a rush comes in, as BattleView's shake. */
-export const RUSH_SHAKE = 0.15;
 /** Seconds the dust of a rush hangs over the top edge. */
 export const DUST_TIME = 1.1;
 

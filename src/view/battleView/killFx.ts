@@ -1,5 +1,5 @@
-// The kills' share of the battle's bustle: each death's gold pops out as a coin that flies up to the
-// HUD's counter, and kills close together count up a streak (a gear and "×N", no words to
+// The kills' share of the battle's bustle: each death's gold pops out as a coin that flies in an
+// arc to the HUD's counter (wherever the HUD stands it, see `target`), and kills close together count up a streak (a gear and "×N", no words to
 // translate) over the field, popping bigger at each milestone.
 
 import { Container, Graphics, type Text } from 'pixi.js';
@@ -7,8 +7,10 @@ import { INK } from '../potion';
 import { COLORS, label } from '../ui';
 import { DESIGN_W } from '../viewport';
 
-/** Where the coins fly to: the centre of the HUD's coin (Hud.ts), which shares the view's space. */
+/** Where the coins fly to until the app says (`target`): the HUD's coin on a portrait screen. */
 export const COIN_TARGET = { x: 90, y: 60 };
+/** How far a coin's flight bows out of the straight line, as a share of its length. */
+export const ARC = 0.3;
 /** Seconds a coin hops out of the wreck, then flies to the counter. */
 const HOP = 0.28;
 const FLY = 0.5;
@@ -32,6 +34,8 @@ interface Coin {
   hx: number;
   hy: number;
   t: number;
+  /** Which way its flight bows: 1 or -1. */
+  bow: number;
 }
 
 const easeOut = (p: number): number => 1 - (1 - p) * (1 - p);
@@ -68,6 +72,8 @@ export class KillFx extends Container {
   private time = 0;
   /** A coin reached the counter (the HUD bumps its coin). */
   landed: () => void = () => {};
+  /** The HUD's coin in this layer's space, read once a frame (the app's to set). */
+  target: () => { x: number; y: number } = () => COIN_TARGET;
 
   constructor() {
     super();
@@ -90,7 +96,7 @@ export class KillFx extends Container {
     if (gold > 0 && this.coins.length < MAX_COINS) {
       // a hop up and to one side, the wreck's x decides which, so it needs no dice
       const side = (Math.floor(x * 7 + y * 3) % 2 ? 1 : -1) * (30 + ((x * 13) % 40));
-      this.coins.push({ x, y, hx: x + side, hy: y - 70 - ((y * 11) % 40), t: 0 });
+      this.coins.push({ x, y, hx: x + side, hy: y - 70 - ((y * 11) % 40), t: 0, bow: side > 0 ? 1 : -1 });
     }
     this.streak = this.sinceKill <= STREAK_GAP ? this.streak + 1 : 1;
     this.sinceKill = 0;
@@ -107,6 +113,7 @@ export class KillFx extends Container {
     this.sinceKill += dt;
     this.sincePop += dt;
     const g = this.g.clear();
+    const to = this.coins.length ? this.target() : COIN_TARGET;
     let n = 0;
     for (const c of this.coins) {
       c.t += dt;
@@ -121,8 +128,15 @@ export class KillFx extends Container {
         coin(g, c.x + (c.hx - c.x) * p, c.y + (c.hy - c.y) * easeOut(p) - 40 * Math.sin(p * Math.PI), 22, c.t * 3, 1);
       } else {
         const p = (c.t - HOP) / FLY;
+        // along a curve bowed out to the side it hopped, quickening into the counter
         const k = p * p;
-        coin(g, c.hx + (COIN_TARGET.x - c.hx) * k, c.hy + (COIN_TARGET.y - c.hy) * k, 22 - 6 * p, c.t * 3, 1);
+        const dx = to.x - c.hx;
+        const dy = to.y - c.hy;
+        const mx = (c.hx + to.x) / 2 - dy * ARC * c.bow;
+        const my = (c.hy + to.y) / 2 + dx * ARC * c.bow;
+        const a = (1 - k) * (1 - k);
+        const b = 2 * (1 - k) * k;
+        coin(g, a * c.hx + b * mx + k * k * to.x, a * c.hy + b * my + k * k * to.y, 22 - 8 * p, c.t * 3, 1);
       }
     }
     this.coins.length = n;

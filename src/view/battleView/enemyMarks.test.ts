@@ -3,7 +3,9 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { Enemy } from '../../sim/types';
 import { noCanvas } from '../fakeArt';
 import { turnView } from '../landView';
-import { EnemyMarks } from './enemyMarks';
+import { P } from '../kit/palette';
+import { COLORS } from '../ui';
+import { BAR, BAR_FADE, BAR_SHOWN, ELITE_BAR, EnemyMarks } from './enemyMarks';
 
 function foe(o: Partial<Enemy> = {}): Enemy {
   return { id: 1, kind: 'grunt', x: 500, y: 800, radius: 40, hp: 100, maxHp: 100, ...o } as Enemy;
@@ -25,42 +27,88 @@ describe('the marks under and over each enemy', () => {
   beforeAll(noCanvas);
   afterEach(() => turnView(new Container(), false));
 
-  it('gives every enemy a shadow, and bars only to a hurt one or an elite', () => {
+  it('gives every enemy a shadow, and a rimmed bar only to a hurt one, elite or not', () => {
     const marks = new EnemyMarks();
     frame(marks, [foe(), foe({ id: 2, hp: 40 }), foe({ id: 3, elite: true })]);
     expect(shown(marks.shadows).length).toBe(3);
+    // rim, back, red, its lit top
+    const [rim, back, hp, lit] = shown(marks.bars);
     expect(shown(marks.bars).length).toBe(4);
+    expect([rim.tint, back.tint, hp.tint]).toEqual([BAR.rimColor, P.line, COLORS.hp]);
+    expect([back.height, rim.height]).toEqual([BAR.h, BAR.h + BAR.rim * 2]);
+    expect(lit.height).toBeLessThan(hp.height);
   });
 
-  it('fills the HP bar by what is left of it, and adds a jar bar for a shield', () => {
+  it('fills the HP bar by what is left of it, and adds a jar bar above for a shield', () => {
     const marks = new EnemyMarks();
     frame(marks, [foe({ hp: 25, shieldMax: 50, shield: 10 })]);
-    const [back, hp, jarBack, jar] = shown(marks.bars);
+    const [, back, hp, , , jarBack, jar] = shown(marks.bars);
     expect(hp.width / back.width).toBeCloseTo(0.25);
     expect(jar.width / jarBack.width).toBeCloseTo(0.2);
-    expect(jarBack.y).toBe(back.y - 14);
+    expect(jarBack.y).toBeLessThan(back.y - BAR.h);
   });
 
-  it('leaves the HP just lost as a white trail behind the red', () => {
+  it('leaves the HP just lost as a pale trail behind the red', () => {
     const marks = new EnemyMarks();
     marks.begin();
     marks.hp(foe({ hp: 25 }), 60);
     marks.end();
-    const [back, trail, hp] = shown(marks.bars);
+    const [, back, trail, hp] = shown(marks.bars);
     expect(trail.width / back.width).toBeCloseTo(0.6);
     expect(hp.width / back.width).toBeCloseTo(0.25);
     marks.begin();
     marks.hp(foe({ hp: 25 }), 250);
     marks.end();
-    expect(shown(marks.bars)[1].width).toBe(back.width);
+    expect(shown(marks.bars)[2].width).toBe(back.width);
   });
 
   it('shows an untouched enemy whose shield is chipped, and an empty bar for one past dead', () => {
     const marks = new EnemyMarks();
     frame(marks, [foe({ shieldMax: 50, shield: 49 }), foe({ id: 2, hp: -5 })]);
     const bars = shown(marks.bars);
-    expect(bars.length).toBe(6);
-    expect(bars[5].width).toBe(0);
+    expect(bars.length).toBe(11);
+    expect(bars[9].width).toBe(0);
+  });
+
+  it('keeps a bar BAR_SHOWN seconds after the last hit, then fades it out', () => {
+    const marks = new EnemyMarks();
+    const at = (now: number, hp: number) => {
+      marks.now = now;
+      frame(marks, [foe({ hp })]);
+      return shown(marks.bars);
+    };
+    expect(at(1, 80)[0].alpha).toBe(1);
+    expect(at(1 + BAR_SHOWN, 80)[0].alpha).toBe(1);
+    expect(at(1 + BAR_SHOWN + BAR_FADE / 2, 80)[0].alpha).toBeCloseTo(0.5);
+    expect(at(1 + BAR_SHOWN + BAR_FADE + 0.01, 80).length).toBe(0);
+    // a new hit brings it back
+    expect(at(5, 70)[0].alpha).toBe(1);
+  });
+
+  it('gives an elite a thicker, brighter bar, and sends the boss bar to the top of the screen', () => {
+    const marks = new EnemyMarks();
+    frame(marks, [foe({ hp: 50, elite: true })]);
+    const [rim, back] = shown(marks.bars);
+    expect([back.height, rim.height, rim.tint]).toEqual([ELITE_BAR.h, ELITE_BAR.h + ELITE_BAR.rim * 2, ELITE_BAR.rimColor]);
+    const boss = foe({ id: 9, kind: 'anvil', hp: 10 });
+    marks.begin();
+    marks.hp(boss, 40);
+    marks.end();
+    expect(shown(marks.bars).length).toBe(0);
+    expect([marks.boss, marks.bossTrail]).toEqual([boss, 40]);
+    marks.begin();
+    marks.end();
+    expect(marks.boss).toBeNull();
+  });
+
+  it('tells where an elite stood last frame, and forgets the ones no longer drawn', () => {
+    const marks = new EnemyMarks();
+    frame(marks, [foe({ elite: true }), foe({ id: 2, x: 200 })]);
+    expect(marks.eliteAt(503, 798)).toBe(true);
+    expect(marks.eliteAt(200, 800)).toBe(false);
+    frame(marks, []);
+    frame(marks, []);
+    expect(marks.eliteAt(500, 800)).toBe(false);
   });
 
   it('casts a flyer\'s shadow smaller and fainter', () => {
@@ -76,7 +124,7 @@ describe('the marks under and over each enemy', () => {
     frame(marks, [foe({ hp: 1 }), foe({ id: 2, hp: 1 })]);
     frame(marks, [foe({ hp: 1 })]);
     expect([marks.shadows.children.length, shown(marks.shadows).length]).toEqual([2, 1]);
-    expect([marks.bars.children.length, shown(marks.bars).length]).toEqual([4, 2]);
+    expect([marks.bars.children.length, shown(marks.bars).length]).toEqual([8, 4]);
     frame(marks, []);
     expect(shown(marks.shadows).length + shown(marks.bars).length).toBe(0);
   });

@@ -47,9 +47,10 @@ describe('an enemy shape in its states', () => {
     expect(width({ slowTime: 1 })).toBeGreaterThan(width({ burnTime: 1 }));
   });
 
-  it('frames an elite bar in gold, and draws nothing over the art of a plain one', () => {
+  it('frames an elite bar in gold, and draws nothing over the art of any (its bar is a sprite)', () => {
     expect(width({ elite: true })).toBeGreaterThan(width({ hp: 50 }));
     expect(width({}, 'over')).toBe(0);
+    expect(width({ elite: true }, 'over')).toBe(0);
   });
 
   it('reads a missing jar as empty: bars show and the jar bar has no fill', () => {

@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import type { Graphics } from 'pixi.js';
 import type { HeroKind } from '../sim/types';
 import { HIT_TIME, ICE, ICE_SHELL, chainBolt, gearBurst, glassShards, gustWave, hitEffect, iceShell, pushLines, rewindWave, stunStars, vortexSwirl } from './effects';
-import { INK } from './potion';
+import { P } from './kit/palette';
+
+const INK = P.line;
 
 type Call = { m: string; args: unknown[] };
 type Style = { color?: number; alpha?: number; width?: number };
@@ -113,10 +115,17 @@ describe('the chain bolt', () => {
 describe('a clockwork enemy coming apart', () => {
   it('puffs smoke only in the first half, and throws more pieces for a boss', () => {
     const smoke = (p: number, boss = false) => named(draw((g) => gearBurst(g, 0, 0, boss, p)), 'circle').length;
-    // three smoke puffs, then a hub for each of the gears (pieces not every third)
-    expect(smoke(0.2)).toBe(3 + 4);
-    expect(smoke(0.7)).toBe(4);
-    expect(smoke(0.7, true)).toBe(6);
+    // three smoke puffs, then a hub for each of the gears (not the springs or the screws)
+    expect(smoke(0.2)).toBe(3 + 3);
+    expect(smoke(0.7)).toBe(3);
+    expect(smoke(0.7, true)).toBe(4);
+  });
+
+  it('throws as many pieces as it is given, a screw among them', () => {
+    const lines = (n: number) => named(draw((g) => gearBurst(g, 0, 0, false, 0.7, n)), 'lineTo').length;
+    expect(named(draw((g) => gearBurst(g, 0, 0, false, 0.7, 0)), 'circle').length).toBe(0);
+    // the fourth piece is a screw: its shaft and head, twice over for the outline
+    expect(lines(4)).toBe(lines(3) + 4);
   });
 
   it('lets the pieces fall under gravity', () => {

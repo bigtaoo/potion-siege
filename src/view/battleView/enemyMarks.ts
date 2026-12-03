@@ -1,14 +1,45 @@
 // What every drawn enemy carries besides its art: the shadow at its feet and its HP bars. They
 // are sprites reused frame to frame (a baked disc, stretched into the ellipse, and white bars,
 // tinted), not Graphics: with a hundred grunts on the road, rebuilding those shapes every frame
-// was the biggest single cost of a battle frame. The rare extras (an elite's ring and frame) stay
-// Graphics (shapes.ts).
+// was the biggest single cost of a battle frame. The rare extras (an elite's ring) stay Graphics
+// (shapes.ts). A bar shows only for a while after a hit, thin and brass-rimmed; an elite's is
+// thicker, and a boss's hangs at the top of the screen instead (bannerStage.ts).
 
 import { Container, Sprite, Texture } from 'pixi.js';
-import type { Enemy } from '../../sim/types';
+import { isBoss, type Enemy } from '../../sim/types';
+import { P } from '../kit/palette';
 import { aside } from '../landView';
-import { artBarTop, barsShown, enemyBarBox } from '../shapes';
+import { artBarTop, enemyBarBox } from '../shapes';
 import { COLORS } from '../ui';
+
+/** Seconds a bar stays after the enemy's last hit, and its fade out after that. */
+export const BAR_SHOWN = 1.5;
+export const BAR_FADE = 0.3;
+/** A bar's height and its brass rim, an elite's thicker; the jar bar's colour. */
+interface BarLook {
+  h: number;
+  rim: number;
+  rimColor: number;
+}
+export const BAR: BarLook = { h: 6, rim: 2, rimColor: P.brassDark };
+export const ELITE_BAR: BarLook = { h: 9, rim: 3, rimColor: P.brassLight };
+const JAR = 0x8fe6f0;
+/** The HP fill's lit top (the light comes from the top left). */
+const HP_LIT = 0xff8a7a;
+/** The HP just lost, draining behind the red. */
+const TRAIL = P.cream;
+
+/** What the marks remember of an enemy between frames: its HP and jar as last drawn, when it was
+ *  last hurt, where it stood and whether it is an elite. */
+interface Seen {
+  hp: number;
+  shield: number;
+  at: number;
+  frame: number;
+  x: number;
+  y: number;
+  elite: boolean;
+}
 
 /** A white disc, stretched and tinted into each shadow. Made on first use. */
 let disc: Texture | undefined;
@@ -66,8 +97,18 @@ export class EnemyMarks {
   readonly shadows = new Pool(discTexture, 0.5);
   /** Goes over the enemies' art. */
   readonly bars = new Pool(() => Texture.WHITE, 0);
+  /** The view's clock (seconds), set by the view before each frame. */
+  now = 0;
+  /** The boss drawn this frame, and the HP its bar still shows behind the red; its bar is drawn
+   *  at the top of the screen (bannerStage.ts). */
+  boss: Enemy | null = null;
+  bossTrail = 0;
+  private frame = 0;
+  private readonly seen = new Map<number, Seen>();
 
   begin(): void {
+    this.frame++;
+    this.boss = null;
     this.shadows.begin();
     this.bars.begin();
   }
@@ -80,27 +121,62 @@ export class EnemyMarks {
     this.shadows.put(p.x, p.y, r * (fly ? 1.4 : 1.8), r * (fly ? 0.44 : 0.6), 0x000000, fly ? 0.2 : 0.3);
   }
 
-  /** The HP bar over an enemy's art (and the tripod's jar bar over that), unless untouched; an
-   *  elite's gold frame under them is Graphics (drawEnemy's `over`). `trail`: the hit points the
-   *  bar still shows in white behind the red, draining after a hit. */
+  /** The HP bar over an enemy's art (and the tripod's jar bar over that) for BAR_SHOWN seconds
+   *  after a hit, then fading. `trail`: the hit points the bar still shows behind the red,
+   *  draining after a hit. A boss's goes to the top of the screen instead. */
   hp(e: Enemy, trail = e.hp): void {
-    if (!barsShown(e)) return;
-    const { x, w, top } = enemyBarBox(e, artBarTop(e));
-    // the bars' top left, as an offset from the enemy on the screen
-    const dx = x - w / 2 - e.x;
-    let p = aside(e.x, e.y, dx, top - e.y);
-    this.bars.put(p.x, p.y, w, 10, COLORS.hpBack);
-    if (trail > e.hp) this.bars.put(p.x, p.y, (w * Math.min(e.maxHp, trail)) / e.maxHp, 10, 0xffffff);
-    this.bars.put(p.x, p.y, (w * Math.max(0, e.hp)) / e.maxHp, 10, COLORS.hp);
-    if (e.shieldMax) {
-      p = aside(e.x, e.y, dx, top - 14 - e.y);
-      this.bars.put(p.x, p.y, w, 10, COLORS.hpBack);
-      this.bars.put(p.x, p.y, (w * Math.max(0, e.shield ?? 0)) / e.shieldMax, 10, 0x8fe6f0);
+    const shield = e.shield ?? 0;
+    let s = this.seen.get(e.id);
+    // first seen full: one that walks in hurt shows its bar at once
+    if (!s) this.seen.set(e.id, (s = { hp: e.maxHp, shield: e.shieldMax ?? 0, at: -99, frame: 0, x: 0, y: 0, elite: false }));
+    if (e.hp < s.hp || shield < s.shield) s.at = this.now;
+    s.hp = e.hp;
+    s.shield = shield;
+    s.frame = this.frame;
+    s.x = e.x;
+    s.y = e.y;
+    s.elite = !!e.elite;
+    if (isBoss(e.kind)) {
+      this.boss = e;
+      this.bossTrail = trail;
+      return;
     }
+    const ago = this.now - s.at;
+    if (ago > BAR_SHOWN + BAR_FADE) return;
+    const alpha = ago <= BAR_SHOWN ? 1 : 1 - (ago - BAR_SHOWN) / BAR_FADE;
+    const look = e.elite ? ELITE_BAR : BAR;
+    const { x, w, top } = enemyBarBox(e, artBarTop(e));
+    // the bars' left, as an offset from the enemy on the screen
+    const dx = x - w / 2 - e.x;
+    const y = top + 10 - look.h;
+    this.bar(e, dx, y, w, look, e.hp / e.maxHp, Math.min(e.maxHp, trail) / e.maxHp, COLORS.hp, alpha);
+    if (e.shieldMax) this.bar(e, dx, y - look.h - look.rim * 2 - 2, w, look, shield / e.shieldMax, 0, JAR, alpha);
+  }
+
+  /** Whether an elite was drawn last frame within `r` of (x, y): the one that just died there. */
+  eliteAt(x: number, y: number, r = 40): boolean {
+    for (const s of this.seen.values()) if (s.elite && Math.abs(s.x - x) < r && Math.abs(s.y - y) < r) return true;
+    return false;
+  }
+
+  /** One rimmed bar `w` wide with its top left (dx, y) off the enemy on the screen, filled to
+   *  `frac` in `fill`, with the trail to `trail` behind it. */
+  private bar(e: Enemy, dx: number, y: number, w: number, look: BarLook, frac: number, trail: number, fill: number, alpha: number): void {
+    const { h, rim } = look;
+    let p = aside(e.x, e.y, dx - rim, y - rim - e.y);
+    this.bars.put(p.x, p.y, w + rim * 2, h + rim * 2, look.rimColor, alpha);
+    p = aside(e.x, e.y, dx, y - e.y);
+    const { x: bx, y: by } = p;
+    this.bars.put(bx, by, w, h, P.line, alpha);
+    if (trail > frac) this.bars.put(bx, by, w * trail, h, TRAIL, alpha);
+    const f = w * Math.max(0, frac);
+    this.bars.put(bx, by, f, h, fill, alpha);
+    if (fill === COLORS.hp) this.bars.put(bx, by, f, Math.ceil(h / 3), HP_LIT, alpha);
   }
 
   end(): void {
     this.shadows.end();
     this.bars.end();
+    for (const [id, s] of this.seen) if (s.frame !== this.frame) this.seen.delete(id);
   }
 }

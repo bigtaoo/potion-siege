@@ -348,22 +348,28 @@ export function endButtons(onContinue: () => void, onRevive: (() => void) | null
 
 /** Three stars, the middle one higher and bigger: a win. `lit` of them are gold, from the left
  *  (a challenge lights one per tier reached). */
-function stars(lit = 3, color: number = COLORS.gold): Graphics {
-  const g = new Graphics();
+function stars(lit = 3, color: number = COLORS.gold): Container {
+  const c = new Container();
   const star = (x: number, y: number, r: number, on: boolean) => {
+    const g = new Graphics();
     const pts: number[] = [];
     for (let i = 0; i < 10; i++) {
       const a = -Math.PI / 2 + (i * Math.PI) / 5;
       const rr = i % 2 ? r * 0.46 : r;
-      pts.push(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
+      pts.push(Math.cos(a) * rr, Math.sin(a) * rr);
     }
     g.poly(pts).fill(on ? color : LIGHT.inset).stroke({ width: 6, color: P.line, join: 'round' });
-    if (on) g.circle(x - r * 0.18, y - r * 0.22, r * 0.16).fill({ color: 0xffffff, alpha: 0.55 });
+    if (on) g.circle(-r * 0.18, -r * 0.22, r * 0.16).fill({ color: 0xffffff, alpha: 0.55 });
+    g.position.set(x, y);
+    // the result board drops the lit ones in one by one (endShow.ts)
+    g.label = on ? 'star' : 'starOff';
+    c.addChild(g);
   };
+  // the middle one drawn over the others; they are won left, middle, right
   star(-130, 14, 54, lit >= 1);
   star(130, 14, 54, lit >= 3);
   star(0, -16, 76, lit >= 2);
-  return g;
+  return c;
 }
 
 /** The wall stones knocked apart: a loss. */

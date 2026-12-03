@@ -69,13 +69,8 @@ export function drawEnemy(g: Graphics, e: Enemy, art: 'under' | 'over' | null = 
     drawUpright(g, x, y, (ox, oy) => g.ellipse(ox, oy + r * 0.8, r * 1.15, r * 0.4).stroke({ width: 6, color: COLORS.gold, alpha: 0.9 }));
   }
   if (art === 'under') return;
-  if (art) {
-    if (e.elite) {
-      const box = enemyBarBox(e, artBarTop(e));
-      drawUpright(g, x, y, (ox, oy) => eliteFrame(g, { ...box, x: box.x - x + ox, top: box.top - y + oy }));
-    }
-    return;
-  }
+  // an art enemy's elite bar is thicker and brass-rimmed instead (battleView/enemyMarks.ts)
+  if (art) return;
   if (e.kind === 'runner') g.poly(polygon(x, y, r * 1.1, 3, Math.PI / 2));
   else if (e.kind === 'brute') g.roundRect(x - r, y - r, r * 2, r * 2, r * 0.4);
   else g.circle(x, y, r);

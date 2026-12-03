@@ -52,12 +52,14 @@ describe('the enemies as drawn', () => {
     beforeAll(fakeArt);
     afterEach(() => turnView(new Container(), false));
 
-    it('draws each enemy in its art with its shadow, and bars on the hurt ones', () => {
-      const { draw } = layer();
+    it('draws each enemy in its art with its shadow, and hangs a boss bar at the top of the screen', () => {
+      const { draw, enemies } = layer();
       // the gear king's cog: a minion or another boss is drawn as the parts of its rig
       const drawn = draw([foe(1, 300, 600, { kind: 'gear' }), foe(2, 500, 700, { kind: 'gear', hp: 50 })]);
-      expect([drawn.art.length, drawn.shadows.length, drawn.bars.length]).toEqual([2, 2, 2]);
+      expect([drawn.art.length, drawn.shadows.length, drawn.bars.length]).toEqual([2, 2, 0]);
+      expect(enemies.marks.boss?.kind).toBe('gear');
       expect(draw([]).art.length).toBe(0);
+      expect(enemies.marks.boss).toBeNull();
     });
 
     it('draws the farther ones first: higher on an upright field, farther right on one on its side', () => {
@@ -195,9 +197,12 @@ describe('the enemies as drawn', () => {
     });
 
     it('does not carry a boss\'s jar bar over to a new enemy in its place', () => {
-      const { draw } = layer();
-      expect(draw([foe(1, 400, 600, { kind: 'tripod', hp: 50, shieldMax: 40, shield: 20 })]).bars.length).toBe(4);
-      expect(draw([foe(2, 400, 600, { hp: 50 })]).bars.length).toBe(2);
+      const { draw, enemies } = layer();
+      expect(draw([foe(1, 400, 600, { kind: 'tripod', hp: 50, shieldMax: 40, shield: 20 })]).bars.length).toBe(0);
+      expect(enemies.marks.boss?.id).toBe(1);
+      // rim, back, fill and its lit top: no jar bar
+      expect(draw([foe(2, 400, 600, { hp: 50 })]).bars.length).toBe(4);
+      expect(enemies.marks.boss).toBeNull();
     });
   });
 });

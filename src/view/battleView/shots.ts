@@ -1,16 +1,25 @@
-// The heroes' shots as the battle draws them: thrown vials tumbling end over end, trailing fire,
-// each leaving from the thrower's hand, or the placeholder shapes.
+// The heroes' shots as the battle draws them: thrown vials tumbling end over end, each trailing a
+// short streak in its potion's colours edged in the palette's line, each leaving from the
+// thrower's hand, or the placeholder shapes.
 
 import type { Graphics } from 'pixi.js';
 import type { Battle } from '../../sim/battle';
 import { FP } from '../../sim/math/fixed';
 import { SpriteLayer, potionLook } from '../art';
 import { lerpX, lerpY } from '../fixedStep';
-import { INK } from '../potion';
+import { P } from '../kit/palette';
 import { drawProjectile } from '../shapes';
 
 /** Seconds a thrown vial takes to drift from the hand onto its true path. */
 const LEAVE_HAND = 0.15;
+/** A trail's length behind the vial and its half-width at the vial, in design units. */
+export const TRAIL = { len: 64, half: 17 };
+/** A streak from (x, y) back along (dx, dy) (a unit step away from the target), `len` long and
+ *  `half` wide at its head, a point at its tail and a blunt nose ahead of the vial. */
+function streak(x: number, y: number, dx: number, dy: number, len: number, half: number): number[] {
+  // a fresh array each time: the drawing keeps the one it is given
+  return [x - dx * half * 0.8, y - dy * half * 0.8, x - dy * half, y + dx * half, x + dx * len, y + dy * len, x + dy * half, y - dx * half];
+}
 
 export class ShotLayer {
   /** The vials' art; goes into the view at its place in the drawing order. */
@@ -56,9 +65,10 @@ export class ShotLayer {
       const len = Math.hypot(tx - px, ty - py) || 1;
       const dx = (px - tx) / len;
       const dy = (py - ty) / len;
-      // the trail: one inked outline under all three blobs, so it reads as a single streak
-      for (let i = 3; i >= 1; i--) w.circle(px + dx * i * 16, py + dy * i * 16, 20 - i * 3 + 4).fill(INK);
-      for (let i = 3; i >= 1; i--) w.circle(px + dx * i * 16, py + dy * i * 16, 20 - i * 3).fill(look.glow[i - 1]);
+      // the trail: a flat streak in the potion's colour, edged, with a lighter core
+      const { len: L, half: H } = TRAIL;
+      w.poly(streak(px, py, dx, dy, L, H)).fill(look.glow[1]).stroke({ width: 4, color: P.line, join: 'round' });
+      w.poly(streak(px, py, dx, dy, L * 0.6, H * 0.5)).fill(look.glow[2]);
       const s = this.art.put(look.body, px, py, 44 + p.star * 4);
       s.anchor.set(0.5);
       s.rotation = t * 14 + p.id;
