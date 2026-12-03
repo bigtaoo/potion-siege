@@ -6,8 +6,14 @@ import data from './grunt.json';
 
 export const GRUNT_RIG = data as RigData;
 
-/** The parts in the order grunt.json draws them. */
-export const PART = { key: 0, head: 1, footL: 2, thighL: 3, footR: 4, thighR: 5, armL: 6, armR: 7, torso: 8 } as const;
+/** The parts in the order grunt.json draws them. An arm's box would hold the body's own ink beside
+ *  it (the shoulders above the arm, the hem below), which would swing off with the arm and leave
+ *  a flake behind: those strips are boxes of their own riding the torso unposed, and the wrench,
+ *  beside the left shoulder, rides its arm. */
+export const PART = {
+  key: 0, head: 1, footL: 2, thighL: 3, footR: 4, thighR: 5, armL: 6, wrench: 7, armR: 8, torso: 9,
+  shoulderL: 10, shoulderR: 11, hemL: 12, hemR: 13,
+} as const;
 
 /** Poses `rig` at phase `s` of the walk (enemyGait.stepPhase): a step every π. */
 export function gruntWalk(rig: Rig, s: number): void {
