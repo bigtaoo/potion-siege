@@ -8,22 +8,24 @@ import { PotionLayer } from '../potion';
 import { BACK_SIZE, drawCell, STILL, type FigureAnim } from './figures';
 import { SHADOW, SHADOW_ALPHA } from './footShadow';
 import { RAYS } from './ultRays';
+import { TWINKLE, TWINKLE_TINT } from '../potionTwinkle';
 import { COLORS } from '../ui';
 
 const TOP = BALANCE.maxStar;
 
 function cell() {
   const c = { under: new Graphics(), over: new Graphics(), art: new SpriteLayer(), potions: new PotionLayer() };
-  const draw = (star: number, o: { x?: number; y?: number; size?: number; dim?: boolean; anim?: (i: number) => FigureAnim; kind?: HeroKind } = {}) => {
+  const draw = (star: number, o: { x?: number; y?: number; size?: number; dim?: boolean; anim?: (i: number) => FigureAnim; kind?: HeroKind; time?: number } = {}) => {
     c.art.begin();
     c.potions.begin();
-    drawCell(1, c.under.clear(), c.over.clear(), c.art, c.potions, o.kind ?? 'fire', star, o.x ?? 500, o.y ?? 1000, o.size ?? 1, 1, 0, o.dim, o.anim);
+    drawCell(o.time ?? 1, c.under.clear(), c.over.clear(), c.art, c.potions, o.kind ?? 'fire', star, o.x ?? 500, o.y ?? 1000, o.size ?? 1, 1, 0, o.dim, o.anim);
     c.art.end();
     c.potions.end();
   };
   const sprites = () => c.art.children.filter((s) => s.visible) as Sprite[];
   const shown = () => ({
-    art: sprites().filter((s) => s.tint !== SHADOW && s.tint !== COLORS.gold),
+    art: sprites().filter((s) => s.tint !== SHADOW && s.tint !== COLORS.gold && s.tint !== TWINKLE_TINT),
+    twinkles: sprites().filter((s) => s.tint === TWINKLE_TINT),
     shadows: sprites().filter((s) => s.tint === SHADOW),
     rays: sprites().filter((s) => s.tint === COLORS.gold),
     potions: c.potions.children.filter((p) => p.visible),
@@ -165,6 +167,21 @@ describe('the heroes of a cell', () => {
       expect(r.rotation).toBeCloseTo(RAYS.turn);
       c.draw(TOP, { anim: () => ({ ...STILL, pop: 0 }) });
       expect(c.shown().rays.length).toBe(0);
+    });
+
+    it('twinkles now and then on the big hero\'s glass, over it, but not on a dimmed one or the clay pot', () => {
+      const c = cell();
+      const peak = TWINKLE.life / 2;
+      c.draw(TOP);
+      expect(c.shown().twinkles.length).toBe(0);
+      c.draw(TOP, { time: peak });
+      const [t] = c.shown().twinkles;
+      expect(c.art.children.indexOf(t)).toBeGreaterThan(c.art.children.indexOf(c.shown().art[0]));
+      expect(t.alpha).toBeCloseTo(TWINKLE.alpha);
+      c.draw(TOP, { time: peak, dim: true });
+      expect(c.shown().twinkles.length).toBe(0);
+      c.draw(TOP, { time: peak, kind: 'vine' });
+      expect(c.shown().twinkles.length).toBe(0);
     });
   });
 });

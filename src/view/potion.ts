@@ -9,6 +9,7 @@ import { SpriteLayer } from './art';
 import { marksRest, marksShown, newMarks, poseFace } from './face';
 import { type Face, type Feel, mood, newMood } from './mood';
 import { laySurface, type Slosh, type Surface } from './potionGlass';
+import { layTwinkle, SHINE } from './potionTwinkle';
 import { limbFrame, REF, restingLids } from './potionFrames';
 import { drawFace, drawFeet, drawFront, drawMark, neckAt } from './potionMarks';
 import { bendBottle, bottleRig, markOn } from './rig/bottle';
@@ -115,6 +116,8 @@ class PotionFigure extends Container {
   /** Its lids, brows and happy squint, moved along as its eyes slide. */
   private readonly lids = new Graphics();
   private readonly front = new Graphics();
+  /** A glint now and then on its glass (potionTwinkle.ts), over all the rest. */
+  private readonly twinkle = new Sprite();
   /** The contexts it draws its own strokes into; the kept frames are swapped in over them. */
   private readonly own = { back: this.back.context, mark: this.mark.context, lids: this.lids.context, front: this.front.context };
   private readonly feel: Feel = { t: 0, phase: 0, w: 0, r: 0, pop: 0, fused: false, pour: false, fear: 0, won: false, aim: 0 };
@@ -125,7 +128,7 @@ class PotionFigure extends Container {
   constructor() {
     super();
     this.body.anchor.set(0.5, 1);
-    this.addChild(this.back, this.body, this.bend, this.surface, this.mark, this.lids, this.front);
+    this.addChild(this.back, this.body, this.bend, this.surface, this.mark, this.lids, this.front, this.twinkle);
   }
 
   /** `kept`: whether it may show the kept frames. */
@@ -196,6 +199,10 @@ class PotionFigure extends Container {
       sl.flip = Math.sign(this.scale.x || 1);
       laySurface(this.surface, sf, rig, rig ?? look.body, bh, lift, look.glow[2], sl);
     }
+
+    // not on a dimmed, see-through or pouring one
+    if (!pose.dim && pose.alpha === 1 && pose.tilt === undefined) layTwinkle(this.twinkle, SHINE[look.kind], rig, rig ?? look.body, bh, lift, t, pose.phase);
+    else this.twinkle.visible = false;
 
     const frame = kept ? limbFrame(look, beat) : null;
     const size = frame ? bh / REF : 1;

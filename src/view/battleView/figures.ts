@@ -1,7 +1,7 @@
 // The heroes of a cell as the battle draws them: the small figures of a level 1-3 cell, the one
 // big hero of the top level in its golden aura and ring of rays, and how each figure is moving.
 
-import type { Graphics, Texture } from 'pixi.js';
+import type { Graphics, Sprite, Texture } from 'pixi.js';
 import { BALANCE, type HeroKind } from '../../sim/types';
 import { figureTexture, potionLook, ultimateTexture, type SpriteLayer } from '../art';
 import { popScale, recoil, type PotionLayer } from '../potion';
@@ -10,6 +10,7 @@ import { drawHero } from '../shapes';
 import { COLORS } from '../ui';
 import { footShadow } from './footShadow';
 import { ultRays } from './ultRays';
+import { twinkleAt, twinkleTexture, ULT_SHINE, ultTwinkle } from '../potionTwinkle';
 
 /** Where the figures of a level 1-3 cell stand, back to front, and how tall they are. */
 export const FIGURES: { spots: [number, number][]; height: number }[] = [
@@ -61,7 +62,10 @@ export function drawCell(time: number, under: Graphics, over: Graphics, layer: S
     if (tex) ultRays(layer, glow.x, glow.y, 64 * size * grow, time + phase, alpha);
     const h = tex ? Math.min(ULTIMATE_HEIGHT, (ULTIMATE_WIDTH * tex.height) / tex.width) : ULTIMATE_HEIGHT;
     const f = spot(0, 0);
-    figure(time, over, layer, tex, kind, f.x, f.y, h * size, alpha, phase, dim, a);
+    const hero = figure(time, over, layer, tex, kind, f.x, f.y, h * size, alpha, phase, dim, a);
+    const at = ULT_SHINE[kind];
+    // a glint now and then on its glass, over it
+    if (hero && at && !dim && twinkleAt(time, phase) > 0) ultTwinkle(layer.put(twinkleTexture(), 0, 0, 1), hero, at, time, phase);
     return;
   }
   const { spots, height } = FIGURES[star - 1];
@@ -85,10 +89,10 @@ export function drawCell(time: number, under: Graphics, over: Graphics, layer: S
 
 /** One figure with its feet on (x, feet): its art if there is any, else the placeholder shape.
  *  Breathes gently. */
-function figure(time: number, over: Graphics, layer: SpriteLayer, tex: Texture | undefined, kind: HeroKind, x: number, feet: number, height: number, alpha: number, phase: number, dim: boolean, anim: FigureAnim = STILL): void {
+function figure(time: number, over: Graphics, layer: SpriteLayer, tex: Texture | undefined, kind: HeroKind, x: number, feet: number, height: number, alpha: number, phase: number, dim: boolean, anim: FigureAnim = STILL): Sprite | undefined {
   if (!tex) {
     drawHero(over, kind, x, feet - height * 0.42, height * 0.4, dim ? alpha * 0.35 : alpha);
-    return;
+    return undefined;
   }
   // narrow art stands a little taller, so it does not look smaller than its neighbours
   const h = height * Math.max(1, (0.85 * tex.height) / tex.width);
@@ -103,4 +107,5 @@ function figure(time: number, over: Graphics, layer: SpriteLayer, tex: Texture |
   s.scale.x *= grow * (1 + sq) * (1 + anim.wind * 0.06 - r * 0.06);
   s.scale.y *= grow * (1 - sq) * (1 + Math.sin(time * 3 + phase) * 0.025 - anim.wind * 0.08 + r * 0.1);
   s.rotation = (anim.tilt ?? 0) + (anim.spin ?? 0) + (anim.aim ?? 0) * 0.14 * (r + anim.wind * 0.4);
+  return s;
 }

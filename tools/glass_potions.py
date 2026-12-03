@@ -49,6 +49,18 @@ LIQUID = {
     "wind": (0xA9E6EA, 0xF0FFFF),
 }
 
+# How a body's arc of light is laid: its width and strength against the usual. The pewter flask
+# shines broad and hard, as metal does.
+ARC = {"metal": (2.4, 1.0)}
+
+# A small window of light on each body, a streak along the arc where it faces the light most:
+# its length and strength. The gem and the flask hold no liquid to glow: it is their shine.
+SPOT = {"light": (0.12, 1.0), "metal": (0.14, 1.0)}
+SPOT_DEFAULT = (0.1, 0.9)
+
+# Bodies cut as a gem, lit facet by facet.
+GEMS = {"light"}
+
 # An ultimate's glass or metal vessel: centre x, centre y, half width, half height, in its
 # picture's pixels. The barrel (poison) and the clay pot (vine) are neither: outline only.
 ULT_VESSEL = {
@@ -143,6 +155,32 @@ def liquid_glow(px, inside, depth, t, liquid, keep):
     return out
 
 
+def facets(px, inside, lum):
+    """Light a cut gem facet by facet: those facing the light paler, those turned away deeper.
+    The facets are the light patches between its drawn edges; the biggest, the face, is left."""
+    lab, n = ndi.label(inside & (lum > 110))
+    if n < 2:
+        return px
+    sizes = ndi.sum(np.ones_like(lum), lab, range(1, n + 1))
+    centre = np.array(np.nonzero(inside)).mean(1)
+    out = px.copy()
+    for i in range(1, n + 1):
+        if sizes[i - 1] < 300 or sizes[i - 1] == sizes.max():
+            continue
+        m = lab == i
+        d = np.array(np.nonzero(m)).mean(1) - centre
+        d = d[::-1] / (np.hypot(*d) + 1e-6)  # x, y
+        facing = d @ LIGHT
+        lit = np.clip((facing - 0.2) / 0.6, 0, 1) * 0.5
+        deep = np.clip((-facing - 0.2) / 0.6, 0, 1) * 0.2
+        k = ndi.gaussian_filter(m.astype(float), 0.7) * m
+        c = out[..., :3]
+        to = np.array([255, 250, 214.0]) if lit else c * 0.8
+        amt = (lit or deep) * k
+        out[..., :3] = c * (1 - amt[..., None]) + to * amt[..., None]
+    return out
+
+
 def body_keep(kind, shape):
     """Where a sharp sheen may go on a body: below the neck, clear of the eyes and mouth."""
     rig = json.loads((RIGS / f"potion{kind.capitalize()}.json").read_text())
@@ -156,6 +194,21 @@ def body_keep(kind, shape):
         m = 5
         keep[max(0, y - tp - m) : y + h + b + m, max(0, x - l - m) : x + w + r + m] = 0
     return ndi.gaussian_filter(keep, 2)
+
+
+def spot(band, facing, keep, nx, ny, h, length, strength):
+    """A short streak of light along the arc, centred where it faces the light most."""
+    ok = band & (keep > 0.9)
+    if not ok.any():
+        return np.zeros(band.shape)
+    f = np.where(ok, facing, -9)
+    y, x = np.unravel_index(np.argmax(f), f.shape)
+    tx, ty = -ny[y, x], nx[y, x]  # along the rim
+    yy, xx = np.mgrid[0 : band.shape[0], 0 : band.shape[1]]
+    dx, dy = xx - x + nx[y, x] * 0.015 * h, yy - y + ny[y, x] * 0.015 * h
+    u, v = dx * tx + dy * ty, dx * nx[y, x] + dy * ny[y, x]
+    r = (u / (0.5 * length * h)) ** 2 + (v / (0.024 * h)) ** 2
+    return np.clip(1.6 * (1 - r), 0, 1) * strength * keep
 
 
 def normals(inside):
@@ -178,14 +231,18 @@ def bake(kind, part):
     if part == "body":
         nx, ny = normals(inside)
         keep = body_keep(kind, inside.shape)
-        hw = 0.03 * h
+        width, gain = ARC.get(kind, (1.0, 1.0))
+        hw = 0.03 * h * width
         facing = nx * LIGHT[0] + ny * LIGHT[1]
         inset = t + 0.045 * h
         light_band = (depth > inset) & (depth < inset + hw)
-        arc = light_band * np.clip((facing - 0.25) / 0.35, 0, 1) * 0.9
+        arc = light_band * np.clip((facing - 0.25) / 0.35, 0, 1) * 0.9 * gain
+        arc = np.maximum(arc, spot(light_band, facing, keep, nx, ny, h, *SPOT.get(kind, SPOT_DEFAULT)))
         dark_band = (depth > t + 0.5) & (depth < t + 0.5 + hw * 1.2)
         rev = np.clip((-facing - 0.3) / 0.35, 0, 1) * 0.7
         px = liquid_glow(px, inside, depth, t, LIQUID[kind], 1)
+        if kind in GEMS:
+            px = facets(px, inside, lum)
         px = sheen(px, inside, lum, arc, dark_band * rev, keep)
     elif kind in ULT_VESSEL:
         cx, cy, rx, ry = ULT_VESSEL[kind]
