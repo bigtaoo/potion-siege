@@ -8,6 +8,7 @@ import type { HeroKind } from '../sim/types';
 import { SpriteLayer } from './art';
 import { marksRest, marksShown, newMarks, poseFace } from './face';
 import { type Face, type Feel, mood, newMood } from './mood';
+import { laySurface, type Slosh, type Surface } from './potionGlass';
 import { limbFrame, REF, restingLids } from './potionFrames';
 import { drawFace, drawFeet, drawFront, drawMark, neckAt } from './potionMarks';
 import { bendBottle, bottleRig, markOn } from './rig/bottle';
@@ -34,6 +35,8 @@ export interface PotionLook {
   neck: [number, number];
   /** Height relative to the other potions, so a wide bottle does not crowd its cell. */
   size?: number;
+  /** Where its liquid's surface is, for the bright line on it (potionGlass.ts); none without one. */
+  surface?: Surface;
 }
 
 /** Where and how a potion is drawn this frame. */
@@ -65,7 +68,12 @@ export interface PotionPose {
   fear?: number;
   /** The battle is won: some potions dance. */
   won?: boolean;
+  /** It stands behind the others of its cell, so it is a little darker. */
+  back?: boolean;
 }
+
+/** A potion behind the others of its cell is this much darker. */
+const BACK_TINT = 0xdcd6d2;
 
 /** Scale of something appearing `pop` seconds ago: grows from nothing, overshoots, settles. */
 export function popScale(pop: number): number {
@@ -100,6 +108,9 @@ class PotionFigure extends Container {
   private readonly body = new Sprite();
   /** The bottle cut into parts, for a kind whose bottle bends (rig/bottle.ts). */
   private readonly bend = new SpriteLayer();
+  /** The bright line on its liquid, kept level as it sways. */
+  private readonly surface = new Sprite();
+  private readonly slosh: Slosh = { t: 0, w: 0, r: 0, turn: 0, flip: 1 };
   private readonly mark = new Graphics();
   /** Its lids, brows and happy squint, moved along as its eyes slide. */
   private readonly lids = new Graphics();
@@ -114,7 +125,7 @@ class PotionFigure extends Container {
   constructor() {
     super();
     this.body.anchor.set(0.5, 1);
-    this.addChild(this.back, this.body, this.bend, this.mark, this.lids, this.front);
+    this.addChild(this.back, this.body, this.bend, this.surface, this.mark, this.lids, this.front);
   }
 
   /** `kept`: whether it may show the kept frames. */
@@ -150,7 +161,7 @@ class PotionFigure extends Container {
     this.scale.set(grow * jiggle * (1 + sq) * m.sx, (grow / jiggle) * (1 - sq) * m.sy);
     this.rotation = (pose.tilt ?? m.rot) + (pose.spin ?? 0) + m.turn;
     this.alpha = pose.alpha;
-    this.tint = pose.dim ? 0x5a5a5a : 0xffffff;
+    this.tint = pose.dim ? 0x5a5a5a : pose.back ? BACK_TINT : 0xffffff;
 
     // The bottle: one picture, or its parts bent about their joints so its neck lags its bulb.
     // The parts overlap where the neck meets the bulb and the lip the neck, so a see-through
@@ -171,6 +182,19 @@ class PotionFigure extends Container {
       this.body.texture = look.body;
       this.body.position.set(0, -lift);
       this.body.scale.set(bh / look.body.height);
+    }
+
+    // the liquid keeps level and sloshes; it has run out of a pouring potion
+    const sf = look.surface;
+    this.surface.visible = sf !== undefined && pose.tilt === undefined;
+    if (sf && this.surface.visible) {
+      const sl = this.slosh;
+      sl.t = t;
+      sl.w = w;
+      sl.r = r;
+      sl.turn = this.rotation;
+      sl.flip = Math.sign(this.scale.x || 1);
+      laySurface(this.surface, sf, rig, rig ?? look.body, bh, lift, look.glow[2], sl);
     }
 
     const frame = kept ? limbFrame(look, beat) : null;

@@ -26,7 +26,7 @@ function whole(over: Partial<PotionPose> = {}): PotionPose {
 }
 
 function parts(c: { children: unknown[] }) {
-  const [back, body, bend, mark, lids, front] = c.children as [Graphics, Sprite, Container, Graphics, Graphics, Graphics];
+  const [back, body, bend, , mark, lids, front] = c.children as [Graphics, Sprite, Container, Sprite, Graphics, Graphics, Graphics];
   return { back, body, bend, mark, lids, front };
 }
 

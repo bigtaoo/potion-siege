@@ -5,7 +5,10 @@ import { SpriteLayer } from '../art';
 import { fakeArt } from '../fakeArt';
 import { turnView } from '../landView';
 import { PotionLayer } from '../potion';
-import { drawCell, STILL, type FigureAnim } from './figures';
+import { BACK_SIZE, drawCell, STILL, type FigureAnim } from './figures';
+import { SHADOW, SHADOW_ALPHA } from './footShadow';
+import { RAYS } from './ultRays';
+import { COLORS } from '../ui';
 
 const TOP = BALANCE.maxStar;
 
@@ -18,8 +21,11 @@ function cell() {
     c.art.end();
     c.potions.end();
   };
+  const sprites = () => c.art.children.filter((s) => s.visible) as Sprite[];
   const shown = () => ({
-    art: c.art.children.filter((s) => s.visible) as Sprite[],
+    art: sprites().filter((s) => s.tint !== SHADOW && s.tint !== COLORS.gold),
+    shadows: sprites().filter((s) => s.tint === SHADOW),
+    rays: sprites().filter((s) => s.tint === COLORS.gold),
     potions: c.potions.children.filter((p) => p.visible),
   });
   return { ...c, draw, shown };
@@ -104,12 +110,61 @@ describe('the heroes of a cell', () => {
       c.draw(2, { kind: 'vine' });
       const [a, b] = c.shown().potions;
       expect(b.x - a.x).toBe(56);
-      expect(b.y).toBe(a.y);
+      // the one behind stands a little further up
+      expect(b.y - a.y).toBe(10);
       turnView(new Container(), true);
       c.draw(2, { kind: 'vine' });
       const [p, q] = c.shown().potions;
       expect(p.y - q.y).toBe(56);
-      expect(q.x).toBe(p.x);
+      expect(q.x - p.x).toBe(10);
+    });
+
+    it('draws the potion behind the others a little smaller and darker', () => {
+      const c = cell();
+      for (const star of [2, 3]) {
+        c.draw(star, { kind: 'vine' });
+        const [back, front] = c.shown().potions;
+        expect(back.tint).not.toBe(0xffffff);
+        expect(front.tint).toBe(0xffffff);
+        const tall = (p: Container) => (p.children[2] as Container).getLocalBounds().height;
+        expect(tall(back) / tall(front)).toBeCloseTo(BACK_SIZE, 1);
+      }
+      c.draw(1, { kind: 'vine' });
+      expect(c.shown().potions[0].tint).toBe(0xffffff);
+    });
+
+    it('lays a flat warm shadow down and right of each figure, under it and level on the screen', () => {
+      const c = cell();
+      c.draw(1, { kind: 'vine' });
+      const [sh] = c.shown().shadows;
+      const [p] = c.shown().potions;
+      expect(sh.alpha).toBeCloseTo(SHADOW_ALPHA);
+      expect(sh.height / sh.width).toBeCloseTo(0.22);
+      expect(sh.x).toBeGreaterThan(p.x);
+      expect(sh.y).toBeGreaterThan(p.y);
+      expect(sh.rotation).toBe(0);
+      c.draw(3);
+      expect(c.shown().shadows.length).toBe(3);
+      c.draw(TOP);
+      expect(c.shown().shadows.length).toBe(1);
+      turnView(new Container(), true);
+      c.draw(1, { kind: 'vine' });
+      expect(c.shown().shadows[0].rotation).toBeCloseTo(-Math.PI / 2);
+    });
+
+    it('turns a ring of gold rays slowly behind the big hero, over its aura', () => {
+      const c = cell();
+      c.draw(2);
+      expect(c.shown().rays.length).toBe(0);
+      c.draw(TOP);
+      const [r] = c.shown().rays;
+      const hero = c.shown().art[0];
+      expect(c.art.children.indexOf(r)).toBeLessThan(c.art.children.indexOf(hero));
+      expect(r.width).toBeCloseTo(2 * 64 * RAYS.reach);
+      expect(r.alpha).toBeCloseTo(RAYS.alpha);
+      expect(r.rotation).toBeCloseTo(RAYS.turn);
+      c.draw(TOP, { anim: () => ({ ...STILL, pop: 0 }) });
+      expect(c.shown().rays.length).toBe(0);
     });
   });
 });

@@ -117,6 +117,7 @@ export function ultimateTexture(kind: HeroKind): Texture | undefined {
 const POTIONS: Partial<Record<HeroKind, Omit<PotionLook, 'body' | 'kind'> & { file: string }>> = {
   arcane: {
     file: 'potion_arcane_body',
+    surface: { x: 0.497, y: 0.28, half: 0.3, on: 'neck' },
     eyes: [[0.336, 0.53], [0.649, 0.53]],
     eyeSize: [0.09, 0.07],
     lid: 0x8a0dd0,
@@ -128,6 +129,7 @@ const POTIONS: Partial<Record<HeroKind, Omit<PotionLook, 'body' | 'kind'> & { fi
   },
   fire: {
     file: 'potion_fire_body',
+    surface: { x: 0.502, y: 0.396, half: 0.218 },
     eyes: [[0.333, 0.582], [0.674, 0.584]],
     eyeSize: [0.075, 0.072],
     lid: 0xfe9603,
@@ -138,6 +140,7 @@ const POTIONS: Partial<Record<HeroKind, Omit<PotionLook, 'body' | 'kind'> & { fi
   },
   ice: {
     file: 'potion_ice_body',
+    surface: { x: 0.48, y: 0.34, half: 0.16 },
     eyes: [[0.305, 0.543], [0.662, 0.543]],
     eyeSize: [0.065, 0.058],
     lid: 0x11f9f9,
@@ -148,6 +151,7 @@ const POTIONS: Partial<Record<HeroKind, Omit<PotionLook, 'body' | 'kind'> & { fi
   },
   lightning: {
     file: 'potion_lightning_body',
+    surface: { x: 0.477, y: 0.24, half: 0.249 },
     eyes: [[0.311, 0.428], [0.672, 0.43]],
     eyeSize: [0.1, 0.12],
     lid: 0xfed501,
@@ -159,6 +163,7 @@ const POTIONS: Partial<Record<HeroKind, Omit<PotionLook, 'body' | 'kind'> & { fi
   },
   poison: {
     file: 'potion_poison_body',
+    surface: { x: 0.486, y: 0.208, half: 0.218 },
     eyes: [[0.288, 0.454], [0.682, 0.454]],
     eyeSize: [0.07, 0.056],
     lid: 0xdffd21,

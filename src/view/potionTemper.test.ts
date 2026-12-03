@@ -23,7 +23,7 @@ function pose(over: Partial<PotionPose> = {}): PotionPose {
 
 /** What it strokes over its eyes: lids, brows, a happy squint. */
 function front(kind: Kind, over: Partial<PotionPose> = {}): Graphics {
-  return stillPotion(look(kind), pose(over)).children[4] as Graphics;
+  return stillPotion(look(kind), pose(over)).children[5] as Graphics;
 }
 
 describe('a potion with a temperament', () => {
@@ -68,7 +68,7 @@ describe('a potion with a temperament', () => {
       const layer = new PotionLayer();
       layer.begin();
       layer.put(look('fire'), pose(over));
-      const spy = vi.spyOn(layer.children[0].children[4] as Graphics, 'clear');
+      const spy = vi.spyOn(layer.children[0].children[5] as Graphics, 'clear');
       for (let f = 1; f <= 3; f++) {
         layer.begin();
         layer.put(look('fire'), pose({ ...over, time: 1 + f / 30 }));
@@ -83,7 +83,7 @@ describe('a potion with a temperament', () => {
   it("keeps the wind potion's mark upright while its twirl shows its back", () => {
     // half way through its first twirl, mirrored
     const p = stillPotion(look('wind'), pose({ time: 0.5 * temper('wind').fidget!.len }));
-    const mark = p.children[3] as Graphics;
+    const mark = p.children[4] as Graphics;
     expect(p.scale.x).toBeLessThan(0);
     expect(Math.abs(p.rotation)).toBeGreaterThan(0.01);
     // on the screen its up stays straight up
@@ -101,7 +101,7 @@ describe('a potion with a temperament', () => {
     // shut in a blink, eyes wide with fright
     const lids = (alpha: number, wide: number) => {
       const l = { ...look('fire'), temper: { ...fire, fear: { ...fire.fear, wide } } };
-      return (stillPotion(l, pose({ time: 0, alpha, fear: 1 })).children[4] as Graphics).bounds.width;
+      return (stillPotion(l, pose({ time: 0, alpha, fear: 1 })).children[5] as Graphics).bounds.width;
     };
     expect(lids(1, 0.3)).toBeGreaterThan(lids(1, 0));
     expect(lids(0.5, 0.3)).toBeCloseTo(lids(0.5, 0));
