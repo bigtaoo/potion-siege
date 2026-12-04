@@ -34,7 +34,7 @@ import type { BattleEvent, HeroKind } from './sim/types';
 import { loadArt, restOfArt } from './view/art';
 import { BattleView } from './view/BattleView';
 import { Hud, VETERAN_MERGES } from './view/Hud';
-import type { HomePanel, HomeTab } from './view/Home';
+import { loadHome, type HomePanel, type HomeTab } from './view/Home';
 import type { FeedbackAsk } from './view/feedback';
 import { uiSound } from './view/kit';
 import { Overlay } from './view/Overlay';
@@ -79,6 +79,8 @@ export async function boot(platform: Platform): Promise<GameHandle> {
   // the language's table and the first battle's art come in while the renderer starts
   const table = loadLocale(want);
   const art = loadArt();
+  // a returning player's game opens on the home screen, whose code is a chunk of its own
+  const homeCode = platform.storage.getItem(SAVE_KEY) ? loadHome().catch(() => false) : null;
 
   patchGraphicsDestroy();
   const app = new Application();
@@ -133,6 +135,7 @@ export async function boot(platform: Platform): Promise<GameHandle> {
   });
   // time on screen, an `alive` beat each minute of it, and one leave per time away (bfcache)
   watchPage(game.beat, () => game.leave(), () => game.back());
+  await homeCode;
   game.start();
   // one tab plays: an older one stops, keeps its save off the newer one's, and says why
   game.tabs = new TabLock(pageLink(), () => ((quality.stopped = true), game.audio.host(true), staleNotice(document.body)));
@@ -144,6 +147,7 @@ export async function boot(platform: Platform): Promise<GameHandle> {
       performance.mark('first_frame');
       loadedBeacon(platform, analytics);
       void restOfArt().then(() => game.artIn());
+      void loadHome().then((late) => late && game.refresh(), () => {});
     }),
   );
   return gameHandle(game, platform.updates);
