@@ -96,15 +96,21 @@ describe('the later words in battle', () => {
     expect(w.game.hud.noted).toBe('');
   });
 
-  it('names the first elites as the second wave of stage 4 comes in', () => {
+  it('names the first elites once the first of them is on the field, once a battle', () => {
     const w = world(after(3));
     play(w);
     const b = w.game['battle']!;
-    battleTips(w.game, b, [{ type: 'wave', wave: BALANCE.debuts.elite.wave, boss: false }]);
-    expect(w.game.hud.noted).toBe(`${t('twist.elite.name')}
-${t('twist.elite.desc')}`);
+    const words = `${t('twist.elite.name')}
+${t('twist.elite.desc')}`;
+    b.wave = BALANCE.debuts.elite.wave;
+    battleTips(w.game, b, []);
+    expect(w.game.hud.noted).not.toBe(words);
+    spawn(b, { kind: 'grunt', at: 0, hp: 1e9 });
+    b.enemies[b.enemies.length - 1].elite = true;
+    battleTips(w.game, b, []);
+    expect(w.game.hud.noted).toBe(words);
     w.game.hud.note('', 0);
-    battleTips(w.game, b, [{ type: 'wave', wave: BALANCE.debuts.elite.wave + 1, boss: false }]);
+    battleTips(w.game, b, []);
     expect(w.game.hud.noted).toBe('');
   });
 });

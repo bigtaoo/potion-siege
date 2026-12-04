@@ -1,7 +1,8 @@
 // The one-time words in the first battles (docs/onboarding-plan.md, sections 4-5): stage 1's boss
 // gets the new-enemy card, battle 2's first affordable 强化 says what it brings, battle 3's first
 // skill pick says what the 推荐 tag means, and the first won result says what stars are for.
-// Stage 4's second wave names the first elites (sim/debuts.ts) as they come, every time.
+// Stage 4's second wave names the first elites (sim/debuts.ts) once the first is on the field,
+// every time the stage is played.
 // Later ones: the commander's drag after its first cast on its own in battles 2-3, which potions
 // hit flyers once the first is on the field, and the speed button on the first replay.
 // Each shows once a save, marked in MetaSave.guide with the home guide's steps; the later ones
@@ -41,9 +42,15 @@ export function battleTips(g: Game, b: Battle | null, events: BattleEvent[]): vo
   const pick = on && g.save.runs === 2 && !seen('pickTip');
   if (pick !== !!g.overlay.pickTip) g.overlay.pickTip = pick ? () => pickTip(g) : null;
   if (on) laterTips(g, b, events, seen);
-  if (on && events.some((e) => e.type === 'wave' && debutsIn('elite', e.wave, b.setup.stage))) g.hud.note(`${t('twist.elite.name')}
+  if (on && !elitesNamed.has(b) && debutsIn('elite', b.wave, b.setup.stage) && b.enemies.some((e) => e.elite && e.hp > 0)) {
+    elitesNamed.add(b);
+    g.hud.note(`${t('twist.elite.name')}
 ${t('twist.elite.desc')}`, ELITE_SECONDS);
+  }
 }
+
+/** Battles whose first elites have been named. */
+const elitesNamed = new WeakSet<Battle>();
 
 /** Seconds the first elites' line stays up. */
 export const ELITE_SECONDS = 5;
