@@ -55,7 +55,7 @@ export function markClaimed(tile: Container, amount: Text): void {
 
 /** A crystal-price button, off while the crystals fall short; a tap on it then says so. */
 export function priced(b: PillButton, affordable: boolean): PillButton {
-  return b.setPoor(!affordable).whenOff(() => refuse(b, t('noCrystals')));
+  return b.setPoor(!affordable).whenOff(() => refuseOver(b, t('noCrystals')));
 }
 
 /** A level's buy button priced `cost`: off while the crystals fall short, and while the first
@@ -63,7 +63,16 @@ export function priced(b: PillButton, affordable: boolean): PillButton {
 export function pricedBuy(b: PillButton, m: MetaSave, cost: number): PillButton {
   if (m.crystals < cost) return priced(b, false);
   const held = paceHeld(m);
-  return b.setPoor(held).whenOff(() => refuse(b, t(held ? 'paceHeld' : 'noCrystals')));
+  return b.setPoor(held).whenOff(() => refuseOver(b, t(held ? 'paceHeld' : 'noCrystals')));
+}
+
+/** Says why `b` is off, its card first raised over its neighbours, so a note wider than the
+ *  card is not cut off by the next one in the row. */
+function refuseOver(b: PillButton, text: string): void {
+  const card = b.parent;
+  const row = card?.parent;
+  if (card && row) row.setChildIndex(card, row.children.length - 1);
+  refuse(b, text);
 }
 
 /** A little screen with a play sign: the rewarded ad. */
