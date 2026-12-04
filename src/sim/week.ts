@@ -3,6 +3,7 @@
 // pay crystals. A week is named by its Monday ('2026-11-02'); days come in as gameDay does
 // them, so a clock turned back never opens a week twice.
 
+import { civilDate, civilDays } from './calendar';
 import type { BattleSetup, MetaSave } from './meta';
 import { hash, Rng } from './rng';
 import { BALANCE, REACTION_IDS, type ReactionId } from './types';
@@ -50,31 +51,6 @@ export function parseWeek(raw: unknown): WeekSave {
   if (Array.isArray(d.kinds)) out.kinds = REACTION_IDS.filter((id) => (d.kinds as unknown[]).includes(id));
   if (Array.isArray(d.claimed)) out.claimed = WEEK_TASKS.filter((id) => (d.claimed as unknown[]).includes(id));
   return out;
-}
-
-/** Days since 1970-01-01 of a civil date (Howard Hinnant's days_from_civil), so no Date is needed. */
-export function civilDays(y: number, m: number, d: number): number {
-  const yy = m <= 2 ? y - 1 : y;
-  const era = Math.floor(yy / 400);
-  const yoe = yy - era * 400;
-  const doy = Math.floor((153 * (m + (m > 2 ? -3 : 9)) + 2) / 5) + d - 1;
-  const doe = yoe * 365 + Math.floor(yoe / 4) - Math.floor(yoe / 100) + doy;
-  return era * 146097 + doe - 719468;
-}
-
-/** The civil date `days` after 1970-01-01, as 'YYYY-MM-DD'. */
-export function civilDate(days: number): string {
-  const z = days + 719468;
-  const era = Math.floor(z / 146097);
-  const doe = z - era * 146097;
-  const yoe = Math.floor((doe - Math.floor(doe / 1460) + Math.floor(doe / 36524) - Math.floor(doe / 146096)) / 365);
-  const doy = doe - (365 * yoe + Math.floor(yoe / 4) - Math.floor(yoe / 100));
-  const mp = Math.floor((5 * doy + 2) / 153);
-  const d = doy - Math.floor((153 * mp + 2) / 5) + 1;
-  const m = mp < 10 ? mp + 3 : mp - 9;
-  const y = yoe + era * 400 + (m <= 2 ? 1 : 0);
-  const p = (x: number) => String(x).padStart(2, '0');
-  return `${String(y).padStart(4, '0')}-${p(m)}-${p(d)}`;
 }
 
 /** 0 on Monday to 6 on Sunday (1970-01-01 was a Thursday). */

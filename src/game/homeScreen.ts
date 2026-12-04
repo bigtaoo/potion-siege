@@ -6,6 +6,7 @@ import type { Game } from '../app';
 import { CONSENT_AFTER_RUNS } from '../analytics/privacy';
 import { t } from '../i18n';
 import { claimAllTiers, claimTier } from '../sim/achievements';
+import { paceHeld } from '../sim/buyPace';
 import { openChapterChest } from '../sim/chapters';
 import { canClaimLogin, claimBonus, claimLogin, claimTask, gameDay, rollDay } from '../sim/daily';
 import { buyHero, buyUnlock, buyWorkshop, claimChest } from '../sim/meta';
@@ -150,7 +151,8 @@ export function home(g: Game, panel: HomePanel = null): void {
       if (n > 0) claimed(g, `starChest_${ch}`, n, panel, at);
     },
     hero: (kind) => {
-      const ok = buyHero(g.save, kind);
+      // the first battles' pace holds buys back on the home only (sim/buyPace.ts)
+      const ok = !paceHeld(g.save) && buyHero(g.save, kind);
       if (ok && hint) hintDone(g, true);
       buy(g, ok, `hero_${kind}`, g.save.heroes[kind]);
     },
@@ -161,7 +163,7 @@ export function home(g: Game, panel: HomePanel = null): void {
       home(g, `talents_${kind}`);
     },
     lineup: (kind) => lineup(g, kind),
-    workshop: (id) => buy(g, buyWorkshop(g.save, id), `shop_${id}`, g.save.workshop[id]),
+    workshop: (id) => buy(g, !paceHeld(g.save) && buyWorkshop(g.save, id), `shop_${id}`, g.save.workshop[id]),
     claimChest: (at) => {
       const n = claimChest(g.save, today);
       if (n > 0) claimed(g, 'shop_chest', n, panel, at);

@@ -98,6 +98,7 @@ export const ru: Table = {
   levelOf: 'Ур. {n}/{max}',
   bossTag: 'БОСС',
   noCrystals: 'Не хватает кристаллов',
+  paceHeld: 'Новые улучшения — после следующего боя',
   baseCards: 'Стартовые карты навыков',
   unlockSkill: 'Открывает карту «{name}»',
   unlockRecipe: 'Открывает рецепт «{name}»',

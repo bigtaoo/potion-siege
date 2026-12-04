@@ -3,7 +3,7 @@
 
 import { stageHp } from './meta';
 import { BALANCE, HERO_KINDS, type EnemyKind, type HeroKind } from './types';
-import { FIRST_STAGE, FIRST_WAVE, waveHp } from './waves';
+import { ownStage, ownWave, waveHp } from './waves';
 
 /** Damage taken from each element as a multiplier; an element not listed deals 1×. Corrosion
  *  eats into tin, springs and brass alike; only the boiler, built to hold acid-hot water,
@@ -78,9 +78,9 @@ export function resistLabel(v: number): string {
 }
 
 export interface EnemyStats {
-  /** The first wave of a stage it turns up in. */
+  /** The first wave of a stage it turns up in for good (its debut aside, waves.ts ownWave). */
   wave: number;
-  /** The first stage it turns up on. */
+  /** The first stage it turns up on for good (its debut aside, waves.ts ownStage). */
   stage: number;
   /** Hit points on that wave of `stage` (of its first stage, before that), scaled as the
    *  battle scales its spawns. */
@@ -91,7 +91,8 @@ export interface EnemyStats {
 
 export function enemyStats(kind: EnemyKind, stage: number): EnemyStats {
   const e = BALANCE.enemies[kind];
-  const wave = FIRST_WAVE[kind];
-  const first = FIRST_STAGE[kind];
+  // a debut flock is a scaled-down horde rush: quote the kind as it comes for good
+  const wave = ownWave(kind);
+  const first = ownStage(kind);
   return { wave, stage: first, hp: waveHp(wave) * e.hp * stageHp(Math.max(stage, first)), speed: e.speed, wallDps: e.wallDps };
 }

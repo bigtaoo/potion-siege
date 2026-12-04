@@ -98,6 +98,7 @@ export const vi: Table = {
   levelOf: 'Lv {n}/{max}',
   bossTag: 'BOSS',
   noCrystals: 'Không đủ pha lê',
+  paceHeld: 'Nâng cấp thêm sau trận tiếp theo',
   baseCards: 'Thẻ kỹ năng khởi đầu',
   unlockSkill: 'Mở khóa thẻ {name}',
   unlockRecipe: 'Mở khóa công thức {name}',

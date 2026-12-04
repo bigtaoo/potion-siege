@@ -11,6 +11,7 @@ import type { Container } from "pixi.js";
 import type { Game } from "../app";
 import { t } from "../i18n";
 import { achievementsClaimable } from "../sim/achievements";
+import { paceHeld } from "../sim/buyPace";
 import { canPlayFree } from "../sim/challenge";
 import { canClaimLogin, tasksClaimable } from "../sim/daily";
 import {
@@ -85,14 +86,16 @@ const PANEL_CLAIMS: Partial<
   },
 };
 
-/** The first fielded potion a level is affordable for, in the lineup's order. */
+/** The first fielded potion a level is affordable for, in the lineup's order; none while the
+ *  first battles' pace holds buys back (sim/buyPace.ts). */
 export function guideHero(m: MetaSave): HeroKind | null {
-  return lineupUpgrade(m);
+  return paceHeld(m) ? null : lineupUpgrade(m);
 }
 
 /** The wall's level when the crystals pay for it (what a lost battle needs most), else the
- *  cheapest workshop level they pay for. */
+ *  cheapest workshop level they pay for; none while the pace holds buys back. */
 export function guideWorkshop(m: MetaSave): WorkshopId | null {
+  if (paceHeld(m)) return null;
   const wall = workshopCost("wall", m.workshop.wall);
   if (wall !== null && wall <= m.crystals) return "wall";
   let best: WorkshopId | null = null;

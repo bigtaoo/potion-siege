@@ -204,6 +204,11 @@
     "range": 200,
     "heal": 0.08
   },
+  "debuts": {
+    "flyer": { "stage": 2, "wave": 1, "rush": 1 },
+    "winder": { "stage": 3, "wave": 2 },
+    "elite": { "stage": 4, "wave": 2, "every": 8 }
+  },
   "waves": {
     "count": 10,
     "ramp": [6, 7, 8, 9],
@@ -363,6 +368,7 @@
     "heroMax": 40,
     "heroDamage": 0.15,
     "heroCost": { "base": 60, "growth": 1.15 },
+    "pace": { "battles": 3, "perBattle": 2 },
     "workshop": {
       "wall": { "max": 10, "step": 0.1, "base": 60, "growth": 1.5 },
       "startGold": { "max": 10, "step": 15, "base": 50, "growth": 1.5 },

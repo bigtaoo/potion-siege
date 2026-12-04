@@ -11,7 +11,7 @@ import { bottle, fit as fitText, flask, ink, LIGHT, lock, P, paperCard, PillButt
 import { HERO_COLORS, label } from '../ui';
 import { perkText } from './perkText';
 import { nextMilestone } from './potionPick';
-import { priced } from './shared';
+import { pricedBuy } from './shared';
 import type { HomeActions } from './types';
 
 /** How a benched potion's card fades next to the fielded four. */
@@ -80,7 +80,7 @@ export function heroCard(m: MetaSave, act: HomeActions, kind: HeroKind, cw: numb
     max.y = ch / 2 - 64;
     c.addChild(max);
   } else {
-    const b = priced(new PillButton(String(cost), cw - 90, 84, 'purple', () => act.hero(kind), 42, true), m.crystals >= cost);
+    const b = pricedBuy(new PillButton(String(cost), cw - 90, 84, 'purple', () => act.hero(kind), 42, true), m, cost);
     b.y = ch / 2 - 54;
     b.label = `price_${kind}`;
     c.addChild(b);

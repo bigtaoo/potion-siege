@@ -98,6 +98,7 @@ export const it: Table = {
   levelOf: 'Liv. {n}/{max}',
   bossTag: 'BOSS',
   noCrystals: 'Cristalli insufficienti',
+  paceHeld: 'Altri potenziamenti dopo la prossima battaglia',
   baseCards: 'Carte abilità iniziali',
   unlockSkill: 'Sblocca la carta {name}',
   unlockRecipe: 'Sblocca la ricetta {name}',

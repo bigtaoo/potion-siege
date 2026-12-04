@@ -98,6 +98,7 @@ export const tr: Table = {
   levelOf: 'Sv. {n}/{max}',
   bossTag: 'PATRON',
   noCrystals: 'Kristal yetersiz',
+  paceHeld: 'Sonraki savaştan sonra yeni yükseltmeler',
   baseCards: 'Başlangıç yetenek kartları',
   unlockSkill: '{name} kartını açar',
   unlockRecipe: '{name} tarifini açar',

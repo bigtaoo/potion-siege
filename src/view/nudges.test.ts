@@ -4,7 +4,7 @@ import { chapterStages } from '../sim/chapters';
 import { GUIDE_CHAPTERS } from '../sim/guide';
 import { claimChest, heroCost, maxStage, newMeta, parseMeta, swapLineup, unlockHero, unlockPrice, WORKSHOP_IDS, workshopCost } from '../sim/meta';
 import { BALANCE, ENEMY_KINDS, HERO_KINDS, LINEUP } from '../sim/types';
-import { FIRST_STAGE } from '../sim/waves';
+import { FIRST_STAGE, ownStage } from '../sim/waves';
 import {
   anyChestWaiting, canUpgradeLineup, CHALLENGE_AFTER, CHALLENGE_TASK_AFTER, challengeOpen, challengeShown, codexStage, dotKeys, LOGIN_AFTER_RUNS, loginPops, markSeen, navDots, newOnTab, NEXT_UNTIL, offersNext,
   upgradeHintKind,
@@ -353,12 +353,53 @@ describe('first battles', () => {
 });
 
 describe('codex stage', () => {
-  it('quotes a later kind at the stage it first comes on', () => {
+  it('quotes a later kind at the stage it first comes on for good, not its debut', () => {
     for (const k of ENEMY_KINDS) {
-      expect(codexStage(k, 1)).toBe(FIRST_STAGE[k]);
-      expect(codexStage(k, 20)).toBe(Math.max(20, FIRST_STAGE[k]));
+      expect(codexStage(k, 1)).toBe(ownStage(k));
+      expect(codexStage(k, 20)).toBe(Math.max(20, ownStage(k)));
     }
-    expect(codexStage('flyer', 2)).toBe(FIRST_STAGE.flyer);
-    expect(codexStage('flyer', FIRST_STAGE.flyer + 1)).toBe(FIRST_STAGE.flyer + 1);
+    expect(codexStage('flyer', FIRST_STAGE.flyer)).toBe(ownStage('flyer'));
+    expect(codexStage('flyer', ownStage('flyer') + 1)).toBe(ownStage('flyer') + 1);
+  });
+});
+
+describe("the first battles' pace", () => {
+  /** After battle 1 with both of its buys made and crystals for plenty more. */
+  function held() {
+    const m = newMeta();
+    m.runs = 1;
+    m.stage = 2;
+    m.heroes[m.lineup[0]] = 2;
+    m.workshop.wall = 1;
+    m.crystals = 10_000;
+    return m;
+  }
+
+  it('puts out the potion and workshop dots while it holds buys back, and the loss tip points to battle', () => {
+    const m = held();
+    expect(canUpgradeLineup(m)).toBe(false);
+    expect(dotKeys(m, 'workshop', today)).toEqual([]);
+    expect(navDots(m, today)).toMatchObject({ potions: false, workshop: false });
+    expect(lossStep(m)).toBe('battle');
+  });
+
+  it('keeps the upgrade pointer down and lets a win go straight on while it holds buys back', () => {
+    const m = held();
+    m.cleared = 1;
+    m.guide = GUIDE_CHAPTERS.flat();
+    expect(upgradeHintKind(m)).toBe(null);
+    expect(offersNext(m, 1)).toBe(true);
+    m.runs = 2;
+    expect(upgradeHintKind(m)).toBe(m.lineup[0]);
+    expect(offersNext(m, 1)).toBe(false);
+  });
+
+  it('lights them again once the next battle opens more buys', () => {
+    const m = held();
+    m.runs = 2;
+    expect(canUpgradeLineup(m)).toBe(true);
+    expect(dotKeys(m, 'workshop', today).length).toBeGreaterThan(0);
+    expect(navDots(m, today)).toMatchObject({ potions: true, workshop: true });
+    expect(lossStep(m)).toBe('potions');
   });
 });

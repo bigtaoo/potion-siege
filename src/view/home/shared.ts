@@ -1,11 +1,14 @@
 // Small pieces more than one home tab or panel draws: the area a tab fills, the tick, the
-// crystal-price button, the rewarded-ad icon, a chapter's title, the countdown to midnight and a
+// crystal-price button (and the buy button the first battles' pace holds back), the rewarded-ad icon, a chapter's title, the countdown to midnight and a
 // round button's caption.
 
 import { Container, Graphics, type Text } from 'pixi.js';
 import { t, type TextKey } from '../../i18n';
 import { msToTomorrow } from '../../sim/challenge';
+import { paceHeld } from '../../sim/buyPace';
+import { two } from '../../sim/calendar';
 import { chapterInfo } from '../../sim/chapters';
+import type { MetaSave } from '../../sim/meta';
 import { fit, ink, inkWrapped, LIGHT, P, refuse, type PillButton } from '../kit';
 import { label } from '../ui';
 
@@ -52,7 +55,57 @@ export function markClaimed(tile: Container, amount: Text): void {
 
 /** A crystal-price button, off while the crystals fall short; a tap on it then says so. */
 export function priced(b: PillButton, affordable: boolean): PillButton {
-  return b.setPoor(!affordable).whenOff(() => refuse(b, t('noCrystals')));
+  return b.setPoor(!affordable).whenOff(() => refuseOver(b, t('noCrystals')));
+}
+
+/** A level's buy button priced `cost`: off while the crystals fall short, and while the first
+ *  battles' pace has no buy left (sim/buyPace.ts); a tap on it then says which. */
+export function pricedBuy(b: PillButton, m: MetaSave, cost: number): PillButton {
+  if (m.crystals < cost) return priced(b, false);
+  const held = paceHeld(m);
+  return b.setPoor(held).whenOff(() => refuseOver(b, t(held ? 'paceHeld' : 'noCrystals')));
+}
+
+/** Says why `b` is off, its card first raised over its neighbours (never over a pointing
+ *  hand), so a note wider than the card is not cut off by the next one in the row, and the note
+ *  slid in over the card, so one on a button at the card's edge does not run off a card at the
+ *  screen's; a note wider than its card stays inside the row, shrunk if it is wider still. */
+function refuseOver(b: PillButton, text: string): void {
+  const card = b.parent;
+  const row = card?.parent;
+  if (card && row) raise(row, card);
+  const box = card?.getLocalBounds().rectangle.clone();
+  const room = card && row ? span(card, row) : null;
+  refuse(b, text);
+  const note = card?.children.find((c) => c.label === 'refuse');
+  if (!box || !note) return;
+  if (!room || note.width <= box.width) {
+    note.x = within(note.x, note.width, box.x, box.x + box.width);
+    return;
+  }
+  if (note.width > room[1] - room[0]) note.scale.set((room[1] - room[0]) / note.width);
+  note.x = within(note.x, note.width, room[0], room[1]);
+}
+
+/** Puts `card` on top of `row`, but under the row's pointing hand if it has one above it. */
+function raise(row: Container, card: Container): void {
+  const kids = row.children;
+  const hand = kids.findIndex((c) => c.label === 'hintHand');
+  const at = kids.indexOf(card);
+  row.setChildIndex(card, hand < 0 || at > hand ? kids.length - 1 : hand - 1);
+}
+
+/** The row's left and right edges in the card's own units. */
+function span(card: Container, row: Container): [number, number] {
+  const r = row.getLocalBounds().rectangle;
+  return [card.toLocal({ x: r.x, y: 0 }, row).x, card.toLocal({ x: r.x + r.width, y: 0 }, row).x];
+}
+
+/** `x`, the middle of something `w` wide, moved the least that keeps it between `lo` and `hi`
+ *  (centred between them when it is wider). */
+export function within(x: number, w: number, lo: number, hi: number): number {
+  if (w >= hi - lo) return (lo + hi) / 2;
+  return Math.min(hi - w / 2, Math.max(lo + w / 2, x));
 }
 
 /** A little screen with a play sign: the rewarded ad. */
@@ -84,8 +137,7 @@ export function untilMidnight(key: TextKey, size: number): Text {
   let shown = '';
   left.onRender = () => {
     const secs = Math.ceil(msToTomorrow(new Date()) / 1000);
-    const p = (v: number) => String(v).padStart(2, '0');
-    const text = t(key, { time: `${p(Math.floor(secs / 3600))}:${p(Math.floor(secs / 60) % 60)}:${p(secs % 60)}` });
+    const text = t(key, { time: `${two(Math.floor(secs / 3600))}:${two(Math.floor(secs / 60) % 60)}:${two(secs % 60)}` });
     if (text !== shown) left.text = shown = text;
   };
   return left;

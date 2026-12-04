@@ -98,6 +98,7 @@ export const de: Table = {
   levelOf: 'Lv {n}/{max}',
   bossTag: 'BOSS',
   noCrystals: 'Nicht genug Kristalle',
+  paceHeld: 'Mehr Upgrades nach dem nächsten Kampf',
   baseCards: 'Startkarten',
   unlockSkill: 'Schaltet die Karte „{name}“ frei',
   unlockRecipe: 'Schaltet das Rezept „{name}“ frei',

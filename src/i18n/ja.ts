@@ -98,6 +98,7 @@ export const ja: Table = {
   levelOf: 'Lv {n}/{max}',
   bossTag: 'ボス',
   noCrystals: 'クリスタルが足りない',
+  paceHeld: '次のバトルのあとで、さらに強化できる',
   baseCards: '初期スキルカード',
   unlockSkill: 'スキルカード「{name}」を解放',
   unlockRecipe: 'レシピ「{name}」を解放',

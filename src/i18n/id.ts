@@ -98,6 +98,7 @@ export const id: Table = {
   levelOf: 'Lv {n}/{max}',
   bossTag: 'BOS',
   noCrystals: 'Kristal kurang',
+  paceHeld: 'Peningkatan lagi setelah pertempuran berikutnya',
   baseCards: 'Kartu skill awal',
   unlockSkill: 'Membuka kartu {name}',
   unlockRecipe: 'Membuka resep {name}',

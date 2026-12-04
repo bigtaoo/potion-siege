@@ -4,6 +4,7 @@
 // Days only move forward: a device clock turned back reads as the latest day the save has seen
 // (gameDay), and every "new day" test is `today > stored`, so nothing is paid twice.
 
+import { dateOf } from './calendar';
 import { endlessOpen } from './endless';
 import type { MetaSave } from './meta';
 import { int } from './parse';
@@ -38,8 +39,7 @@ export interface DailySave {
 
 /** The local calendar date of `now`. */
 export function dayOf(now: Date): string {
-  const p = (n: number) => String(n).padStart(2, '0');
-  return `${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())}`;
+  return dateOf(now);
 }
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;

@@ -6,6 +6,7 @@
 // and never in the quiet hours (quietFrom..quietTo). Offered once, after a few runs, never on the
 // first launch. Ported from D:\standing's meta/reminders.ts.
 
+import { civilDate } from './calendar';
 import type { MetaSave } from './meta';
 import { BALANCE } from './types';
 import { welcomeOn } from './welcome';
@@ -24,19 +25,9 @@ const HOUR = 3600 * 1000;
 const DAY = 24 * HOUR;
 
 /** The local calendar date of `at` ('2026-10-15'), as daily.ts's dayOf gives it on the phone;
- *  worked out from the day count (H. Hinnant's civil_from_days), since sim/ keeps off Date. */
+ *  from the day count, since sim/ keeps off Date. */
 function localDay(at: number, offsetMin: number): string {
-  const z = Math.floor((at - offsetMin * 60_000) / DAY) + 719468;
-  const era = Math.floor(z / 146097);
-  const doe = z - era * 146097;
-  const yoe = Math.floor((doe - Math.floor(doe / 1460) + Math.floor(doe / 36524) - Math.floor(doe / 146096)) / 365);
-  const doy = doe - (365 * yoe + Math.floor(yoe / 4) - Math.floor(yoe / 100));
-  const mp = Math.floor((5 * doy + 2) / 153);
-  const d = doy - Math.floor((153 * mp + 2) / 5) + 1;
-  const mo = mp < 10 ? mp + 3 : mp - 9;
-  const y = yoe + era * 400 + (mo <= 2 ? 1 : 0);
-  const p = (n: number) => String(n).padStart(2, '0');
-  return `${y}-${p(mo)}-${p(d)}`;
+  return civilDate(Math.floor((at - offsetMin * 60_000) / DAY));
 }
 
 /** What to book now; ids left out are cancelled. `challenge`: today's challenge is open to this
