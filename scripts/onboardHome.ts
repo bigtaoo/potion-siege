@@ -7,7 +7,6 @@ import type { Game } from '../src/app';
 import { guideAim } from '../src/game/homeGuide';
 import { home } from '../src/game/homeScreen';
 import type { World } from '../src/game/testWorld';
-import { gameDay } from '../src/sim/daily';
 
 /** Taps on one home screen before the player gives up on the guide and taps start. */
 const MOST_TAPS = 30;
@@ -40,7 +39,7 @@ export function homeVisit(w: World): Visit {
   let lost = 0;
   let toStart = false;
   while (g['menu'].visible && taps < MOST_TAPS) {
-    const aim = guideAim(g, g.homeUi.panel, g.homeUi.tab, gameDay(g.save, new Date()));
+    const aim = guideAim(g, g.homeUi.panel, g.homeUi.tab, g.today());
     if (!aim?.target) break;
     taps++;
     if (aim.target === 'start') toStart = true;

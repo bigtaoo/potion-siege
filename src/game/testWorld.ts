@@ -120,7 +120,9 @@ export interface World {
   events(name: string): Record<string, unknown>[];
 }
 
-export function world(save: MetaSave = veteran(), setup: (h: Host) => void = () => {}, switches = 'speed=200'): World {
+/** The real Game over the stand-ins; `now` fixes its clock (Game.now) from the start, else it
+ *  reads real time. */
+export function world(save: MetaSave = veteran(), setup: (h: Host) => void = () => {}, switches = 'speed=200', now?: Date): World {
   const host = new Host();
   setup(host);
   host.storage.setItem('mb.save', JSON.stringify(save));
@@ -129,6 +131,7 @@ export function world(save: MetaSave = veteran(), setup: (h: Host) => void = () 
   const sink = new MemorySink();
   const analytics = new Analytics(host.storage, [sink], 'test', host.name);
   const game = new Game(app, host, new URLSearchParams(switches), analytics, new PrivacyChoice(host.storage, 'notice'));
+  if (now) game.now = () => new Date(now);
   game.start();
   return {
     game,
