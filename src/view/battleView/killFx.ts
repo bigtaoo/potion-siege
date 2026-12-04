@@ -5,7 +5,7 @@
 import { type BitmapText, Container, Graphics, type Text } from 'pixi.js';
 import { INK } from '../potion';
 import { COLORS } from '../ui';
-import { numeralLabel } from './numerals';
+import { numeralLabel, numeralLead } from './numerals';
 import { DESIGN_W } from '../viewport';
 
 /** Where the coins fly to until the app says (`target`): the HUD's coin on a portrait screen. */
@@ -160,6 +160,6 @@ export class KillFx extends Container {
     }
     this.icon.position.set(STREAK_POS.x, STREAK_POS.y);
     this.icon.rotation = this.time * 2;
-    this.count.position.set(STREAK_POS.x + 36 * s, STREAK_POS.y);
+    this.count.position.set(STREAK_POS.x + (36 + numeralLead(this.count)) * s, STREAK_POS.y);
   }
 }

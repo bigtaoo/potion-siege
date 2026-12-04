@@ -3,7 +3,7 @@
 // canvas Text draws its whole string again and uploads it on every change, and a horde changes
 // these numbers many times a second. Words stay canvas Text: they are in every language.
 
-import { BitmapFont, BitmapText, type Text, type TextStyleOptions } from 'pixi.js';
+import { BitmapFont, BitmapText, Cache, type Text, type TextStyleOptions } from 'pixi.js';
 import { getLocale } from '../../i18n';
 import { label } from '../ui';
 
@@ -13,6 +13,8 @@ export const isNumeral = (text: string): boolean => /^[+\-×]?\d+$/.test(text);
 const CHARS = '0123456789+-×';
 /** The fonts installed, by what they were asked for. */
 const names = new Map<string, string>();
+/** Half each font's stroke, in pixels at the size it was installed for. */
+const leads = new Map<string, number>();
 
 /** The bitmap font drawing numbers as `label(…, size, style)` draws them in the language's font,
  *  `key` naming the style. Its glyphs are drawn `res` times over, for a number shown up to that
@@ -27,6 +29,15 @@ export function numeralFont(key: string, size: number, style: TextStyleOptions, 
   let name = `num:${asked}`;
   try {
     BitmapFont.install({ name, style: probe.style, chars: CHARS, resolution: res });
+    const font = Cache.get<BitmapFont>(`${name}-bitmap`);
+    // Pixi draws each glyph `stroke × size / 100 / 2` right of and below where a label draws it;
+    // the offsets count in units of size / 100, so that is half the stroke in them
+    const half = (probe.style._stroke?.width ?? 0) / 2;
+    for (const c of Object.values(font.chars)) {
+      c.xOffset -= half;
+      c.yOffset -= half;
+    }
+    leads.set(name, half);
   } catch {
     // a page without a 2D canvas to draw the glyphs on (a stand-in document in the tests)
     name = '';
@@ -48,4 +59,11 @@ export function numeralText(font: string, size: number): BitmapText {
 export function numeralLabel(key: string, size: number, style: TextStyleOptions, res = 1): BitmapText | Text {
   const font = numeralFont(key, size, style, res);
   return font ? numeralText(font, size) : label('', size, style);
+}
+
+/** How far right of a label's left edge a left-anchored number `t` starts its ink: half the
+ *  stroke for a bitmap number (its box is the digits' advance alone; a label's takes in the
+ *  stroke), none for a label. */
+export function numeralLead(t: BitmapText | Text): number {
+  return t instanceof BitmapText ? (leads.get(String(t.style.fontFamily)) ?? 0) : 0;
 }

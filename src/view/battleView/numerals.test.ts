@@ -1,7 +1,7 @@
 import '../layout/measure';
 import { Text } from 'pixi.js';
 import { describe, expect, it } from 'vitest';
-import { isNumeral, numeralFont, numeralLabel } from './numerals';
+import { isNumeral, numeralFont, numeralLabel, numeralLead } from './numerals';
 
 describe('the battle numbers', () => {
   it('takes digits after at most one sign, and nothing with a word in it', () => {
@@ -14,5 +14,6 @@ describe('the battle numbers', () => {
     const t = numeralLabel('t', 40, { fill: 0xffffff }, 2);
     expect(t).toBeInstanceOf(Text);
     expect([t.anchor.x, t.anchor.y]).toEqual([0.5, 0.5]);
+    expect(numeralLead(t)).toBe(0);
   });
 });
