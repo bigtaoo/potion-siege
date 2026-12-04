@@ -1,0 +1,46 @@
+// The skill cards picked on upgrades in battle. Key for key with skills/en.ts.
+import type { Widen } from '../en';
+import type { skills as en } from './en';
+import { potions } from '../potions/id';
+
+export const skills: Widen<typeof en> = {
+  skill: {
+    allDamage: { name: 'Makin Tajam', desc: 'Semua ramuan +15% kerusakan' },
+    allSpeed: { name: 'Irama Tempur', desc: 'Semua ramuan +12% kecepatan serang' },
+    crit: { name: 'Pukulan Mujur', desc: '+10% peluang kerusakan ganda' },
+    gold: { name: 'Rampasan', desc: '+2 emas tiap musuh tumbang' },
+    wallRepair: { name: 'Tukang Batu', desc: 'Tembok +20% HP maks, perbaiki 30%' },
+    arcanePower: { name: 'Konsentrat', desc: 'Tonik Arkana +40% kerusakan' },
+    arcaneMulti: { name: 'Racikan Ganda', desc: 'Tonik Arkana menembak satu peluru lagi, kerusakan separuh' },
+    arcaneMark: { name: 'Tanda Arkana', desc: 'Peluru arkana menandai 3d: +15% kerusakan diterima' },
+    arcaneSplit: { name: 'Peluru Pecah', desc: 'Peluru arkana yang membunuh pecah jadi 2, kerusakan 60%' },
+    arcaneIce: { name: 'Peluru Beku', desc: 'Peluru arkana memperlambat 30% selama 1,5d' },
+    fireRadius: { name: 'Api Menjalar', desc: 'Ledakan api 35% lebih luas' },
+    fireDamage: { name: 'Kobaran', desc: 'Tonik Api +40% kerusakan' },
+    fireBurn: { name: 'Bakar', desc: 'Api membakar musuh 3d, 15% kerusakan serangan per detik' },
+    fireChain: { name: 'Ledakan Berantai', desc: 'Musuh yang mati terbakar meledak lagi, 50% kerusakan' },
+    fireArcane: { name: 'Peluru Ledak', desc: 'Peluru arkana meledak saat kena, 120% kerusakan di sekitar' },
+    iceFreeze: { name: 'Beku Total', desc: 'Serangan es bisa membekukan 1d; bos diperlambat 70%' },
+    lightningChain: { name: 'Lonjakan Daya', desc: 'Petir melompat 2 kali lagi' },
+    iceDamage: { name: 'Dingin Menusuk', desc: 'Tonik Es +40% kerusakan' },
+    iceFrostbite: { name: 'Radang Dingin', desc: '4 serangan es membekukan 1,2d; bos diperlambat 70%' },
+    iceShatter: { name: 'Pecah Es', desc: 'Musuh beku yang mati pecah: 40% HP maks ke sekitar; es meretakkan bos, 300% kerusakan' },
+    iceLightning: { name: 'Superkonduktor', desc: 'Petir +150% kerusakan ke musuh lambat atau beku' },
+    lightningDamage: { name: 'Guntur', desc: 'Tonik Badai +40% kerusakan' },
+    lightningStatic: { name: 'Statis', desc: 'Petir mengisi musuh dengan listrik; serangan tonik lain menambah 40%' },
+    lightningStrike: { name: 'Sambaran Petir', desc: 'Tiap petir ke-4 memanggil sambaran dari langit, 150% di sekitar' },
+    lightningFire: { name: 'Petir Plasma', desc: 'Petir membakar 3d, 50% per detik, sebagai api' },
+    poisonDamage: { name: 'Asam Pekat', desc: 'Tonik Korosi +40% kerusakan' },
+    poisonRust: { name: 'Karat Tebal', desc: 'Musuh menampung 2 tumpukan karat lagi' },
+    poisonSplash: { name: 'Cipratan Asam', desc: 'Serangan korosi memercikkan racun dan karat ke sekitar' },
+    poisonMelt: { name: 'Peleburan', desc: 'Musuh berkarat yang mati menularkan karatnya ke sekitar' },
+    poisonLightning: { name: 'Elektrolisis', desc: 'Serangan petir menambah satu tumpukan karat' },
+    windDamage: { name: 'Angin Tajam', desc: 'Tonik Angin +40% kerusakan' },
+    windPush: { name: 'Embusan Kuat', desc: 'Daya dorong angin +35%' },
+    windHaste: { name: 'Searah Angin', desc: 'Tonik Angin menyerang 20% lebih cepat' },
+    windGust: { name: 'Dinding Angin', desc: 'Tiap tembakan angin ke-4 menyapu dinding angin melintasi arena' },
+    windVortex: { name: 'Puting Beliung', desc: 'Musuh yang tumbang oleh angin meninggalkan puting beliung yang menarik musuh selama 2d' },
+    windFire: { name: 'Kipasi Bara', desc: 'Serangan angin ke musuh terbakar meniup apinya ke sekitar' },
+    ...potions.skill,
+  },
+};

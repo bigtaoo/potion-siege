@@ -1,0 +1,61 @@
+// The daily loop: the shop, the daily reward, welcome gifts, reminders and daily tasks. Key for key
+// with daily/en.ts.
+import type { Widen } from '../en';
+import type { daily as en } from './en';
+
+export const daily: Widen<typeof en> = {
+  store: {
+    daily: '매일 무료 선물',
+    chest: { name: '무료 상자', desc: '하루에 한 번 무료' },
+    ad: { name: '광고 보기', desc: '오늘 {n}/{total}회 남음' },
+    open: '열기',
+    noAds: '이용 불가',
+    unlocks: '포션 해금',
+    unlockHint: '스테이지를 기다리지 말고 지금 바로 포션을 얻으세요',
+    owned: '보유 중',
+    adFree: {
+      name: '광고 제거',
+      desc: '광고 보상을 바로 받아요: 영상도, 중간 광고도 없어요',
+      restore: '구매 복원',
+      restored: '구매를 복원했어요',
+      nothing: '복원할 구매가 없어요',
+      pending: '승인을 기다리는 중',
+      failed: '스토어에서 처리하지 못했어요',
+    },
+  },
+  login: '출석 보상',
+  top: { login: '출석', tasks: '임무', settings: '설정' },
+  welcome: { title: '환영 선물', button: '선물', note: '이번 주에 플레이하는 날마다 선물을 드려요' },
+  remind: {
+    setting: '알림',
+    offer: '선물이나 일일 도전이 기다릴 때 알려 드릴까요? 밤에는 알리지 않아요.',
+    yes: '알려 주세요',
+    no: '괜찮아요',
+    blocked: 'iPhone 설정에서 꺼져 있음',
+    giftTitle: '선물이 기다리고 있어요',
+    giftBody: '오늘의 환영 선물을 받을 수 있어요.',
+    dailyTitle: '오늘의 도전이 열렸어요',
+    dailyBody: '새로운 웨이브, 새로운 규칙: 오늘 무료 도전 1회.',
+  },
+  day: '{n}일차',
+  claim: '받기',
+  claimed: '받음',
+  tomorrow: '내일 또 와요',
+  tasks: '일일 임무',
+  tasksNext: '새 임무까지 {time}',
+  allDone: '모든 임무 완료 보너스',
+  allDoneCount: '{n}/{total} 받음',
+  task: {
+    play: '전투 {n}회 완료',
+    win: '전투 {n}회 승리',
+    kill: '적 {n}마리 처치',
+    summon: '포션 {n}개 소환',
+    merge: '{n}회 합성',
+    ultimate: '궁극의 포션 {n}개 만들기',
+    skill: '스킬 {n}개 선택',
+    boss: '보스 {n}마리 처치',
+    challenge: '일일 도전 플레이',
+    endless: '무한 모드 한 판 플레이',
+    react: '반응 {n}회 일으키기',
+  },
+};

@@ -1,0 +1,61 @@
+// The daily loop: the shop, the daily reward, welcome gifts, reminders and daily tasks. Key for key
+// with daily/en.ts.
+import type { Widen } from '../en';
+import type { daily as en } from './en';
+
+export const daily: Widen<typeof en> = {
+  store: {
+    daily: 'Bonus Harian',
+    chest: { name: 'Peti Gratis', desc: 'Satu peti gratis tiap hari' },
+    ad: { name: 'Tonton Iklan', desc: 'Sisa {n}/{total} hari ini' },
+    open: 'Buka',
+    noAds: 'Tak tersedia',
+    unlocks: 'Buka Ramuan',
+    unlockHint: 'Dapatkan ramuan sekarang tanpa menunggu tahapnya',
+    owned: 'Dimiliki',
+    adFree: {
+      name: 'Bebas Iklan',
+      desc: 'Hadiah iklan langsung cair: tanpa video, tanpa jeda',
+      restore: 'Pulihkan pembelian',
+      restored: 'Pembelian dipulihkan',
+      nothing: 'Tak ada pembelian untuk dipulihkan',
+      pending: 'Menunggu persetujuan',
+      failed: 'Toko tidak bisa menyelesaikannya',
+    },
+  },
+  login: 'Hadiah Harian',
+  top: { login: 'Hadiah', tasks: 'Tugas', settings: 'Setelan' },
+  welcome: { title: 'Hadiah sambutan', button: 'Hadiah', note: 'Satu hadiah untuk setiap hari kamu bermain minggu ini' },
+  remind: {
+    setting: 'Pengingat',
+    offer: 'Mau diingatkan saat hadiah atau tantangan harian menunggu? Tidak pernah di malam hari.',
+    yes: 'Ingatkan aku',
+    no: 'Tidak, terima kasih',
+    blocked: 'Dimatikan di pengaturan iPhone',
+    giftTitle: 'Ada hadiah menunggu',
+    giftBody: 'Hadiah sambutan hari ini siap diambil.',
+    dailyTitle: 'Tantangan hari ini sudah dibuka',
+    dailyBody: 'Gelombang baru, aturan baru: satu percobaan gratis hari ini.',
+  },
+  day: 'Hari {n}',
+  claim: 'Klaim',
+  claimed: 'Diklaim',
+  tomorrow: 'Kembali besok',
+  tasks: 'Tugas Harian',
+  tasksNext: 'Tugas baru dalam {time}',
+  allDone: 'Bonus Semua Tugas',
+  allDoneCount: '{n}/{total} diklaim',
+  task: {
+    play: 'Selesaikan {n} pertempuran',
+    win: 'Menangkan {n} pertempuran',
+    kill: 'Kalahkan {n} musuh',
+    summon: 'Panggil {n} ramuan',
+    merge: 'Gabung {n} kali',
+    ultimate: 'Racik {n} ramuan pamungkas',
+    skill: 'Pilih {n} skill',
+    boss: 'Kalahkan {n} bos',
+    challenge: 'Mainkan tantangan harian',
+    endless: 'Main sekali mode tanpa batas',
+    react: 'Picu {n} reaksi',
+  },
+};

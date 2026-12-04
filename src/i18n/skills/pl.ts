@@ -1,0 +1,46 @@
+// The skill cards picked on upgrades in battle. Key for key with skills/en.ts.
+import type { Widen } from '../en';
+import type { skills as en } from './en';
+import { potions } from '../potions/pl';
+
+export const skills: Widen<typeof en> = {
+  skill: {
+    allDamage: { name: 'Wyostrzenie', desc: 'Wszystkie mikstury +15% obrażeń' },
+    allSpeed: { name: 'Rytm Bitwy', desc: 'Wszystkie mikstury +12% szybkości ataku' },
+    crit: { name: 'Szczęśliwy Cios', desc: '+10% szans na podwójne obrażenia' },
+    gold: { name: 'Łup', desc: '+2 złota za zabicie' },
+    wallRepair: { name: 'Murarstwo', desc: 'Mur +20% maks. PŻ, naprawa 30%' },
+    arcanePower: { name: 'Koncentrat', desc: 'Tajemne eliksiry +40% obrażeń' },
+    arcaneMulti: { name: 'Podwójny Wywar', desc: 'Tajemne eliksiry wystrzeliwują o jeden pocisk więcej, z połową obrażeń' },
+    arcaneMark: { name: 'Tajemny Znak', desc: 'Tajemne pociski znaczą na 3 s: +15% otrzymywanych obrażeń' },
+    arcaneSplit: { name: 'Rozszczepienie', desc: 'Tajemne pociski, które zabijają, dzielą się na 2, 60% obrażeń' },
+    arcaneIce: { name: 'Mroźny Pocisk', desc: 'Tajemne pociski spowalniają o 30% na 1,5 s' },
+    fireRadius: { name: 'Pożoga', desc: 'Ogniste wybuchy 35% szersze' },
+    fireDamage: { name: 'Płomień', desc: 'Ogniste eliksiry +40% obrażeń' },
+    fireBurn: { name: 'Żar', desc: 'Ogień podpala wrogów na 3 s: 15% trafienia na sekundę' },
+    fireChain: { name: 'Seria Wybuchów', desc: 'Wrogowie spaleni na śmierć wybuchają ponownie, 50% obrażeń' },
+    fireArcane: { name: 'Pocisk-Bomba', desc: 'Tajemne pociski wybuchają przy trafieniu, 120% obrażeń wokół' },
+    iceFreeze: { name: 'Głęboki Mróz', desc: 'Mroźne trafienia mogą zamrozić na 1 s; bossów spowalniają o 70%' },
+    lightningChain: { name: 'Przeciążenie', desc: 'Błyskawica przeskakuje dodatkowo 2 razy' },
+    iceDamage: { name: 'Ziąb', desc: 'Mroźne eliksiry +40% obrażeń' },
+    iceFrostbite: { name: 'Odmrożenie', desc: '4 mroźne trafienia zamrażają na 1,2 s; bossów spowalniają o 70%' },
+    iceShatter: { name: 'Kruszenie', desc: 'Zamrożeni wrogowie pękają przy śmierci: 40% maks. PŻ wokół; mróz kruszy bossów za 300%' },
+    iceLightning: { name: 'Nadprzewodnik', desc: 'Błyskawica +150% obrażeń przeciw spowolnionym lub zamrożonym' },
+    lightningDamage: { name: 'Grom', desc: 'Burzowe eliksiry +40% obrażeń' },
+    lightningStatic: { name: 'Ładunek', desc: 'Błyskawica elektryzuje wrogów; trafienie innym eliksirem dodaje 40%' },
+    lightningStrike: { name: 'Piorun z Nieba', desc: 'Co 4. błyskawica przywołuje piorun z nieba, 150% wokół' },
+    lightningFire: { name: 'Plazma', desc: 'Błyskawica pali przez 3 s, 50% na sekundę, jak ogień' },
+    poisonDamage: { name: 'Mocny Kwas', desc: 'Żrące eliksiry +40% obrażeń' },
+    poisonRust: { name: 'Głęboka Rdza', desc: 'Wrogowie przyjmują o 2 warstwy rdzy więcej' },
+    poisonSplash: { name: 'Kwaśny Rozprysk', desc: 'Żrące trafienia rozpryskują truciznę i rdzę wokół' },
+    poisonMelt: { name: 'Stopienie', desc: 'Zardzewiali wrogowie po śmierci przekazują rdzę sąsiadom' },
+    poisonLightning: { name: 'Elektroliza', desc: 'Trafienia błyskawicą dodają warstwę rdzy' },
+    windDamage: { name: 'Ostry Wicher', desc: 'Wichrowe eliksiry +40% obrażeń' },
+    windPush: { name: 'Silny Podmuch', desc: 'Odrzut wichru +35%' },
+    windHaste: { name: 'Wiatr w Plecy', desc: 'Wichrowe eliksiry atakują 20% szybciej' },
+    windGust: { name: 'Ściana Wiatru', desc: 'Co 4. strzał wichru przetacza przez pole ścianę wiatru' },
+    windVortex: { name: 'Wir', desc: 'Zabójstwa wichrem zostawiają wir, który przez 2 s wciąga wrogów' },
+    windFire: { name: 'Rozdmuchaj Ogień', desc: 'Trafienia wichrem w płonących wrogów przenoszą ogień na sąsiadów' },
+    ...potions.skill,
+  },
+};

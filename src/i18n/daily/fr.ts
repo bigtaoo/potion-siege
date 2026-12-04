@@ -1,0 +1,61 @@
+// The daily loop: the shop, the daily reward, welcome gifts, reminders and daily tasks. Key for key
+// with daily/en.ts.
+import type { Widen } from '../en';
+import type { daily as en } from './en';
+
+export const daily: Widen<typeof en> = {
+  store: {
+    daily: 'Cadeaux du jour',
+    chest: { name: 'Coffre gratuit', desc: 'Un coffre gratuit par jour' },
+    ad: { name: 'Voir une pub', desc: 'Encore {n}/{total} aujourd’hui' },
+    open: 'Ouvrir',
+    noAds: 'Indisponible',
+    unlocks: 'Débloquer des potions',
+    unlockHint: 'Obtiens une potion tout de suite, sans attendre son étape',
+    owned: 'Acquis',
+    adFree: {
+      name: 'Sans pub',
+      desc: 'Récompenses de pub immédiates : ni vidéos, ni coupures',
+      restore: 'Restaurer l’achat',
+      restored: 'Achat restauré',
+      nothing: 'Aucun achat à restaurer',
+      pending: 'En attente d’approbation',
+      failed: 'La boutique n’a pas pu finaliser l’achat',
+    },
+  },
+  login: 'Bonus du jour',
+  top: { login: 'Bonus', tasks: 'Tâches', settings: 'Réglages' },
+  welcome: { title: 'Cadeaux de bienvenue', button: 'Cadeaux', note: 'Un cadeau pour chaque jour de jeu cette semaine' },
+  remind: {
+    setting: 'Rappels',
+    offer: 'Un rappel quand un cadeau ou le défi du jour vous attend ? Jamais la nuit.',
+    yes: 'Me rappeler',
+    no: 'Non merci',
+    blocked: 'Désactivés dans les réglages de l\'iPhone',
+    giftTitle: 'Un cadeau vous attend',
+    giftBody: 'Le cadeau de bienvenue du jour est prêt.',
+    dailyTitle: 'Le défi du jour est ouvert',
+    dailyBody: 'Nouvelles vagues, nouvelles règles : un essai gratuit aujourd\'hui.',
+  },
+  day: 'Jour {n}',
+  claim: 'Récupérer',
+  claimed: 'Récupéré',
+  tomorrow: 'Reviens demain',
+  tasks: 'Tâches du jour',
+  tasksNext: 'Nouvelles tâches dans {time}',
+  allDone: 'Bonus toutes tâches',
+  allDoneCount: '{n}/{total} récupérés',
+  task: {
+    play: 'Termine {n} {n|one:combat|other:combats}',
+    win: 'Gagne {n} {n|one:combat|other:combats}',
+    kill: 'Vaincs {n} {n|one:ennemi|other:ennemis}',
+    summon: 'Invoque {n} {n|one:potion|other:potions}',
+    merge: 'Fusionne {n} fois',
+    ultimate: 'Prépare {n} {n|one:potion ultime|other:potions ultimes}',
+    skill: 'Choisis {n} {n|one:compétence|other:compétences}',
+    boss: 'Vaincs {n} boss',
+    challenge: 'Joue le défi du jour',
+    endless: 'Joue en mode infini',
+    react: 'Déclenche {n} réactions',
+  },
+};

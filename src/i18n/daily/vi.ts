@@ -1,0 +1,61 @@
+// The daily loop: the shop, the daily reward, welcome gifts, reminders and daily tasks. Key for key
+// with daily/en.ts.
+import type { Widen } from '../en';
+import type { daily as en } from './en';
+
+export const daily: Widen<typeof en> = {
+  store: {
+    daily: 'Quà hằng ngày',
+    chest: { name: 'Rương miễn phí', desc: 'Mỗi ngày một rương miễn phí' },
+    ad: { name: 'Xem quảng cáo', desc: 'Còn {n}/{total} lần hôm nay' },
+    open: 'Mở',
+    noAds: 'Không khả dụng',
+    unlocks: 'Mở khóa bình',
+    unlockHint: 'Nhận bình ngay, không cần chờ tới màn của nó',
+    owned: 'Đã có',
+    adFree: {
+      name: 'Không quảng cáo',
+      desc: 'Thưởng quảng cáo nhận ngay: không video, không gián đoạn',
+      restore: 'Khôi phục giao dịch',
+      restored: 'Đã khôi phục giao dịch',
+      nothing: 'Không có giao dịch để khôi phục',
+      pending: 'Đang chờ duyệt',
+      failed: 'Cửa hàng không thể hoàn tất giao dịch',
+    },
+  },
+  login: 'Thưởng hằng ngày',
+  top: { login: 'Thưởng', tasks: 'Nhiệm vụ', settings: 'Cài đặt' },
+  welcome: { title: 'Quà chào mừng', button: 'Quà', note: 'Mỗi ngày chơi trong tuần này nhận một món quà' },
+  remind: {
+    setting: 'Nhắc nhở',
+    offer: 'Nhắc bạn khi có quà hoặc thử thách hằng ngày đang chờ? Không bao giờ vào ban đêm.',
+    yes: 'Nhắc tôi',
+    no: 'Không, cảm ơn',
+    blocked: 'Đã tắt trong cài đặt iPhone',
+    giftTitle: 'Có quà đang chờ',
+    giftBody: 'Quà chào mừng hôm nay đã sẵn sàng.',
+    dailyTitle: 'Thử thách hôm nay đã mở',
+    dailyBody: 'Đợt mới, luật mới: hôm nay có một lượt miễn phí.',
+  },
+  day: 'Ngày {n}',
+  claim: 'Nhận',
+  claimed: 'Đã nhận',
+  tomorrow: 'Hẹn ngày mai',
+  tasks: 'Nhiệm vụ ngày',
+  tasksNext: 'Nhiệm vụ mới sau {time}',
+  allDone: 'Thưởng xong tất cả',
+  allDoneCount: 'Đã nhận {n}/{total}',
+  task: {
+    play: 'Hoàn thành {n} trận',
+    win: 'Thắng {n} trận',
+    kill: 'Hạ {n} kẻ địch',
+    summon: 'Triệu hồi {n} bình',
+    merge: 'Trộn {n} lần',
+    ultimate: 'Pha {n} bình tối thượng',
+    skill: 'Chọn {n} kỹ năng',
+    boss: 'Hạ {n} Boss',
+    challenge: 'Chơi thử thách hằng ngày',
+    endless: 'Chơi một lượt vô tận',
+    react: 'Kích hoạt {n} phản ứng',
+  },
+};

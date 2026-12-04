@@ -1,0 +1,46 @@
+// The skill cards picked on upgrades in battle. Key for key with skills/en.ts.
+import type { Widen } from '../en';
+import type { skills as en } from './en';
+import { potions } from '../potions/vi';
+
+export const skills: Widen<typeof en> = {
+  skill: {
+    allDamage: { name: 'Mài Sắc', desc: 'Mọi bình +15% sát thương' },
+    allSpeed: { name: 'Nhịp Chiến', desc: 'Mọi bình +12% tốc đánh' },
+    crit: { name: 'Đòn May Mắn', desc: '+10% cơ hội gây sát thương gấp đôi' },
+    gold: { name: 'Tiền Thưởng', desc: '+2 vàng mỗi lần hạ địch' },
+    wallRepair: { name: 'Gia Cố', desc: 'Tường +20% HP tối đa, sửa 30%' },
+    arcanePower: { name: 'Cô Đặc', desc: 'Bình Bí Thuật +40% sát thương' },
+    arcaneMulti: { name: 'Pha Kép', desc: 'Bình Bí Thuật bắn thêm một tia, nửa sát thương' },
+    arcaneMark: { name: 'Ấn Bí Thuật', desc: 'Tia bí thuật đánh dấu 3s: +15% sát thương nhận vào' },
+    arcaneSplit: { name: 'Tia Phân Tách', desc: 'Tia bí thuật hạ địch thì tách làm 2, 60% sát thương' },
+    arcaneIce: { name: 'Tia Băng', desc: 'Tia bí thuật làm chậm 30% trong 1,5s' },
+    fireRadius: { name: 'Cháy Lan', desc: 'Vụ nổ lửa rộng hơn 35%' },
+    fireDamage: { name: 'Rực Lửa', desc: 'Bình Lửa +40% sát thương' },
+    fireBurn: { name: 'Thiêu Đốt', desc: 'Lửa thiêu kẻ địch 3s, mỗi giây 15% sát thương đòn đánh' },
+    fireChain: { name: 'Nổ Dây Chuyền', desc: 'Kẻ địch bị thiêu chết nổ thêm lần nữa, 50% sát thương' },
+    fireArcane: { name: 'Tia Nổ', desc: 'Tia bí thuật nổ khi trúng, 120% sát thương xung quanh' },
+    iceFreeze: { name: 'Đóng Băng Sâu', desc: 'Đòn băng có thể đóng băng 1s; Boss bị chậm 70%' },
+    lightningChain: { name: 'Quá Tải', desc: 'Tia sét nảy thêm 2 lần' },
+    iceDamage: { name: 'Giá Buốt', desc: 'Bình Băng +40% sát thương' },
+    iceFrostbite: { name: 'Tê Cóng', desc: '4 đòn băng đóng băng 1,2s; Boss bị chậm 70%' },
+    iceShatter: { name: 'Vỡ Băng', desc: 'Địch chết khi bị đóng băng sẽ vỡ: 40% HP tối đa ra xung quanh; băng làm nứt Boss, 300% sát thương' },
+    iceLightning: { name: 'Siêu Dẫn', desc: 'Sét +150% sát thương lên địch bị chậm hoặc đóng băng' },
+    lightningDamage: { name: 'Sấm Rền', desc: 'Bình Sấm +40% sát thương' },
+    lightningStatic: { name: 'Tĩnh Điện', desc: 'Sét tích điện lên địch; đòn từ bình khác cộng thêm 40%' },
+    lightningStrike: { name: 'Sét Đánh', desc: 'Cứ 4 tia sét lại gọi sét trời, 150% xung quanh' },
+    lightningFire: { name: 'Lôi Hỏa', desc: 'Sét thiêu 3s, mỗi giây 50%, như lửa' },
+    poisonDamage: { name: 'Axit Mạnh', desc: 'Bình Ăn Mòn +40% sát thương' },
+    poisonRust: { name: 'Gỉ Sâu', desc: 'Kẻ địch chịu thêm 2 tầng gỉ' },
+    poisonSplash: { name: 'Axit Bắn Tóe', desc: 'Đòn ăn mòn bắn tóe độc và gỉ ra xung quanh' },
+    poisonMelt: { name: 'Tan Chảy', desc: 'Địch bị gỉ khi chết truyền gỉ sang địch xung quanh' },
+    poisonLightning: { name: 'Điện Phân', desc: 'Đòn sét thêm một tầng gỉ' },
+    windDamage: { name: 'Gió Sắc', desc: 'Bình Gió +40% sát thương' },
+    windPush: { name: 'Gió Mạnh', desc: 'Gió đẩy lùi +35%' },
+    windHaste: { name: 'Thuận Gió', desc: 'Bình Gió đánh nhanh hơn 20%' },
+    windGust: { name: 'Tường Gió', desc: 'Cứ phát gió thứ 4 quét một bức tường gió qua chiến trường' },
+    windVortex: { name: 'Lốc Xoáy', desc: 'Hạ địch bằng gió để lại lốc xoáy hút địch vào trong 2s' },
+    windFire: { name: 'Quạt Lửa', desc: 'Đòn gió trúng địch đang cháy thổi lửa sang địch xung quanh' },
+    ...potions.skill,
+  },
+};

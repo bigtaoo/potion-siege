@@ -1,0 +1,61 @@
+// The daily loop: the shop, the daily reward, welcome gifts, reminders and daily tasks. Key for key
+// with daily/en.ts.
+import type { Widen } from '../en';
+import type { daily as en } from './en';
+
+export const daily: Widen<typeof en> = {
+  store: {
+    daily: 'Günlük Hediyeler',
+    chest: { name: 'Bedava Sandık', desc: 'Her gün bir bedava sandık' },
+    ad: { name: 'Reklam İzle', desc: 'Bugün {n}/{total} kaldı' },
+    open: 'Aç',
+    noAds: 'Kullanılamıyor',
+    unlocks: 'İksir Aç',
+    unlockHint: 'Aşamasını beklemeden bir iksiri hemen al',
+    owned: 'Sahipsin',
+    adFree: {
+      name: 'Reklamsız',
+      desc: 'Reklam ödülleri anında: video yok, ara yok',
+      restore: 'Satın alımı geri yükle',
+      restored: 'Satın alım geri yüklendi',
+      nothing: 'Geri yüklenecek satın alım yok',
+      pending: 'Onay bekleniyor',
+      failed: 'Mağaza işlemi tamamlayamadı',
+    },
+  },
+  login: 'Günlük Ödül',
+  top: { login: 'Ödül', tasks: 'Görevler', settings: 'Ayarlar' },
+  welcome: { title: 'Hoş geldin hediyeleri', button: 'Hediyeler', note: 'Bu hafta oynadığın her gün için bir hediye' },
+  remind: {
+    setting: 'Hatırlatıcılar',
+    offer: 'Bir hediye ya da günlük meydan okuma beklerken hatırlatayım mı? Gece asla.',
+    yes: 'Hatırlat',
+    no: 'Hayır, sağ ol',
+    blocked: 'iPhone ayarlarında kapalı',
+    giftTitle: 'Bir hediye seni bekliyor',
+    giftBody: 'Bugünün hoş geldin hediyesi hazır.',
+    dailyTitle: 'Bugünün meydan okuması açık',
+    dailyBody: 'Yeni dalgalar, yeni kurallar: bugün bir ücretsiz deneme.',
+  },
+  day: 'Gün {n}',
+  claim: 'Al',
+  claimed: 'Alındı',
+  tomorrow: 'Yarın gel',
+  tasks: 'Günlük Görevler',
+  tasksNext: 'Yeni görevler: {time}',
+  allDone: 'Tüm Görevler Bonusu',
+  allDoneCount: '{n}/{total} alındı',
+  task: {
+    play: '{n} savaş bitir',
+    win: '{n} savaş kazan',
+    kill: '{n} düşman yen',
+    summon: '{n} iksir çağır',
+    merge: '{n} kez birleştir',
+    ultimate: '{n} nihai iksir yap',
+    skill: '{n} yetenek seç',
+    boss: '{n} patron yen',
+    challenge: 'Günlük meydan okumayı oyna',
+    endless: 'Bir sonsuz mod turu oyna',
+    react: '{n} tepkime başlat',
+  },
+};

@@ -1,0 +1,61 @@
+// The daily loop: the shop, the daily reward, welcome gifts, reminders and daily tasks. Key for key
+// with daily/en.ts.
+import type { Widen } from '../en';
+import type { daily as en } from './en';
+
+export const daily: Widen<typeof en> = {
+  store: {
+    daily: '每日福利',
+    chest: { name: '免费宝箱', desc: '每天免费开启一次' },
+    ad: { name: '看广告得晶石', desc: '今日剩余 {n}/{total} 次' },
+    open: '开启',
+    noAds: '暂不可用',
+    unlocks: '解锁药剂',
+    unlockHint: '不必等到通关，现在就把药剂带回工坊',
+    owned: '已拥有',
+    adFree: {
+      name: '免广告',
+      desc: '广告奖励直接到手：不看视频，不插广告',
+      restore: '恢复购买',
+      restored: '已恢复购买',
+      nothing: '没有可恢复的购买',
+      pending: '等待家长批准',
+      failed: '商店没能完成操作',
+    },
+  },
+  login: '每日签到',
+  top: { login: '签到', tasks: '任务', settings: '设置' },
+  welcome: { title: '新手礼包', button: '礼包', note: '本周每玩一天，就送一份礼物' },
+  remind: {
+    setting: '提醒',
+    offer: '有礼物可领或每日挑战开放时提醒你？夜间绝不打扰。',
+    yes: '提醒我',
+    no: '不用了',
+    blocked: '已在 iPhone 设置中关闭',
+    giftTitle: '有礼物等你领取',
+    giftBody: '今天的新手礼物已经可以领取了。',
+    dailyTitle: '今日挑战已开放',
+    dailyBody: '新的波次，新的变化：今天有一次免费机会。',
+  },
+  day: '第 {n} 天',
+  claim: '领取',
+  claimed: '已领取',
+  tomorrow: '明天再来',
+  tasks: '每日任务',
+  tasksNext: '{time} 后刷新任务',
+  allDone: '全部完成奖励',
+  allDoneCount: '已领取 {n}/{total}',
+  task: {
+    play: '完成 {n} 局战斗',
+    win: '赢得 {n} 场战斗',
+    kill: '击败 {n} 个敌人',
+    summon: '召唤 {n} 次',
+    merge: '合成 {n} 次',
+    ultimate: '合成 {n} 瓶终极药剂',
+    skill: '选择 {n} 个技能',
+    boss: '击败 {n} 个 BOSS',
+    challenge: '完成每日挑战',
+    endless: '玩一局无尽模式',
+    react: '触发 {n} 次反应',
+  },
+};
