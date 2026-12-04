@@ -11,7 +11,6 @@ import { BALANCE, type BattleEvent, type EnemyKind } from '../sim/types';
 import { SpriteLayer, loadField, potionLook } from './art';
 import { HIT_TIME, beamLine, chainBolt, glassShards, gustWave, hitEffect, pushLines, rewindWave, vortexSwirl } from './effects';
 import { PotionLayer, throwingHand } from './potion';
-import { healthTube } from './stone';
 import { DUST_TIME, RushWatch, hordeDust } from './hordeFx';
 import { COLORS } from './ui';
 import { DESIGN_W } from './viewport';
@@ -28,6 +27,7 @@ import { Floaters } from './battleView/floaters';
 import { KillFx } from './battleView/killFx';
 import { ReactionFx } from './battleView/reactionFx';
 import { FxLayer } from './battleView/fxLayer';
+import { layerGroup } from './battleView/layerGroups';
 import { HITSTOP, Impact, SHAKE_MAX } from './battleView/impact';
 import { hitSpark, killBurst } from './battleView/impactKill';
 import { SCAR_OF, Scars } from './battleView/impactScars';
@@ -35,7 +35,7 @@ import { Finale } from './battleView/impactFinale';
 import type { BossShown } from './battleView/bannerStage';
 import { MergeAnims } from './battleView/merges';
 import { ShotLayer } from './battleView/shots';
-import { starMark } from './battleView/starMark';
+import { WallTube } from './battleView/wallTube';
 import { BAR_H, BAR_Y, WALL_TOP, drawWallTop } from './battleView/wall';
 import { reducedMotion } from './media';
 import { WallLoss } from './wallLoss';
@@ -58,6 +58,8 @@ export class BattleView extends Container {
   private wallKey = -1;
   private readonly enemies = new EnemyLayer();
   private readonly world = new Graphics();
+  /** The wall's health tube, over what `world` draws. */
+  private readonly tube = new WallTube();
   private readonly heroArt = new SpriteLayer();
   private readonly potions = new PotionLayer();
   private readonly shots = new ShotLayer();
@@ -97,17 +99,29 @@ export class BattleView extends Container {
   private idle = 0;
   /** Enemy blows on the wall so far this frame. */
   private blows = 0;
+  /** The groups of layers over the wall's (see layerGroups.ts), whose figures keepUpright stands up. */
+  private readonly above: Container[];
+  /** The layers a win's cheer hops up: the potions and their marks. */
+  private readonly hopping: Container[] = [this.heroArt, this.potions, this.heroes.badges, this.heroOver];
 
   constructor() {
     super();
-    this.addChild(this.field.ground, this.scars, this.wall, this.finale, this.enemies.marks.shadows, this.under, this.fx.ground, this.enemies.dead, this.enemies.art, this.enemies.flash, this.world, this.enemies.marks.bars, this.shots.art, this.fx.mid, this.grid, this.heroArt, this.cmdArt, this.potions, this.heroOver, this.cmdOver, this.fx.top, this.aim.g, this.wallText, this.kills, this.floaters, this.drag, this.dragArt, this.dragPotions);
-    this.addChildAt(this.cmd.count, this.children.indexOf(this.wallText));
-    this.addChildAt(this.cmd.castTap, this.children.indexOf(this.wallText));
-    this.addChildAt(this.cmd.hints, this.children.indexOf(this.wallText));
-    this.field.build(this, this.wall, () => this.scenery());
+    // the field and the wall; the enemies and what flies at them; the wall's potions and the
+    // commander; the words, the coins and a dragged potion over everything
+    const ground = layerGroup('ground', this.field.ground, this.scars, this.wall, this.finale);
+    const e = this.enemies;
+    const foes = layerGroup('foes', e.marks.shadows, this.under, this.fx.ground, e.dead, e.art, e.flash, this.world, this.tube, e.marks.bars, this.shots.art, this.fx.mid);
+    const floor = this.cmd.floor;
+    const heroes = layerGroup('heroes', this.grid, floor.circle, floor.glow, floor.shadow, this.heroArt, this.cmdArt, this.potions, this.heroes.badges, this.heroOver, this.cmdOver, this.fx.top, this.aim.g);
+    const top = layerGroup('overlay', this.cmd.count, this.cmd.castTap, this.cmd.hints, this.wallText, this.kills, this.floaters, this.drag, this.dragArt, this.dragPotions);
+    this.addChild(ground, foes, heroes, top);
+    this.above = [foes, heroes, top];
+    this.field.build(ground, this.wall, () => this.scenery());
     this.enemies.onBlow = (x, y, r, kind) => this.blow(x, y, r, kind);
     this.impact.still = () => !this.shakes();
     this.eventMode = 'static';
+    // the view is the only target: its layers only draw, so a touch or a move never walks them
+    this.interactiveChildren = false;
     // the grid for the drags, the commander for the casts, everything while a spell is picked up
     const grid = new Rectangle(G.x0, G.y0, G.cellW * G.cols, G.cellH * G.rows);
     this.hitArea = { contains: (x: number, y: number) => this.aim.active || grid.contains(x, y) || onCommander(x, y) };
@@ -230,8 +244,8 @@ export class BattleView extends Container {
           const m = commanderMid();
           this.fx.burst(m.x, m.y, 60, COLORS.gold, 0.25);
           const land = FLIGHT / (FLIGHT + 0.35);
-          this.fx.effect(FLIGHT + 0.35, (g, life) => {
-            if (life < 1 - land) g.circle(c.x, c.y, 80 * (1.2 - life * 0.5)).fill({ color: COLORS.gold, alpha: (life / (1 - land)) * 0.45 });
+          this.fx.paint(FLIGHT + 0.35, (lv, life) => {
+            if (life < 1 - land) lv.disc(c.x, c.y, 80 * (1.2 - life * 0.5), COLORS.gold, (life / (1 - land)) * 0.45);
           });
           break;
         }
@@ -338,7 +352,7 @@ export class BattleView extends Container {
   update(dt: number, alpha = 1): void {
     const b = this.battle;
     if (!b) return;
-    if (this.rushes.arrived(b)) this.fx.effect(DUST_TIME, hordeDust, true);
+    if (this.rushes.arrived(b)) this.fx.paint(DUST_TIME, hordeDust, true);
     const at = this.impact.update(dt);
     this.position.set(at.x, at.y);
     this.merges.soft = reducedMotion();
@@ -362,8 +376,7 @@ export class BattleView extends Container {
     // wall health
     const frac = Math.max(0, b.wall / b.wallMax);
     const barY = BAR_Y;
-    healthTube(w, F.left, barY, F.right - F.left, BAR_H, frac);
-    if (this.starMark()) starMark(w, F.left, barY, F.right - F.left, BAR_H, frac);
+    this.tube.show(frac, this.starMark());
     const tubeEnd = F.left + Math.max(BAR_H, (F.right - F.left) * frac);
     this.wallText.update(Math.ceil(Math.max(0, b.wall) / FP), tubeEnd, isLand() ? barY + BAR_H + LAND_NUMBERS_GAP + 24 : barY - 26, isLand(), dt);
 
@@ -372,8 +385,8 @@ export class BattleView extends Container {
     // a revive puts the same battle back on: the wall stands whole again
     if (!b.result && this.finale.over) this.finale.clear();
     this.finale.update(dt);
-    for (const p of b.pools) acidPool(this.fx.ground, p.x / FP, p.y / FP, BALANCE.commander.acid.radius, t, Math.min(1, p.time / TICK_RATE / 0.5));
-    for (const v of b.vortices) vortexSwirl(this.fx.ground, v.x / FP, v.y / FP, BALANCE.skills.vortexRadius, t, Math.min(1, v.time / TICK_RATE / 0.4));
+    for (const p of b.pools) acidPool(this.fx.ground.g, p.x / FP, p.y / FP, BALANCE.commander.acid.radius, t, Math.min(1, p.time / TICK_RATE / 0.5));
+    for (const v of b.vortices) vortexSwirl(this.fx.ground.g, v.x / FP, v.y / FP, BALANCE.skills.vortexRadius, t, Math.min(1, v.time / TICK_RATE / 0.4));
     this.floaters.update(dt);
     this.kills.update(dt);
 
@@ -389,11 +402,11 @@ export class BattleView extends Container {
     this.heroes.draw(b, g, ho, this.heroArt, this.potions, t, bt, from, hint, foes);
     // a win's cheer: the potions hop up on the screen, on a lying field too
     const up = aside(0, 0, 0, -this.finale.hop);
-    for (const l of [this.heroArt, this.potions, ho]) l.position.set(up.x, up.y);
+    for (const l of this.hopping) l.position.set(up.x, up.y);
     this.merges.swirls(g, ho, this.heroArt, this.potions, b, this.time);
     this.cmd.aiming = this.aim.active;
     this.cmdArt.begin();
-    this.cmd.draw(g, this.cmdOver.clear(), this.cmdArt, b, dt, this.time);
+    this.cmd.draw(this.cmdOver, this.cmdArt, b, dt, this.time);
     this.cmdArt.end();
     this.heroArt.end();
     this.potions.end();
@@ -409,7 +422,7 @@ export class BattleView extends Container {
     this.merges.dives(d, this.dragArt, this.dragPotions, this.time);
     this.dragArt.end();
     this.dragPotions.end();
-    keepUpright(this, this.wall);
+    keepUpright(this, this.wall, this.above);
   }
 
   /** An enemy's blow lands on the wall: dust and chips for the first few a frame, and a heavy

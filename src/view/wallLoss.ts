@@ -3,9 +3,9 @@
 // beside the tube where its potion ends, rises a little and fades. The blows of a few moments add
 // up into one number, so a horde at the wall does not fill the field with them.
 
-import { Container, type Text } from 'pixi.js';
+import { type BitmapText, Container, type Text } from 'pixi.js';
+import { numeralLabel } from './battleView/numerals';
 import { numeral, P } from './kit';
-import { label } from './ui';
 
 /** Losses closer together than this add up into one number. */
 const GATHER = 0.25;
@@ -16,7 +16,7 @@ const SIZE = 40;
 const POOL = 4;
 
 interface Pop {
-  text: Text;
+  text: BitmapText | Text;
   age: number;
   sum: number;
 }
@@ -33,7 +33,8 @@ export class WallLoss extends Container {
     super();
     this.eventMode = 'none';
     for (let i = 0; i < POOL; i++) {
-      const text = label('', SIZE, { fill: P.red, ...numeral(SIZE) });
+      // drawn twice over: a small board shows them bigger, and they pop up a quarter more
+      const text = numeralLabel('wallLoss', SIZE, { fill: P.red, ...numeral(SIZE) }, 2);
       text.visible = false;
       this.pops.push({ text, age: LIFE, sum: 0 });
       this.addChild(text);

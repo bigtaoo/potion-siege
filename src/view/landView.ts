@@ -54,16 +54,23 @@ let turned = false;
 /** Stands the figures of a turned view back up, or lets them lie with it again once the view is
  *  upright: the sprites and words among the view's children from `first` on (the field art under
  *  it stays turned), and the figures in its layers, each about its own anchor; the drawn ones (the
- *  wall, the grid, the bars) turn with the field. Run after the view has drawn its frame. */
-export function keepUpright(view: Container, first: Container): void {
+ *  wall, the grid, the bars) turn with the field. `first` and its layers may stand in a group of
+ *  the view's; the layers of the groups in `more` come after them. Run after the view has drawn
+ *  its frame. */
+export function keepUpright(view: Container, first: Container, more: readonly Container[] = []): void {
   turned ||= view.rotation !== 0;
   if (!turned) return;
   const back = -view.rotation;
-  for (const layer of view.children.slice(view.children.indexOf(first))) {
-    if (layer instanceof Graphics) continue;
-    if (layer instanceof Sprite || layer instanceof Text) upright(layer, back);
-    else for (const c of layer.children) if (!(c instanceof Graphics)) upright(c, back);
-  }
+  // `first` may sit in a group of the view's (unturned itself), the groups in `more` after it
+  const layers = first.parent!.children;
+  for (let i = layers.indexOf(first); i < layers.length; i++) uprightLayer(layers[i], back);
+  for (const group of more) for (const layer of group.children) uprightLayer(layer, back);
+}
+
+function uprightLayer(layer: Container, back: number): void {
+  if (layer instanceof Graphics) return;
+  if (layer instanceof Sprite || layer instanceof Text) upright(layer, back);
+  else for (const c of layer.children) if (!(c instanceof Graphics)) upright(c, back);
 }
 
 function upright(c: Container, back: number): void {

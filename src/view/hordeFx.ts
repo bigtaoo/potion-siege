@@ -2,7 +2,7 @@
 // the top edge in a cloud of dust, and the ranks still behind the edge
 // fade in out of the haze. Its banner is the HUD's (Hud.ts), its drums and horns cues.ts's.
 
-import type { Graphics } from 'pixi.js';
+import type { FxLevel } from './battleView/fxLevel';
 import type { Battle } from '../sim/battle';
 import { isHordeWave } from '../sim/horde';
 import { TICK_RATE, ticks } from '../sim/math/fixed';
@@ -41,11 +41,11 @@ export function hordeFade(e: Enemy): number {
 }
 
 /** The dust a rush kicks up all along the top edge, `life` going from 1 to 0. */
-export function hordeDust(g: Graphics, life: number): void {
+export function hordeDust(lv: FxLevel, life: number): void {
   const k = 1 - life;
   for (let i = 0; i < 9; i++) {
     const x = F.left + ((F.right - F.left) * (i + 0.5)) / 9 + Math.sin(i * 2.3) * 30;
     const r = (46 + (i % 3) * 14) * (0.6 + k * 0.8);
-    g.circle(x, F.top - 10 - k * 30 - (i % 2) * 12, r).fill({ color: 0xb59a76, alpha: life * 0.4 });
+    lv.disc(x, F.top - 10 - k * 30 - (i % 2) * 12, r, 0xb59a76, life * 0.4);
   }
 }

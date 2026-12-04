@@ -48,21 +48,23 @@ export const STILL: FigureAnim = { wind: 0, since: Infinity, pop: Infinity };
 /** The heroes of one cell centred on (x, y) at `time` seconds into the battle: levels 1-3 show
  *  that many small figures, the top level one big hero in a golden aura. */
 export function drawCell(time: number, under: Graphics, over: Graphics, layer: SpriteLayer, potions: PotionLayer, kind: HeroKind, star: number, x: number, y: number, size: number, alpha: number, phase: number, dim = false, anim: (i: number) => FigureAnim = () => STILL): void {
-  // feet and spots are offsets on the screen, below and beside the cell's middle (see aside)
-  const spot = (dx: number, dy: number) => ({ ...aside(x, y, dx * size, (50 + dy) * size) });
+  // feet and spots are offsets on the screen, below and beside the cell's middle (see aside); the
+  // point aside gives is filled in again on its next call, so each is read at once
   if (star >= BALANCE.maxStar) {
     const a = anim(0);
     if (a.pop < 0) return;
     const grow = popScale(a.pop);
     const pulse = 0.8 + 0.2 * Math.sin(time * 4 + phase);
-    const glow = { ...aside(x, y, 0, -10 * size) };
-    under.circle(glow.x, glow.y, 64 * size * pulse * grow).fill({ color: COLORS.gold, alpha: 0.5 * alpha });
-    under.circle(glow.x, glow.y, 46 * size * grow).fill({ color: 0xfff3c0, alpha: 0.5 * alpha });
+    const glow = aside(x, y, 0, -10 * size);
+    const gx = glow.x;
+    const gy = glow.y;
+    under.circle(gx, gy, 64 * size * pulse * grow).fill({ color: COLORS.gold, alpha: 0.5 * alpha });
+    under.circle(gx, gy, 46 * size * grow).fill({ color: 0xfff3c0, alpha: 0.5 * alpha });
     const tex = ultimateTexture(kind);
     // a dimmed one steps back without its rays
-    if (tex && !dim) ultRays(layer, glow.x, glow.y, 64 * size * grow, time + phase, alpha);
+    if (tex && !dim) ultRays(layer, gx, gy, 64 * size * grow, time + phase, alpha);
     const h = tex ? Math.min(ULTIMATE_HEIGHT, (ULTIMATE_WIDTH * tex.height) / tex.width) : ULTIMATE_HEIGHT;
-    const f = spot(0, 0);
+    const f = aside(x, y, 0, 50 * size);
     const hero = figure(time, over, layer, tex, kind, f.x, f.y, h * size, alpha, phase, dim, a);
     const at = ULT_SHINE[kind];
     // a glint now and then on its glass, over it; none while it is dimmed, see-through or diving,
@@ -76,7 +78,7 @@ export function drawCell(time: number, under: Graphics, over: Graphics, layer: S
     const a = anim(i);
     // still fusing
     if (a.pop < 0) return;
-    const { x: fx, y: ff } = spot(dx, dy);
+    const { x: fx, y: ff } = aside(x, y, dx * size, (50 + dy) * size);
     if (!look) {
       figure(time, over, layer, figureTexture(kind), kind, fx, ff, height * size, alpha, phase + i, dim, a);
       return;

@@ -35,7 +35,7 @@ interface Merge {
 }
 
 export class MergeAnims {
-  private list: Merge[] = [];
+  private readonly list: Merge[] = [];
   /** The system asks for reduced motion: the white glow and flash at a fraction. */
   soft = false;
 
@@ -43,7 +43,7 @@ export class MergeAnims {
   constructor(private readonly fx: FxLayer) {}
 
   clear(): void {
-    this.list = [];
+    this.list.length = 0;
   }
 
   /** Whether a merge the player dropped into `slot` is still fusing. */
@@ -60,7 +60,7 @@ export class MergeAnims {
   /** The player dropped `kind` at level `star` from slot `from` onto slot `to`, the finger at
    *  `at`, at `now` seconds into the battle. */
   drop(from: number, to: number, kind: HeroKind, star: number, at: { x: number; y: number }, now: number): void {
-    this.list = this.list.filter((m) => m.slot !== to && m.slot !== from);
+    keep(this.list, (m) => m.slot !== to && m.slot !== from);
     this.list.push({ slot: to, kind, star, from: { ...at }, start: now, landed: false });
   }
 
@@ -140,7 +140,7 @@ export class MergeAnims {
       over.circle(c.x, cy - 10, 40 + 50 * e).fill({ color: 0xffffff, alpha: (this.soft ? 0.2 : 0.5) * e * e });
     }
     for (const m of this.list) if (t - m.start >= FUSE) this.fused(b, m.slot);
-    this.list = this.list.filter((m) => t - m.start < FUSE);
+    keep(this.list, (m) => t - m.start < FUSE);
   }
 
   /** A merge in `slot` of `b` is done: a white flash with golden rays, and a splash in the new
@@ -157,10 +157,11 @@ export class MergeAnims {
       ttl,
       max: ttl,
       top: true,
-      draw: (g, life) => {
+      paint: (lv, life) => {
         const s = 1 - life;
         // the disc is gone in a few frames so the new potion is seen popping out; the ring runs on
-        g.circle(x, y, 50 + 90 * s).fill({ color: 0xffffff, alpha: 0.9 * white * life ** 4 });
+        lv.disc(x, y, 50 + 90 * s, 0xffffff, 0.9 * white * life ** 4);
+        const g = lv.g;
         g.circle(x, y, 60 + 130 * s).stroke({ width: 14 * life, color: 0xffffff, alpha: white * life });
         for (let i = 0; i < 8; i++) {
           const a = (i * Math.PI) / 4 + 0.2;
@@ -203,9 +204,10 @@ export class MergeAnims {
       ttl,
       max: ttl,
       top: true,
-      draw: (g, life) => {
+      paint: (lv, life) => {
         const s = (1 - life) * ttl;
-        for (const p of puffs) g.circle(x + p.dx, y - 20 - s * 140, p.r * (1 + s * 2)).fill({ color, alpha: life * 0.35 });
+        for (const p of puffs) lv.disc(x + p.dx, y - 20 - s * 140, p.r * (1 + s * 2), color, life * 0.35);
+        const g = lv.g;
         for (const d of drops) {
           // from a rim round the new potion, so they do not hide its face as it pops out
           const dx = x + Math.cos(d.a) * (45 + d.v * s);
@@ -216,4 +218,11 @@ export class MergeAnims {
       },
     });
   }
+}
+
+/** Keeps the items of `list` that pass `ok`, in order, in place: no new array every frame. */
+function keep<T>(list: T[], ok: (item: T) => boolean): void {
+  let n = 0;
+  for (const item of list) if (ok(item)) list[n++] = item;
+  list.length = n;
 }

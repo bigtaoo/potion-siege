@@ -7,6 +7,7 @@ import type { FlaskHit } from '../../sim/types';
 import { glassShards } from '../effects';
 import type { Floaters } from './floaters';
 import type { FxLayer } from './fxLayer';
+import type { FxLevel } from './fxLevel';
 import { ACID_COLOR, BOMB_COLOR, FROST_COLOR } from './spellLook';
 import { WALL_TOP } from './wall';
 
@@ -40,16 +41,16 @@ export function landingMark(fx: FxLayer, x: number, y: number, radius: number, f
 /** The flask bursts at (x, y) over `radius`, on the enemies in `hits`. */
 export function flaskBurst(fx: FxLayer, floaters: Floaters, x: number, y: number, radius: number, hits: readonly FlaskHit[]): void {
   // the scorch it leaves on the road, fading slowly
-  fx.effect(SCORCH_TIME, (g, life) => {
-    g.circle(x, y, radius * 0.75).fill({ color: SCORCH, alpha: 0.32 * life });
-    g.circle(x, y, radius * 0.45).fill({ color: SCORCH, alpha: 0.25 * life });
+  fx.paint(SCORCH_TIME, (lv, life) => {
+    lv.disc(x, y, radius * 0.75, SCORCH, 0.32 * life);
+    lv.disc(x, y, radius * 0.45, SCORCH, 0.25 * life);
   }, true);
   // a white flash over everything for a blink (under the heroes by the wall), then the fireball
-  fx.push({ ttl: 0.14, max: 0.14, top: !overWall(y, radius * 1.1), draw: (g, life) => g.circle(x, y, radius * 1.1).fill({ color: WHITE, alpha: 0.7 * life }) });
-  fx.effect(0.7, (g, life) => {
+  fx.push({ ttl: 0.14, max: 0.14, top: !overWall(y, radius * 1.1), paint: (lv, life) => lv.disc(x, y, radius * 1.1, WHITE, 0.7 * life) });
+  fx.paint(0.7, (lv, life) => {
     const k = 1 - life;
-    g.circle(x, y, radius * (0.5 + k * 0.7)).fill({ color: BOMB_COLOR, alpha: life * 0.5 });
-    g.circle(x, y, radius * (0.3 + k * 0.5)).fill({ color: FLAME, alpha: life * 0.65 });
+    lv.disc(x, y, radius * (0.5 + k * 0.7), BOMB_COLOR, life * 0.5);
+    lv.disc(x, y, radius * (0.3 + k * 0.5), FLAME, life * 0.65);
   });
   // the shock ring running out past the reach
   fx.effect(0.55, (g, life) => {
@@ -58,7 +59,7 @@ export function flaskBurst(fx: FxLayer, floaters: Floaters, x: number, y: number
   fx.effect(0.7, (g, life) => glassShards(g, x, y, 1 - life));
   // each enemy caught: a white flash on it and what it took
   for (const h of hits) {
-    fx.push({ ttl: 0.25, max: 0.25, top: !overWall(h.y, HIT_FLASH), draw: (g, life) => hitFlash(g, h.x, h.y, life) });
+    fx.push({ ttl: 0.25, max: 0.25, top: !overWall(h.y, HIT_FLASH), paint: (lv, life) => hitFlash(lv, h.x, h.y, life) });
     if (h.damage > 0) floaters.show(`-${h.damage}`, h.x, h.y - 40, HURT, 1.3);
   }
   // how many it caught, big over the burst
@@ -68,14 +69,14 @@ export function flaskBurst(fx: FxLayer, floaters: Floaters, x: number, y: number
 /** How far the flash on a caught enemy reaches at its widest. */
 const HIT_FLASH = 64;
 
-function hitFlash(g: Graphics, x: number, y: number, life: number): void {
-  g.circle(x, y, HIT_FLASH - 18 + (1 - life) * 18).fill({ color: WHITE, alpha: 0.75 * life });
+function hitFlash(lv: FxLevel, x: number, y: number, life: number): void {
+  lv.disc(x, y, HIT_FLASH - 18 + (1 - life) * 18, WHITE, 0.75 * life);
 }
 
 /** The frost bursts at (x, y) over `radius`: a cold flash, a ring of frost running out, and a
  *  crust of ice on each enemy it caught. */
 export function frostBurst(fx: FxLayer, x: number, y: number, radius: number, hits: readonly FlaskHit[]): void {
-  fx.push({ ttl: 0.18, max: 0.18, top: !overWall(y, radius), draw: (g, life) => g.circle(x, y, radius).fill({ color: WHITE, alpha: 0.6 * life }) });
+  fx.push({ ttl: 0.18, max: 0.18, top: !overWall(y, radius), paint: (lv, life) => lv.disc(x, y, radius, WHITE, 0.6 * life) });
   fx.effect(0.8, (g, life) => {
     const k = 1 - life;
     g.circle(x, y, radius * (0.3 + k * 0.8)).fill({ color: FROST_COLOR, alpha: life * 0.35 });
@@ -89,9 +90,9 @@ export function frostBurst(fx: FxLayer, x: number, y: number, radius: number, hi
 
 /** The acid splashes down at (x, y): a green burst, then the pool stays (acidPool, each frame). */
 export function acidSplash(fx: FxLayer, x: number, y: number, radius: number): void {
-  fx.effect(0.5, (g, life) => {
+  fx.paint(0.5, (lv, life) => {
     const k = 1 - life;
-    g.circle(x, y, radius * (0.4 + k * 0.7)).fill({ color: ACID_COLOR, alpha: life * 0.5 });
+    lv.disc(x, y, radius * (0.4 + k * 0.7), ACID_COLOR, life * 0.5);
   });
   fx.effect(0.7, (g, life) => glassShards(g, x, y, 1 - life));
 }
