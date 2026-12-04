@@ -7,6 +7,7 @@ import type { SkillId } from '../sim/skills';
 import { isLand } from './landView';
 import type { PotionLook } from './potion';
 import { artLook } from './artLook';
+import { loadLaterCuts } from './rig/later';
 
 /** What the first battle shows from its first frame: the field, the commander, the tutorial's
  *  glove, the starting four potions and the first wave's grunts. The first frame waits for these
@@ -92,9 +93,10 @@ export function loadArt(): Promise<void> {
 
 /** Fetches the art loadArt did not (SOON, then LATER) once the first battle's is in, and
  *  resolves when it is in too (or failed). boot() asks for it once the first frame is on screen;
- *  until then a texture getter can come back empty, as for art that never loaded. */
+ *  until then a texture getter can come back empty, as for art that never loaded. The rig cuts of
+ *  what that art shows come first (rig/later.ts), so no texture is in before its cut. */
 export function restOfArt(): Promise<void> {
-  rest ??= loadArt().then(() => load(SOON).then(() => load(LATER)));
+  rest ??= loadArt().then(() => loadLaterCuts().then(() => load(SOON).then(() => load(LATER))));
   return rest;
 }
 
