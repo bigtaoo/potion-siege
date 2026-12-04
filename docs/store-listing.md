@@ -123,12 +123,17 @@ Requirements: 15–20 s (cut at 20), at most 50 MB, both **landscape 1080p 16:9*
 | 13.0–17.0 s | **BOSS WAVE!**: the steam tank arrives, the wall HP drops, an ultimate potion is brewed and the tank goes down | The climax |
 | 17.0–19.5 s | The victory screen with the crystals, then a quick cut to the home screen lineup | The ending |
 
-The submitted videos (2026-11-04) are `ref/store/crazygames/preview_landscape_1920x1080.mp4` and
-`preview_portrait_1080x1620.mp4`. Each is 19.5 s at 30 fps, H.264 with no audio, about 8 MB:
+The current videos (remade 2026-12-03 from da29a68, after the cutout rigs, temperaments and tank effects) are
+`ref/store/crazygames/preview_landscape_1920x1080.mp4` and `preview_portrait_1080x1620.mp4`. The 2026-11-04 ones sent to
+CrazyGames are in `ref/store/crazygames/old_2026-11-04/`. Each is about 19 s at 30 fps, H.264 `yuv420p` (TV range) with no
+audio, about 8.3 MB:
 - 0–1.5 s: the cover, held.
 - 1.5–6 s: wave 1 of stage 10.
 - 6–12 s: an upgrade with the three skill cards and one picked.
-- 12–19.5 s: the wave 10 steam tank with the whole army.
+- 12–19 s: the steam tank with the whole army (wave 10 in landscape, the wave 5 tank in portrait).
+
+The landscape one is also the Playgama trailer. The same day's Playgama screenshots are in `ref/store/playgama_assets/`
+(battle and home, 1920×1080 and 1080×1920).
 
 They skip the hand-made merge shot from the storyboard.
 
@@ -143,12 +148,16 @@ How they were recorded (frame by frame from the dev server, not a screen recordi
   - Skill cards stay up about 40 frames, then `pickSkill(g, b.choices[0])` from `src/game/skillOffer.ts` picks one.
   - `b.upgrade()` opens an offer on cue.
 - After each update:
-  - `app.render()`, then `canvas.toBlob('image/jpeg', 0.93)`.
-  - POST the blob to a small local sink that writes numbered JPEGs.
+  - `app.render()`, then `canvas.toDataURL('image/jpeg', 0.93)`, synchronously.
+  - Collect 30–45 frames and POST them as one JSON batch to a small local sink; unpack them into numbered JPEGs.
+    Awaiting a fetch per frame crawls when the browser pane is hidden (timers are throttled).
+  - Turn hints off (`save.sound.hints` and `hud.hints`), and drop the first boss frames if the "Drag to cast" hand shows.
+  - Each win moves the save on a stage, so set `save.stage = 10` before every new battle.
   - Fast-forward between segments without capturing.
 - Put them together with ffmpeg:
   - `concat` the cover (`-loop 1 -t 1.5`, scaled to the frame size) with the segments.
-  - Encode two-pass x264 at 3.5 Mbit/s, `-an -movflags +faststart`.
+  - Encode two-pass x264 at 3.5 Mbit/s, `-pix_fmt yuv420p -color_range tv -an -movflags +faststart`
+    (JPEG input otherwise comes out full-range `yuvj420p`).
   - The bitrate keeps each file under 10 MB, the browser extension's upload limit; the portal itself takes up to 50 MB.
 
 ## Before uploading
