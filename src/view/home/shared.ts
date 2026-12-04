@@ -67,12 +67,23 @@ export function pricedBuy(b: PillButton, m: MetaSave, cost: number): PillButton 
 }
 
 /** Says why `b` is off, its card first raised over its neighbours, so a note wider than the
- *  card is not cut off by the next one in the row. */
+ *  card is not cut off by the next one in the row, and the note slid in over the card, so one
+ *  on a button at the card's edge does not run off a card at the screen's. */
 function refuseOver(b: PillButton, text: string): void {
   const card = b.parent;
   const row = card?.parent;
   if (card && row) row.setChildIndex(card, row.children.length - 1);
+  const box = card?.getLocalBounds().rectangle.clone();
   refuse(b, text);
+  const note = card?.children.find((c) => c.label === 'refuse');
+  if (box && note) note.x = within(note.x, note.width, box.x, box.x + box.width);
+}
+
+/** `x`, the middle of something `w` wide, moved the least that keeps it between `lo` and `hi`
+ *  (centred between them when it is wider). */
+export function within(x: number, w: number, lo: number, hi: number): number {
+  if (w >= hi - lo) return (lo + hi) / 2;
+  return Math.min(hi - w / 2, Math.max(lo + w / 2, x));
 }
 
 /** A little screen with a play sign: the rewarded ad. */
