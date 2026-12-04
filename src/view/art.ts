@@ -239,9 +239,13 @@ export function commanderTexture(): Texture | undefined {
  *  first battle waits on none of them. */
 const FIELDS = new Set(['bg_snow', 'bg_rail', 'bg_foundry', 'bg_clock']);
 const fetching = new Map<string, Promise<Texture | undefined>>();
+/** The chapter field last asked for: the one on its way, or the next endless band's fetched
+ *  ahead. freeFields() spares it. */
+let wanted: string | null = null;
 
 /** Starts fetching a chapter's field; resolves with it, or undefined when it cannot be had. */
 export function loadField(key: string): Promise<Texture | undefined> {
+  if (FIELDS.has(key)) wanted = key;
   const have = textures.get(key);
   if (have || !FIELDS.has(key)) return Promise.resolve(have);
   let p = fetching.get(key);
@@ -255,12 +259,26 @@ export function loadField(key: string): Promise<Texture | undefined> {
   return p;
 }
 
-/** The playfield above the wall: the chapter's own once it is in, else the first chapter's. */
+/** Frees the chapter fields past the first that are not in `inUse` (the battle's field sprites)
+ *  and not the one last asked for. Each is a full-screen image, a few MB of GPU memory that keep()
+ *  holds for the session otherwise; a chapter chosen again fetches its field again (from the HTTP
+ *  cache). The first chapter's field stays: it is the stand-in for every other. */
+export function freeFields(inUse: readonly Texture[]): void {
+  for (const key of FIELDS) {
+    const t = textures.get(key);
+    if (!t || key === wanted || inUse.includes(t)) continue;
+    textures.delete(key);
+    fetching.delete(key);
+    Assets.unload(`${import.meta.env.BASE_URL}art/${key}.webp`).catch(() => {});
+  }
+}
+
 /** Chapter field `key` itself, once it has come in (no stand-in for it). */
 export function loadedField(key: string): Texture | undefined {
   return textures.get(key);
 }
 
+/** The playfield above the wall: the chapter's own once it is in, else the first chapter's. */
 export function fieldTexture(key = 'bg_field'): Texture | undefined {
   return textures.get(key) ?? textures.get('bg_field');
 }

@@ -1,11 +1,11 @@
-import { Container, type Sprite } from 'pixi.js';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { Assets, Container, type Sprite } from 'pixi.js';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { Battle } from '../../sim/battle';
 import { stageField } from '../../sim/chapters';
 import { endlessSetup } from '../../sim/endless';
 import { battleSetup, newMeta } from '../../sim/meta';
 import { BALANCE } from '../../sim/types';
-import { fieldTexture } from '../art';
+import { fieldTexture, loadedField } from '../art';
 import { fakeArt, fakeFields } from '../fakeArt';
 import { FieldArt, fieldOf } from './field';
 
@@ -64,10 +64,11 @@ describe('the ground under a battle', () => {
       expect(view.children[3].getBounds().height).toBe(0);
     });
 
-    it('swaps in a chapter\'s field at once, or fades it in over the one there', () => {
+    it('swaps in a chapter\'s field at once, or fades it in over the one there', async () => {
       const { f, art, next } = field();
       f.show(FIRST);
       expect(art.texture).toBe(fieldTexture(FIRST));
+      await fakeFields([SECOND]);
       f.show(SECOND, true);
       expect([next.visible, next.alpha, next.texture]).toEqual([true, 0, fieldTexture(SECOND)]);
       f.update(FADE / 4);
@@ -79,13 +80,31 @@ describe('the ground under a battle', () => {
       expect(next.visible).toBe(false);
     });
 
-    it('lands the fade under way before it starts the next one', () => {
+    it('lands the fade under way before it starts the next one', async () => {
       const { f, art, next } = field();
       f.show(FIRST);
+      await fakeFields([SECOND, THIRD]);
       f.show(SECOND, true);
       f.update(FADE / 2);
       f.show(THIRD, true);
       expect([art.texture, next.texture, next.alpha]).toEqual([fieldTexture(SECOND), fieldTexture(THIRD), 0]);
+    });
+
+    it('frees a chapter field once no sprite shows it, but for the first and the one asked for last', async () => {
+      const unload = vi.spyOn(Assets, 'unload').mockResolvedValue();
+      const { f, art } = field();
+      await fakeFields([THIRD, SECOND]);
+      f.show(FIRST);
+      // the one fetched last is kept (the next endless band's); the other goes
+      expect([loadedField(THIRD), loadedField(SECOND)]).toEqual([undefined, expect.anything()]);
+      expect(unload).toHaveBeenCalledWith(expect.stringContaining(`art/${THIRD}.webp`));
+      f.show(SECOND, true);
+      f.update(FADE / 2);
+      expect(art.texture).toBe(fieldTexture(FIRST));
+      f.update(FADE);
+      expect([art.texture, fieldTexture()]).toEqual([loadedField(SECOND), fieldTexture(FIRST)]);
+      expect(unload).toHaveBeenCalledTimes(1);
+      unload.mockRestore();
     });
 
     it('stops a fade for a new battle', () => {

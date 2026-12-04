@@ -10,7 +10,7 @@ import type { Battle } from '../../sim/battle';
 import { stageField } from '../../sim/chapters';
 import { BALANCE } from '../../sim/types';
 import { endlessChapter } from '../../sim/waves';
-import { fieldTexture, loadField, loadedField } from '../art';
+import { fieldTexture, freeFields, loadField, loadedField } from '../art';
 import { innerFace, workshopFloor } from '../stone';
 import { COLORS } from '../ui';
 import { DESIGN_H, DESIGN_W } from '../viewport';
@@ -195,6 +195,14 @@ export class FieldArt {
     }
     paint(this.field, t, 0xffffff, this.top);
     this.field.alpha = 1;
+    this.freeOld();
+  }
+
+  /** The fields no sprite here shows any more are freed (art.ts freeFields). */
+  private freeOld(): void {
+    if (!this.field) return;
+    if (!this.next.visible) this.next.texture = Texture.EMPTY;
+    freeFields([this.field.texture, this.next.texture]);
   }
 
   /** Runs the fade into the next field `dt` seconds on. */
@@ -210,6 +218,7 @@ export class FieldArt {
       if (this.fade === 0 && this.field) {
         paint(this.field, this.next.texture, 0xffffff, this.top);
         this.next.visible = false;
+        this.freeOld();
       }
     }
   }
