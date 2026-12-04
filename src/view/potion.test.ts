@@ -334,11 +334,11 @@ describe('PotionLayer', () => {
     expect(p.front.context).toBe(kept);
   });
 
-  it('draws its lids afresh every frame while blinking, keeping its arms, and all in a still picture', () => {
+  it('draws its lids afresh only as they move, keeping its arms, and all in a still picture', () => {
     const l = look('flame');
-    // blinks while (t * 0.31) % 1 < 0.035
-    expect(redraws(4, () => [[l, pose({ time: 0.05 })]], 'lids')).toEqual([4]);
-    expect(redraws(4, () => [[l, pose({ time: 0.05 })]])).toEqual([0]);
+    // blinks while (t * 0.31) % 1 < 0.035, shut all the way: drawn as it shuts, then left
+    expect(redraws(4, (f) => [[l, pose({ time: f === 0 ? 0.5 : 0.05 + f * 0.01 })]], 'lids')).toEqual([1]);
+    expect(redraws(4, (f) => [[l, pose({ time: 0.05 + f * 0.01 })]])).toEqual([0]);
     const still = parts(stillPotion(l, pose()));
     expect(drawnColors(still.mark, 'fill')).toContain(GLOW[0]);
     expect(drawnColors(still.front, 'fill')).toEqual([LIMB, LIMB]);
@@ -377,8 +377,8 @@ describe('lids hung low at rest', () => {
 
   it('draws them afresh once a blink or a fright moves them', () => {
     const l = sleepy();
-    expect(redraws(4, () => [[l, pose({ time: 0.05 })]], 'lids')).toEqual([4]);
-    expect(redraws(4, () => [[l, pose({ fear: 0.5 })]], 'lids')).toEqual([4]);
+    expect(redraws(4, (f) => [[l, pose({ time: f === 0 ? 0.5 : 0.05 })]], 'lids')).toEqual([1]);
+    expect(redraws(4, (f) => [[l, pose({ fear: 0.5 + f * 0.1 })]], 'lids')).toEqual([4]);
   });
 
 });
