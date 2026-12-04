@@ -300,3 +300,48 @@ on a Pixi upgrade.
 
 `session_end` gets a `screen` prop (e2518f7): `home:<panel or tab>` while home is up, else the
 heartbeat's `place` (run, results, title).
+
+## Polish round (2026-12-04, 73c34ba..d3f4212)
+
+Graphics that redrew the same thing every frame now keep what they last drew. In Pixi v8, `clear()`
+marks a context to be built again even when it stays empty.
+
+- **HUD on an upright board** (73c34ba): "Wave 21" stepped into "Endless Mode" on narrow phones.
+  The wave now moves left out of the stage label's way, and the label narrows (to half at the
+  least) when the gold leaves no room. A layout fix, not a cost.
+- **Potion lids** (1a8f407): left as last drawn while the marks are the same.
+- **Boss bar** (81a97ca): drawn afresh only when its boss is hit, its trail moves, or a plate or
+  the alarm shows with it.
+- **Kill coins** (fe73bad): their Graphics is left alone while no coin flies.
+- **Enemy metal bake** (d3f4212): the colour stops are looked up without building arrays per
+  pixel. The bytes are the same, 17.2 → 5.0 ms per 512×512. It matters when an endless band
+  change bakes the chapter metal into the looks during battle.
+
+`npm run framecost`, 390×844 at 3x, quality high, the two builds alternated (13b8a7c before,
+d3f4212 after):
+
+| horde opener, 3 runs | before | after |
+|---|---|---|
+| script ms per frame | 9.98 / 10.24 / 9.69 | 9.32 / 9.71 / 8.48 |
+| Graphics rebuild ms per frame | 2.51 / 2.54 / 2.36 | 2.33 / 2.40 / 2.16 |
+| contexts rebuilt per frame | 13.9–14.0 | 13.4–13.5 |
+| interval median | 16.7–16.8 ms | 16.7–16.8 ms |
+
+| endless wave 20, 2 runs | before | after |
+|---|---|---|
+| enemies at the time | 84 / 100 | 101 / 99 |
+| contexts rebuilt per frame | 40.8 / 36.5 | 33.0 / 32.4 |
+| shapes rebuilt per frame | 343 / 278 | 257 / 269 |
+| Graphics rebuild ms per frame | 7.53 / 5.74 | 5.75 / 5.59 |
+
+What was looked at and left:
+
+- **Whole instruction rebuild each frame.** Any changed Graphics that batches makes Pixi rebuild
+  its render group's instruction set (`GraphicsPipe.validateRenderable`). The world redraws every
+  frame, so that happens every frame (0.5–0.8 ms in the horde). Moving the ground and the overlay
+  into their own render groups measured no gain, so it was not kept.
+- **Culling**: every enemy of an endless wave 20 is on screen; nothing to cull.
+- **Allocations**: a sampling heap profile puts nearly all of them in Pixi's tessellation
+  (`buildLine`, `triangulate`, shape-path data). App code allocates little.
+- **Potion arms** redraw while wind or recoil moves them (about 69 shapes per frame in endless).
+  Kept frames would mean stepping the wind and recoil, a visual trade-off, so they stay as they are.
