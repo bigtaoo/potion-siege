@@ -233,7 +233,7 @@ export { homeFrame } from './homeIdle';
 /** The ad-free card and the ad privacy options, where the host has them (iOS), the link to
  *  our privacy policy (everywhere but CrazyGames), and the play statistics switch with the
  *  player ID. */
-export function extras(g: Game): HomeExtras {
+export function extras(g: Pick<Game, 'platform' | 'homeUi' | 'autoplay' | 'analytics' | 'privacy' | 'save'>): HomeExtras {
   const store = g.platform.store;
   if (g.homeUi.panel !== 'settings') g.homeUi.idNote = null;
   return {

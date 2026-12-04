@@ -15,9 +15,12 @@ interface BoardState {
   ask: number;
 }
 
-const states = new WeakMap<Game, BoardState>();
+/** What the board panel uses of the game. */
+export type BoardHost = Pick<Game, 'platform' | 'menu' | 'homeUi'>;
 
-function stateOf(g: Game): BoardState {
+const states = new WeakMap<Pick<Game, 'platform'>, BoardState>();
+
+function stateOf(g: Pick<Game, 'platform'>): BoardState {
   let s = states.get(g);
   if (!s) states.set(g, (s = { tab: 'endless', page: 'loading', ask: 0 }));
   return s;
@@ -32,7 +35,7 @@ export function submitScores(g: Pick<Game, 'platform' | 'save'>): void {
 }
 
 /** Fetches `tab`'s page and, once it is in, draws the panel again with `redraw` if it is still open. */
-export function fetchBoard(g: Game, tab: BoardId, redraw: () => void): void {
+export function fetchBoard(g: BoardHost, tab: BoardId, redraw: () => void): void {
   const board = g.platform.leaderboard;
   if (!board) return;
   const s = stateOf(g);
@@ -54,7 +57,7 @@ export function fetchBoard(g: Game, tab: BoardId, redraw: () => void): void {
 }
 
 /** What the panel shows, where the host has leaderboards. */
-export function boardView(g: Game): BoardView | undefined {
+export function boardView(g: Pick<Game, 'platform'>): BoardView | undefined {
   if (!g.platform.leaderboard) return undefined;
   const s = stateOf(g);
   return { tab: s.tab, page: s.page };

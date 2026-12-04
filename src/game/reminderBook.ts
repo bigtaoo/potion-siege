@@ -14,12 +14,15 @@ import { REMINDERS_KEY } from './keys';
 
 export type ReminderState = 'on' | 'off' | 'blocked';
 
+/** What the reminders use of the game: its host, save and autoplay switch. */
+export type ReminderHost = Pick<Game, 'platform' | 'save' | 'autoplay'>;
+
 export class ReminderBook {
   private readonly launchRuns: number;
   /** The card came up on this launch; it does not come back until the next. */
   private shown = false;
 
-  constructor(private readonly g: Game, private readonly notify: Notifier) {
+  constructor(private readonly g: ReminderHost, private readonly notify: Notifier) {
     this.launchRuns = g.save.runs;
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden') this.sync();
@@ -80,10 +83,10 @@ export class ReminderBook {
   }
 }
 
-const books = new WeakMap<Game, ReminderBook | null>();
+const books = new WeakMap<ReminderHost, ReminderBook | null>();
 
 /** The game's reminders; null where the host has no notifications. */
-export function reminderBook(g: Game): ReminderBook | null {
+export function reminderBook(g: ReminderHost): ReminderBook | null {
   let b = books.get(g);
   if (b === undefined) books.set(g, (b = g.platform.notify ? new ReminderBook(g, g.platform.notify) : null));
   return b;
