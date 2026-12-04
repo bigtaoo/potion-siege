@@ -58,6 +58,28 @@ describe('the boss bar', () => {
     expect(s.showing).toBe(false);
   });
 
+  it('is drawn afresh only when its boss is hit or something else shows', () => {
+    const s = new BannerStage();
+    const g = s.children[0] as import('pixi.js').Graphics;
+    const e = boss(400);
+    s.update(1, { boss: e, trail: 400 });
+    const drawn = g.context.instructions.length;
+    let clears = 0;
+    const clear = g.clear.bind(g);
+    g.clear = () => (clears++, clear());
+    s.update(0.1, { boss: e, trail: 400 });
+    s.update(0.1, { boss: e, trail: 400 });
+    expect(clears).toBe(0);
+    expect(g.context.instructions.length).toBe(drawn);
+    e.hp = 300;
+    s.update(0.1, { boss: e, trail: 400 });
+    expect(clears).toBe(1);
+    s.react([{ type: 'wave', wave: 2, boss: false }]);
+    s.update(0.1, { boss: e, trail: 300 });
+    s.update(0.1, { boss: e, trail: 300 });
+    expect(clears).toBe(3);
+  });
+
   it('opens with an ease past its size and back', () => {
     expect(backOut(0)).toBeCloseTo(0);
     expect(backOut(0.7)).toBeGreaterThan(1);
