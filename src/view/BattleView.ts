@@ -28,6 +28,7 @@ import { Floaters } from './battleView/floaters';
 import { KillFx } from './battleView/killFx';
 import { ReactionFx } from './battleView/reactionFx';
 import { FxLayer } from './battleView/fxLayer';
+import { layerGroup } from './battleView/layerGroups';
 import { HITSTOP, Impact, SHAKE_MAX } from './battleView/impact';
 import { hitSpark, killBurst } from './battleView/impactKill';
 import { SCAR_OF, Scars } from './battleView/impactScars';
@@ -97,14 +98,21 @@ export class BattleView extends Container {
   private idle = 0;
   /** Enemy blows on the wall so far this frame. */
   private blows = 0;
+  /** The groups of layers over the wall's (see layerGroups.ts), whose figures keepUpright stands up. */
+  private readonly above: Container[];
 
   constructor() {
     super();
-    this.addChild(this.field.ground, this.scars, this.wall, this.finale, this.enemies.marks.shadows, this.under, this.fx.ground, this.enemies.dead, this.enemies.art, this.enemies.flash, this.world, this.enemies.marks.bars, this.shots.art, this.fx.mid, this.grid, this.heroArt, this.cmdArt, this.potions, this.heroOver, this.cmdOver, this.fx.top, this.aim.g, this.wallText, this.kills, this.floaters, this.drag, this.dragArt, this.dragPotions);
-    this.addChildAt(this.cmd.count, this.children.indexOf(this.wallText));
-    this.addChildAt(this.cmd.castTap, this.children.indexOf(this.wallText));
-    this.addChildAt(this.cmd.hints, this.children.indexOf(this.wallText));
-    this.field.build(this, this.wall, () => this.scenery());
+    // the field and the wall; the enemies and what flies at them; the wall's potions and the
+    // commander; the words, the coins and a dragged potion over everything
+    const ground = layerGroup('ground', this.field.ground, this.scars, this.wall, this.finale);
+    const e = this.enemies;
+    const foes = layerGroup('foes', e.marks.shadows, this.under, this.fx.ground, e.dead, e.art, e.flash, this.world, e.marks.bars, this.shots.art, this.fx.mid);
+    const heroes = layerGroup('heroes', this.grid, this.heroArt, this.cmdArt, this.potions, this.heroOver, this.cmdOver, this.fx.top, this.aim.g);
+    const top = layerGroup('overlay', this.cmd.count, this.cmd.castTap, this.cmd.hints, this.wallText, this.kills, this.floaters, this.drag, this.dragArt, this.dragPotions);
+    this.addChild(ground, foes, heroes, top);
+    this.above = [foes, heroes, top];
+    this.field.build(ground, this.wall, () => this.scenery());
     this.enemies.onBlow = (x, y, r, kind) => this.blow(x, y, r, kind);
     this.impact.still = () => !this.shakes();
     this.eventMode = 'static';
@@ -409,7 +417,7 @@ export class BattleView extends Container {
     this.merges.dives(d, this.dragArt, this.dragPotions, this.time);
     this.dragArt.end();
     this.dragPotions.end();
-    keepUpright(this, this.wall);
+    keepUpright(this, this.wall, this.above);
   }
 
   /** An enemy's blow lands on the wall: dust and chips for the first few a frame, and a heavy
