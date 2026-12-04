@@ -116,7 +116,9 @@ export class KillFx extends Container {
     this.time += dt;
     this.sinceKill += dt;
     this.sincePop += dt;
-    const g = this.g.clear();
+    // left alone while no coin flies and none was drawn last frame: a cleared context is still
+    // marked to be built again
+    const g = this.coins.length || this.g.context.instructions.length ? this.g.clear() : this.g;
     const to = this.coins.length ? this.target() : COIN_TARGET;
     let n = 0;
     for (const c of this.coins) {
