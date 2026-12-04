@@ -10,11 +10,20 @@ export interface VaultCopy {
   id: string;
   token: string;
   acct?: string;
+  /** A CrazyGames token proving the account. */
+  cg?: string;
   save: string;
 }
 
+/** What POST /s/get takes. */
+export interface VaultRead {
+  acct: string;
+  key: { id: string; token: string } | null;
+  cg?: string;
+}
+
 export function cleanSave(body: unknown): VaultCopy | null;
-export function acctOfQuery(url: string): string | null;
+export function cleanRead(body: unknown): VaultRead | null;
 
 export class SaveVault {
   constructor(dir: string, log?: (line: string) => void, maxBytes?: number);
@@ -22,8 +31,9 @@ export class SaveVault {
   bytes: number;
   /** New copies started today by each address (salted hash). */
   fresh: { day: string; counts: Map<string, number> };
-  put(copy: VaultCopy, now: number, from?: string): 'kept' | 'refused' | 'busy' | 'full';
-  get(acct: string): { at: number; save: string } | null;
+  put(copy: VaultCopy, now: number, from?: string, proven?: boolean): 'kept' | 'refused' | 'busy' | 'full';
+  get(acct: string, key: { id: string; token: string } | null, proven?: boolean): { at: number; save: string } | null;
+  copyOf(id: string, token: string): { at: number; save: string } | null;
   saveOf(id: string, token: string): string | null;
   prune(now: number): number;
 }

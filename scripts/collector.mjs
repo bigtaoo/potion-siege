@@ -33,7 +33,8 @@
 //
 // POST /r keeps one battle's replay, sent by the game only while the player shares statistics
 // (src/analytics/replayUpload.ts), in <dir>/replays for 15 days (scripts/replayShelf.mjs);
-// `npm run replays` plays them again. POST /l puts a save copy's scores on the leaderboards and
+// `npm run replays` plays them again. POST /s keeps a player's save copy and POST /s/get hands a
+// signed-in account's back to the device it is bound to (scripts/saveVault.mjs). POST /l puts a save copy's scores on the leaderboards and
 // GET /l?board=<endless|stars> reads one (scripts/leaderboard.mjs). Every route but /health is charged to a per-address budget
 // before its body is read (scripts/collectorLimits.mjs).
 
@@ -42,7 +43,8 @@ import { createServer } from 'node:http';
 import { dirname, join } from 'node:path';
 import { addressOf, BodyGate, countryOf, declared, Limits, MAX_BODY, MAX_REPLAY, rateOf, readBody, STATUS } from './collectorLimits.mjs';
 import { cleanReplay, MAX_BYTES, ReplayShelf } from './replayShelf.mjs';
-import { acctOfQuery, cleanSave, SaveVault } from './saveVault.mjs';
+import { cleanRead, cleanSave, SaveVault } from './saveVault.mjs';
+import { CG_GAME_ID, CgTokens } from './cgToken.mjs';
 import { boardQuery, cleanPost, Leaderboards, MAX_POST } from './leaderboard.mjs';
 import { EventFiles } from './eventFiles.mjs';
 
@@ -65,6 +67,8 @@ eventFiles.prune(Date.now());
 
 const shelf = new ReplayShelf(join(dir ?? dirname(single), 'replays'), bytesOf('COLLECTOR_REPLAY_BYTES') || MAX_BYTES);
 const vault = new SaveVault(join(dir ?? dirname(single), 'saves'), console.log, bytesOf('COLLECTOR_SAVE_BYTES'));
+// COLLECTOR_CG_GAME_ID stands in for CG_GAME_ID (the tests)
+const cgTokens = new CgTokens({ gameId: process.env.COLLECTOR_CG_GAME_ID || CG_GAME_ID });
 const boards = new Leaderboards(join(dir ?? dirname(single), 'boards'));
 let replaysPrunedAt = -1;
 /** Drops the replays past their days and the save copies and board entries past their months, once an hour. */
@@ -230,33 +234,41 @@ function replay(text, res) {
   res.writeHead(204, cors).end();
 }
 
+const parsed = (text, clean) => {
+  try {
+    return clean(JSON.parse(text));
+  } catch {
+    return null; // not JSON
+  }
+};
+
+/** Whether a request's CrazyGames token (if it brought one) proves its account: a promise when
+ *  it brought one, so a request without stays synchronous. */
+const provenOf = (doc, then) => (doc.cg ? cgTokens.proves(doc.cg, doc.acct).then(then) : then(false));
+
 /** POST /s: one save copy, kept unless its id belongs to another device (403), it is one new
  *  copy too many from its address today (429) or the saves have no room left (507). */
 function saveCopy(text, res, ip) {
-  let copy = null;
-  try {
-    copy = cleanSave(JSON.parse(text));
-  } catch {
-    // not JSON
-  }
+  const copy = parsed(text, cleanSave);
   if (!copy) return res.writeHead(400, cors).end();
-  try {
-    const kept = vault.put(copy, Date.now(), ip);
-    return res.writeHead({ kept: 204, busy: 429, full: 507 }[kept] ?? 403, cors).end();
-  } catch (err) {
-    console.log(`collector: could not keep a save: ${err}`);
-    return res.writeHead(503, cors).end();
-  }
+  return provenOf(copy, (proven) => {
+    const kept = vault.put(copy, Date.now(), ip, proven);
+    res.writeHead({ kept: 204, busy: 429, full: 507 }[kept] ?? 403, cors).end();
+  });
 }
 
-/** GET /s?acct=<hash>: the account's save copy. */
-function savedCopy(url, res) {
-  const acct = acctOfQuery(url);
-  if (!acct) return res.writeHead(400, cors).end();
-  const doc = vault.get(acct);
-  // 204, not 404: a new account has no copy yet, and portal QA tools flag a 404 as a missing resource
-  if (!doc) return res.writeHead(204, cors).end();
-  res.writeHead(200, { ...cors, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }).end(JSON.stringify(doc));
+/** POST /s/get: the account's save copy for the device it is bound to (or one that proves the
+ *  account), else the asking device's own copy, else 204. A POST so the device's secret never
+ *  sits in a URL; text/plain, so the browser sends it without a preflight. */
+function accountCopy(text, res) {
+  const ask = parsed(text, cleanRead);
+  if (!ask) return res.writeHead(400, cors).end();
+  return provenOf(ask, (proven) => {
+    const doc = vault.get(ask.acct, ask.key, proven) ?? (ask.key && vault.copyOf(ask.key.id, ask.key.token));
+    // 204, not 404: a new account has no copy yet, and portal QA tools flag a 404 as a missing resource
+    if (!doc) return res.writeHead(204, cors).end();
+    res.writeHead(200, { ...cors, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }).end(JSON.stringify(doc));
+  });
 }
 
 /** POST /l: the scores of the copy whose secret came, read from the copy itself. */
@@ -312,7 +324,9 @@ function handle(req, res) {
   const ip = addressOf(req);
   const length = declared(req);
   if (!limits.allow(rate, ip, length)) return refuse(res, 429);
-  if (rate === 'saves' && req.method === 'GET') return savedCopy(req.url, res);
+  // GET /s?acct= handed any account's copy to whoever knew its hash; the games before POST /s/get
+  // still ask, and hear that there is none
+  if (rate === 'saves' && req.method === 'GET') return res.writeHead(204, cors).end();
   if (rate === 'boards' && req.method === 'GET') return boardRows(req.url, res);
   if (req.method === 'GET') {
     const line = beaconLine(req.url, now, countryOf(req));
@@ -328,10 +342,13 @@ function handle(req, res) {
     try {
       if (big) bigReads.give();
       if (err) return err in STATUS ? refuse(res, STATUS[err]) : undefined;
+      let out = null;
       if (big) replay(text, res);
-      else if (rate === 'saves') saveCopy(text, res, ip);
+      else if (rate === 'saves') out = req.url === '/s/get' ? accountCopy(text, res) : saveCopy(text, res, ip);
       else if (rate === 'boards') boardPost(text, res);
       else events(text, res, countryOf(req));
+      // a request that checks a CrazyGames token answers later
+      if (out instanceof Promise) out.catch((e) => failed(res, e));
     } catch (e) {
       failed(res, e);
     }

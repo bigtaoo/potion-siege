@@ -1,8 +1,13 @@
-// The players' save copies the collector keeps (POST /s and GET /s, scripts/collector.mjs), so a
+// The players' save copies the collector keeps (POST /s and POST /s/get, scripts/collector.mjs), so a
 // save the portal or the browser lost can come back (src/save/saveCopies.ts). One `<id>.json` per
 // device and owner in `<data>/saves`, under the random id the game made for it, replaced only by a
 // post with the same secret (kept as its SHA-256 only). A signed-in portal account's copy is also
-// found by the account's hash: `acct-<hash>.json` names the copy with the most battles. A copy is
+// found by the account's host and hash: `acct-<host>-<hash>.json` names the copy of the device
+// that first wrote for the account (its secret's hash, `tokenHash`), and only that device moves it
+// or reads the account's copy through it; any other device reads only its own copy. A request
+// proven to come from the account (a CrazyGames token, scripts/cgToken.mjs) reads it from any
+// device and binds it to its own copy. The account names of before (`acct-<hash>.json`, no host,
+// naming the copy with the most battles) are bound to the device whose copy they name. A copy is
 // dropped KEEP_MONTHS after its last change (public/privacy.html §8). One address may start at most
 // NEW_IDS new copies a (UTC) day, so a script cannot mint ids by the thousand for the leaderboards;
 // the count lives in memory only, under a salted hash of the address. All copies together stop at
@@ -23,7 +28,10 @@ export const MAX_BYTES = 1024 ** 3;
 
 const ID = /^[0-9a-f]{24}$/;
 const TOKEN = /^[0-9a-f]{32}$/;
-const ACCT = /^[0-9a-f]{16}$/;
+// '<host>-<hash>' (pg, cg, gc, ya: src/save/saveVault.ts acctOf), or the bare hash older games send
+const ACCT = /^(?:[a-z]{2}-)?[0-9a-f]{16}$/;
+/** A CrazyGames token (scripts/cgToken.mjs MAX_TOKEN) */
+const MAX_PROOF = 4096;
 
 const hash = (token) => createHash('sha256').update(token).digest('hex');
 
@@ -33,9 +41,12 @@ function runsOf(save) {
   return Number.isSafeInteger(runs) && runs >= 0 ? runs : 0;
 }
 
+const proofOf = (body) => (typeof body.cg === 'string' && body.cg.length <= MAX_PROOF ? { cg: body.cg } : {});
+
 /**
  * What the collector takes of a posted copy (src/save/saveVault.ts sends it): its id, secret,
- * account hash if any and the save, which must be a JSON object; null when it is not one.
+ * account if any (with a CrazyGames token proving it, `cg`) and the save, which must be a JSON
+ * object; null when it is not one.
  */
 export function cleanSave(body) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) return null;
@@ -48,13 +59,18 @@ export function cleanSave(body) {
   } catch {
     return null;
   }
-  return { id: body.id, token: body.token, ...(body.acct ? { acct: body.acct } : {}), save: body.save };
+  return { id: body.id, token: body.token, ...(body.acct ? { acct: body.acct, ...proofOf(body) } : {}), save: body.save };
 }
 
-/** An account's id in the query (`?acct=<hash>`), or null. */
-export function acctOfQuery(url) {
-  const acct = new URL(url, 'http://x').searchParams.get('acct');
-  return acct && ACCT.test(acct) ? acct : null;
+/**
+ * What POST /s/get takes: the account, and the asking device's copy (id and secret) and
+ * CrazyGames token when it has them; null when it is not that.
+ */
+export function cleanRead(body) {
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return null;
+  if (typeof body.acct !== 'string' || !ACCT.test(body.acct)) return null;
+  const key = typeof body.id === 'string' && ID.test(body.id) && typeof body.token === 'string' && TOKEN.test(body.token) ? { id: body.id, token: body.token } : null;
+  return { acct: body.acct, key, ...proofOf(body) };
 }
 
 export class SaveVault {
@@ -83,8 +99,10 @@ export class SaveVault {
 
   /** Keeps `copy` (cleanSave's) at `now`, sent from address `from`: 'kept', 'refused' when its id
    *  is another device's, 'busy' when it is new and `from` has started NEW_IDS copies today, or
-   *  'full' when the saves have no room for it. */
-  put(copy, now, from = '') {
+   *  'full' when the saves have no room for it. Its account names it when this device is the one
+   *  the account is bound to, when no device is yet, or when `proven` (the request proved the
+   *  account: it takes the account over). */
+  put(copy, now, from = '', proven = false) {
     const path = join(this.dir, `${copy.id}.json`);
     const was = this.read(path);
     const tokenHash = hash(copy.token);
@@ -97,25 +115,44 @@ export class SaveVault {
     if (!was && !this.newId(from, now)) return 'busy';
     this.write(path, doc);
     if (copy.acct) {
-      const index = join(this.dir, `acct-${copy.acct}.json`);
-      const named = this.read(index);
-      if (!named || named.id === copy.id || runs >= named.runs) this.write(index, { id: copy.id, runs, at: now });
+      const named = this.named(copy.acct);
+      if (!named || proven || this.binderOf(named) === tokenHash) this.write(join(this.dir, `acct-${copy.acct}.json`), { id: copy.id, tokenHash, runs, at: now });
     }
     return 'kept';
   }
 
-  /** The account's copy with the most battles, as the game takes it, or null. */
-  get(acct) {
-    const named = this.read(join(this.dir, `acct-${acct}.json`));
-    const doc = named && this.read(join(this.dir, `${named.id}.json`));
-    return doc ? { at: doc.at, save: doc.save } : null;
+  /** What names the account's copy: its own name, else (for '<host>-<hash>') the bare hash's of before. */
+  named(acct) {
+    const own = this.read(join(this.dir, `acct-${acct}.json`));
+    const bare = acct.slice(acct.indexOf('-') + 1);
+    return own ?? (bare !== acct ? this.read(join(this.dir, `acct-${bare}.json`)) : null);
+  }
+
+  /** The secret's hash of the device an account name is bound to: its own, or (a name of before)
+   *  that of the copy it names. */
+  binderOf(named) {
+    return typeof named.tokenHash === 'string' ? named.tokenHash : (this.read(join(this.dir, `${named.id}.json`))?.tokenHash ?? null);
+  }
+
+  /** The account's copy, as the game takes it, for the device whose copy `key` is ({ id, token })
+   *  when the account is bound to it, or for any device when `proven`; else null. */
+  get(acct, key, proven = false) {
+    const named = this.named(acct);
+    if (!named || !(proven || (key && this.binderOf(named) === hash(key.token)))) return null;
+    const doc = this.read(join(this.dir, `${named.id}.json`));
+    return doc && typeof doc.save === 'string' ? { at: doc.at, save: doc.save } : null;
+  }
+
+  /** The copy `id`, as the game takes it, when `token` is its secret, else null (none, or another device's). */
+  copyOf(id, token) {
+    if (!ID.test(id)) return null;
+    const doc = this.read(join(this.dir, `${id}.json`));
+    return doc && doc.tokenHash === hash(token) && typeof doc.save === 'string' ? { at: doc.at, save: doc.save } : null;
   }
 
   /** The save of the copy `id` when `token` is its secret, else null (none, or another device's). */
   saveOf(id, token) {
-    if (!ID.test(id)) return null;
-    const doc = this.read(join(this.dir, `${id}.json`));
-    return doc && doc.tokenHash === hash(token) && typeof doc.save === 'string' ? doc.save : null;
+    return this.copyOf(id, token)?.save ?? null;
   }
 
   /** The bytes of all save files on disk. */

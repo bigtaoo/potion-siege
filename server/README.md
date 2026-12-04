@@ -81,11 +81,18 @@ ssh blightbloom 'cd /home/deploy/potion-siege/backups && for f in events-*.ndjso
 
 The game also keeps a copy of each player's save here, whatever their statistics choice
 (`src/save/`, privacy policy §2): `POST /s` replaces the copy a device made under its random id
-when it brings the same secret, and `GET /s?acct=<hash>` hands a signed-in account's (Playgama, CrazyGames or Game Center)
-copy with the most battles back to a device whose portal save came up empty (204 when the account has none)
-(`scripts/saveVault.mjs`). One `<id>.json` per device and owner and one `acct-<hash>.json` per
-account in `data/saves`, each deleted 14 months after its last change (`KEEP_MONTHS`). The
-nightly backup does not copy them.
+when it brings the same secret (`scripts/saveVault.mjs`). A signed-in account (`pg-`, `cg-`, `gc-`
+and the 16 hex digits the game hashes from the portal's user id) is bound to the device that first
+wrote a copy for it: only that device's copies become the account's, and `POST /s/get` with
+`{acct, id, token}` hands the account's copy back only to that device (any device gets its own
+copy back; 204 otherwise). A CrazyGames player may also bring the portal's signed user token
+(`cg`, `scripts/cgToken.mjs`): a valid token of that account reads it from any device and, on
+`POST /s`, binds the account to the device that sent it. Tokens are taken only once
+`CG_GAME_ID` in `scripts/cgToken.mjs` holds the game's CrazyGames id (or the compose file sets
+`COLLECTOR_CG_GAME_ID`). Accounts named before the binding (`acct-<hash>.json`, no host) stay with
+the device whose copy they name; `GET /s?acct=` of the old games now answers 204. One
+`<id>.json` per device and owner and one `acct-<host>-<hash>.json` per account in `data/saves`,
+each deleted 14 months after its last change (`KEEP_MONTHS`). The nightly backup does not copy them.
 
 ## Leaderboards
 
