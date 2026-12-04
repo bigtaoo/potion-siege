@@ -187,6 +187,18 @@ export function parseMeta(raw: string | null): MetaSave {
 }
 
 /** The furthest stage open to play. */
+/** A stage's first clear: the next one opens and is chosen. */
+export function clearStage(m: MetaSave, stage: number): void {
+  m.cleared = stage;
+  m.stage = maxStage(m);
+}
+
+/** A rebrew starts the climb again from stage 1. */
+export function restartClimb(m: MetaSave): void {
+  m.cleared = 0;
+  m.stage = 1;
+}
+
 export function maxStage(m: MetaSave): number {
   return Math.min(BALANCE.meta.stageCount, m.cleared + 1);
 }

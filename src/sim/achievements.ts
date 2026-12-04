@@ -6,6 +6,7 @@
 import type { MetaSave } from './metaSchema';
 import { BALANCE, ENEMY_KINDS, HERO_KINDS, isBoss, LINEUP, REACTION_IDS, type BattleEvent, type EnemyKind, type HeroKind, type ReactionId } from './types';
 import { FIRST_STAGE } from './waves';
+import { earnCrystals } from './economy';
 
 export const TRACK_IDS = ['stages', 'level', 'ultimates', 'unlock', 'enemies', 'merges', 'kills', 'battles', 'challenge', 'streak', 'endless', 'login', 'workshop', 'stars', 'hard', 'reactions'] as const;
 export type TrackId = (typeof TRACK_IDS)[number];
@@ -153,7 +154,7 @@ export function achievementsClaimable(m: MetaSave): boolean {
 export function claimTier(m: MetaSave, id: TrackId): number {
   if (!trackReady(m, id)) return 0;
   const reward = TRACKS[id][m.achievements.claimed[id]++].reward;
-  m.crystals += reward;
+  earnCrystals(m, reward);
   return reward;
 }
 

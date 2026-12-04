@@ -17,8 +17,3 @@ export function unlockLevel(m: MetaSave, kind: HeroKind): number {
   const avg = open.reduce((s, k) => s + m.heroes[k], 0) / open.length;
   return Math.min(BALANCE.meta.heroMax, Math.max(own, Math.floor(avg * UNLOCK_LEVEL_SHARE)));
 }
-
-/** Raises a newly unlocked potion to its starting level. */
-export function liftUnlocked(m: MetaSave, kind: HeroKind): void {
-  m.heroes[kind] = unlockLevel(m, kind);
-}

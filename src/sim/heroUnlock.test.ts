@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buyUnlock, newMeta, parseMeta, unlockHero, unlockStage } from './meta';
-import { liftUnlocked, unlockLevel } from './heroUnlock';
+import { unlockLevel } from './heroUnlock';
+import { liftUnlocked } from './roster';
 import { BALANCE, LINEUP } from './types';
 
 describe('a potion unlocked late', () => {

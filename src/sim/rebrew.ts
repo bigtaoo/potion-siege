@@ -6,8 +6,10 @@
 // `reach` is the furthest stage the save has ever cleared: what stars, achievements, endless and
 // the lab go by, so nothing earned closes again.
 
-import type { MetaSave } from './metaSchema';
-import { BALANCE, HERO_KINDS } from './types';
+import { resetWorkshop } from './economy';
+import { restartClimb, type MetaSave } from './metaSchema';
+import { resetHeroes } from './roster';
+import { BALANCE } from './types';
 
 const R = BALANCE.alchemy.rebrew;
 
@@ -73,10 +75,9 @@ export function rebrew(m: MetaSave, fresh: MetaSave): number {
   r.count++;
   r.peak = reach(m);
   r.stars = Math.max(r.stars, starsHeld(m));
-  m.cleared = 0;
-  m.stage = 1;
-  for (const k of HERO_KINDS) m.heroes[k] = fresh.heroes[k];
-  m.workshop = { wall: 0, startGold: 0, crystals: 0, lab: Math.floor(m.workshop.lab * R.keepLab) };
+  restartClimb(m);
+  resetHeroes(m, fresh);
+  resetWorkshop(m, R.keepLab);
   m.alchemy.stuck = { stage: 0, n: 0 };
   m.alchemy.replay = { day: '', stage: 0, n: 0 };
   m.lossStreak = 0;

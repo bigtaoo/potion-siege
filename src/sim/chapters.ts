@@ -9,6 +9,7 @@ import type { MetaSave } from './metaSchema';
 import { BALANCE } from './types';
 import type { WaveMods } from './waves';
 import { bossWavesFor } from './waves';
+import { earnCrystals } from './economy';
 
 export const CHAPTER_SIZE = 10;
 export const CHAPTERS = BALANCE.chapters;
@@ -95,6 +96,6 @@ export function openChapterChest(m: MetaSave, chapter: number): number {
   m.chapterChests.push(chapter);
   m.chapterChests.sort((a, b) => a - b);
   const n = chapterChest(chapter);
-  m.crystals += n;
+  earnCrystals(m, n);
   return n;
 }

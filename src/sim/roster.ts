@@ -1,7 +1,8 @@
 // The potions a save has: which are open (the starting four, those a stage's first clear unlocks
 // and those bought early in the shop), the four taken into battle and their levels.
 
-import { liftUnlocked } from './heroUnlock';
+import { spendCrystals } from './economy';
+import { unlockLevel } from './heroUnlock';
 import type { MetaSave } from './metaSchema';
 import { BALANCE, HERO_KINDS, LINEUP, type HeroKind } from './types';
 
@@ -14,8 +15,7 @@ export function heroCost(level: number): number | null {
 
 export function buyHero(m: MetaSave, kind: HeroKind): boolean {
   const cost = heroCost(m.heroes[kind]);
-  if (!heroUnlocked(m, kind) || cost === null || !(m.crystals >= cost)) return false;
-  m.crystals -= cost;
+  if (!heroUnlocked(m, kind) || cost === null || !spendCrystals(m, cost)) return false;
   m.heroes[kind]++;
   return true;
 }
@@ -47,6 +47,16 @@ export function unlockHero(m: MetaSave, kind: HeroKind): boolean {
   return true;
 }
 
+/** Raises a newly unlocked potion to its starting level (heroUnlock.ts). */
+export function liftUnlocked(m: MetaSave, kind: HeroKind): void {
+  m.heroes[kind] = unlockLevel(m, kind);
+}
+
+/** A rebrew sets every potion back to its level in a fresh save. */
+export function resetHeroes(m: MetaSave, fresh: MetaSave): void {
+  for (const k of HERO_KINDS) m.heroes[k] = fresh.heroes[k];
+}
+
 /** Swaps `out` of the lineup for `into`, which takes its place; false (nothing changes) unless
  *  `out` is in the lineup and `into` is an unlocked potion that is not. */
 export function swapLineup(m: MetaSave, out: HeroKind, into: HeroKind): boolean {
@@ -69,7 +79,6 @@ export function unlockPrice(kind: HeroKind): number | null {
 /** Buys a locked potion early; false when it is open already, not sold or too dear. */
 export function buyUnlock(m: MetaSave, kind: HeroKind): boolean {
   const price = unlockPrice(kind);
-  if (price === null || heroUnlocked(m, kind) || !(m.crystals >= price)) return false;
-  m.crystals -= price;
+  if (price === null || heroUnlocked(m, kind) || !spendCrystals(m, price)) return false;
   return unlockHero(m, kind);
 }

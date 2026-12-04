@@ -5,7 +5,7 @@
 
 import { perkOf, reach } from './rebrew';
 import { battleSetup, type BattleSetup } from './battleSetup';
-import { workshopValue } from './economy';
+import { earnCrystals, workshopValue } from './economy';
 import type { MetaSave } from './metaSchema';
 import { BALANCE } from './types';
 
@@ -86,7 +86,7 @@ export function bookEndless(m: MetaSave, wave: number): EndlessResult {
   let milestones = 0;
   for (let i = s.paid; i < reached; i++) milestones += E.milestones[i].reward;
   s.paid = Math.max(s.paid, reached);
-  m.crystals += milestones;
+  earnCrystals(m, milestones);
   return { wave, before, record: wave > before, milestones };
 }
 

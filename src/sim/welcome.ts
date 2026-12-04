@@ -8,6 +8,7 @@ import { heroUnlocked, unlockHero } from './roster';
 import type { MetaSave } from './metaSchema';
 import { int } from './parse';
 import { BALANCE, HERO_KINDS, type HeroKind } from './types';
+import { earnCrystals } from './economy';
 
 const W = BALANCE.welcome;
 
@@ -62,7 +63,7 @@ export function claimWelcome(m: MetaSave, today: string): { crystals: number; po
   const gift = welcomeGift(m, m.welcome.gifts);
   m.welcome.gifts++;
   m.welcome.day = today;
-  m.crystals += gift.crystals;
+  earnCrystals(m, gift.crystals);
   if (gift.potion) unlockHero(m, gift.potion);
   return gift;
 }

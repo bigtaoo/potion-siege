@@ -8,6 +8,7 @@ import type { BattleSetup } from './battleSetup';
 import type { MetaSave } from './metaSchema';
 import { hash, Rng } from './rng';
 import { BALANCE, REACTION_IDS, type ReactionId } from './types';
+import { earnCrystals } from './economy';
 
 const W = BALANCE.alchemy.week;
 
@@ -155,7 +156,7 @@ export function claimWeekTask(m: MetaSave, id: WeekTaskId): number {
   const w = m.alchemy.week;
   if (w.claimed.includes(id) || !weekTaskDone(m, id)) return 0;
   w.claimed.push(id);
-  m.crystals += weekReward(id);
+  earnCrystals(m, weekReward(id));
   return weekReward(id);
 }
 

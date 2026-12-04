@@ -9,6 +9,7 @@ import type { MetaSave } from './metaSchema';
 import { hash, Rng } from './rng';
 import { BALANCE, HERO_KINDS, type HeroKind } from './types';
 import { bossWavesFor, waveCount } from './waves';
+import { earnCrystals } from './economy';
 
 const C = BALANCE.challenge;
 
@@ -191,7 +192,7 @@ export function beginAttempt(m: MetaSave, today: string, ad: boolean): number | 
     bonus = streakBonus(s.streak);
   }
   if (ad) s.paid = today;
-  m.crystals += bonus;
+  earnCrystals(m, bonus);
   return bonus;
 }
 
@@ -215,7 +216,7 @@ export function bookAttempt(m: MetaSave, wave: number): ChallengeResult {
   s.best = Math.max(s.best, wave);
   const bestTier = tierOf(s.best);
   const crystals = tierReward(bestTier) - tierReward(before);
-  m.crystals += crystals;
+  earnCrystals(m, crystals);
   return { wave, best: s.best, tier: tierOf(wave), bestTier, crystals };
 }
 

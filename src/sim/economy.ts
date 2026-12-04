@@ -2,7 +2,7 @@
 // stages, a bonus for a win and for a first clear) and the result screen's ×2 ad on top.
 
 import { chapterOf, isFinale, openChapterChest } from './chapters';
-import { maxStage, type MetaSave, type WorkshopId } from './metaSchema';
+import { clearStage, type MetaSave, type WorkshopId } from './metaSchema';
 import { perkOf } from './rebrew';
 import { heroUnlocked, stageUnlocks, unlockHero } from './roster';
 import { workshopOpen } from './workshopOpen';
@@ -22,9 +22,25 @@ export function workshopValue(id: WorkshopId, level: number): number {
 
 export function buyWorkshop(m: MetaSave, id: WorkshopId): boolean {
   const cost = workshopCost(id, m.workshop[id]);
-  if (cost === null || !workshopOpen(m, id) || !(m.crystals >= cost)) return false;
-  m.crystals -= cost;
+  if (cost === null || !workshopOpen(m, id) || !spendCrystals(m, cost)) return false;
   m.workshop[id]++;
+  return true;
+}
+
+/** A rebrew pours the workshop back to nothing but a share (`keepLab`) of the lab's levels. */
+export function resetWorkshop(m: MetaSave, keepLab: number): void {
+  m.workshop = { wall: 0, startGold: 0, crystals: 0, lab: Math.floor(m.workshop.lab * keepLab) };
+}
+
+/** Pays crystals into the save: a battle, a chest, a task, a gift. */
+export function earnCrystals(m: MetaSave, n: number): void {
+  m.crystals += n;
+}
+
+/** Takes `cost` crystals out of the save; false (nothing changes) when it holds fewer. */
+export function spendCrystals(m: MetaSave, cost: number): boolean {
+  if (!(m.crystals >= cost)) return false;
+  m.crystals -= cost;
   return true;
 }
 
@@ -61,12 +77,9 @@ export function runReward(m: MetaSave, r: RunResult): Reward {
 
 /** Books a finished battle into the save; a first clear opens the next stage and moves to it. */
 export function applyRun(m: MetaSave, r: RunResult, reward: Reward): void {
-  m.crystals += reward.crystals;
+  earnCrystals(m, reward.crystals);
   m.bestWave = Math.max(m.bestWave, r.wave);
-  if (reward.firstClear) {
-    m.cleared = r.stage;
-    m.stage = maxStage(m);
-  }
+  if (reward.firstClear) clearStage(m, r.stage);
   for (const k of reward.unlocked) unlockHero(m, k);
 }
 
@@ -112,7 +125,7 @@ export class Purse {
     this.doubled = true;
     if (!ok || doublesLeft(m) <= 0 || this.paid <= 0) return 0;
     this.bonus = this.paid;
-    m.crystals += this.bonus;
+    earnCrystals(m, this.bonus);
     m.daily.doubles++;
     return this.bonus;
   }
