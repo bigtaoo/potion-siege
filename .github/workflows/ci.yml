@@ -9,7 +9,9 @@ name: ci
 # unchanged restarts nothing (server/ci-deploy.sh compares it). The CrazyGames zip is
 # built too and kept as a run artifact, for uploading on the developer portal by hand. Both
 # deploys check that their commit is still main's tip first: a run that finishes after a newer
-# push's never puts the older build back.
+# push's never puts the older build back. A push whose files differ from the commit last deployed
+# only in docs, notes and store texts (docs/, ref/, store/, telemetry/, *.md) deploys nothing: job
+# `changes`, scripts/deployNeeded.mjs. Mixed pushes, and runs started by hand, deploy.
 #
 # The deploys need, in Settings -> Secrets and variables -> Actions:
 #   Secrets    CLOUDFLARE_API_TOKEN   gamestao.com account, at least Workers Scripts:Edit
@@ -83,10 +85,26 @@ jobs:
       # the runner's own Google Chrome (playwright-core downloads none)
       - run: npm run smoke
 
-  deploy-server:
-    needs: [check, smoke]
+  # whether anything deployed differs from the last deploy (scripts/deployNeeded.mjs)
+  changes:
     runs-on: ubuntu-latest
-    if: ${{ vars.SERVER_DEPLOY_ENABLED == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+    if: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      deploy: ${{ steps.diff.outputs.deploy }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - id: diff
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/deployNeeded.mjs >> "$GITHUB_OUTPUT"
+
+  deploy-server:
+    needs: [check, smoke, changes]
+    runs-on: ubuntu-latest
+    if: ${{ vars.SERVER_DEPLOY_ENABLED == 'true' && needs.changes.outputs.deploy == '1' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
     concurrency:
       group: server-deploy
       cancel-in-progress: false
@@ -129,10 +147,10 @@ jobs:
           exit 1
 
   deploy-web:
-    needs: [check, smoke, deploy-server]
+    needs: [check, smoke, changes, deploy-server]
     runs-on: ubuntu-latest
     # runs when the server deploy succeeded or was switched off, never after it failed
-    if: ${{ !cancelled() && needs.check.result == 'success' && needs.smoke.result == 'success' && contains(fromJSON('["success","skipped"]'), needs.deploy-server.result) && vars.WEB_DEPLOY_ENABLED == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+    if: ${{ !cancelled() && needs.check.result == 'success' && needs.smoke.result == 'success' && needs.changes.outputs.deploy == '1' && contains(fromJSON('["success","skipped"]'), needs.deploy-server.result) && vars.WEB_DEPLOY_ENABLED == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
     concurrency:
       group: web-deploy
       cancel-in-progress: true
