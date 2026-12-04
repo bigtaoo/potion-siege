@@ -372,9 +372,9 @@ export class Game {
     return !(this.run && b && !b.paused && !this.pause.open && !this.menu.visible && !this.overlay.visible && !this.ended && document.visibilityState === 'visible');
   }
 
-  /** Where the player is, for an `anomaly`; anything but `run` is drawn at full density. */
   /** For `session_end`: `home:` and the open panel, else the tab, on the home screen; else `place`. */
   screen = (): string => (this.menu.visible ? `home:${this.panel ?? this.tab}` : this.place().place);
+  /** Where the player is, for an `anomaly`; anything but `run` is drawn at full density. */
   place(): { place: string; wave?: number } {
     if (this.menu.visible) return { place: 'home' };
     if (!this.run || !this.battle) return { place: 'title' };
