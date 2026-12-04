@@ -10,7 +10,7 @@ import { turnView } from '../landView';
 import { PotionLayer } from '../potion';
 import { FxLayer } from './fxLayer';
 import { BALANCE } from '../../sim/types';
-import { FLIGHT, HeroCells, LANDING, UPRIGHT_SCALE, aimAt, arc, cellScale, landing, starBadge } from './heroCells';
+import { FLIGHT, HeroCells, LANDING, UPRIGHT_SCALE, aimAt, arc, badgeKeys, cellScale, landing, starBadge } from './heroCells';
 import { MergeAnims } from './merges';
 
 function cells() {
@@ -192,5 +192,15 @@ describe('the cell size and badge', () => {
     put({ star: 2 });
     draw(7);
     expect(rebuilt).toBeGreaterThan(0);
+  });
+
+  it('tells a level change in the last cell apart with every cell full', () => {
+    const { b } = cells();
+    for (let s = 0; s < b.slots.length; s++) b.slots[s] = { id: s + 1, kind: 'fire', star: 1, slot: s, cooldown: 0 };
+    b.isOpen = () => true;
+    const last = b.slots.length - 1;
+    const before = [...badgeKeys(b)];
+    b.slots[last]!.star = 3;
+    expect([...badgeKeys(b)]).not.toEqual(before);
   });
 });

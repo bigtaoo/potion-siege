@@ -95,11 +95,21 @@ function cellMarks(g: Graphics, badges: Graphics | null, c: { x: number; y: numb
   if (star && badges) starBadge(badges, c.x, c.y, star);
 }
 
-/** The level of each open cell's hero, a digit each, and the field's turn: the badges' look. */
-function badgeKey(b: Battle): number {
-  let key = isLand() ? 1 : 0;
-  for (let s = 0; s < SLOT_COUNT; s++) key = key * 8 + (b.isOpen(s) ? (b.slots[s]?.star ?? 0) : 0);
-  return key;
+/** Cells packed into one number of a badge key: 3 bits each, 16 of them and the turn's bit stay
+ *  within the 53 bits a number holds exactly (all 21 would round the last cells' levels away). */
+const KEY_CELLS = 16;
+const keys = [0, 0, 0, 0, 0, 0, 0, 0];
+
+/** The level of each open cell's hero, a digit each, and the field's turn, in up to eight numbers
+ *  of KEY_CELLS cells: the badges' look. */
+export function badgeKeys(b: Battle): readonly number[] {
+  keys.fill(0);
+  keys[0] = isLand() ? 1 : 0;
+  for (let s = 0; s < SLOT_COUNT; s++) {
+    const i = Math.floor(s / KEY_CELLS);
+    keys[i] = keys[i]! * 8 + (b.isOpen(s) ? (b.slots[s]?.star ?? 0) : 0);
+  }
+  return keys;
 }
 
 export class HeroCells {
@@ -187,7 +197,8 @@ export class HeroCells {
   draw(b: Battle, g: Graphics, ho: Graphics, art: SpriteLayer, potions: PotionLayer, now: number, bt: number, from: number | null, hint: number[] | null, foes: boolean): void {
     const fear = this.fret(b, now);
     const won = b.result === 'won';
-    const badges = this.badgesFrom.changed(badgeKey(b)) ? this.badges.clear() : null;
+    const k = badgeKeys(b);
+    const badges = this.badgesFrom.changed(k[0]!, k[1], k[2], k[3], k[4], k[5], k[6], k[7]) ? this.badges.clear() : null;
     for (let s = 0; s < SLOT_COUNT; s++) {
       const h = b.slots[s];
       // cells not built yet are just ground
