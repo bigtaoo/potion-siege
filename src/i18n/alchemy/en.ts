@@ -1,6 +1,6 @@
 // The long-term features' words (ref/design/long-term-plan.md): reactions found and mastered,
-// the lab, the brewing rack, talents, the tower, rebrew, the weekly mutator. Their own file, as
-// the language's table is near the length limit; key for key with alchemy/en.ts.
+// the lab, the brewing rack, talents, the tower, rebrew, the weekly mutator. One part of
+// the table, like the screen folders; key for key with alchemy/en.ts.
 
 export const alchemy = {
   found: 'New reaction: {name}! +{n} crystals',
