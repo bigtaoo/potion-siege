@@ -32,15 +32,9 @@ import { offFrontier } from './economyStars';
 import { claimRack, startRack } from '../src/sim/rack';
 import { bookReplay, shareOf } from '../src/sim/replayPay';
 import { bookStuck, stuckAssist } from '../src/sim/stuck';
+import { overrideBalance } from './balOverride';
 
 const DAY_MS = 86_400_000;
-
-function merge(into: Record<string, unknown>, from: Record<string, unknown>): void {
-  for (const [k, v] of Object.entries(from)) {
-    if (v && typeof v === 'object' && !Array.isArray(v) && into[k] && typeof into[k] === 'object') merge(into[k] as Record<string, unknown>, v as Record<string, unknown>);
-    else into[k] = v;
-  }
-}
 
 interface Fs {
   mkdirSync(p: string, o: { recursive: boolean }): void;
@@ -151,7 +145,7 @@ function play(m: MetaSave, seed: number, setup: BattleSetup, revive: boolean): P
 }
 
 it('economy', () => {
-  if (env.BAL) merge(BALANCE as unknown as Record<string, unknown>, JSON.parse(env.BAL));
+  if (env.BAL) overrideBalance(JSON.parse(env.BAL));
   if (env.STAGES) BALANCE.meta.stageCount = Number(env.STAGES);
   const profile = (env.PROFILE ?? 'regular') as keyof typeof PROFILES;
   const minutes = PROFILES[profile].minutes;

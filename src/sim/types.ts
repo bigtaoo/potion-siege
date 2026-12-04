@@ -1,7 +1,5 @@
 import balanceJson from './balance.json';
-
-export type Balance = typeof balanceJson;
-export const BALANCE: Balance = balanceJson;
+import type { AsJson, BalanceSchema, NoExtraKeys } from './balanceSchema';
 
 /** What two potions' elements do when they meet on one enemy (reactions.ts). */
 export const REACTION_IDS = ['steam', 'superconduct', 'overload', 'electrolysis', 'combustion', 'firestorm', 'blizzard', 'resonance', 'prism', 'flare', 'magnetize', 'molten', 'spores', 'bramble'] as const;
@@ -15,9 +13,25 @@ export function zeroByKind(): Record<HeroKind, number> {
   return Object.fromEntries(HERO_KINDS.map((k) => [k, 0])) as Record<HeroKind, number>;
 }
 
+/** Whether the ids balance.json names as strings are real: the lineup's and the welcome gift's
+ *  potions and the chapters' twists. */
+function idsKnown(b: AsJson<BalanceSchema>): b is BalanceSchema {
+  const hero = (id: string) => HERO_KINDS.some((k) => k === id);
+  const twists = (ids: string[] | undefined) => !ids || ids.every((id) => id in b.twists);
+  return b.lineup.every(hero) && hero(b.welcome.potion) && b.chapters.every((c) => Object.values(c.twists).every(twists));
+}
+
+// balance.json against its schema (balanceSchema.ts): its shape, with no key the schema lacks,
+// when it type-checks, and the ids it names as strings as it loads
+const table = balanceJson satisfies AsJson<BalanceSchema> & NoExtraKeys<typeof balanceJson, BalanceSchema>;
+if (!idsKnown(table)) throw new Error('balance.json names a potion or a twist that does not exist');
+
+export type Balance = BalanceSchema;
+export const BALANCE: Balance = table;
+
 /** The four heroes a new save brings into battle; the player can swap one for another unlocked
  *  potion (MetaSave.lineup), and every summon and merge rolls one of the four. */
-export const LINEUP = BALANCE.lineup as readonly HeroKind[];
+export const LINEUP: readonly HeroKind[] = BALANCE.lineup;
 
 export type OfferReason = 'upgrade' | 'ultimate' | 'boss' | 'catalyst';
 

@@ -30,7 +30,7 @@ export function spentSave(cleared: number, budget: number, lineup: readonly Hero
   m.tutorial = m.upgradeHint = cleared > 0;
   // a cleared stage holds a star at least, as a stored save is read back
   m.stars = parseStars(m.stars, cleared);
-  m.unlocked = HERO_KINDS.filter((k) => !LINEUP.includes(k) && (lineup.includes(k) || ((BALANCE.heroes[k] as { unlockStage?: number }).unlockStage ?? 99) <= cleared));
+  m.unlocked = HERO_KINDS.filter((k) => !LINEUP.includes(k) && (lineup.includes(k) || (BALANCE.heroes[k].unlockStage ?? 99) <= cleared));
   m.lineup = [...lineup];
   m.crystals = budget;
   for (;;) {

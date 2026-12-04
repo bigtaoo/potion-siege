@@ -192,7 +192,7 @@ export function endlessChapter(wave: number): number {
  *  flyers, winders and elites (the outskirts change nothing, so the first band plans as the
  *  endless stage did). The stage twists stay with their stages. */
 export function endlessTheme(wave: number): WaveMods & { speed?: number } {
-  return BALANCE.chapters[endlessChapter(wave) - 1].theme as WaveMods & { speed?: number };
+  return BALANCE.chapters[endlessChapter(wave) - 1].theme;
 }
 
 /** How fast the walkers of an endless wave go, times the usual: its chapter theme's speed. */

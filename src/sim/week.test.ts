@@ -63,7 +63,7 @@ describe('the week', () => {
   it('bends the tower by its rule', () => {
     const base = endlessSetup(SAVES.late());
     for (const id of WEEK_RULES) {
-      const r = W.rules[id] as { power: number; hp?: number; damage?: number; wall?: number };
+      const r = W.rules[id];
       const s = weekSetup(base, { id, reaction: 'combustion' });
       expect(s.enemyHp).toBeCloseTo(base.enemyHp * (r.hp ?? 1), 9);
       expect(s.wallHp).toBeCloseTo(base.wallHp * (r.wall ?? 1), 9);

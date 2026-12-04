@@ -16,13 +16,7 @@ import { botAct } from '../src/sim/bot';
 import { addProgress, claimLogin, claimTask, rollDay } from '../src/sim/daily';
 import { battleSetup, buyHero, buyWorkshop, claimAd, claimChest, heroCost, newMeta, Purse, workshopCost, type MetaSave, type WorkshopId } from '../src/sim/meta';
 import { BALANCE, LINEUP, type HeroKind } from '../src/sim/types';
-
-function merge(into: Record<string, unknown>, from: Record<string, unknown>): void {
-  for (const [k, v] of Object.entries(from)) {
-    if (v && typeof v === 'object' && !Array.isArray(v)) merge(into[k] as Record<string, unknown>, v as Record<string, unknown>);
-    else into[k] = v;
-  }
-}
+import { overrideBalance } from './balOverride';
 
 interface Fs {
   mkdirSync(p: string, o: { recursive: boolean }): void;
@@ -119,7 +113,7 @@ function dayName(d: number): string {
 }
 
 it('early curve', () => {
-  if (env.BAL) merge(BALANCE as unknown as Record<string, unknown>, JSON.parse(env.BAL));
+  if (env.BAL) overrideBalance(JSON.parse(env.BAL));
   const tag = env.TAG ?? 'base';
   if ((env.EARLY_MODE ?? 'map') === 'map') {
     const budgets = (env.BUDGETS ?? '0,150,300,500,750,1000,1500,2000,3000,4500').split(',').map(Number);

@@ -159,7 +159,7 @@ export function stageSetup(m: MetaSave): BattleSetup {
 
 export function hardSetup(setup: BattleSetup): BattleSetup {
   const H = STARS.hard;
-  const scale = (s: number) => (BALANCE.meta.stageHpScale as Record<string, number | undefined>)[s] ?? 1;
+  const scale = (s: number) => BALANCE.meta.stageHpScale[s] ?? 1;
   const growth = stageHp(setup.stage + H.shift) / scale(setup.stage + H.shift) / (stageHp(setup.stage) / scale(setup.stage));
   const mods = setup.modifiers ?? { enemySpeed: 1, summonCost: 1, waveGold: 1, killGold: 1, crit: 0, bossWaves: bossWavesFor(setup.stage), banned: [] };
   return { ...setup, enemyHp: setup.enemyHp * growth, modifiers: { ...mods, enemySpeed: mods.enemySpeed * H.speed }, hard: true };

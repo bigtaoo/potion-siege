@@ -22,8 +22,7 @@ export function buyHero(m: MetaSave, kind: HeroKind): boolean {
 
 /** The stage whose first clear unlocks a potion outside the starting lineup, or null. */
 export function unlockStage(kind: HeroKind): number | null {
-  const h = BALANCE.heroes[kind] as { unlockStage?: number };
-  return LINEUP.includes(kind) ? null : (h.unlockStage ?? null);
+  return LINEUP.includes(kind) ? null : (BALANCE.heroes[kind].unlockStage ?? null);
 }
 
 /** The potions unlocked by first clears up to `stage`. */
@@ -64,7 +63,7 @@ export function benched(m: MetaSave): HeroKind[] {
 
 /** The crystal price of unlocking a potion early in the shop, or null when it is not sold. */
 export function unlockPrice(kind: HeroKind): number | null {
-  return (BALANCE.shop.unlock as Partial<Record<HeroKind, number>>)[kind] ?? null;
+  return BALANCE.shop.unlock[kind] ?? null;
 }
 
 /** Buys a locked potion early; false when it is open already, not sold or too dear. */

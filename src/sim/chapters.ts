@@ -3,6 +3,7 @@
 // twists on some stages on top (balance.json `chapters` and `twists`). Stage 10 of a chapter is
 // its finale, with an extra boss wave; finishing a chapter opens a one-time crystal chest.
 
+import type { StageMods, TwistId } from './balanceSchema';
 import type { BattleModifiers } from './battleSetup';
 import type { MetaSave } from './metaSchema';
 import { BALANCE } from './types';
@@ -17,16 +18,8 @@ export function chapterChest(chapter: number): number {
   return BALANCE.meta.chapterChest * chapter;
 }
 
-export type TwistId = keyof typeof BALANCE.twists;
+export type { TwistId };
 
-interface Mods {
-  speed?: number;
-  mix?: { runner: number; brute: number };
-  flyers?: number;
-  winders?: number;
-  elite?: number;
-  bossWaves?: number[];
-}
 
 /** The 1-based chapter a stage is in. */
 export function chapterOf(stage: number): number {
@@ -55,8 +48,7 @@ export function isFinale(stage: number): boolean {
 
 /** The twists on a stage beyond its chapter's theme, in table order. */
 export function stageTwists(stage: number): TwistId[] {
-  const twists = chapterInfo(chapterOf(stage)).twists as Record<string, string[] | undefined>;
-  return (twists[String(stage - (chapterOf(stage) - 1) * CHAPTER_SIZE)] ?? []) as TwistId[];
+  return chapterInfo(chapterOf(stage)).twists[String(stage - (chapterOf(stage) - 1) * CHAPTER_SIZE)] ?? [];
 }
 
 /** What the chapter's theme and the stage's twists change in its battles, or undefined on a
@@ -64,7 +56,7 @@ export function stageTwists(stage: number): TwistId[] {
  *  Speeds multiply; flyers, winders and elites add up; a twist's mix or boss waves win over the
  *  theme's. */
 export function stageModifiers(stage: number): BattleModifiers | undefined {
-  const parts = [chapterInfo(chapterOf(stage)).theme as Mods, ...stageTwists(stage).map((id) => BALANCE.twists[id] as Mods)];
+  const parts: StageMods[] = [chapterInfo(chapterOf(stage)).theme, ...stageTwists(stage).map((id) => BALANCE.twists[id])];
   // a plain stage still plans as a plain stage: planWave falls back to `bossWavesFor` itself
   if (parts.every((p) => Object.keys(p).length === 0)) return undefined;
   const wave: WaveMods = {};

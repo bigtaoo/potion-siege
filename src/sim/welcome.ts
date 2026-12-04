@@ -13,7 +13,7 @@ const W = BALANCE.welcome;
 
 /** The gifts, in order: crystals each, and the potion on the last day. */
 export const WELCOME_GIFTS: readonly number[] = W.gifts;
-export const WELCOME_POTION = W.potion as HeroKind;
+export const WELCOME_POTION: HeroKind = W.potion;
 
 export interface WelcomeSave {
   /** Gifts claimed, 0 to WELCOME_GIFTS.length. */

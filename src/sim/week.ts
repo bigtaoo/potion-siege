@@ -101,7 +101,7 @@ export function rollWeek(m: MetaSave, day: string): void {
 
 /** The tower's setup under the week's rule. */
 export function weekSetup(s: BattleSetup, rule: WeekRule): BattleSetup {
-  const r = W.rules[rule.id] as { power: number; hp?: number; damage?: number; wall?: number };
+  const r = W.rules[rule.id];
   const out: BattleSetup = { ...s, enemyHp: s.enemyHp * (r.hp ?? 1), wallHp: s.wallHp * (r.wall ?? 1) };
   if (rule.id === 'focus') out.focus = { id: rule.reaction, power: r.power };
   else out.reactionScale = (s.reactionScale ?? 1) * r.power;

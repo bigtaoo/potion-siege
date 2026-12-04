@@ -18,13 +18,7 @@ import { botAct } from '../src/sim/bot';
 import { battleSetup, buyHero, buyWorkshop, heroCost, newMeta, workshopCost, type BattleSetup, type MetaSave, type WorkshopId } from '../src/sim/meta';
 import { MILESTONES, SKILL_IDS, skillHeroes, type SkillId } from '../src/sim/skills';
 import { BALANCE, ENEMY_KINDS, HERO_KINDS, LINEUP, type EnemyKind, type HeroKind } from '../src/sim/types';
-
-function merge(into: Record<string, unknown>, from: Record<string, unknown>): void {
-  for (const [k, v] of Object.entries(from)) {
-    if (v && typeof v === 'object' && !Array.isArray(v)) merge(into[k] as Record<string, unknown>, v as Record<string, unknown>);
-    else into[k] = v;
-  }
-}
+import { overrideBalance } from './balOverride';
 
 interface Fs {
   mkdirSync(p: string, o: { recursive: boolean }): void;
@@ -176,7 +170,7 @@ const wallLeft = (runs: Run[]) => {
 };
 
 it('late game', () => {
-  if (env.BAL) merge(BALANCE as unknown as Record<string, unknown>, JSON.parse(env.BAL));
+  if (env.BAL) overrideBalance(JSON.parse(env.BAL));
   const seeds = Number(env.SEEDS ?? 60);
   const tag = env.TAG ?? 'base';
   const curveOnly = env.CURVE_ONLY === '1';
@@ -198,7 +192,7 @@ it('late game', () => {
     return c;
   };
   const extras = HERO_KINDS.filter((k) => !LINEUP.includes(k));
-  const unlock = (k: HeroKind) => (BALANCE.heroes[k] as { unlockStage?: number }).unlockStage ?? 0;
+  const unlock = (k: HeroKind) => BALANCE.heroes[k].unlockStage ?? 0;
   const swapName = (extra: HeroKind, out: HeroKind) => `−${short(out)} +${short(extra)}`;
 
   for (const stage of stageRange()) {

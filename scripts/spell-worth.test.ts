@@ -15,15 +15,9 @@ import { FP, TICK_RATE } from '../src/sim/math/fixed';
 import { battleSetup } from '../src/sim/meta';
 import { arrive, spentSave } from '../src/sim/setupCatalog';
 import { BALANCE } from '../src/sim/types';
+import { overrideBalance } from './balOverride';
 
 const env = (globalThis as unknown as { process: { env: Record<string, string | undefined> } }).process.env;
-
-function merge(into: Record<string, unknown>, from: Record<string, unknown>): void {
-  for (const [k, v] of Object.entries(from)) {
-    if (v && typeof v === 'object' && !Array.isArray(v)) merge(into[k] as Record<string, unknown>, v as Record<string, unknown>);
-    else into[k] = v;
-  }
-}
 
 /** One battle to its end: whether it was won, the wall share left, and the spells cast. */
 function play(seed: number, setup: ReturnType<typeof battleSetup>, spells: boolean) {
@@ -70,7 +64,7 @@ function crush(seed: number, setup: ReturnType<typeof battleSetup>, spell: numbe
 const pct = (v: number) => `${(v * 100).toFixed(1)}%`.padStart(6);
 
 it('spell worth', () => {
-  if (env.BAL) merge(BALANCE as unknown as Record<string, unknown>, JSON.parse(env.BAL));
+  if (env.BAL) overrideBalance(JSON.parse(env.BAL));
   const seeds = Number(env.SEEDS ?? 40);
   const stages = (env.STAGES ?? '1,3,5,8,10,15,20,30,40,50').split(',').map(Number);
   console.log(`spell worth: bot with spells vs none, ${seeds} seeds; wall % left at the end (lost = 0)`);

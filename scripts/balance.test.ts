@@ -13,13 +13,7 @@ import { botAct, playOut } from '../src/sim/bot';
 import { battleSetup, newMeta, type MetaSave } from '../src/sim/meta';
 import { SKILL_IDS, skillHeroes, type SkillId } from '../src/sim/skills';
 import { BALANCE, HERO_KINDS, LINEUP, type HeroKind } from '../src/sim/types';
-
-function merge(into: Record<string, unknown>, from: Record<string, unknown>): void {
-  for (const [k, v] of Object.entries(from)) {
-    if (v && typeof v === 'object' && !Array.isArray(v)) merge(into[k] as Record<string, unknown>, v as Record<string, unknown>);
-    else into[k] = v;
-  }
-}
+import { overrideBalance } from './balOverride';
 
 // the app's tsconfig has no Node types, so reach the environment through globalThis
 interface Fs {
@@ -187,7 +181,7 @@ function playForced(seed: number, setup: ReturnType<typeof battleSetup>, skills:
 }
 
 it('balance report', () => {
-  if (env.BAL) merge(BALANCE as unknown as Record<string, unknown>, JSON.parse(env.BAL));
+  if (env.BAL) overrideBalance(JSON.parse(env.BAL));
   const seeds = Number(env.SEEDS ?? 40);
   const levels = (env.LEVELS ?? 'fresh,mid,late,max').split(',');
   const t0 = Date.now();
@@ -236,7 +230,7 @@ it('balance report', () => {
     // a player picks 4 of the potions. Each one swapped in for each starting potion, on each
     // level's contested stages past its unlock.
     for (const extra of HERO_KINDS.filter((k) => !LINEUP.includes(k) && (!env.LINEUP_EXTRA || env.LINEUP_EXTRA.split(',').includes(k)))) {
-      const from = (BALANCE.heroes[extra] as { unlockStage?: number }).unlockStage ?? 5;
+      const from = BALANCE.heroes[extra].unlockStage ?? 5;
       const lineups: HeroKind[][] = [[...LINEUP], ...LINEUP.map((out) => LINEUP.map((k) => (k === out ? extra : k)))];
       const rows = [`| lvl | st | lineup | win | wave μ | ${HERO_KINDS.map((k) => k.slice(0, 5)).join(' | ')} |`, `|---|---|---|---|---|${HERO_KINDS.map(() => '---').join('|')}|`];
       for (const level of levels) {

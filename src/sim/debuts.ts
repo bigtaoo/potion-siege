@@ -9,11 +9,14 @@
 // pay the gold the spawns they replace would have; the elites are as tough as elites always are.
 // Endless runs plan as before.
 
+import type { Debut } from './balanceSchema';
 import { ticks } from './math/fixed';
 import { BALANCE, type EnemyKind } from './types';
 import type { Spawn } from './waves';
 
 const D = BALANCE.debuts;
+/** The debut tables by what debuts: the flock's flyers, the winder and the elites. */
+const DEBUTS: Partial<Record<EnemyKind | 'elite', Debut>> = D;
 const E = BALANCE.enemies;
 
 /** The stage and wave each kind first turns up on as a debut, earlier than its own stage. */
@@ -21,7 +24,7 @@ export const DEBUT: Partial<Record<EnemyKind, { stage: number; wave: number }>> 
 
 /** Whether `kind` debuts in `wave` of `stage` (never in endless mode). */
 export function debutsIn(kind: EnemyKind | 'elite', wave: number, stage: number, endless = false): boolean {
-  const d = D[kind as keyof typeof D] as { stage: number; wave: number } | undefined;
+  const d = DEBUTS[kind];
   return !endless && !!d && d.stage === stage && d.wave === wave;
 }
 
