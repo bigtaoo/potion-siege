@@ -4,7 +4,7 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Leaderboards, RISE, rise } from '../../scripts/leaderboard.mjs';
-import { NEW_IDS, SaveVault } from '../../scripts/saveVault.mjs';
+import { NEW_IDS, SaveVault, subscriberOf } from '../../scripts/saveVault.mjs';
 import { newMeta } from '../sim/meta';
 import { load, NOON, request, resetState } from './collectorHarness';
 
@@ -73,6 +73,20 @@ describe('new save copies an address may start', () => {
     expect(JSON.stringify([...v.fresh.counts.keys()])).not.toContain('1.2.3.4');
   });
 
+  it('counts an IPv6 address by its /64, so one home cannot walk through its addresses', () => {
+    expect(subscriberOf('1.2.3.4')).toBe('1.2.3.4');
+    expect(subscriberOf('::ffff:1.2.3.4')).toBe('1.2.3.4');
+    expect(subscriberOf('2001:db8:0:7:1::5')).toBe('2001:db8:0:7::/64');
+    expect(subscriberOf('2001:DB8::7:aa:1:1')).toBe('2001:db8:0:0::/64');
+    expect(subscriberOf('2001:0db8:0000:0007:ffff:1:2:3')).toBe('2001:db8:0:7::/64');
+    expect(subscriberOf('fe80::1%eth0')).toBe('fe80:0:0:0::/64');
+    expect(subscriberOf('::1')).toBe('0:0:0:0::/64');
+    const v = new SaveVault('/data/saves6', () => {});
+    for (let i = 0; i < NEW_IDS; i++) expect(v.put(copy(i), NOW, `2001:db8:0:7::${i.toString(16)}`)).toBe('kept');
+    expect(v.put(copy(NEW_IDS), NOW, '2001:db8:0:7:ffff::1')).toBe('busy');
+    expect(v.put(copy(NEW_IDS), NOW, '2001:db8:0:8::1')).toBe('kept');
+  });
+
   describe('on the collector', () => {
     beforeEach(() => {
       vi.useFakeTimers({ toFake: ['Date'] });
@@ -87,7 +101,11 @@ describe('new save copies an address may start', () => {
     it('answers 429 to one new copy too many from an address', async () => {
       const handler = await load();
       const from = { 'cf-connecting-ip': '9.9.9.9' };
-      const statuses = Array.from({ length: NEW_IDS + 1 }, (_, i) => request(handler, 'POST', '/s', JSON.stringify(copy(i)), from).res.status);
+      // a second apart, under the address's 60 save requests a minute
+      const statuses = Array.from({ length: NEW_IDS + 1 }, (_, i) => {
+        vi.setSystemTime(NOON + i * 1000);
+        return request(handler, 'POST', '/s', JSON.stringify(copy(i)), from).res.status;
+      });
       expect(statuses.slice(0, NEW_IDS).every((s) => s === 204)).toBe(true);
       expect(statuses[NEW_IDS]).toBe(429);
     });

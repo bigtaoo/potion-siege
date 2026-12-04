@@ -117,8 +117,10 @@ equal to this folder's copies). The script takes from the archive only plain `<n
 at its root (letters and digits, 32 at most, `collector.mjs` among them) and the `Dockerfile`
 copies `*.mjs`, so a new module needs no hand install.
 
-A deploy keeps the modules it replaces in `/home/deploy/potion-siege/.prev`, puts the new ones in
-their place (a module no longer sent goes), and rebuilds the collector alone
+A deploy first lays the new modules out in `/home/deploy/potion-siege/.next` and copies the ones
+they replace to `.prev`; a failure there (a full disk) stops it with the live modules and the
+`.prev` of before untouched. Then it moves the new ones into place (a module no longer sent goes),
+and rebuilds the collector alone
 (`docker compose up -d --build --no-deps collector`; the tunnel and the backup keep running, or
 start when they were not). When the new collector is not healthy within a minute, the old
 modules go back, the collector is rebuilt from them and the job fails

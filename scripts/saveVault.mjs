@@ -10,7 +10,8 @@
 // naming the copy with the most battles) are bound to the device whose copy they name. A copy is
 // dropped KEEP_MONTHS after its last change (public/privacy.html §8). One address may start at most
 // NEW_IDS new copies a (UTC) day, so a script cannot mint ids by the thousand for the leaderboards;
-// the count lives in memory only, under a salted hash of the address. All copies together stop at
+// an IPv6 address counts by its /64 (subscriberOf), and the count lives in memory only, under a
+// salted hash of that. All copies together stop at
 // maxBytes (MAX_BYTES, COLLECTOR_SAVE_BYTES): past it no copy may start or grow ('full'). A write
 // that fails throws (the collector answers 503). Synchronous like the rest of the collector.
 
@@ -21,8 +22,9 @@ import { join } from 'node:path';
 export const KEEP_MONTHS = 14;
 /** A save is about 3 KB; this leaves room for years of stars and achievements. */
 export const MAX_SAVE = 60_000;
-/** New copies one address may start a day: a household's devices and browsers, many times over. */
-export const NEW_IDS = 20;
+/** New copies one address may start a day: many households' devices and browsers, as a carrier's
+ *  or a school's players may share one IPv4 address (CGNAT), and still no thousands. */
+export const NEW_IDS = 200;
 /** All save files together, at most: some 300 000 players' copies. */
 export const MAX_BYTES = 1024 ** 3;
 
@@ -34,6 +36,18 @@ const ACCT = /^(?:[a-z]{2}-)?[0-9a-f]{16}$/;
 const MAX_PROOF = 4096;
 
 const hash = (token) => createHash('sha256').update(token).digest('hex');
+
+/** What names one subscriber in address `from`: an IPv4 address whole, an IPv6 one by its first 64
+ *  bits (one home gets a whole /64 and could walk through it), an IPv4 one mapped into IPv6 as IPv4. */
+export function subscriberOf(from) {
+  const ip = from.replace(/^::ffff:(?=\d+\.\d+\.\d+\.\d+$)/i, '').replace(/%.*$/, '');
+  if (!ip.includes(':')) return ip;
+  const [head, tail] = ip.split('::');
+  const h = head ? head.split(':') : [];
+  const t = tail ? tail.split(':') : [];
+  const groups = tail === undefined ? h : [...h, ...Array(Math.max(0, 8 - h.length - t.length)).fill('0'), ...t];
+  return `${groups.slice(0, 4).map((g) => (parseInt(g, 16) || 0).toString(16)).join(':')}::/64`;
+}
 
 /** The battles a save has played (MetaSave.runs), 0 when it does not say. */
 function runsOf(save) {
@@ -86,11 +100,11 @@ export class SaveVault {
     this.salt = randomBytes(16).toString('hex');
   }
 
-  /** Counts a new copy from address `from` at `now`: false when the address has started NEW_IDS today. */
+  /** Counts a new copy from address `from` at `now`: false when its subscriber has started NEW_IDS today. */
   newId(from, now) {
     const day = new Date(now).toISOString().slice(0, 10);
     if (this.fresh.day !== day) this.fresh = { day, counts: new Map() };
-    const key = hash(`${this.salt}:${from}`);
+    const key = hash(`${this.salt}:${subscriberOf(from)}`);
     const n = this.fresh.counts.get(key) ?? 0;
     if (n >= NEW_IDS) return false;
     this.fresh.counts.set(key, n + 1);

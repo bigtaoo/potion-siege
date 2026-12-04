@@ -74,6 +74,7 @@ describe.skipIf(!sh)('the deploy script on the box', () => {
     expect(read('home/potion-siege/Dockerfile')).not.toContain('evil');
     expect(read('home/potion-siege/.prev/collector.mjs')).toBe('v1');
     expect(read('home/potion-siege/.prev/gone.mjs')).toBe('old');
+    expect(exists('home/potion-siege/.next')).toBe(false);
     const calls = read('home/state/calls');
     expect(calls).toContain('compose up -d --build --no-deps collector');
     expect(calls).toContain('compose up -d --no-recreate tunnel backup');
@@ -102,6 +103,23 @@ describe.skipIf(!sh)('the deploy script on the box', () => {
     expect(read('home/state/ps-collector.health').trim()).toBe('healthy');
     // 30 health checks through Git Bash on a busy Windows box take a while
   }, 120_000);
+
+  it('leaves the live modules and the last .prev as they were when the new ones cannot be laid out', () => {
+    expect(deploy(NEW).status).toBe(0);
+    const calls = read('home/state/calls');
+    // a full disk, say: copying into .next fails
+    const fullDisk = 'case "$*" in */.next/*) echo "cp: No space left on device" >&2; exit 1 ;; esac';
+    writeScript(`${box.dir}/bin/cp`, `${fullDisk}\nPATH="\${PATH#*:}" exec cp "$@"`);
+    const r = deploy({ 'collector.mjs': 'v3' });
+    expect(r.status).toBe(1);
+    expect(r.stderr).toContain('No space left');
+    expect(read('home/potion-siege/collector.mjs')).toBe('v2');
+    expect(read('home/potion-siege/saveVault.mjs')).toBe('vault');
+    expect(read('home/potion-siege/.prev/collector.mjs')).toBe('v1');
+    expect(exists('home/potion-siege/.next')).toBe(false);
+    expect(exists('home/potion-siege/.prev.new')).toBe(false);
+    expect(read('home/state/calls').replace(calls, '')).not.toContain('compose');
+  });
 
   it('refuses a payload without the collector, and a Dockerfile not installed by hand', async () => {
     let r = deploy({ 'saveVault.mjs': 'vault', 'sub.mjs.txt': 'x' });

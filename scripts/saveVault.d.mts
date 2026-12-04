@@ -5,6 +5,9 @@ export const MAX_SAVE: number;
 export const NEW_IDS: number;
 export const MAX_BYTES: number;
 
+/** What names one subscriber in an address: IPv4 whole, IPv6 by its /64. */
+export function subscriberOf(from: string): string;
+
 /** A posted copy as the vault takes it. */
 export interface VaultCopy {
   id: string;

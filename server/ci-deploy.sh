@@ -2,8 +2,10 @@
 # The only command CI's deploy key may run on blightbloom: it reads a tar.gz from stdin, takes
 # the collector's modules out of it (plain `<name>.mjs` files at its root, nothing else,
 # whatever else the archive holds), puts them in /home/deploy/potion-siege and rebuilds the
-# collector alone. The files it replaces are kept in .prev first: when the new collector does not
-# come up healthy they go back and it is rebuilt from them. `.github/workflows/ci.yml`'s
+# collector alone. The new modules and a copy of the ones they replace (.prev) are both made aside
+# before any live file is touched, so a deploy that fails there leaves the collector and the last
+# good copy as they were; when the new collector does not come up healthy the ones before go back
+# and it is rebuilt from them. `.github/workflows/ci.yml`'s
 # deploy-server job sends it; server/README.md says how it is installed.
 #
 # The key is registered in /home/deploy/.ssh/authorized_keys as
@@ -28,8 +30,9 @@ MAX_FILES=32
 # the collector is ~50 KB; anything near this is not it
 MAX_PAYLOAD=1048576
 PREV="$TARGET/.prev"
+NEXT="$TARGET/.next"
 STAGE="$(mktemp -d)"
-trap 'rm -rf "$STAGE"' EXIT
+trap 'rm -rf "$STAGE" "$NEXT" "$PREV.new"' EXIT
 
 abort() { echo "$1, aborting" >&2; exit 1; }
 
@@ -87,15 +90,38 @@ if same && up; then
   exit 0
 fi
 
-# keep what runs now, then put the new modules in its place (a module no longer sent goes)
-rm -rf "$PREV"
-mkdir "$PREV"
-for f in $(live); do cp -p "$TARGET/$f" "$PREV/$f"; done
-for f in $(live); do rm -f "$TARGET/$f"; done
+# The new modules and a copy of what runs now are made aside first (on the target's disk, so the
+# swap below only renames): should that fail (a full disk), set -e stops here with the live modules
+# and the .prev of before untouched.
+rm -rf "$NEXT" "$PREV.new"
+mkdir "$NEXT" "$PREV.new"
 for f in $FILES; do
-  cp "$STAGE/in/$f" "$TARGET/$f"
-  chmod 644 "$TARGET/$f"
+  cp "$STAGE/in/$f" "$NEXT/$f"
+  chmod 644 "$NEXT/$f"
 done
+for f in $(live); do cp -p "$TARGET/$f" "$PREV.new/$f"; done
+rm -rf "$PREV"
+mv "$PREV.new" "$PREV"
+
+# set -e does not reach into a function called in a condition, so these say every failure themselves
+# the new modules in place of the live ones (a module no longer sent goes)
+swap_in() {
+  for f in $(live); do rm -f "$TARGET/$f" || return 1; done
+  for f in $FILES; do mv "$NEXT/$f" "$TARGET/$f" || return 1; done
+}
+# the modules of before in place of whatever is live now
+put_back() {
+  for f in $(live); do rm -f "$TARGET/$f" || return 1; done
+  for f in "$PREV"/*.mjs; do
+    [ -f "$f" ] || continue
+    cp -p "$f" "$TARGET/" || return 1
+  done
+}
+
+if ! swap_in; then
+  put_back || echo "the modules before did not all go back either; $PREV holds them" >&2
+  abort "the new modules would not go in"
+fi
 
 if rebuild && up; then
   echo "ps-collector healthy, ps-tunnel and ps-backup running"
@@ -105,10 +131,13 @@ docker logs --tail 30 ps-collector || true
 docker logs --tail 15 ps-tunnel || true
 docker logs --tail 15 ps-backup || true
 echo "the new collector did not come up; putting back the one before" >&2
-if [ -n "$(ls "$PREV"/*.mjs 2>/dev/null)" ]; then
-  for f in $(live); do rm -f "$TARGET/$f"; done
-  cp -p "$PREV"/*.mjs "$TARGET/"
-  if rebuild && up; then echo "the collector before is back, healthy" >&2
-  else echo "the collector before did not come up either" >&2; fi
+if [ -z "$(ls "$PREV"/*.mjs 2>/dev/null)" ]; then
+  echo "there was no collector before to put back" >&2
+elif ! put_back; then
+  echo "the modules before did not all go back; $PREV holds them" >&2
+elif rebuild && up; then
+  echo "the collector before is back, healthy" >&2
+else
+  echo "the collector before did not come up either" >&2
 fi
 exit 1
