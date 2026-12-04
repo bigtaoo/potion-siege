@@ -9,9 +9,10 @@ import { BLAST_TIME, PIECES_TIME, RING_TIME, blast, hitSpark, killBurst, shockRi
 function added(run: (fx: FxLayer) => void): number[] {
   const fx = new FxLayer();
   const effect = vi.spyOn(fx, 'effect');
+  const paint = vi.spyOn(fx, 'paint');
   run(fx);
   fx.update(0.01);
-  return effect.mock.calls.map((c) => c[0]);
+  return [...paint.mock.calls, ...effect.mock.calls].map((c) => c[0]);
 }
 
 describe('a kill by its tier', () => {
@@ -32,7 +33,7 @@ describe('a kill by its tier', () => {
     killBurst(fx, 400, 600, 'elite');
     fx.update(0.05);
     // the flash and the ring's two strokes; the burst's smoke puffs stay too, the gears do not
-    expect(fx.mid.context.instructions.length).toBeGreaterThan(0);
+    expect(fx.mid.getLocalBounds().width).toBeGreaterThan(0);
   });
 
   it('sparks on every hit, but not on the saver level', () => {

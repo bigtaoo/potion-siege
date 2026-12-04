@@ -244,8 +244,8 @@ export class BattleView extends Container {
           const m = commanderMid();
           this.fx.burst(m.x, m.y, 60, COLORS.gold, 0.25);
           const land = FLIGHT / (FLIGHT + 0.35);
-          this.fx.effect(FLIGHT + 0.35, (g, life) => {
-            if (life < 1 - land) g.circle(c.x, c.y, 80 * (1.2 - life * 0.5)).fill({ color: COLORS.gold, alpha: (life / (1 - land)) * 0.45 });
+          this.fx.paint(FLIGHT + 0.35, (lv, life) => {
+            if (life < 1 - land) lv.disc(c.x, c.y, 80 * (1.2 - life * 0.5), COLORS.gold, (life / (1 - land)) * 0.45);
           });
           break;
         }
@@ -352,7 +352,7 @@ export class BattleView extends Container {
   update(dt: number, alpha = 1): void {
     const b = this.battle;
     if (!b) return;
-    if (this.rushes.arrived(b)) this.fx.effect(DUST_TIME, hordeDust, true);
+    if (this.rushes.arrived(b)) this.fx.paint(DUST_TIME, hordeDust, true);
     const at = this.impact.update(dt);
     this.position.set(at.x, at.y);
     this.merges.soft = reducedMotion();
@@ -385,8 +385,8 @@ export class BattleView extends Container {
     // a revive puts the same battle back on: the wall stands whole again
     if (!b.result && this.finale.over) this.finale.clear();
     this.finale.update(dt);
-    for (const p of b.pools) acidPool(this.fx.ground, p.x / FP, p.y / FP, BALANCE.commander.acid.radius, t, Math.min(1, p.time / TICK_RATE / 0.5));
-    for (const v of b.vortices) vortexSwirl(this.fx.ground, v.x / FP, v.y / FP, BALANCE.skills.vortexRadius, t, Math.min(1, v.time / TICK_RATE / 0.4));
+    for (const p of b.pools) acidPool(this.fx.ground.g, p.x / FP, p.y / FP, BALANCE.commander.acid.radius, t, Math.min(1, p.time / TICK_RATE / 0.5));
+    for (const v of b.vortices) vortexSwirl(this.fx.ground.g, v.x / FP, v.y / FP, BALANCE.skills.vortexRadius, t, Math.min(1, v.time / TICK_RATE / 0.4));
     this.floaters.update(dt);
     this.kills.update(dt);
 

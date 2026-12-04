@@ -157,10 +157,11 @@ export class MergeAnims {
       ttl,
       max: ttl,
       top: true,
-      draw: (g, life) => {
+      paint: (lv, life) => {
         const s = 1 - life;
         // the disc is gone in a few frames so the new potion is seen popping out; the ring runs on
-        g.circle(x, y, 50 + 90 * s).fill({ color: 0xffffff, alpha: 0.9 * white * life ** 4 });
+        lv.disc(x, y, 50 + 90 * s, 0xffffff, 0.9 * white * life ** 4);
+        const g = lv.g;
         g.circle(x, y, 60 + 130 * s).stroke({ width: 14 * life, color: 0xffffff, alpha: white * life });
         for (let i = 0; i < 8; i++) {
           const a = (i * Math.PI) / 4 + 0.2;
@@ -203,9 +204,10 @@ export class MergeAnims {
       ttl,
       max: ttl,
       top: true,
-      draw: (g, life) => {
+      paint: (lv, life) => {
         const s = (1 - life) * ttl;
-        for (const p of puffs) g.circle(x + p.dx, y - 20 - s * 140, p.r * (1 + s * 2)).fill({ color, alpha: life * 0.35 });
+        for (const p of puffs) lv.disc(x + p.dx, y - 20 - s * 140, p.r * (1 + s * 2), color, life * 0.35);
+        const g = lv.g;
         for (const d of drops) {
           // from a rim round the new potion, so they do not hide its face as it pops out
           const dx = x + Math.cos(d.a) * (45 + d.v * s);

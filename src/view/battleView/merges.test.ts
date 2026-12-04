@@ -1,4 +1,4 @@
-import { Graphics } from 'pixi.js';
+import { Container, Graphics } from 'pixi.js';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { Battle, slotCenter } from '../../sim/battle';
 import { battleSetup, newMeta } from '../../sim/meta';
@@ -31,7 +31,7 @@ function anims() {
   return { fx, push, burst, m, b, ...layers, swirl, dive };
 }
 
-const drawn = (g: Graphics) => g.bounds.width > 0;
+const drawn = (g: Container) => g.getLocalBounds().width > 0;
 
 describe('a merge as the battle plays it', () => {
   it('holds the result back in its slot until the two have fused', () => {
