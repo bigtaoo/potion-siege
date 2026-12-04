@@ -62,7 +62,7 @@ describe("the home guide", () => {
     expect(w.save().guide).toContain("toBattle1");
   });
 
-  it("points at the potion upgrade while the crystals last, three times at most", () => {
+  it("points at the potion upgrade while the crystals and the first battle's pace last", () => {
     const w = fresh(1, (m) => (m.crystals = 1000));
     expect(line(w)).toBe(t("guide.upgrade"));
     press(w, "tab_potions");
@@ -74,9 +74,13 @@ describe("the home guide", () => {
       "gift:none",
       "upgrade:done",
       "upgradeMore:done",
-      "upgradeLast:done",
+      "upgradeLast:none",
     ]);
-    expect(w.save().heroes.fire).toBe(4);
+    // two buys after battle 1 (sim/buyPace.ts): the third tap is held back, crystals kept
+    expect(w.save().heroes.fire).toBe(3);
+    expect(w.save().crystals).toBe(1000 - 60 - 70);
+    const note = page(w).getChildrenByLabel("refuse", true)[0];
+    expect(note.children.some((c) => "text" in c && c.text === t("paceHeld"))).toBe(true);
     expect(w.save().upgradeHint).toBe(true);
     // the start step's line waits for the battle tab, clear of the potion cards
     expect(line(w)).toBeNull();

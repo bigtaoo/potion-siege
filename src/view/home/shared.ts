@@ -1,11 +1,13 @@
 // Small pieces more than one home tab or panel draws: the area a tab fills, the tick, the
-// crystal-price button, the rewarded-ad icon, a chapter's title, the countdown to midnight and a
+// crystal-price button (and the buy button the first battles' pace holds back), the rewarded-ad icon, a chapter's title, the countdown to midnight and a
 // round button's caption.
 
 import { Container, Graphics, type Text } from 'pixi.js';
 import { t, type TextKey } from '../../i18n';
 import { msToTomorrow } from '../../sim/challenge';
+import { paceHeld } from '../../sim/buyPace';
 import { chapterInfo } from '../../sim/chapters';
+import type { MetaSave } from '../../sim/meta';
 import { fit, ink, inkWrapped, LIGHT, P, refuse, type PillButton } from '../kit';
 import { label } from '../ui';
 
@@ -53,6 +55,14 @@ export function markClaimed(tile: Container, amount: Text): void {
 /** A crystal-price button, off while the crystals fall short; a tap on it then says so. */
 export function priced(b: PillButton, affordable: boolean): PillButton {
   return b.setPoor(!affordable).whenOff(() => refuse(b, t('noCrystals')));
+}
+
+/** A level's buy button priced `cost`: off while the crystals fall short, and while the first
+ *  battles' pace has no buy left (sim/buyPace.ts); a tap on it then says which. */
+export function pricedBuy(b: PillButton, m: MetaSave, cost: number): PillButton {
+  if (m.crystals < cost) return priced(b, false);
+  const held = paceHeld(m);
+  return b.setPoor(held).whenOff(() => refuse(b, t(held ? 'paceHeld' : 'noCrystals')));
 }
 
 /** A little screen with a play sign: the rewarded ad. */

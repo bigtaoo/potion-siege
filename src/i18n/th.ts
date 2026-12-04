@@ -98,6 +98,7 @@ export const th: Table = {
   levelOf: 'Lv {n}/{max}',
   bossTag: 'บอส',
   noCrystals: 'คริสตัลไม่พอ',
+  paceHeld: 'อัปเกรดเพิ่มได้หลังการต่อสู้ครั้งถัดไป',
   baseCards: 'การ์ดสกิลเริ่มต้น',
   unlockSkill: 'ปลดล็อกการ์ด {name}',
   unlockRecipe: 'ปลดล็อกสูตร {name}',

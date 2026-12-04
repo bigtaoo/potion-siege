@@ -14,7 +14,7 @@ import type { MenuFit } from '../viewport';
 import { frame } from './frame';
 import { lateTiles } from './lateTiles';
 import { perkText } from './perkText';
-import { priced } from './shared';
+import { pricedBuy } from './shared';
 import type { HomeActions } from './types';
 
 /** One hero: its level, the skill cards it starts with and what each milestone unlocks, the
@@ -126,12 +126,13 @@ export function heroPanel(m: MetaSave, act: HomeActions, kind: HeroKind, fit: Me
   next.anchor.set(0, 0.5);
   next.position.set(-410, foot);
   fitText(next, 450);
-  const b = priced(
+  const b = pricedBuy(
     new PillButton(String(cost), 340, 110, 'purple', () => {
       act.hero(kind);
       act.panel(kind);
     }, 48, true),
-    m.crystals >= cost,
+    m,
+    cost,
   );
   b.position.set(250, foot - 4);
   box.addChild(next, b);

@@ -98,6 +98,7 @@ export const fr: Table = {
   levelOf: 'Niv. {n}/{max}',
   bossTag: 'BOSS',
   noCrystals: 'Pas assez de cristaux',
+  paceHeld: 'D’autres améliorations après la prochaine bataille',
   baseCards: 'Cartes de départ',
   unlockSkill: 'Débloque la carte « {name} »',
   unlockRecipe: 'Débloque la recette « {name} »',

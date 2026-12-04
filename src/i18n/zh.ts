@@ -97,6 +97,7 @@ export const zh: Table = {
   levelOf: 'Lv {n}/{max}',
   bossTag: 'BOSS',
   noCrystals: '晶石不足',
+  paceHeld: '下一场战斗后可以继续升级',
   baseCards: '初始技能卡',
   unlockSkill: '解锁「{name}」技能卡',
   unlockRecipe: '解锁配方「{name}」',

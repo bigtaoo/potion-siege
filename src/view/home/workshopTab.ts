@@ -8,7 +8,7 @@ import { BALANCE } from '../../sim/types';
 import { canRebrew } from '../../sim/rebrew';
 import { coinsIcon, redDot, fit as fitText, flask, ink, LIGHT, medal, P, paperCard, PillButton, plate, wallIcon } from '../kit';
 import { gem } from '../ui';
-import { priced, type Area } from './shared';
+import { pricedBuy, type Area } from './shared';
 import type { HomeActions } from './types';
 
 /** A card per upgrade: its level as pips, what it gives now and what the next level adds, and
@@ -83,7 +83,7 @@ export function workshopTab(root: Container, m: MetaSave, act: HomeActions, a: A
       next.anchor.set(0, 0.5);
       next.position.set(x0, top + 170);
       fitText(next, room);
-      const b = priced(new PillButton(String(cost), 250, 100, 'purple', () => act.workshop(id), 44, true), m.crystals >= cost);
+      const b = pricedBuy(new PillButton(String(cost), 250, 100, 'purple', () => act.workshop(id), 44, true), m, cost);
       b.position.set(bx, -4);
       b.label = `buy_${id}`;
       r.addChild(next, b);

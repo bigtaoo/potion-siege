@@ -98,6 +98,7 @@ export const en = {
   /** The red tag over a boss. */
   bossTag: 'BOSS',
   noCrystals: 'Not enough crystals',
+  paceHeld: 'More upgrades after the next battle',
   baseCards: 'Starting skill cards',
   unlockSkill: 'Unlocks the {name} card',
   unlockRecipe: 'Unlocks the {name} recipe',

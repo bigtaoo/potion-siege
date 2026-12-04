@@ -98,6 +98,7 @@ export const ko: Table = {
   levelOf: 'Lv {n}/{max}',
   bossTag: '보스',
   noCrystals: '크리스탈이 부족해요',
+  paceHeld: '다음 전투 후에 더 강화할 수 있어요',
   baseCards: '기본 스킬 카드',
   unlockSkill: '{name} 카드 해금',
   unlockRecipe: '{name} 레시피 해금',

@@ -98,6 +98,7 @@ export const es: Table = {
   levelOf: 'Nv. {n}/{max}',
   bossTag: 'JEFE',
   noCrystals: 'Faltan cristales',
+  paceHeld: 'Más mejoras tras la próxima batalla',
   baseCards: 'Cartas iniciales',
   unlockSkill: 'Desbloquea la carta {name}',
   unlockRecipe: 'Desbloquea la receta {name}',
