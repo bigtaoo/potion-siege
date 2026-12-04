@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ADBLOCK_WAIT_MS, AD_PLAY_MS, AD_START_MS, BRIDGE_POLL_MS, BRIDGE_WAIT_MS, PlaygamaBridge, type BridgeGlobal } from './bridge';
+import { ADBLOCK_WAIT_MS, AD_PLAY_MS, AD_START_MS, BRIDGE_ARRIVAL_MS, BRIDGE_POLL_MS, BRIDGE_WAIT_MS, PlaygamaBridge, type BridgeGlobal } from './bridge';
 import { fakeBridge } from './testBridge';
 
 /** Timers a test runs by hand: `run(ms)` fires the one set for `ms`. */
@@ -36,7 +36,7 @@ describe('PlaygamaBridge', () => {
     expect(waited).toEqual([BRIDGE_WAIT_MS]);
   });
 
-  it('waits for an async tag still loading, inside the same budget', async () => {
+  it('waits for an async tag still loading, then gives initialize() its whole budget', async () => {
     const f = fakeBridge();
     const sdk = f.global.bridge;
     const g: BridgeGlobal = { document: { querySelector: () => ({}) } };
@@ -48,7 +48,7 @@ describe('PlaygamaBridge', () => {
     });
     expect(await b.init()).toBe(true);
     expect(waited.slice(0, 3)).toEqual([BRIDGE_POLL_MS, BRIDGE_POLL_MS, BRIDGE_POLL_MS]);
-    expect(waited[3]).toBe(BRIDGE_WAIT_MS - 3 * BRIDGE_POLL_MS);
+    expect(waited[3]).toBe(BRIDGE_WAIT_MS);
   });
 
   it('stops waiting when the tag fails, and gives up on one that never arrives', async () => {
@@ -61,10 +61,14 @@ describe('PlaygamaBridge', () => {
     });
     expect(await b.init()).toBe(false);
     expect(polls).toEqual([BRIDGE_POLL_MS]);
+    const flagged: number[] = [];
+    const d = new PlaygamaBridge({ __sdkFailed: true, document: { querySelector: () => ({}) } }, async (ms) => void flagged.push(ms));
+    expect([await d.init(), flagged]).toEqual([false, []]);
     let spent = 0;
     const c = new PlaygamaBridge({ document: { querySelector: () => ({}) } }, async (ms) => void (spent += ms));
     expect(await c.init()).toBe(false);
-    expect(spent).toBeLessThan(BRIDGE_WAIT_MS);
+    expect(spent).toBeLessThan(BRIDGE_ARRIVAL_MS);
+    expect(spent).toBeGreaterThan(BRIDGE_WAIT_MS);
   });
 
   it('reads stored values as strings, objects stringified again', async () => {

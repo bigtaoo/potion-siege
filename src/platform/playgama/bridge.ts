@@ -60,10 +60,16 @@ interface ScriptTag {
 export interface BridgeGlobal {
   bridge?: BridgeShape;
   document?: { querySelector?: (selector: string) => ScriptTag | null };
+  /** Set by the tag's onerror (vite.playgama.config.js): the script cannot come. */
+  __sdkFailed?: boolean;
 }
 
-/** How long boot waits for the script and initialize() together; a blocked script never answers. */
+/** How long boot waits for initialize() once the script is in. */
 export const BRIDGE_WAIT_MS = 5000;
+/** How long boot waits for the script itself to arrive, apart from initialize()'s own budget: a
+ *  slow line's download does not eat into it, and a blocked script never answers. The tag used to
+ *  hold the page up for as long as it took; this caps that. */
+export const BRIDGE_ARRIVAL_MS = 10_000;
 /** The tag is async (vite.playgama.config.js), so the game can start before Bridge has arrived:
  *  init() looks for it again this often while the tag is still loading. */
 export const BRIDGE_POLL_MS = 50;
@@ -111,43 +117,42 @@ export class PlaygamaBridge {
     },
   ) {}
 
-  /** Runs initialize() and probes for an adblocker; false without the script, on a rejection
-   *  or after BRIDGE_WAIT_MS (the script's arrival and initialize() together). */
+  /** Runs initialize() and probes for an adblocker; false without the script (none came within
+   *  BRIDGE_ARRIVAL_MS), on a rejection or after BRIDGE_WAIT_MS of initialize(). */
   async init(): Promise<boolean> {
-    const waited = await this.arrival();
+    await this.arrival();
     const sdk = this.global.bridge;
     if (!sdk || typeof sdk.initialize !== 'function') return false;
     const done = settle(async () => {
       await sdk.initialize?.();
       return true;
     });
-    if ((await Promise.race([done, this.wait(BRIDGE_WAIT_MS - waited).then(() => false)])) !== true) return false;
+    if ((await Promise.race([done, this.wait(BRIDGE_WAIT_MS).then(() => false)])) !== true) return false;
     this.sdk = sdk;
     const probe = settle(() => sdk.advertisement?.checkAdBlock?.());
     this.adblock = (await Promise.race([probe, this.wait(ADBLOCK_WAIT_MS).then(() => false)])) === true;
     return true;
   }
 
-  /** Waits while the page has a Bridge tag that has neither run nor failed; the ms spent. No tag
-   *  (local dev, tests) means no wait. A tag that failed before this ran is only known by the
-   *  budget running out. */
-  private async arrival(): Promise<number> {
+  /** Waits while the page has a Bridge tag that has neither run nor failed, BRIDGE_ARRIVAL_MS at
+   *  most. No tag (local dev, tests) means no wait. A tag that failed before this ran is only known
+   *  by the budget running out. */
+  private async arrival(): Promise<void> {
     let found: ScriptTag | null | undefined;
     try {
       found = this.global.bridge ? null : this.global.document?.querySelector?.(SDK_TAG);
     } catch {
       found = null;
     }
-    if (!found) return 0;
+    if (!found) return;
     const tag = found;
     let failed = false;
     guard(() => tag.addEventListener?.('error', () => (failed = true)));
     let waited = 0;
-    while (!this.global.bridge && !failed && waited + BRIDGE_POLL_MS < BRIDGE_WAIT_MS) {
+    while (!this.global.bridge && !failed && !this.global.__sdkFailed && waited + BRIDGE_POLL_MS < BRIDGE_ARRIVAL_MS) {
       await this.wait(BRIDGE_POLL_MS);
       waited += BRIDGE_POLL_MS;
     }
-    return waited;
   }
 
   isReady(): boolean {

@@ -66,10 +66,16 @@ export interface CgSdkShape {
 
 export interface CgGlobal {
   CrazyGames?: { SDK?: CgSdkShape };
+  /** Set by the tag's onerror (vite.crazygames.config.js): the script cannot come. */
+  __sdkFailed?: boolean;
 }
 
-/** How long boot waits for the script and its init; a blocked request never arrives. */
+/** How long boot waits for the SDK's init and environment once the script is in. */
 export const SDK_WAIT_MS = 3000;
+/** How long boot waits for the async script itself, apart from SDK_WAIT_MS: a slow line's
+ *  download does not eat into init's time. A blocked script says so at once (its onerror flag);
+ *  one that hangs is given up here. */
+export const SDK_ARRIVAL_MS = 10_000;
 /** An ad that has not started by then is given up, and one that started but never says it
  *  ended is given up after AD_PLAY_MS: an SDK that never calls back must not freeze the game. */
 export const AD_START_MS = 10_000;
@@ -114,19 +120,20 @@ export class CrazyGamesSdk {
     private readonly sleep: (ms: number) => Promise<void> = (ms) => new Promise((r) => setTimeout(r, ms)),
   ) {}
 
-  /** Waits for the script, runs its init and reads the environment; 'disabled' on every
-   *  failure, never a rejection, and never longer than SDK_WAIT_MS. */
+  /** Waits for the script (SDK_ARRIVAL_MS at most), runs its init and reads the environment
+   *  (SDK_WAIT_MS at most); 'disabled' on every failure, never a rejection. */
   async init(): Promise<CgEnvironment> {
-    const deadline = this.now() + SDK_WAIT_MS;
+    const arrival = this.now() + SDK_ARRIVAL_MS;
     for (;;) {
       const sdk = this.global.CrazyGames?.SDK;
       if (sdk) {
         this.sdk = sdk;
         break;
       }
-      if (this.now() >= deadline) return 'disabled';
+      if (this.global.__sdkFailed || this.now() >= arrival) return 'disabled';
       await this.sleep(POLL_MS);
     }
+    const deadline = this.now() + SDK_WAIT_MS;
     await this.until(deadline, settle(() => this.sdk?.init?.()));
     for (;;) {
       const prop = this.sdk?.environment;

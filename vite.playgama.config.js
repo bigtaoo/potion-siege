@@ -11,14 +11,15 @@ import { CHUNK_WARN_KB, preloadPixi } from './scripts/pixiPreload.mjs';
 //  1. base './': the portal serves the upload from a path of its choosing;
 //  2. the entry is src/main.playgama.ts instead of src/main.ts;
 //  3. the Bridge SDK <script async> (Playgama's CDN, its current stable v2) goes right ahead of the
-//     entry; async, so the game's art loads while it downloads (bridge.ts waits for it);
+//     entry; async, so the game's art loads while it downloads (bridge.ts waits for it, and its
+//     onerror flag tells it at once when the script cannot come);
 //  4. playgama-bridge-config.json sits next to index.html, where Bridge reads it from;
 //  5. new players are tagged src=playgama (the portal's iframe drops our `?src=`).
 // No inline `open_*` beacon: the sandbox's CSP blocks our collector, and the platform counts
 // launches itself. The build fails if the HTML was never rewritten, rather than ship a game
 // without the SDK (Playgama refuses such a build). The privacy policy stays on p.gamestao.com.
 
-const SDK_TAG = '<script async src="https://bridge.playgama.com/v2/stable/playgama-bridge.js"></script>';
+const SDK_TAG = '<script async src="https://bridge.playgama.com/v2/stable/playgama-bridge.js" onerror="window.__sdkFailed=true"></script>';
 const DEFAULT_ENTRY = '/src/main.ts';
 const PORTAL_ENTRY = '/src/main.playgama.ts';
 

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { AD_PLAY_MS, AD_START_MS, ADBLOCK_WAIT_MS, CrazyGamesSdk, SDK_WAIT_MS, USER_WAIT_MS, type CgAdCallbacks, type CgGlobal } from './sdk';
+import { AD_PLAY_MS, AD_START_MS, ADBLOCK_WAIT_MS, CrazyGamesSdk, SDK_ARRIVAL_MS, SDK_WAIT_MS, USER_WAIT_MS, type CgAdCallbacks, type CgGlobal } from './sdk';
 
 // The SDK's calls that can hang: an ad that never calls back, and an adblock probe that never
 // answers. Neither may hold the game.
@@ -105,11 +105,24 @@ function steppingClock(onSleep: (t: number) => void = () => {}) {
 type Sdk = NonNullable<NonNullable<CgGlobal['CrazyGames']>['SDK']>;
 
 describe('CrazyGamesSdk.init', () => {
-  it('gives up on a missing script at its deadline', async () => {
+  it('gives up on a missing script at its deadline, and at once on one whose tag failed', async () => {
     const c = steppingClock();
     expect(await new CrazyGamesSdk({}, c.now, c.sleep).init()).toBe('disabled');
-    expect(c.now()).toBeGreaterThanOrEqual(SDK_WAIT_MS);
-    expect(c.now()).toBeLessThan(SDK_WAIT_MS + 100);
+    expect(c.now()).toBeGreaterThanOrEqual(SDK_ARRIVAL_MS);
+    expect(c.now()).toBeLessThan(SDK_ARRIVAL_MS + 100);
+    const f = steppingClock();
+    expect(await new CrazyGamesSdk({ __sdkFailed: true }, f.now, f.sleep).init()).toBe('disabled');
+    expect(f.now()).toBe(0);
+  });
+
+  it("gives a script that arrives late init's whole budget", async () => {
+    const global: CgGlobal = {};
+    const late: Sdk = {};
+    const c = steppingClock((t) => {
+      if (t >= 2900) global.CrazyGames = { SDK: late };
+      if (t >= 2900 + SDK_WAIT_MS - 200) late.environment = 'crazygames';
+    });
+    expect(await new CrazyGamesSdk(global, c.now, c.sleep).init()).toBe('crazygames');
   });
 
   it('waits for a script that arrives late', async () => {

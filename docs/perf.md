@@ -206,9 +206,10 @@ not.
 - **`manageImports: false`, tried and dropped**: boot only −0.4 KB gz, the main chunk grew and
   `browserAll` stayed preloaded (dropping it means editing scripts/pixiPreload.mjs).
 - **Portal SDK tags async** (3591bdc): Bridge and the CrazyGames SDK no longer block the entry
-  module, so the first battle's art and code download alongside them. The wrappers already poll for
-  their global inside SDK_WAIT_MS / BRIDGE_WAIT_MS, so a slow or failed tag still gives up at the
-  same budget; it just no longer holds the page while it does.
+  module, so the first battle's art and code download alongside them. The wrappers poll for their
+  global for up to SDK_ARRIVAL_MS / BRIDGE_ARRIVAL_MS (10 s), then give init its own SDK_WAIT_MS /
+  BRIDGE_WAIT_MS, so a slow download does not eat into init's time; each tag's `onerror` sets
+  `window.__sdkFailed`, so a blocked script is given up at once.
 
 `npm run firstframe -- dist 3` on a web build (Fast 3G, 4x CPU), builds alternated: before 5.19 /
 5.23 s, after 5.23 / 5.24 s, 477 → 463 kB over the wire by then. No change: 14 kB less is under
