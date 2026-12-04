@@ -242,7 +242,8 @@ export function extras(g: Game): HomeExtras {
     privacy: g.platform.adPrivacy?.offered() ?? false,
     policy: !!g.platform.openUrl,
     vibrate: !!g.platform.vibrate,
-    data: { sending: g.analytics.sending, id: g.analytics.playerId, copy: !!g.platform.copyText, note: g.homeUi.idNote },
+    // no switch where nothing would be sent anyway (privacy.ts `unsent`)
+    data: g.privacy.unsent ? undefined : { sending: g.analytics.sending, id: g.analytics.playerId, copy: !!g.platform.copyText, note: g.homeUi.idNote },
     remind: reminderBook(g)?.state(),
     board: boardView(g),
     rack: rackOpen(g.save) ? { fill: rackFill(g.save, Date.now()), full: rackFull(g.save, Date.now()) } : undefined,

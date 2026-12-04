@@ -56,6 +56,18 @@ describe('the home panels', () => {
     expect(w.game.homeUi.panel).toBeNull();
     expect(w.events('privacy')).toEqual([{ on: true, from: 'ask', run: 8 }]);
   });
+
+  it('does not ask, nor show the switch, where no statistics go out (Yandex)', () => {
+    const w = world();
+    Object.assign(w.game, { privacy: new PrivacyChoice(w.host.storage, 'consent', true) });
+    w.game['menu'].visible = false;
+    w.game.homeUi.consentShown = false;
+    home(w.game);
+    expect(w.game.homeUi.panel).toBeNull();
+    expect(extras(w.game).data).toBeUndefined();
+    home(w.game, 'settings');
+    expect(texts(w.stage)).not.toContain(t('privacy.setting'));
+  });
 });
 
 describe('what the host offers', () => {

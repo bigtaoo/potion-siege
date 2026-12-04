@@ -40,6 +40,12 @@ describe('PrivacyChoice', () => {
     expect(again.sharing()).toBe('off');
     expect(new PrivacyChoice(new SafeStore(null), 'notice').asking()).toBe(false);
   });
+
+  it('asks nothing where no statistics leave the device, and holds as before', () => {
+    const quiet = new PrivacyChoice(new SafeStore(null), 'consent', true);
+    expect(quiet.asking()).toBe(false);
+    expect(quiet.sharing()).toBe('hold');
+  });
 });
 
 describe('Analytics consent gate', () => {

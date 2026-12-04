@@ -52,11 +52,14 @@ export function deviceTimeZone(): string | null {
   }
 }
 
-/** The player's answer kept in `store`, and what it means where they are. */
+/** The player's answer kept in `store`, and what it means where they are. `unsent`: no play
+ *  statistics leave the device on this host (Yandex: its page admits no request to our collector
+ *  and it has no telemetry of its own), so there is nothing to ask about or switch off. */
 export class PrivacyChoice {
   constructor(
     private readonly store: KeyValueStore,
     readonly region: PrivacyRegion,
+    readonly unsent = false,
   ) {}
 
   choice(): SharingChoice {
@@ -68,9 +71,9 @@ export class PrivacyChoice {
     return sharingOf(this.region, this.choice());
   }
 
-  /** A player in the EEA, the UK or Switzerland who has not answered yet. */
+  /** A player in the EEA, the UK or Switzerland who has not answered yet, where statistics go out. */
   asking(): boolean {
-    return this.region === 'consent' && this.choice() === 'ask';
+    return !this.unsent && this.region === 'consent' && this.choice() === 'ask';
   }
 
   set(on: boolean): void {

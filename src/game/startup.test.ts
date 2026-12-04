@@ -4,7 +4,7 @@ import type { Sink, TrackedEvent } from '../analytics/analytics';
 import { PrivacyChoice, type PrivacyRegion } from '../analytics/privacy';
 import { SafeStore, type Platform } from '../platform/types';
 import { BUILD } from './keys';
-import { createAnalytics, device, loadedBeacon, pointerKind, safeDevice, showLocale, trackSessionStart } from './startup';
+import { createAnalytics, device, loadedBeacon, pointerKind, privacyFor, safeDevice, showLocale, trackSessionStart } from './startup';
 
 const COLLECTOR = 'https://collect.example/e';
 
@@ -62,6 +62,21 @@ afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
+});
+
+describe('privacyFor', () => {
+  it('asks in the consent region, but not on a host where nothing goes out', () => {
+    const de = { country: () => 'DE' };
+    expect(privacyFor(platform({ ...de, hostSink: undefined }).p).asking()).toBe(true);
+    const yandex = privacyFor(platform({ ...de, hostSink: undefined, collectorBlocked: true }).p);
+    expect(yandex.unsent).toBe(true);
+    expect(yandex.asking()).toBe(false);
+    // Playgama's sandbox: our collector is blocked, but its own Bridge telemetry still goes out
+    const sandbox = privacyFor(platform({ ...de, collectorBlocked: true }).p);
+    expect(sandbox.unsent).toBe(false);
+    expect(sandbox.asking()).toBe(true);
+    expect(privacyFor(platform({ country: () => 'US', hostSink: undefined, collectorBlocked: true }).p).region).toBe('notice');
+  });
 });
 
 describe('showLocale', () => {

@@ -12,7 +12,7 @@ import { Application, Container, TexturePool } from 'pixi.js';
 import type { Analytics } from './analytics/analytics';
 import { Heartbeat, watchPage } from './analytics/heartbeat';
 import { memProbe } from './analytics/memProbe';
-import { deviceTimeZone, PrivacyChoice, privacyRegion } from './analytics/privacy';
+import type { PrivacyChoice } from './analytics/privacy';
 import { PerfReport } from './analytics/perfReport';
 import { RunTracker } from './analytics/runTracker';
 import { GameAudio } from './audio/engine';
@@ -61,7 +61,7 @@ import { LANG_KEY, SAVE_KEY } from './game/keys';
 import { openPause, pauseFrame, PauseLayer } from './game/pause';
 import { urlSwitches } from './game/switches';
 import { showCatalysts, showSkills } from './game/skillOffer';
-import { createAnalytics, device, loadedBeacon, showLocale, trackSessionStart } from './game/startup';
+import { createAnalytics, device, loadedBeacon, privacyFor, showLocale, trackSessionStart } from './game/startup';
 import { pageLink, staleNotice, TabLock } from './game/tabLock';
 import { beginTutorial, endTutorial, lesson, pace } from './game/tutorialFlow';
 import { readFxTier } from './view/battleView/impactTier';
@@ -102,7 +102,7 @@ export async function boot(platform: Platform): Promise<GameHandle> {
   app.canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
   // players in the EEA, the UK and Switzerland are asked before play statistics go out
-  const privacy = new PrivacyChoice(platform.storage, privacyRegion(platform.country?.() ?? null, deviceTimeZone()));
+  const privacy = privacyFor(platform);
   const analytics = createAnalytics(platform, params, privacy);
   const game = new Game(app, platform, params, analytics, privacy);
   tapToSummon(game);
