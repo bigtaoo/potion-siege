@@ -55,6 +55,7 @@ describe('leaderboard scores', () => {
       save({ cleared: STAGES + 1 }),
       save({ stars: 4 }),
       save({ runs: 7 }), // 12 stages of 2 stars is 24, more than 3 a battle
+      save({ runs: 11, stars: 0 }), // 12 stages cleared in 11 battles
       save({ cleared: ENDLESS_UNLOCK - 1, best: 5 }),
       save({ best: 5, endlessRuns: 0 }),
       save({ best: ENDLESS_MAX + 1 }),
@@ -67,7 +68,7 @@ describe('leaderboard scores', () => {
     for (const s of bad) expect(scoresOf(s), s).toBeNull();
     expect(scoresOf(save({ best: ENDLESS_MAX }))).toMatchObject({ endless: ENDLESS_MAX, stars: 24 });
     // an endless run quit midway counts in endless.runs but not in runs
-    expect(scoresOf(save({ runs: 10, stars: 1, best: 4, endlessRuns: 20 }))).toMatchObject({ endless: 4, stars: 12 });
+    expect(scoresOf(save({ runs: 12, stars: 1, best: 4, endlessRuns: 20 }))).toMatchObject({ endless: 4, stars: 12 });
   });
 
   it('takes an id and a secret from a post, and a known board from a query', () => {
@@ -140,7 +141,7 @@ describe('leaderboards', () => {
   it(`keeps the best ${MAX_ENTRIES} entries`, () => {
     const b = new Leaderboards(freshDir(), () => {});
     const list = b.boards.stars;
-    for (let i = 0; i < MAX_ENTRIES; i++) list.push({ id: i.toString(16).padStart(24, '0'), score: 100, reached: NOW, at: NOW });
+    for (let i = 0; i < MAX_ENTRIES; i++) list.push({ id: i.toString(16).padStart(24, '0'), score: 50, reached: NOW, at: NOW });
     b.post(ID, save({ cleared: 1, stars: 1 }), NOW);
     expect(list.length).toBe(MAX_ENTRIES);
     expect(list.some((e) => e.id === ID)).toBe(false);

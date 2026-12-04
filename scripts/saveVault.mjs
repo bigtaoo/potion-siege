@@ -3,16 +3,20 @@
 // device and owner in `<data>/saves`, under the random id the game made for it, replaced only by a
 // post with the same secret (kept as its SHA-256 only). A signed-in portal account's copy is also
 // found by the account's hash: `acct-<hash>.json` names the copy with the most battles. A copy is
-// dropped KEEP_MONTHS after its last change (public/privacy.html §8). Synchronous like the rest of
+// dropped KEEP_MONTHS after its last change (public/privacy.html §8). One address may start at most
+// NEW_IDS new copies a (UTC) day, so a script cannot mint ids by the thousand for the leaderboards;
+// the count lives in memory only, under a salted hash of the address. Synchronous like the rest of
 // the collector.
 
-import { createHash } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import { mkdirSync, readdirSync, readFileSync, renameSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 export const KEEP_MONTHS = 14;
 /** A save is about 3 KB; this leaves room for years of stars and achievements. */
 export const MAX_SAVE = 60_000;
+/** New copies one address may start a day: a household's devices and browsers, many times over. */
+export const NEW_IDS = 20;
 
 const ID = /^[0-9a-f]{24}$/;
 const TOKEN = /^[0-9a-f]{32}$/;
@@ -55,14 +59,30 @@ export class SaveVault {
     this.dir = dir;
     this.log = log;
     mkdirSync(dir, { recursive: true });
+    /** New copies started today by each address (salted hash): { day, counts }. */
+    this.fresh = { day: '', counts: new Map() };
+    this.salt = randomBytes(16).toString('hex');
   }
 
-  /** Keeps `copy` (cleanSave's) at `now`: 'kept', or 'refused' when its id is another device's. */
-  put(copy, now) {
+  /** Counts a new copy from address `from` at `now`: false when the address has started NEW_IDS today. */
+  newId(from, now) {
+    const day = new Date(now).toISOString().slice(0, 10);
+    if (this.fresh.day !== day) this.fresh = { day, counts: new Map() };
+    const key = hash(`${this.salt}:${from}`);
+    const n = this.fresh.counts.get(key) ?? 0;
+    if (n >= NEW_IDS) return false;
+    this.fresh.counts.set(key, n + 1);
+    return true;
+  }
+
+  /** Keeps `copy` (cleanSave's) at `now`, sent from address `from`: 'kept', 'refused' when its id
+   *  is another device's, or 'busy' when it is new and `from` has started NEW_IDS copies today. */
+  put(copy, now, from = '') {
     const path = join(this.dir, `${copy.id}.json`);
     const was = this.read(path);
     const tokenHash = hash(copy.token);
     if (was && was.tokenHash !== tokenHash) return 'refused';
+    if (!was && !this.newId(from, now)) return 'busy';
     const runs = runsOf(copy.save);
     this.write(path, { id: copy.id, tokenHash, ...(copy.acct ? { acct: copy.acct } : {}), at: now, runs, save: copy.save });
     if (copy.acct) {

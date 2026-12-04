@@ -259,8 +259,9 @@ function replay(text, res) {
   res.writeHead(204, cors).end();
 }
 
-/** POST /s: one save copy, kept unless its id belongs to another device. */
-function saveCopy(text, res) {
+/** POST /s: one save copy, kept unless its id belongs to another device (403) or it is one new
+ *  copy too many from its address today (429). */
+function saveCopy(text, res, ip) {
   let copy = null;
   try {
     copy = cleanSave(JSON.parse(text));
@@ -269,7 +270,8 @@ function saveCopy(text, res) {
   }
   if (!copy) return res.writeHead(400, cors).end();
   try {
-    return res.writeHead(vault.put(copy, Date.now()) === 'kept' ? 204 : 403, cors).end();
+    const kept = vault.put(copy, Date.now(), ip);
+    return res.writeHead(kept === 'kept' ? 204 : kept === 'busy' ? 429 : 403, cors).end();
   } catch (err) {
     console.log(`collector: could not keep a save: ${err}`);
     return res.writeHead(503, cors).end();
@@ -344,7 +346,7 @@ createServer((req, res) => {
     if (big) bigReads.give();
     if (err) return err in STATUS ? refuse(res, STATUS[err]) : undefined;
     if (big) replay(text, res);
-    else if (rate === 'saves') saveCopy(text, res);
+    else if (rate === 'saves') saveCopy(text, res, ip);
     else if (rate === 'boards') boardPost(text, res);
     else events(text, res, countryOf(req));
   });

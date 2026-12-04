@@ -17,6 +17,13 @@
 // server's today (or this week). A rebrewed save starts the campaign over (cleared back to 0): its stars
 // and its tower stand on the furthest it ever cleared (alchemy.rebrew.peak).
 //
+// A save is the player's own file, so a made-up one can still look playable. Each entry's score may
+// rise only so fast (RISE): a bucket of rise that refills by the hour, spent by each higher post,
+// so a forged save climbs at a player's pace at most instead of jumping to the top; a higher
+// claim is ranked at what the bucket allows and the rest waits for later posts. A new id, or a
+// new day or week, starts with a full bucket. (Replays are not checked against scores: see
+// ref/design/leaderboard-trust.md.)
+//
 // One `<board>.json` per board in `<data>/boards`: each entry the copy's id, its score, when it
 // first reached it and when it was last posted. The boards show a short tag hashed from the id,
 // never the id; an entry not posted for KEEP_MONTHS goes (public/privacy.html §8).
@@ -39,6 +46,19 @@ export const MAX_ROWS = 50;
 export const MAX_POST = 1024;
 
 export const BOARDS = ['endless', 'stars', 'daily_challenge', 'weekly'];
+
+/**
+ * How fast each board's score may rise: `burst` at once (a full bucket), `hour` more each hour.
+ * A battle earns 3 stars at most and takes over a minute; an endless or challenge run or a tower
+ * climb adds a few dozen waves in a quarter of an hour at best. Generous for play, slow for forgery.
+ */
+export const RISE = {
+  endless: { burst: 100, hour: 300 },
+  stars: { burst: 60, hour: 180 },
+  daily_challenge: { burst: 100, hour: 300 },
+  weekly: { burst: 100, hour: 300 },
+};
+const HOUR = 3_600_000;
 /** The boards that rank one day's (or week's) score, and start over on the next. */
 const DATED = ['daily_challenge', 'weekly'];
 
@@ -116,6 +136,8 @@ export function scoresOf(saveText) {
   const daily = dailyOf(save.challenge);
   if (!daily || !week || peak === null || runs === null || cleared === null || best === null || endlessRuns === null || !normal || !hard) return null;
   const reach = Math.max(cleared, peak);
+  // every stage cleared took a battle of its own (an endless run quit midway is not in runs)
+  if (reach > runs) return null;
   if (normal.some((s, i) => s > 0 && i >= reach) || hard.some((s, i) => s > 0 && normal[i] === 0)) return null;
   const stars = [...normal, ...hard].reduce((a, b) => a + b, 0);
   if (stars > 3 * runs) return null;
@@ -151,6 +173,20 @@ export function boardQuery(url) {
   };
 }
 
+/**
+ * The score `claim` is ranked at on `board` over the entry `was` (null: a new one, or a new day),
+ * and the rise left in its bucket: the bucket refills RISE.hour an hour up to RISE.burst, and a
+ * rise spends it. A lower claim (an older save restored) is taken as it is.
+ */
+export function rise(board, was, claim, now) {
+  const { burst, hour } = RISE[board];
+  const base = was ? was.score : 0;
+  const left = was ? Math.min(burst, (Number.isFinite(was.room) ? was.room : burst) + (hour * Math.max(0, now - was.at)) / HOUR) : burst;
+  if (claim <= base) return { score: claim, room: left };
+  const up = Math.min(claim - base, Math.floor(left));
+  return { score: base + up, room: left - up };
+}
+
 /** Higher scores first, then whoever reached theirs first. */
 const order = (a, b) => b.score - a.score || a.reached - b.reached;
 
@@ -181,10 +217,10 @@ export class Leaderboards {
       if (day && !dates[board].has(day)) continue;
       const i = list.findIndex((e) => e.id === id);
       const was = i >= 0 ? list[i] : null;
-      const score = scores[board];
       const same = was && (!daily || was.day === day);
+      const { score, room } = rise(board, same ? was : null, scores[board], now);
       if (i >= 0) list.splice(i, 1);
-      if (score > 0) list.push({ id, score, reached: same && was.score >= score ? was.reached : now, at: now, ...(platform ? { platform } : {}), ...(daily ? { day } : {}) });
+      if (score > 0) list.push({ id, score, reached: same && was.score >= score ? was.reached : now, at: now, room, ...(platform ? { platform } : {}), ...(daily ? { day } : {}) });
       list.sort(order);
       if (list.length > MAX_ENTRIES) list.length = MAX_ENTRIES;
       if (was || score > 0) this.write(board);
