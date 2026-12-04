@@ -125,12 +125,12 @@ Requirements: 15–20 s (cut at 20), at most 50 MB, both **landscape 1080p 16:9*
 
 The current videos (remade 2026-12-03 from da29a68, after the cutout rigs, temperaments and tank effects) are
 `ref/store/crazygames/preview_landscape_1920x1080.mp4` and `preview_portrait_1080x1620.mp4`. The 2026-11-04 ones sent to
-CrazyGames are in `ref/store/crazygames/old_2026-11-04/`. Each is about 19 s at 30 fps, H.264 `yuv420p` (TV range) with no
+CrazyGames are in `ref/store/crazygames/old_2026-11-04/`. They run 19.2 s (landscape) and 19.5 s (portrait) at 30 fps, H.264 `yuv420p` (TV range) with no
 audio, about 8.3 MB:
 - 0–1.5 s: the cover, held.
 - 1.5–6 s: wave 1 of stage 10.
 - 6–12 s: an upgrade with the three skill cards and one picked.
-- 12–19 s: the steam tank with the whole army (wave 10 in landscape, the wave 5 tank in portrait).
+- 12 s to the end: the steam tank with the whole army (wave 10 in landscape, the wave 5 tank in portrait).
 
 The landscape one is also the Playgama trailer. The same day's Playgama screenshots are in `ref/store/playgama_assets/`
 (battle and home, 1920×1080 and 1080×1920).
@@ -151,7 +151,7 @@ How they were recorded (frame by frame from the dev server, not a screen recordi
   - `app.render()`, then `canvas.toDataURL('image/jpeg', 0.93)`, synchronously.
   - Collect 30–45 frames and POST them as one JSON batch to a small local sink; unpack them into numbered JPEGs.
     Awaiting a fetch per frame crawls when the browser pane is hidden (timers are throttled).
-  - Turn hints off (`save.sound.hints` and `hud.hints`), and drop the first boss frames if the "Drag to cast" hand shows.
+  - Turn hints off (`save.sound.hints`, `hud.hints` for the idle hand and `hud.hint` for the opening hint banner), and drop the first boss frames if the "Drag to cast" hand shows.
   - Each win moves the save on a stage, so set `save.stage = 10` before every new battle.
   - Fast-forward between segments without capturing.
 - Put them together with ffmpeg:
@@ -162,8 +162,9 @@ How they were recorded (frame by frame from the dev server, not a screen recordi
 
 ## Before uploading
 
-Submitted to Basic Launch on 2026-11-04 (game `f79f883c-10b0-451d-905f-c715a2751dc9`, build 15e58005 through the QA tool,
-status "Awaiting review"). The list stays for the next upload.
+Submitted to Basic Launch on 2026-11-04 (game `f79f883c-10b0-451d-905f-c715a2751dc9`, build 15e58005 through the QA tool).
+Rejected in human review on 2026-11-05 with the generic "quality" line; see `ref/design/platforms-2026-12.md` for the
+resubmission rules. The list stays for the next upload.
 
 - [ ] `npm run check` green; zip the contents of `dist-crazygames/` (index.html at the zip root)
 - [ ] The three covers chosen (and the Chinese set, if used)
@@ -172,7 +173,7 @@ status "Awaiting review"). The list stays for the next upload.
 - [ ] QA tool: 800x450, full screen, revive / ×2 / reroll ads, a midgame ad on the second run, progress after a reload
 - Notes:
   - In Basic Launch the portal serves no ads. The game then grants revive, ×2 and reroll without one, which is by design.
-  - The main JS chunk is 533 kB (Pixi plus the game; the zip is 2.4 MB in 38 files). It is fine for the portal's size limits, but code-splitting would speed up the first load.
+  - The main JS chunk is 834 kB, 285 kB gzip (Pixi plus the battle; home, rigs past battle 1 and languages load later; measured 2026-12-04). It is fine for the portal's size limits.
 
 ## Playgama
 
