@@ -116,6 +116,8 @@ export class BattleView extends Container {
     this.enemies.onBlow = (x, y, r, kind) => this.blow(x, y, r, kind);
     this.impact.still = () => !this.shakes();
     this.eventMode = 'static';
+    // the view is the only target: its layers only draw, so a touch or a move never walks them
+    this.interactiveChildren = false;
     // the grid for the drags, the commander for the casts, everything while a spell is picked up
     const grid = new Rectangle(G.x0, G.y0, G.cellW * G.cols, G.cellH * G.rows);
     this.hitArea = { contains: (x: number, y: number) => this.aim.active || grid.contains(x, y) || onCommander(x, y) };
