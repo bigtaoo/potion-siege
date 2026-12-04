@@ -197,7 +197,7 @@ Potion Siege**。但事件里 `src: playgama` 一直在进，游戏还在线上�
   HUD 先弹出新敌人卡片「新敌人：扑翼机 弱点：……」（`FIRST_STAGE/FIRST_WAVE` 现在指向这次出场），
   第 7～8 s 场上约 19 只飞行敌人，接着是提示「火和雷对飞行敌人伤害最高」。
 - **第 3 关**：第 2 波出一个发条兵（winder）。
-- **第 4 关**：第 2 波每 8 个敌人里换 1 个精英，并用 `hud.note` 喊一声（`src/game/battleTips.ts`）。
+- **第 4 关**：第 2 波每 8 个敌人里换 1 个精英，第一个精英上场时用 `hud.note` 喊一声，每场一次（`src/game/battleTips.ts`；原来在第 2 波开始时喊，比第一个精英早几秒就消失了）。
 - 出场是把已经掷好的敌人换个种类，不额外掷骰子。无尽模式的规划不变。`REPLAY_VERSION` 升到 9。
 
 ### 2. 买东西的节奏（`src/sim/buyPace.ts`、`meta.pace = {battles: 3, perBattle: 2}`，4782aec、ac8b423）
