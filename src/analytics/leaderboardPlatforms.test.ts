@@ -3,7 +3,7 @@
 // ranks one day's furthest wave.
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { boardQuery, cleanPost, ENDLESS_MAX, Leaderboards, scoresOf, tagOf } from '../../scripts/leaderboard.mjs';
+import { boardQuery, cleanPost, datesAt, ENDLESS_MAX, Leaderboards, mondayOf, scoresOf, tagOf } from '../../scripts/leaderboard.mjs';
 import { newMeta } from '../sim/meta';
 import { resetState } from './collectorHarness';
 
@@ -59,16 +59,57 @@ describe('the daily challenge board', () => {
     expect(scoresOf(save({ wave: ENDLESS_MAX + 1, day: '2026-10-31' }))).toBeNull();
   });
 
-  it('ranks the latest day by default, any day asked for, and starts a new day over', () => {
+  it("ranks the server's today by default, any day asked for, and starts a new day over", () => {
     const b = new Leaderboards('/data/boards', () => {});
     b.post(ID, save({ wave: 12, day: '2026-10-30' }), NOW);
     b.post(OTHER, save({ wave: 9, day: '2026-10-31' }), NOW + 1, 'ios');
-    expect(b.top('daily_challenge', 10)).toMatchObject({ day: '2026-10-31', total: 1, rows: [{ tag: tagOf(OTHER), score: 9 }] });
+    expect(b.top('daily_challenge', 10, null, { now: NOW })).toMatchObject({ day: '2026-10-31', total: 1, rows: [{ tag: tagOf(OTHER), score: 9 }] });
     expect(b.top('daily_challenge', 10, null, { day: '2026-10-30' }).rows.map((r) => r.score)).toEqual([12]);
     // the next day's lower wave replaces the entry and counts from when it came
     b.post(ID, save({ wave: 5, day: '2026-10-31' }), NOW + 2);
-    expect(b.top('daily_challenge', 10).rows.map((r) => r.score)).toEqual([9, 5]);
+    expect(b.top('daily_challenge', 10, null, { now: NOW }).rows.map((r) => r.score)).toEqual([9, 5]);
     expect(b.boards.daily_challenge.find((e) => e.id === ID)).toMatchObject({ day: '2026-10-31', reached: NOW + 2 });
     expect(b.top('endless', 10)).not.toHaveProperty('day');
+  });
+
+  it("takes only the server's today or a day either side, so a far date cannot own the board", () => {
+    expect([...datesAt(NOW).daily_challenge]).toEqual(['2026-10-30', '2026-10-31', '2026-11-01']);
+    const b = new Leaderboards('/data/boards', () => {});
+    b.post(ID, save({ wave: 12, day: '2026-11-01' }), NOW);
+    // a save dated years ahead (or behind) ranks nothing and leaves the entry it had alone
+    for (const day of ['9999-12-31', '2026-11-02', '2026-10-29']) b.post(ID, save({ wave: 400, day }), NOW + 1);
+    b.post(OTHER, save({ wave: 400, day: '9999-12-31' }), NOW + 1);
+    expect(b.boards.daily_challenge).toEqual([expect.objectContaining({ id: ID, score: 12, day: '2026-11-01', at: NOW })]);
+    expect(b.top('daily_challenge', 10, null, { now: NOW }).total).toBe(0);
+    expect(b.top('daily_challenge', 10, null, { now: NOW + 86_400_000 }).rows.map((r) => r.score)).toEqual([12]);
+    // the other boards still take the post
+    expect(b.boards.endless.map((e) => e.id).sort()).toEqual([ID, OTHER]);
+  });
+});
+
+describe('the weekly board', () => {
+  /** A save with tower floor `floor` in the week starting `id`. */
+  const weekSave = (floor: number, id: string): string => {
+    const m = JSON.parse(save({ best: 40 }));
+    m.alchemy.week = { ...m.alchemy.week, id, best: floor };
+    return JSON.stringify(m);
+  };
+
+  it('names weeks by their Monday and takes this week, or the next or last at its edge', () => {
+    expect(mondayOf('2026-10-31')).toBe('2026-10-26');
+    expect(mondayOf('2026-10-26')).toBe('2026-10-26');
+    expect(mondayOf('2026-11-01')).toBe('2026-10-26');
+    expect([...datesAt(NOW).weekly]).toEqual(['2026-10-26']);
+    // Sunday noon UTC: a player east of UTC may already be in Monday's week
+    expect([...datesAt(Date.UTC(2026, 10, 1, 12)).weekly]).toEqual(['2026-10-26', '2026-11-02']);
+    expect([...datesAt(Date.UTC(2026, 10, 2, 12)).weekly]).toEqual(['2026-10-26', '2026-11-02']);
+  });
+
+  it("ranks this week's floor, shows this week by default, and skips any other week", () => {
+    const b = new Leaderboards('/data/boards', () => {});
+    b.post(ID, weekSave(7, '2026-10-26'), NOW);
+    b.post(OTHER, weekSave(30, '2099-01-05'), NOW);
+    expect(b.top('weekly', 10, null, { now: NOW })).toMatchObject({ day: '2026-10-26', total: 1, rows: [{ tag: tagOf(ID), score: 7 }] });
+    expect(b.top('weekly', 10, null, { day: '2099-01-05' }).total).toBe(0);
   });
 });

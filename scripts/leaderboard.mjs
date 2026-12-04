@@ -11,7 +11,10 @@
 // The daily challenge's board ranks one day's furthest wave (the save's challenge.best on
 // challenge.date); a later day's post starts the entry over. The weekly board ranks the tower's
 // furthest floor under the week's rule (alchemy.week.best in the week starting alchemy.week.id),
-// the same way by week. A rebrewed save starts the campaign over (cleared back to 0): its stars
+// the same way by week. A save's day or week counts only when it is the server's (UTC) today or a
+// day either side of it (a player's local date, any time zone), or that week; any other date is
+// not ranked, so a save dated far ahead cannot own a board. A board read without a day shows the
+// server's today (or this week). A rebrewed save starts the campaign over (cleared back to 0): its stars
 // and its tower stand on the furthest it ever cleared (alchemy.rebrew.peak).
 //
 // One `<board>.json` per board in `<data>/boards`: each entry the copy's id, its score, when it
@@ -42,6 +45,23 @@ const DATED = ['daily_challenge', 'weekly'];
 /** A platform as the game names itself (Platform.name: web, crazygames, ios, playgama). */
 const PLATFORM = /^[a-z][a-z0-9_]{1,23}$/;
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+const DAY_MS = 86_400_000;
+/** The UTC calendar date of `ms`. */
+export const utcDay = (ms) => new Date(ms).toISOString().slice(0, 10);
+/** The Monday (UTC date) of the week `day` falls in, as the game names a week (src/sim/week.ts). */
+export function mondayOf(day) {
+  const ms = Date.parse(`${day}T00:00:00Z`);
+  return utcDay(ms - ((new Date(ms).getUTCDay() + 6) % 7) * DAY_MS);
+}
+/** The days (daily board) and weeks (weekly board) a post at `now` may stand on: the server's
+ *  today and a day either side, so every time zone's today is in. */
+export function datesAt(now) {
+  const days = [now - DAY_MS, now, now + DAY_MS].map(utcDay);
+  return { daily_challenge: new Set(days), weekly: new Set(days.map(mondayOf)) };
+}
+/** The day or week a board read without one shows: the server's today, or this week. */
+const todayOf = (board, now) => (board === 'weekly' ? mondayOf(utcDay(now)) : utcDay(now));
 
 const ID = /^[0-9a-f]{24}$/;
 const TOKEN = /^[0-9a-f]{32}$/;
@@ -147,18 +167,21 @@ export class Leaderboards {
    * ('' for none named): 'posted', or
    * 'implausible' when the save could not have been played. A score of 0 is not ranked; a lower
    * score than the entry's replaces it (a save restored from an older copy), and only a higher one
-   * moves when it was reached; on the daily and weekly boards a new day or week starts the entry over.
+   * moves when it was reached; on the daily and weekly boards a new day or week starts the entry
+   * over, and a day or week other than the server's (datesAt) leaves that board's entry as it is.
    */
   post(id, save, now, platform = '') {
     const scores = scoresOf(save);
     if (!scores) return 'implausible';
+    const dates = datesAt(now);
     for (const board of BOARDS) {
       const list = this.boards[board];
+      const daily = DATED.includes(board);
+      const day = daily ? scores.days[board] : '';
+      if (day && !dates[board].has(day)) continue;
       const i = list.findIndex((e) => e.id === id);
       const was = i >= 0 ? list[i] : null;
       const score = scores[board];
-      const daily = DATED.includes(board);
-      const day = daily ? scores.days[board] : '';
       const same = was && (!daily || was.day === day);
       if (i >= 0) list.splice(i, 1);
       if (score > 0) list.push({ id, score, reached: same && was.score >= score ? was.reached : now, at: now, ...(platform ? { platform } : {}), ...(daily ? { day } : {}) });
@@ -170,11 +193,11 @@ export class Leaderboards {
   }
 
   /** The top `n` rows of `board` and, when `me` is on it, their row too: only `platform`'s
-   *  entries when one is named, and on the daily board only `day`'s (by default the latest day
-   *  posted). Ties share a rank. */
-  top(board, n, me = null, { platform = null, day = null } = {}) {
+   *  entries when one is named, and on the daily and weekly boards only `day`'s (by default the
+   *  server's today at `now`, or this week). Ties share a rank. */
+  top(board, n, me = null, { platform = null, day = null, now = Date.now() } = {}) {
     const all = this.boards[board];
-    const on = DATED.includes(board) ? (day ?? all.reduce((d, e) => (e.day > d ? e.day : d), '')) : null;
+    const on = DATED.includes(board) ? (day ?? todayOf(board, now)) : null;
     const list = all.filter((e) => (!platform || e.platform === platform) && (on === null || e.day === on));
     const rows = [];
     let mine = null;
