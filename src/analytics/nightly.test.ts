@@ -2,9 +2,11 @@
 // schedule, every one an npm script that exists, and nothing that deploys or needs a secret.
 
 import { describe, expect, it } from 'vitest';
-import nightly from '../../.github/workflows/nightly.yml?raw';
+import nightlyRaw from '../../.github/workflows/nightly.yml?raw';
 import pkg from '../../package.json';
 
+// a Windows checkout has CRLF
+const nightly = nightlyRaw.replace(/\r\n/g, '\n');
 const NIGHTLY = ['late', 'stars', 'replays', 'spells', 'onboard', 'gaps', 'targeting', 'check:balance:slow'];
 
 describe('nightly workflow', () => {

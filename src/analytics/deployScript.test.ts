@@ -100,7 +100,8 @@ describe.skipIf(!sh)('the deploy script on the box', () => {
     expect(exists('home/potion-siege/leaderboard.mjs')).toBe(false);
     expect(read('home/state/built')).toBe('v2');
     expect(read('home/state/ps-collector.health').trim()).toBe('healthy');
-  });
+    // 30 health checks through Git Bash on a busy Windows box take a while
+  }, 120_000);
 
   it('refuses a payload without the collector, and a Dockerfile not installed by hand', async () => {
     let r = deploy({ 'saveVault.mjs': 'vault', 'sub.mjs.txt': 'x' });

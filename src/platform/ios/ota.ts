@@ -25,8 +25,11 @@ export interface OtaManifest {
   version: string;
   /** The zipped dist-ios. */
   url: string;
-  /** sha256 of the zip, hex; the plugin refuses a download without one. */
+  /** sha256 of the zip, hex; the plugin refuses a download without one. Sealed with our private
+   *  key when the shell carries the public one (scripts/otaSign.mjs). */
   checksum: string;
+  /** `<iv>:<key>` the zip is encrypted with, for a shell that carries our public key. */
+  sessionKey?: string;
   /** The oldest shell (CFBundleShortVersionString) the bundle runs on. */
   minNativeVersion?: string;
 }
@@ -57,6 +60,7 @@ export function isNewer(a: string, b: string): boolean {
 export function wantsDownload(m: Partial<OtaManifest> | null, running: string, native: string, have: Bundle[]): m is OtaManifest {
   if (!m || typeof m.version !== 'string' || typeof m.url !== 'string' || typeof m.checksum !== 'string') return false;
   if (!m.checksum || !m.url.startsWith(BUNDLE_ORIGIN) || !isNewer(m.version, running)) return false;
+  if (m.sessionKey !== undefined && (typeof m.sessionKey !== 'string' || !/^[^:]+:[^:]+$/.test(m.sessionKey))) return false;
   if (m.minNativeVersion && isNewer(m.minNativeVersion, native)) return false;
   return !have.some((b) => b.version === m.version);
 }
@@ -75,7 +79,7 @@ export interface Updater {
   notifyAppReady(): Promise<unknown>;
   current(): Promise<{ native: string }>;
   list(): Promise<{ bundles: Bundle[] }>;
-  download(o: { url: string; version: string; checksum: string }): Promise<Bundle>;
+  download(o: { url: string; version: string; checksum: string; sessionKey?: string }): Promise<Bundle>;
   set(o: { id: string }): Promise<void>;
   /** Download progress, `percent` 0..100. */
   addListener(event: 'download', cb: (e: { percent: number }) => void): Promise<{ remove(): Promise<void> }>;
@@ -152,7 +156,8 @@ export async function findOta(
 export async function installOta(m: OtaManifest, progress: (f: number) => void, updater = plugin): Promise<void> {
   const listener = await updater.addListener('download', (e) => progress(Math.min(1, Math.max(0, e.percent / 100))));
   try {
-    const bundle = await updater.download({ url: m.url, version: m.version, checksum: m.checksum });
+    const { url, version, checksum, sessionKey } = m;
+    const bundle = await updater.download(sessionKey ? { url, version, checksum, sessionKey } : { url, version, checksum });
     progress(1);
     await updater.set({ id: bundle.id });
   } finally {

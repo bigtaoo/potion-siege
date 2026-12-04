@@ -17,7 +17,10 @@ name: ota-ios
 # manifest. So an update always outranks the shell it was made for, and
 # the next shell outranks every update made for the one before.
 #
-# Needs the CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID secrets ci.yml deploys the web with.
+# Needs the CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID secrets ci.yml deploys the web with,
+# and OTA_PRIVATE_KEY once the shell carries our public key (OTA_PUBLIC_KEY in capacitor.config.ts):
+# then the zip is sealed with it (scripts/otaSign.mjs) and the shell takes no other. That secret is
+# read in the one step that seals, and nowhere else.
 
 on:
   workflow_dispatch: {}
@@ -95,21 +98,24 @@ jobs:
       - name: Smoke the bundle
         run: npm run smoke -- ios
 
-      - name: Zip it with the manifest
+      - name: Zip and seal it with the manifest
         env:
           V: ${{ steps.ver.outputs.version }}
           MIN_NATIVE: ${{ steps.ver.outputs.min_native }}
+          OTA_PRIVATE_KEY: ${{ secrets.OTA_PRIVATE_KEY }}
         run: |
           set -eu
           OUT=dist-ota
           rm -rf "$OUT" && mkdir -p "$OUT"
           (cd dist-ios && zip -r -q -X "../dist-ota/$V.zip" .)
+          # encrypted in place for the shell's public key, or left plain when it has none; prints
+          # the checksum (and the session key) the shell checks it by
+          SEAL=$(node scripts/otaSign.mjs seal "$OUT/$V.zip" capacitor.config.ts)
           SIZE=$(stat -c %s "$OUT/$V.zip")
           # Workers static assets take files up to 25 MiB
           if [ "$SIZE" -gt 25000000 ]; then echo "$V.zip is $SIZE bytes, over the 25 MB asset limit"; exit 1; fi
-          SUM=$(sha256sum "$OUT/$V.zip" | cut -d' ' -f1)
-          jq -n --arg v "$V" --arg url "https://ps-ota.gamestao.com/$V.zip" --arg sum "$SUM" --arg min "$MIN_NATIVE" \
-            '{version: $v, url: $url, checksum: $sum, minNativeVersion: $min}' > "$OUT/manifest.json"
+          jq -n --arg v "$V" --arg url "https://ps-ota.gamestao.com/$V.zip" --argjson seal "$SEAL" --arg min "$MIN_NATIVE" \
+            '{version: $v, url: $url, checksum: $seal.checksum, minNativeVersion: $min} + ($seal | del(.checksum))' > "$OUT/manifest.json"
           # the app's page (capacitor://localhost) reads the manifest; it must never come from a cache
           printf '/*\n  Access-Control-Allow-Origin: *\n/manifest.json\n  Cache-Control: no-cache, must-revalidate\n' > "$OUT/_headers"
           cat "$OUT/manifest.json" | tee -a "$GITHUB_STEP_SUMMARY"
@@ -133,4 +139,5 @@ jobs:
           if [ "$GOT" != "$V" ]; then echo "the manifest says ${GOT:-nothing}, not $V"; exit 1; fi
           curl -fsSI -H 'Origin: capacitor://localhost' "$MANIFEST_URL" | grep -qi '^access-control-allow-origin:'
           curl -fsS --max-time 60 -o /tmp/got.zip "https://ps-ota.gamestao.com/$V.zip"
-          [ "$(sha256sum /tmp/got.zip | cut -d' ' -f1)" = "$(jq -r .checksum dist-ota/manifest.json)" ]
+          # opened the way the shell opens it: decrypted with its sealed sum checked, or by its sha256
+          node scripts/otaSign.mjs check /tmp/got.zip dist-ota/manifest.json capacitor.config.ts

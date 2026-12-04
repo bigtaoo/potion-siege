@@ -2,8 +2,11 @@
 // the commit last deployed, so a code commit whose own run was dropped still goes out with the next.
 
 import { describe, expect, it } from 'vitest';
-import ciWorkflow from '../../.github/workflows/ci.yml?raw';
+import ciRaw from '../../.github/workflows/ci.yml?raw';
 import { decide, deployedSha, docsOnly, WEB_JOB, WEB_STEP } from '../../scripts/deployNeeded.mjs';
+
+// a Windows checkout has CRLF
+const ciWorkflow = ciRaw.replace(/\r\n/g, '\n');
 
 type Step = { name: string; conclusion: string };
 /** A fake GitHub API over main's finished runs, newest first: [sha, the web deploy step's conclusion]. */
