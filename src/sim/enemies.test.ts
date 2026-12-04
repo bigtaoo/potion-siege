@@ -5,7 +5,7 @@ import { heroUnlocked, newMeta, stageHp } from './meta';
 import { FP } from './math/fixed';
 import { Prng } from './math/prng';
 import { BALANCE, ENEMY_KINDS, HERO_KINDS, isBoss, LINEUP } from './types';
-import { bossWavesFor, FIRST_STAGE, FIRST_WAVE, flyerShare, planWave, waveCount, waveKinds } from './waves';
+import { bossWavesFor, FIRST_STAGE, FIRST_WAVE, flyerShare, ownStage, ownWave, planWave, waveCount, waveKinds } from './waves';
 
 describe('enemy resistances', () => {
   it('defaults to full damage and keeps every listed value sensible', () => {
@@ -87,8 +87,10 @@ describe('enemy stats', () => {
     }
   });
 
-  it('gives a stage before it the stats of its first stage', () => {
-    const s = FIRST_STAGE.winder;
+  it('gives a stage before it the stats of its first stage for good, its debut aside', () => {
+    const s = ownStage('winder');
+    expect(s).toBeGreaterThan(FIRST_STAGE.winder);
+    expect(enemyStats('winder', 1).wave).toBe(ownWave('winder'));
     expect(enemyStats('winder', 1)).toEqual(enemyStats('winder', s));
     expect(enemyStats('winder', 1).stage).toBe(s);
     expect(enemyStats('winder', s + 1).hp).toBeGreaterThan(enemyStats('winder', s).hp);

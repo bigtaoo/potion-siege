@@ -91,8 +91,13 @@ export const FIRST_WAVE: Record<EnemyKind, number> = {
 };
 
 /** The stage `kind` comes on for good, from then on: its debut aside. */
-function ownStage(kind: EnemyKind): number {
+export function ownStage(kind: EnemyKind): number {
   return kind === 'flyer' ? BALANCE.flyer.stage : kind === 'winder' ? BALANCE.winder.stage : FIRST_STAGE[kind];
+}
+
+/** The first wave `kind` comes in on its own stage: its debut aside. */
+export function ownWave(kind: EnemyKind): number {
+  return kind === 'flyer' ? BALANCE.flyer.wave : kind === 'winder' ? BALANCE.winder.wave : FIRST_WAVE[kind];
 }
 
 /** Whether `kind` can turn up on `stage` at all: a boss only in its own chapter, a debut kind on

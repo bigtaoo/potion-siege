@@ -10,7 +10,7 @@ import { chestReady, heroCost, heroUnlocked, maxStage, unlockPrice, workshopCost
 import { reach } from '../sim/rebrew';
 import { anyStarChestWaiting } from '../sim/starChest';
 import { HERO_KINDS, LINEUP, type EnemyKind, type HeroKind } from '../sim/types';
-import { FIRST_STAGE } from '../sim/waves';
+import { ownStage } from '../sim/waves';
 
 // The red dots. A dot means "something here can be claimed or bought right now" and, past the
 // daily claims, only once: the potions tab while one of the four fielded potions can level up
@@ -146,9 +146,9 @@ export function upgradeHintKind(m: MetaSave): HeroKind | null {
 }
 
 /** The stage the codex quotes a kind's numbers for: the picked one, or the first it comes on
- *  when that is later. */
+ *  for good when that is later (a debut flock is a scaled-down horde rush, not its numbers). */
 export function codexStage(kind: EnemyKind, stage: number): number {
-  return Math.max(stage, FIRST_STAGE[kind]);
+  return Math.max(stage, ownStage(kind));
 }
 
 /** Battles (counting the one being played) whose skill picks carry the "推荐" tag and the

@@ -4,7 +4,7 @@ import { chapterStages } from '../sim/chapters';
 import { GUIDE_CHAPTERS } from '../sim/guide';
 import { claimChest, heroCost, maxStage, newMeta, parseMeta, swapLineup, unlockHero, unlockPrice, WORKSHOP_IDS, workshopCost } from '../sim/meta';
 import { BALANCE, ENEMY_KINDS, HERO_KINDS, LINEUP } from '../sim/types';
-import { FIRST_STAGE } from '../sim/waves';
+import { FIRST_STAGE, ownStage } from '../sim/waves';
 import {
   anyChestWaiting, canUpgradeLineup, CHALLENGE_AFTER, CHALLENGE_TASK_AFTER, challengeOpen, challengeShown, codexStage, dotKeys, LOGIN_AFTER_RUNS, loginPops, markSeen, navDots, newOnTab, NEXT_UNTIL, offersNext,
   upgradeHintKind,
@@ -353,13 +353,13 @@ describe('first battles', () => {
 });
 
 describe('codex stage', () => {
-  it('quotes a later kind at the stage it first comes on', () => {
+  it('quotes a later kind at the stage it first comes on for good, not its debut', () => {
     for (const k of ENEMY_KINDS) {
-      expect(codexStage(k, 1)).toBe(FIRST_STAGE[k]);
-      expect(codexStage(k, 20)).toBe(Math.max(20, FIRST_STAGE[k]));
+      expect(codexStage(k, 1)).toBe(ownStage(k));
+      expect(codexStage(k, 20)).toBe(Math.max(20, ownStage(k)));
     }
-    expect(codexStage('flyer', 2)).toBe(FIRST_STAGE.flyer);
-    expect(codexStage('flyer', FIRST_STAGE.flyer + 1)).toBe(FIRST_STAGE.flyer + 1);
+    expect(codexStage('flyer', FIRST_STAGE.flyer)).toBe(ownStage('flyer'));
+    expect(codexStage('flyer', ownStage('flyer') + 1)).toBe(ownStage('flyer') + 1);
   });
 });
 
