@@ -197,7 +197,6 @@ export class Game {
   /** The battle is today's challenge: which one, the streak bonus its start paid and, once it
    *  ended, what it booked. */
   challenge: { ch: Challenge; streakBonus: number; result: ChallengeResult | null } | null = null;
-  /** The battle is an endless run: what its ends booked so far (a revived run ends twice). */
   /** The tower run on, and the week whose rule it climbs under. */
   endless: { result: EndlessResult | null; week: string } | null = null;
   revived = false;
@@ -237,8 +236,7 @@ export class Game {
   private readonly speed: number;
   /** Whether a wide screen turns the battle field on its side (?wide=off keeps it upright; view/wideLayout.ts). */
   readonly wide: WideMode;
-  /** Turns frame time into battle ticks, `speed` times over, and says how far into the next
-   *  tick the view is. */
+  /** Turns frame time into battle ticks, `speed` times over, and says how far into the next tick the view is. */
   private loop = new FixedStep();
   readonly audio = new GameAudio();
   /** The `perf` and `anomaly` telemetry: battle frames only, see analytics/perfReport. */
@@ -308,12 +306,12 @@ export class Game {
     this.platform.gameplayStart();
   }
 
-  /** The page is going away: report the run in progress and the session length. */
+  /** The page is going away: report the run in progress, the session length and the screen left on. */
   leave(): void {
     this.store(); // task progress made in the battle so far
     if (this.run && this.battle && !this.battle.result) this.perf.quit();
     this.run?.close('pagehide');
-    this.analytics.track('session_end', { secs: this.analytics.sessionSeconds, vis: this.beat.seconds, runs: this.save.runs, best: this.save.bestWave });
+    this.analytics.track('session_end', { secs: this.analytics.sessionSeconds, vis: this.beat.seconds, runs: this.save.runs, best: this.save.bestWave, screen: this.screen() });
     this.analytics.flush();
   }
 
@@ -374,6 +372,8 @@ export class Game {
   }
 
   /** Where the player is, for an `anomaly`; anything but `run` is drawn at full density. */
+  /** For `session_end`: `home:` and the open panel, else the tab, on the home screen; else `place`. */
+  screen = (): string => (this.menu.visible ? `home:${this.panel ?? this.tab}` : this.place().place);
   place(): { place: string; wave?: number } {
     if (this.menu.visible) return { place: 'home' };
     if (!this.run || !this.battle) return { place: 'title' };
