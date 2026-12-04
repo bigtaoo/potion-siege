@@ -9,14 +9,10 @@ import { BALANCE, type BattleEvent } from '../sim/types';
 import { SKILL_BOX } from '../view/Overlay';
 import type { Lesson, Rect } from '../view/Tutorial';
 import { isLand } from '../view/landView';
-import { MoveRest } from '../view/moveRest';
 import { DESIGN_H, DESIGN_W, type MenuFit } from '../view/viewport';
 import { LAND } from '../view/wideLayout';
 import { battleTips } from './battleTips';
 import { idlePulse } from './idlePulse';
-
-/** The player's last move, which the next step waits out. */
-const rest = new MoveRest();
 
 /** The tutorial starts with the first battle of stage 1 on a save that has not seen it. */
 export function beginTutorial(g: Game): void {
@@ -31,7 +27,7 @@ export function beginTutorial(g: Game): void {
  *  Tutorial.pace), else 1. While the next step's hand waits out REST_AFTER_MOVE the crowd walks on
  *  to the wall's edge: with nothing pointed at, a standing crowd read as the game hanging (owner 11-02). */
 export function pace(g: Game, b: Battle): number {
-  return g.autoplay || !g.tutorial ? 1 : g.tutorial.pace(b, rest.resting(b));
+  return g.autoplay || !g.tutorial ? 1 : g.tutorial.pace(b, g.hud.guide.lessonRest.resting(b));
 }
 
 /** Done or skipped: never again on this save. */
@@ -55,7 +51,8 @@ export function lesson(g: Game, b: Battle | null, events: BattleEvent[], m: Menu
     if (tut.done) endTutorial(g, false);
   }
   battleTips(g, b, events);
-  const rested = b !== null && rest.rested(b, dt);
+  // the player's last move, which the next step waits out
+  const rested = b !== null && g.hud.guide.lessonRest.rested(b, dt);
   const step = g.tutorial && b && rested && g.root.visible ? g.tutorial.showing(b) : null;
   // the pick shows over the skill cards, every other step over the battle itself
   const up = step === 'pick' ? g.overlay.visible : !g.overlay.visible;
