@@ -31,13 +31,13 @@ function badNumbers(v: unknown, path = 'save'): string[] {
  *  at real speed (BOT), or the bot acts once per many seconds of battle. */
 function botToEnd(w: World): void {
   const g = w.game;
-  for (let i = 0; i < 20_000 && !g['ended']; i++) {
+  for (let i = 0; i < 20_000 && !g.session.ended; i++) {
     const b = g['battle']!;
     if (b.choices && g['overlay'].visible) pickSkill(g, b.choices[0]);
     else botAct(b);
     g['tick'](0.1);
   }
-  expect(g['ended'], 'the battle ended').toBe(true);
+  expect(g.session.ended, 'the battle ended').toBe(true);
   expect(g['overlay'].visible).toBe(true);
 }
 
@@ -114,7 +114,7 @@ describe('each mode, home to result to home', () => {
   it('an endless run books its best wave and its run, and pays for its waves', async () => {
     const w = world();
     const before = w.save();
-    w.game['tab'] = 'battle';
+    w.game.homeUi.tab = 'battle';
     home(w.game);
     tap(w.stage, t('endless.title'));
     expect(w.game['menu'].visible).toBe(false);
@@ -130,7 +130,7 @@ describe('each mode, home to result to home', () => {
 
   it('a revived endless run ends again and still leads home', async () => {
     const w = world();
-    w.game['tab'] = 'battle';
+    w.game.homeUi.tab = 'battle';
     home(w.game);
     tap(w.stage, t('endless.title'));
     playToEnd(w);

@@ -96,13 +96,13 @@ describe('the page going away and coming back', () => {
 
   it('says which screen the page went on: the home tab or the panel open on it, or the results', () => {
     const w = world();
-    expect([w.game.menu.visible, w.game.panel]).toEqual([true, 'login']);
-    w.game.panel = null;
-    w.game.tab = 'codex';
+    expect([w.game.menu.visible, w.game.homeUi.panel]).toEqual([true, 'login']);
+    w.game.homeUi.panel = null;
+    w.game.homeUi.tab = 'codex';
     w.game.leave();
-    w.game.panel = 'settings';
+    w.game.homeUi.panel = 'settings';
     w.game.leave();
-    w.game.panel = null;
+    w.game.homeUi.panel = null;
     play(w);
     playToEnd(w);
     w.game.leave();
@@ -128,14 +128,14 @@ describe('the home screen in frames', () => {
   it('lays the home out again when the screen changes size or turns', () => {
     const w = liveWorld();
     w.frame();
-    const fit = w.game.menuFit;
+    const fit = w.game.homeUi.menuFit;
     w.frame();
-    expect(w.game.menuFit).toBe(fit);
+    expect(w.game.homeUi.menuFit).toBe(fit);
     w.screen.width = 1920;
     w.screen.height = 1080;
     w.frame();
-    expect(w.game.menuFit).not.toBe(fit);
-    expect(w.game.menuFit!.wide).not.toBe(fit!.wide);
+    expect(w.game.homeUi.menuFit).not.toBe(fit);
+    expect(w.game.homeUi.menuFit!.wide).not.toBe(fit!.wide);
     expect(w.game.lessons.visible).toBe(false);
   });
 
@@ -144,10 +144,10 @@ describe('the home screen in frames', () => {
     save.upgradeHint = false;
     save.crystals = 10_000;
     const w = liveWorld(save);
-    w.game.tab = 'potions';
+    w.game.homeUi.tab = 'potions';
     home(w.game);
     w.frame();
-    const hand = w.game.hintHand;
+    const hand = w.game.homeUi.hintHand;
     if (!hand) return expect.fail('the upgrade pointer is up');
     expect(hand.children[0].y).not.toBe(0);
   });
@@ -167,7 +167,7 @@ describe('the board on a wide screen', () => {
     const w = liveWorld(veteran(), 'speed=200&wide=off', { width: 2400, height: 1080 });
     play(w);
     w.frame();
-    const wall = w.game['wall'];
+    const wall = w.game['sides'].wall;
     expect(wall.visible).toBe(true);
     const art = wall.children[0];
     w.frame();

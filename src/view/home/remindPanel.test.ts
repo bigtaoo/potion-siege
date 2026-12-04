@@ -36,7 +36,7 @@ function card(answer: 'on' | 'off' = 'on') {
   g.save.runs++;
   g['menu'].visible = false;
   home(g);
-  expect(g['panel']).toBe('remind');
+  expect(g.homeUi.panel).toBe('remind');
   return { w, notify };
 }
 
@@ -48,7 +48,7 @@ describe('the reminders card', () => {
     expect(texts(w.stage).map((s) => s.replace(/\n/g, ' '))).toContain(t('remind.offer'));
     w.game['menu'].visible = false;
     home(w.game);
-    expect(w.game['panel']).toBeNull();
+    expect(w.game.homeUi.panel).toBeNull();
   });
 
   it('stays away where the host has no notifications', () => {
@@ -56,13 +56,13 @@ describe('the reminders card', () => {
     w.game.save.runs++;
     w.game['menu'].visible = false;
     home(w.game);
-    expect(w.game['panel']).toBeNull();
+    expect(w.game.homeUi.panel).toBeNull();
   });
 
   it('asks the system on yes, keeps the answer and closes', async () => {
     const { w, notify } = card();
     tap(w.stage, t('remind.yes'));
-    expect(w.game['panel']).toBeNull();
+    expect(w.game.homeUi.panel).toBeNull();
     expect(texts(w.stage)).not.toContain(t('remind.yes'));
     await flush();
     expect(notify.asks).toBe(1);
@@ -74,7 +74,7 @@ describe('the reminders card', () => {
   it('asks nothing on no, keeps the answer and closes', async () => {
     const { w, notify } = card();
     tap(w.stage, t('remind.no'));
-    expect(w.game['panel']).toBeNull();
+    expect(w.game.homeUi.panel).toBeNull();
     await flush();
     expect(notify.asks).toBe(0);
     expect(kept(w)).toEqual({ on: false, asked: true });
@@ -90,13 +90,13 @@ describe('the reminders card', () => {
     again.game.save.runs++;
     again.game['menu'].visible = false;
     home(again.game);
-    expect(again.game['panel']).toBeNull();
+    expect(again.game.homeUi.panel).toBeNull();
   });
 
   it('closes with the cross, answering nothing', () => {
     const { w, notify } = card();
     tap(w.stage, '✕');
-    expect(w.game['panel']).toBeNull();
+    expect(w.game.homeUi.panel).toBeNull();
     expect(notify.asks).toBe(0);
     expect(kept(w)).toBeNull();
   });

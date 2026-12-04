@@ -399,7 +399,7 @@ export function drawGuide(
   aim: GuideAim | null,
   onSkip: () => void,
 ): void {
-  if (!aim?.target || !g.menuFit) return;
+  if (!aim?.target || !g.homeUi.menuFit) return;
   const target = root.getChildByLabel(aim.target, true);
   if (!target) return;
   const skip = aim.step.startsWith("toBattle") ? null : onSkip;
@@ -408,7 +408,7 @@ export function drawGuide(
     target,
     aim.text,
     aim.hint === null,
-    g.menuFit,
+    g.homeUi.menuFit,
     skip,
     aim.inPanel,
   );

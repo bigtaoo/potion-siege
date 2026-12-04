@@ -68,6 +68,6 @@ export function remindAnswer(g: Game, on: boolean, card: boolean): void {
   g.analytics.track('dialog', { id: 'remind', action: on ? 'yes' : 'no', from: card ? 'card' : 'settings', run: g.save.runs });
   if (card) home(g, null);
   void (card ? book.answer(on) : book.set(on)).then(() => {
-    if (g.menu.visible && g.panel === 'settings') home(g, 'settings');
+    if (g.menu.visible && g.homeUi.panel === 'settings') home(g, 'settings');
   });
 }

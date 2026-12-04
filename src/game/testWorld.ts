@@ -172,17 +172,17 @@ export function tap(root: Container, caption: string): void {
 /** Runs the battle on, picking the first card at each offer, until its result screen is up. */
 export function playToEnd(w: World, pick = (g: Game) => pickSkill(g, g['battle']!.choices![0])): void {
   const g = w.game;
-  for (let i = 0; i < 2000 && !g['ended']; i++) {
+  for (let i = 0; i < 2000 && !g.session.ended; i++) {
     g['tick'](0.1);
     if (g['battle']?.choices && g['overlay'].visible) pick(g);
   }
-  expect(g['ended'], 'the battle ended').toBe(true);
+  expect(g.session.ended, 'the battle ended').toBe(true);
   expect(g['overlay'].visible).toBe(true);
 }
 
 /** Starts a battle from the home screen's play button. */
 export function play(w: World): void {
-  w.game['tab'] = 'battle';
+  w.game.homeUi.tab = 'battle';
   home(w.game);
   tap(w.stage, t('start'));
   expect(w.game['menu'].visible).toBe(false);

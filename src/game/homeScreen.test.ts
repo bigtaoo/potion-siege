@@ -24,20 +24,20 @@ describe('the home panels', () => {
   it.each(panels)('opens %s over the home screen, and its cross closes it', (p) => {
     const w = world();
     home(w.game, p);
-    expect(w.game['panel']).toBe(p);
+    expect(w.game.homeUi.panel).toBe(p);
     expect(w.game['menu'].visible).toBe(true);
     tap(w.stage, '✕');
-    expect(w.game['panel']).toBeNull();
+    expect(w.game.homeUi.panel).toBeNull();
     expect(buttons(w.stage, '✕')).toHaveLength(0);
   });
 
   it('opens the login by itself once a day, and a claim pays the day and closes it', () => {
     const w = world();
-    expect(w.game['panel']).toBe('login');
+    expect(w.game.homeUi.panel).toBe('login');
     expect(w.events('dialog')).toContainEqual({ id: 'login', action: 'open', auto: true, run: 8 });
     tap(w.stage, t('claim'));
     expect(w.save().crystals).toBe(100 + loginReward(0));
-    expect(w.game['panel']).toBeNull();
+    expect(w.game.homeUi.panel).toBeNull();
     expect(w.events('dialog')).toContainEqual({ id: 'login', action: 'claim', run: 8 });
     home(w.game, 'login');
     expect(buttons(w.stage, t('claim'))).toHaveLength(0);
@@ -48,12 +48,12 @@ describe('the home panels', () => {
     const w = world();
     Object.assign(w.game, { privacy: new PrivacyChoice(w.host.storage, 'consent') });
     w.game['menu'].visible = false;
-    w.game['consentShown'] = false;
+    w.game.homeUi.consentShown = false;
     home(w.game);
-    expect(w.game['panel']).toBe('privacy');
+    expect(w.game.homeUi.panel).toBe('privacy');
     tap(w.stage, t('privacy.allow'));
     expect(w.game['privacy'].choice()).toBe('yes');
-    expect(w.game['panel']).toBeNull();
+    expect(w.game.homeUi.panel).toBeNull();
     expect(w.events('privacy')).toEqual([{ on: true, from: 'ask', run: 8 }]);
   });
 });
@@ -79,10 +79,10 @@ describe('what the host offers', () => {
 
   it('forgets the copy note once the settings are closed', () => {
     const w = world();
-    w.game['idNote'] = 'copied';
-    w.game['panel'] = 'settings';
+    w.game.homeUi.idNote = 'copied';
+    w.game.homeUi.panel = 'settings';
     expect(extras(w.game).data?.note).toBe('copied');
-    w.game['panel'] = null;
+    w.game.homeUi.panel = null;
     expect(extras(w.game).data?.note).toBeNull();
   });
 });
@@ -94,7 +94,7 @@ describe('the home buttons', () => {
     m.crystals = crystals;
     m.daily.lastClaim = gameDay(m, new Date());
     const w = world(m);
-    w.game['tab'] = tab;
+    w.game.homeUi.tab = tab;
     home(w.game);
     return w;
   };
@@ -165,7 +165,7 @@ describe('the claims and switches on the home screen', () => {
     m.daily.lastClaim = gameDay(m, new Date());
     edit(m);
     const w = world(m);
-    w.game['tab'] = tab;
+    w.game.homeUi.tab = tab;
     home(w.game);
     return w;
   };
@@ -224,7 +224,7 @@ describe('the claims and switches on the home screen', () => {
     const bench = buttons(w.stage, t('bench'));
     expect(bench).toHaveLength(2); // poison and wind, earned by stage 19
     bench[0].emit('pointertap', { stopPropagation() {} } as never);
-    expect(w.game.picked).toBe('poison');
+    expect(w.game.homeUi.picked).toBe('poison');
   });
 
   it("buys a level from a potion's panel and keeps it open, and says maxed once there is none", () => {
@@ -234,7 +234,7 @@ describe('the claims and switches on the home screen', () => {
     const [buy] = buttons(w.stage, String(heroCost(lv))).filter((b) => b instanceof PillButton);
     buy.emit('pointertap', { stopPropagation() {} } as never);
     expect(w.save().heroes.fire).toBe(lv + 1);
-    expect(w.game['panel']).toBe('fire');
+    expect(w.game.homeUi.panel).toBe('fire');
     w.game.save.heroes.fire = BALANCE.meta.heroMax;
     home(w.game, 'fire');
     expect(texts(w.stage)).toContain(t('maxed'));
@@ -244,7 +244,7 @@ describe('the claims and switches on the home screen', () => {
     let top = 0;
     while (workshopCost('wall', top) !== null) top++;
     const w = at('battle', (m) => (m.workshop.wall = top));
-    w.game['tab'] = 'workshop';
+    w.game.homeUi.tab = 'workshop';
     home(w.game);
     expect(texts(w.stage)).toContain(t('maxed'));
   });

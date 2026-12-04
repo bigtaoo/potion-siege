@@ -73,7 +73,7 @@ describe('opening the pause', () => {
 
   it('does not open under autoplay', () => {
     const w = world(veteran(), () => {}, 'autoplay&speed=200');
-    expect(w.game['run']).not.toBeNull();
+    expect(w.game.session.tracker).not.toBeNull();
     openPause(w.game);
     expect(w.game.pause.open).toBe(false);
   });
@@ -174,7 +174,7 @@ describe('a battle that goes away under the panel', () => {
   it('takes the panel with it when the battle ends', () => {
     const { w, g } = battle();
     openPause(g);
-    g['ended'] = true;
+    g.session.ended = true;
     g['tick'](0.1);
     expect(g.pause.open).toBe(false);
     expect(buttons(w.stage, t('pause.resume'))).toHaveLength(0);

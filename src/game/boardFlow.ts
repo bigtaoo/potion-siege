@@ -27,7 +27,7 @@ function stateOf(g: Game): BoardState {
 export const scoresOf = (m: MetaSave): Scores => ({ endless: m.endless.best, stars: totalStars(m) });
 
 /** Puts this save's scores on the host's boards, where it has them. */
-export function submitScores(g: Game): void {
+export function submitScores(g: Pick<Game, 'platform' | 'save'>): void {
   g.platform.leaderboard?.submit(scoresOf(g.save));
 }
 
@@ -43,12 +43,12 @@ export function fetchBoard(g: Game, tab: BoardId, redraw: () => void): void {
     (page) => {
       if (ask !== s.ask) return;
       s.page = page ?? 'offline';
-      if (g.menu.visible && g.panel === 'board') redraw();
+      if (g.menu.visible && g.homeUi.panel === 'board') redraw();
     },
     () => {
       if (ask !== s.ask) return;
       s.page = 'offline';
-      if (g.menu.visible && g.panel === 'board') redraw();
+      if (g.menu.visible && g.homeUi.panel === 'board') redraw();
     },
   );
 }

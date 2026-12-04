@@ -10,6 +10,7 @@ import { MemorySink } from '../analytics/sinks';
 import { PrivacyChoice } from '../analytics/privacy';
 import { finish } from './ending';
 import { faultHandler } from './faultRecover';
+import type { RunSession } from './runSession';
 import { RECOVER_GAP_MS, RESTART_GAP_MS, RESTART_KEY, STRIKE_MS, STRIKES } from './faultGuard';
 import { englishPage, Host, play, veteran, world, type World } from './testWorld';
 
@@ -56,14 +57,14 @@ describe('a frame that throws', () => {
     const b = w.game['battle']!;
     const runs = w.save().runs;
     const close = vi.fn();
-    w.game.ask = { close } as unknown as Game['ask'];
+    w.game.session.ask = { close } as unknown as RunSession['ask'];
     const reload = vi.fn();
     faultHandler(w.game, reload)(new Error('boom'));
     expect(errors(w)).toEqual([expect.objectContaining({ kind: 'error', frame: 1, place: 'run' })]);
     expect(b.result).toBe('lost');
     expect(w.save().runs).toBe(runs + 1);
     expect(close).toHaveBeenCalledWith('left');
-    expect(w.game.ask).toBeNull();
+    expect(w.game.session.ask).toBeNull();
     expect(w.game['menu'].visible).toBe(true);
     expect(reload).not.toHaveBeenCalled();
   });
@@ -104,14 +105,14 @@ describe('a frame that throws', () => {
   it('survives a recovery that throws, and recovers on the next fault', () => {
     const w = midBattle();
     const fault = faultHandler(w.game, vi.fn());
-    w.game.ask = {
+    w.game.session.ask = {
       close() {
         throw new Error('ask broke');
       },
-    } as unknown as Game['ask'];
+    } as unknown as RunSession['ask'];
     expect(() => fault(new Error('boom'))).not.toThrow();
     expect(w.game['menu'].visible).toBe(false);
-    w.game.ask = null;
+    w.game.session.ask = null;
     later(RECOVER_GAP_MS);
     fault(new Error('boom'));
     expect(w.game['menu'].visible).toBe(true);

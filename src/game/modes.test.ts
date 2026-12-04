@@ -25,7 +25,7 @@ describe("the challenge's second go", () => {
     w.host.answers = ['watched'];
     tap(w.stage, t('challenge.retry'));
     await flush();
-    expect(w.game['challenge']).not.toBeNull();
+    expect(w.game.session.challenge).not.toBeNull();
     expect(w.game['menu'].visible).toBe(false);
     expect(w.save().challenge.attempts).toBe(1); // the retry is charged when it settles
   });
@@ -36,7 +36,7 @@ describe("the challenge's second go", () => {
     w.host.answers = [answer];
     tap(w.stage, t('challenge.retry'));
     await flush();
-    expect(w.game['challenge']).toBeNull();
+    expect(w.game.session.challenge).toBeNull();
     expect(w.game['menu'].visible).toBe(true);
     expect(w.game['menu'].interactiveChildren).toBe(true);
     expect(w.save().challenge.attempts).toBe(1);
@@ -46,7 +46,7 @@ describe("the challenge's second go", () => {
     const w = world(used());
     home(w.game, 'challenge');
     playChallenge(w.game, false);
-    expect(w.game['challenge']).toBeNull();
+    expect(w.game.session.challenge).toBeNull();
     expect(w.game['menu'].visible).toBe(true);
     expect(w.events('challenge_start')).toEqual([]);
   });
@@ -68,7 +68,7 @@ describe("the challenge's second go", () => {
     home(w.game, 'challenge');
     tap(w.stage, t('challenge.go'));
     await flush();
-    expect(w.game['challenge']).not.toBeNull();
+    expect(w.game.session.challenge).not.toBeNull();
     expect(w.events('ad_challenge')).toEqual([]);
     expect(w.events('challenge_start')).toMatchObject([{ ad: true }]);
   });

@@ -37,7 +37,7 @@ export class PauseLayer extends Container {
 /** A battle the player is in and could pause: a run, nothing over it, not over. */
 function pausable(g: Game): boolean {
   const b = g.battle;
-  return !!(g.run && b && !b.result && !g.ended && !g.menu.visible && !g.overlay.visible && !g.autoplay);
+  return !!(g.session.tracker && b && !b.result && !g.session.ended && !g.menu.visible && !g.overlay.visible && !g.autoplay);
 }
 
 export function openPause(g: Game): void {
@@ -68,7 +68,7 @@ function giveUp(g: Game): void {
   }
   // the run as a quit (analytics/runTracker), then home with nothing booked
   g.perf.quit();
-  g.run?.close('giveup');
+  g.session.tracker?.close('giveup');
   close(g);
   g.store();
   home(g);
@@ -124,7 +124,7 @@ function draw(g: Game): void {
 function pauseAbout(g: Game): PauseAbout | null {
   const b = g.battle;
   if (!b) return null;
-  const ch = g.challenge?.ch;
+  const ch = g.session.challenge?.ch;
   if (ch) return { title: t('challenge.banner', { n: ch.stage }), mods: ch.mods, trial: ch.trial };
   return { title: b.setup.endless ? t('endless.title') : t('stage', { n: b.setup.stage }), mods: [], trial: null };
 }

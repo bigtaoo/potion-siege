@@ -17,7 +17,7 @@ export function doRebrew(g: Game): void {
   g.audio.play('levelup');
   g.store();
   g.analytics.track('rebrew', { essence: n, peak, count: g.save.alchemy.rebrew.count, run: g.save.runs });
-  g.tab = 'battle';
+  g.homeUi.tab = 'battle';
   home(g, 'rebrew');
 }
 

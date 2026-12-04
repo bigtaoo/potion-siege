@@ -35,7 +35,7 @@ export function faultHandler(g: Game, reload: () => void = () => globalThis.loca
 /** A battle in progress ends as lost (booked like any loss); then home, built anew. */
 function recover(g: Game): void {
   const b = g.battle;
-  if (g.run && b && !b.result && !g.ended) {
+  if (g.session.tracker && b && !b.result && !g.session.ended) {
     try {
       b.result = 'lost';
       finish(g, b);
@@ -43,7 +43,7 @@ function recover(g: Game): void {
       // a battle too broken to book is left as it is: home replaces it all the same
     }
   }
-  g.ask?.close('left');
-  g.ask = null;
+  g.session.ask?.close('left');
+  g.session.ask = null;
   home(g);
 }

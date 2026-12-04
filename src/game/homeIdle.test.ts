@@ -33,9 +33,9 @@ function back(runs: number, edit: (m: MetaSave) => void = () => {}): World {
   m.guide = [...GUIDE_CHAPTERS.flat(), ...GUIDE_LATER];
   edit(m);
   const w = world(m);
-  w.game['tab'] = 'battle';
+  w.game.homeUi.tab = 'battle';
   // the day's login was shown by itself already
-  w.game.loginShown = today;
+  w.game.homeUi.loginShown = today;
   home(w.game);
   return w;
 }

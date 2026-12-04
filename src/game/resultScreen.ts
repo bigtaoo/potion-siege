@@ -19,15 +19,15 @@ import { exitsFor, takeExit } from './stuckExits';
 export function showEnd(g: Game, b: Battle): void {
   const secs = Math.round(b.seconds);
   const stats = t('stats', { wave: b.wave, kills: b.kills, time: `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}` });
-  const run = g.challenge;
+  const run = g.session.challenge;
   const won = b.result === 'won';
-  const next = !run && !g.endless && !b.setup.hard && won && !g.autoplay && offersNext(g.save, b.setup.stage);
-  if (!g.resultAt) {
-    g.resultAt = performance.now();
+  const next = !run && !g.session.endless && !b.setup.hard && won && !g.autoplay && offersNext(g.save, b.setup.stage);
+  if (!g.session.resultAt) {
+    g.session.resultAt = performance.now();
     g.analytics.track('result_shown', { run: g.save.runs, stage: b.setup.stage, won, next, challenge: !!run });
     // the playtest's question, once, well after the first minute and battles 1-3; the portal has its own ratings
     if (g.save.runs >= FEEDBACK_RUN && g.platform.name === 'web' && !g.autoplay && g.analytics.sending && g.analytics.first('feedback_shown', { run: g.save.runs })) {
-      g.ask = new FeedbackAsk((name, props) => g.analytics.track(name, props), g.save.runs);
+      g.session.ask = new FeedbackAsk((name, props) => g.analytics.track(name, props), g.save.runs);
     }
   }
   if (run?.result) {
@@ -43,15 +43,15 @@ export function showEnd(g: Game, b: Battle): void {
     return;
   }
   const ads = !g.autoplay && g.platform.rewardedAvailable();
-  const { revive: canRevive, double: canDouble, capped } = endOffers(g.save, b.result === 'lost', g.revived, ads, g.purse);
+  const { revive: canRevive, double: canDouble, capped } = endOffers(g.save, b.result === 'lost', g.session.revived, ads, g.session.purse);
   // an adblocker took away an offer the screen would have had: one line says why it is missing
-  const missed = !ads && !g.autoplay && !!g.platform.adBlocked?.() && Object.values(endOffers(g.save, b.result === 'lost', g.revived, true, g.purse)).some(Boolean);
-  if (canRevive && !g.offered.revive) g.run?.onReviveOffer();
-  if (canDouble && !g.offered.double) g.run?.onDoubleOffer();
-  g.offered.revive ||= canRevive;
-  g.offered.double ||= canDouble;
+  const missed = !ads && !g.autoplay && !!g.platform.adBlocked?.() && Object.values(endOffers(g.save, b.result === 'lost', g.session.revived, true, g.session.purse)).some(Boolean);
+  if (canRevive && !g.session.offered.revive) g.session.tracker?.onReviveOffer();
+  if (canDouble && !g.session.offered.double) g.session.tracker?.onDoubleOffer();
+  g.session.offered.revive ||= canRevive;
+  g.session.offered.double ||= canDouble;
   const dealt = HERO_KINDS.flatMap((kind) => (b.dealt[kind] > 0 ? [{ kind, damage: Math.round(b.dealt[kind] / FP) }] : []));
-  g.overlay.showEnd(won, stats, g.purse.reward, () => leaveResult(g, 'home'), canRevive ? () => {
+  g.overlay.showEnd(won, stats, g.session.purse.reward, () => leaveResult(g, 'home'), canRevive ? () => {
     resultAction(g, 'revive');
     void revive(g, b);
   } : null, {
@@ -59,32 +59,32 @@ export function showEnd(g: Game, b: Battle): void {
       resultAction(g, 'double');
       void double(g, b);
     } : null,
-    doubled: g.purse.bonus > 0,
+    doubled: g.session.purse.bonus > 0,
     doublesLeft: canDouble || capped ? doublesLeft(g.save) : undefined,
     dealt,
     onTip: b.result === 'lost' ? (tab) => leaveResult(g, 'tip', tab) : null,
     tipTabs: lossTips(g.save),
     ready: b.result === 'lost' ? lossStep(g.save) : null,
     onNext: next ? () => void nextStage(g, b) : null,
-    endless: g.endless?.result ? { result: g.endless.result, best: g.save.endless.best, next: nextMilestone(g.save) } : undefined,
+    endless: g.session.endless?.result ? { result: g.session.endless.result, best: g.save.endless.best, next: nextMilestone(g.save) } : undefined,
     adBlocked: missed,
-    stars: g.stars ?? undefined,
+    stars: g.session.stars ?? undefined,
     starsTip: starsTip(g),
-    pointWait: g.autoplay ? null : pointWait(g.save, b.result === 'lost', !g.endless && !b.setup.hard),
-    exits: g.endless ? undefined : exitsFor(g, b.setup.stage, b.result === 'lost', b.setup.hard === true),
+    pointWait: g.autoplay ? null : pointWait(g.save, b.result === 'lost', !g.session.endless && !b.setup.hard),
+    exits: g.session.endless ? undefined : exitsFor(g, b.setup.stage, b.result === 'lost', b.setup.hard === true),
     onExit: (kind) => takeExit(g, kind),
-    replayCut: !g.endless && replayCut(g.save, b.setup.stage, b.setup.hard === true),
+    replayCut: !g.session.endless && replayCut(g.save, b.setup.stage, b.setup.hard === true),
   });
 }
 
 /** `result_action`: the result screen's tap, and how long after it came up. */
 export function resultAction(g: Game, action: 'next' | 'home' | 'tip' | 'revive' | 'double' | 'exit', tab?: HomeTab): void {
-  const secs = Math.round((performance.now() - g.resultAt) / 1000);
+  const secs = Math.round((performance.now() - g.session.resultAt) / 1000);
   g.analytics.track('result_action', { action, tab: tab ?? null, secs, run: g.save.runs });
   // leaving the result screen takes the question with it (the ×2 stays on it)
   if (action !== 'double') {
-    g.ask?.close('left');
-    g.ask = null;
+    g.session.ask?.close('left');
+    g.session.ask = null;
   }
 }
 
@@ -112,7 +112,7 @@ export async function nextStage(g: Game, b: Battle): Promise<void> {
  *  per few minutes of battle play (platform/adPacing.ts); one held back by that is `ad_paced`. */
 export async function breakAd(g: Game): Promise<void> {
   try {
-    if (g.save.runs > 1 && !g.rewardedSinceEnd && !g.offered.revive) {
+    if (g.save.runs > 1 && !g.session.rewardedSinceEnd && !g.session.offered.revive) {
       if (!g.pacing.due()) {
         g.analytics.track('ad_paced', { run: g.save.runs, secs: g.pacing.seconds });
         return;
@@ -130,8 +130,8 @@ export async function breakAd(g: Game): Promise<void> {
 /** The rewarded ×2: what the battle earned, paid once more. */
 export async function double(g: Game, b: Battle): Promise<void> {
   const ok = await g.watch();
-  g.run?.onDoubleResult(ok);
-  const bonus = g.purse.double(g.save, ok);
+  g.session.tracker?.onDoubleResult(ok);
+  const bonus = g.session.purse.double(g.save, ok);
   if (bonus > 0) {
     g.store();
     g.analytics.track('crystals', { gain: bonus, total: g.save.crystals, stage: b.setup.stage, double: true });
@@ -149,14 +149,14 @@ export async function revive(g: Game, b: Battle): Promise<void> {
   } finally {
     g.mute(false);
   }
-  g.run?.onReviveResult(ok);
+  g.session.tracker?.onReviveResult(ok);
   if (ok) {
-    g.revived = true;
-    g.ended = false;
+    g.session.revived = true;
+    g.session.ended = false;
     b.revive();
     g.platform.gameplayStart();
   } else {
-    g.revived = true; // one offer per battle, even when the ad failed
+    g.session.revived = true; // one offer per battle, even when the ad failed
     showEnd(g, b);
   }
 }
@@ -164,7 +164,7 @@ export async function revive(g: Game, b: Battle): Promise<void> {
 /** Back home (to `tab`, when a tip after a loss was tapped). */
 export async function again(g: Game, tab?: HomeTab): Promise<void> {
   g.overlay.hide();
-  if (tab) g.tab = tab;
+  if (tab) g.homeUi.tab = tab;
   await breakAd(g);
   if (!g.autoplay) {
     home(g);

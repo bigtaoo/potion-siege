@@ -23,7 +23,7 @@ export const LATER_SECONDS = 4;
 
 /** Not in autoplay, nor in the endless run or a challenge (their own rules on screen). */
 function story(g: Game, b: Battle | null): b is Battle {
-  return !!b && !g.autoplay && !b.setup.endless && !g.challenge;
+  return !!b && !g.autoplay && !b.setup.endless && !g.session.challenge;
 }
 
 /** Each frame of a battle, after the HUD took the frame's events. */
@@ -73,7 +73,7 @@ function laterTips(g: Game, b: Battle, events: BattleEvent[], seen: (id: string)
   };
   if (early && !seen('castTip') && castAlone.has(b)) say('castTip');
   else if (!seen('flyerTip') && b.enemies.some((e) => e.kind === 'flyer' && e.hp > 0)) say('flyerTip');
-  else if (!seen('speedTip') && g.run && canHurry(g.save, b.setup)) say('speedTip');
+  else if (!seen('speedTip') && g.session.tracker && canHurry(g.save, b.setup)) say('speedTip');
 }
 
 function pickTip(g: Game): string {
@@ -83,7 +83,7 @@ function pickTip(g: Game): string {
 
 /** The first won result with stars gets the line on what stars are for. */
 export function starsTip(g: Game): boolean {
-  if (g.autoplay || !g.stars || g.stars.stars === 0 || g.save.guide.includes('stars')) return false;
+  if (g.autoplay || !g.session.stars || g.session.stars.stars === 0 || g.save.guide.includes('stars')) return false;
   guideMarked(g, 'stars', 'done');
   return true;
 }

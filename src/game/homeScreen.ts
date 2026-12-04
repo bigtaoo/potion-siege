@@ -8,7 +8,7 @@ import { t } from '../i18n';
 import { claimAllTiers, claimTier } from '../sim/achievements';
 import { paceHeld } from '../sim/buyPace';
 import { openChapterChest } from '../sim/chapters';
-import { canClaimLogin, claimBonus, claimLogin, claimTask, gameDay, rollDay } from '../sim/daily';
+import { canClaimLogin, claimBonus, claimLogin, claimTask, rollDay } from '../sim/daily';
 import { buyHero, buyUnlock, buyWorkshop, claimChest } from '../sim/meta';
 import { openStarChests } from '../sim/starChest';
 import { setHardMode, stageOpen, stepStage } from '../sim/stars';
@@ -31,60 +31,60 @@ import { doClaimWeek, doPerk, doRebrew } from './alchemyActions';
 /** The home screen over an idle battle of the chosen stage; the login reward opens by itself
  *  the first time each day it can be claimed. */
 export function home(g: Game, panel: HomePanel = null): void {
-  const today = gameDay(g.save, new Date());
+  const today = g.today();
   rollDay(g.save, today);
   // the brewing rack starts brewing the first time it is open (and again after the clock went back)
   if (startRack(g.save, Date.now())) g.store();
   const entering = !g.menu.visible;
   if (entering) {
-    g.consentVisit = false;
+    g.homeUi.consentVisit = false;
     enterHome(g);
     reminderBook(g)?.sync();
     submitScores(g);
   }
   // the play statistics question, from the first home screen on (never in the first battle,
   // which starts live), ahead of the login reward
-  if (panel === null && g.privacy.asking() && g.save.runs >= CONSENT_AFTER_RUNS && !g.autoplay && !g.consentShown) {
+  if (panel === null && g.privacy.asking() && g.save.runs >= CONSENT_AFTER_RUNS && !g.autoplay && !g.homeUi.consentShown) {
     panel = 'privacy';
-    g.consentShown = true;
-    g.consentVisit = true;
+    g.homeUi.consentShown = true;
+    g.homeUi.consentVisit = true;
   }
   // the welcome week's gift, from the first home screen after a battle, once a day
-  if (panel === null && !g.consentVisit && welcomePops(g, today)) panel = 'welcome';
+  if (panel === null && !g.homeUi.consentVisit && welcomePops(g, today)) panel = 'welcome';
   // not between the first battles: once a few runs are in, the first time each day, and not
   // on the visit the consent or welcome panel opened (consent keeps its place: events wait for
   // its answer)
-  if (panel === null && !g.consentVisit && !welcomeVisit(g) && loginPops(g.save) && canClaimLogin(g.save, today) && g.loginShown !== today) {
+  if (panel === null && !g.homeUi.consentVisit && !welcomeVisit(g) && loginPops(g.save) && canClaimLogin(g.save, today) && g.homeUi.loginShown !== today) {
     panel = 'login';
-    g.loginShown = today;
+    g.homeUi.loginShown = today;
     g.analytics.track('dialog', { id: 'login', action: 'open', auto: true, run: g.save.runs });
   }
   // the reminders' card, once after a battle, on a visit nothing else opened by itself
   if (panel === null && entering && reminderBook(g)?.offer()) panel = 'remind';
-  if (entering) g.analytics.track('home_view', { tab: g.tab, from: 'enter', run: g.save.runs });
+  if (entering) g.analytics.track('home_view', { tab: g.homeUi.tab, from: 'enter', run: g.save.runs });
   g.newBattle(null);
-  g.panel = panel;
+  g.homeUi.panel = panel;
   g.overlay.hide();
   g.root.visible = false;
   const fit = fitMenu(g.app.screen.width, g.app.screen.height);
-  g.menuFit = fit;
+  g.homeUi.menuFit = fit;
   g.menu.scale.set(fit.scale);
   g.menu.visible = true;
   g.menu.removeChildren().forEach((c) => c.destroy({ children: true }));
   // what the open tab offers puts its red dot out (view/nudges.ts)
-  if (g.tab !== 'battle' && markSeen(g.save, g.tab, today)) g.store();
+  if (g.homeUi.tab !== 'battle' && markSeen(g.save, g.homeUi.tab, today)) g.store();
   // the guide of the first three home screens (homeGuide.ts), else the one-time pointer at a
   // potion upgrade until the player has seen its button
-  const aim = guideAim(g, panel, g.tab, today);
+  const aim = guideAim(g, panel, g.homeUi.tab, today);
   const hint = g.autoplay || panel ? null : aim ? aim.hint : upgradeHintKind(g.save);
-  if (hint) g.analytics.first(g.tab === 'potions' ? 'hint_upgrade_button' : 'hint_upgrade_tab', { run: g.save.runs });
-  g.hintOnButton = !!hint && g.tab === 'potions';
+  if (hint) g.analytics.first(g.homeUi.tab === 'potions' ? 'hint_upgrade_button' : 'hint_upgrade_tab', { run: g.save.runs });
+  g.homeUi.hintOnButton = !!hint && g.homeUi.tab === 'potions';
   const root = g.menu.addChild(buildHome(g.save, idleActs(g, guideActs(g, {
     tab: (tab) => {
-      if (g.hintOnButton && tab !== 'potions') hintDone(g, false);
-      g.tab = tab;
-      g.picked = null;
-      g.storeNote = null;
+      if (g.homeUi.hintOnButton && tab !== 'potions') hintDone(g, false);
+      g.homeUi.tab = tab;
+      g.homeUi.picked = null;
+      g.homeUi.storeNote = null;
       g.analytics.track('home_view', { tab, from: 'tab', run: g.save.runs });
       home(g);
     },
@@ -204,12 +204,12 @@ export function home(g: Game, panel: HomePanel = null): void {
       const id = g.analytics.playerId;
       if (!id || !g.platform.copyText) return;
       void g.platform.copyText(id).then((ok) => {
-        g.idNote = ok ? 'copied' : 'failed';
-        if (g.menu.visible && g.panel === 'settings') home(g, 'settings');
+        g.homeUi.idNote = ok ? 'copied' : 'failed';
+        if (g.menu.visible && g.homeUi.panel === 'settings') home(g, 'settings');
       });
     },
     play: () => {
-      if (g.hintOnButton) hintDone(g, false);
+      if (g.homeUi.hintOnButton) hintDone(g, false);
       g.analytics.track('battle_start_tap', { stage: g.save.stage, from: 'home', run: g.save.runs + 1 });
       g.newBattle('again');
       beginTutorial(g);
@@ -218,12 +218,12 @@ export function home(g: Game, panel: HomePanel = null): void {
       g.root.visible = true;
       g.platform.gameplayStart();
     },
-  }, aim)), g.tab, panel, today, fit, g.picked, !g.autoplay && g.platform.rewardedAvailable(), hint, { ...extras(g), guiding: !!aim?.target }));
+  }, aim)), g.homeUi.tab, panel, today, fit, g.homeUi.picked, !g.autoplay && g.platform.rewardedAvailable(), hint, { ...extras(g), guiding: !!aim?.target }));
   drawGuide(g, root, aim, () => {
     guideSkip(g, aim?.step);
-    home(g, g.panel);
+    home(g, g.homeUi.panel);
   });
-  g.hintHand = g.menu.getChildByLabel('hintHand', true);
+  g.homeUi.hintHand = g.menu.getChildByLabel('hintHand', true);
   // past the guide, a hand once the player sits still (homeIdle.ts)
   idleHome(g, root, !!aim?.target || !!hint);
 }
@@ -235,14 +235,14 @@ export { homeFrame } from './homeIdle';
  *  player ID. */
 export function extras(g: Game): HomeExtras {
   const store = g.platform.store;
-  if (g.panel !== 'settings') g.idNote = null;
+  if (g.homeUi.panel !== 'settings') g.homeUi.idNote = null;
   return {
-    adFree: store ? { price: store.price(), owned: store.owned(), note: g.storeNote } : undefined,
+    adFree: store ? { price: store.price(), owned: store.owned(), note: g.homeUi.storeNote } : undefined,
     adsHosted: !g.autoplay && (g.platform.rewardedHosted?.() ?? g.platform.rewardedAvailable()),
     privacy: g.platform.adPrivacy?.offered() ?? false,
     policy: !!g.platform.openUrl,
     vibrate: !!g.platform.vibrate,
-    data: { sending: g.analytics.sending, id: g.analytics.playerId, copy: !!g.platform.copyText, note: g.idNote },
+    data: { sending: g.analytics.sending, id: g.analytics.playerId, copy: !!g.platform.copyText, note: g.homeUi.idNote },
     remind: reminderBook(g)?.state(),
     board: boardView(g),
     rack: rackOpen(g.save) ? { fill: rackFill(g.save, Date.now()), full: rackFull(g.save, Date.now()) } : undefined,

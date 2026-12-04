@@ -115,12 +115,12 @@ function battle(w: World, run: number, react: number, idle: boolean, skip: boole
   let lastAct = -1;
   let seen: string | null = null;
   let since = 0;
-  for (let f = 0; f < 30 * 60 * 15 && !g['ended']; f++) {
+  for (let f = 0; f < 30 * 60 * 15 && !g.session.ended; f++) {
     g['tick'](FRAME);
     // the tutorial card's skip, tapped twice on the first frame
     if (skip && f === 0) (g.lessons as unknown as { onSkip: () => void }).onSkip();
     const b = g['battle'];
-    if (!b || g['ended']) break;
+    if (!b || g.session.ended) break;
     seconds += FRAME;
     const move = pointed(g, b);
     const key = move === null ? null : String(move);
@@ -152,7 +152,7 @@ function battle(w: World, run: number, react: number, idle: boolean, skip: boole
   return {
     run,
     home: visit,
-    result: String(g['battle']?.result ?? (g['ended'] ? 'ended' : 'timeout')),
+    result: String(g['battle']?.result ?? (g.session.ended ? 'ended' : 'timeout')),
     seconds,
     doable: can,
     unhinted: blank,

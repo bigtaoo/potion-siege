@@ -11,7 +11,7 @@ beforeAll(englishPage);
 function lose(w: World): void {
   play(w);
   const g = w.game;
-  for (let i = 0; i < 200 && !g['ended']; i++) {
+  for (let i = 0; i < 200 && !g.session.ended; i++) {
     g['battle']!.wall = 0;
     g['tick'](0.1);
   }

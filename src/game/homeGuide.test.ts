@@ -27,7 +27,7 @@ function fresh(runs: number, edit: (m: MetaSave) => void = () => {}): World {
   m.welcome.gifts = 99;
   edit(m);
   const w = world(m);
-  w.game["tab"] = "battle";
+  w.game.homeUi.tab = "battle";
   home(w.game);
   return w;
 }
@@ -56,7 +56,7 @@ describe("the home guide", () => {
       "upgradeMore:none",
       "upgradeLast:none",
     ]);
-    expect(w.game["hintHand"]).not.toBeNull();
+    expect(w.game.homeUi.hintHand).not.toBeNull();
     tap(w.stage, t("start"));
     expect(steps(w)).toContain("toBattle1:done");
     expect(w.save().guide).toContain("toBattle1");
@@ -161,7 +161,7 @@ describe("the home guide", () => {
     ]) {
       const w = liveWorld(m, "", size);
       w.frame();
-      w.game["tab"] = "codex";
+      w.game.homeUi.tab = "codex";
       home(w.game);
       const root = page(w);
       const card = root.getChildByLabel("guideCard", true)!;

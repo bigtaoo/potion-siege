@@ -15,7 +15,7 @@ beforeAll(englishPage);
 /** A full gap of battle play (platform/adPacing.ts): the test battles run in a blink. */
 const PACED = INTERSTITIAL_MINUTES * 60_000;
 /** The ×2's caption: the battle's crystals once more. */
-const dbl = (w: World) => t('reward', { n: w.game['purse'].paid });
+const dbl = (w: World) => t('reward', { n: w.game.session.purse.paid });
 
 describe('the result screen', () => {
   it('revives the battle when the ad was watched', async () => {
@@ -27,7 +27,7 @@ describe('the result screen', () => {
     await flush();
     const b = w.game['battle']!;
     expect(b.result).toBeNull();
-    expect(w.game['ended']).toBe(false);
+    expect(w.game.session.ended).toBe(false);
     expect(w.game['overlay'].visible).toBe(false);
     // a revived battle that is lost again offers no second revive
     playToEnd(w);
@@ -56,14 +56,14 @@ describe('the result screen', () => {
     w.host.answers = ['closed'];
     tap(w.stage, t('revive'));
     await flush();
-    expect(w.game['purse'].paid).toBeGreaterThan(0);
+    expect(w.game.session.purse.paid).toBeGreaterThan(0);
     return w;
   }
 
   it('pays the battle once more for a watched ×2, once', async () => {
     const w = await doubleOffered();
     const before = w.save().crystals;
-    const paid = w.game['purse'].paid;
+    const paid = w.game.session.purse.paid;
     const left = doublesLeft(w.save());
     w.host.answers = ['watched'];
     tap(w.stage, dbl(w));
@@ -198,7 +198,7 @@ describe('the result screen', () => {
     tap(w.stage, t('tip.workshop.name'));
     await flush();
     expect(w.game['menu'].visible).toBe(true);
-    expect(w.game.tab).toBe('workshop');
+    expect(w.game.homeUi.tab).toBe('workshop');
     expect(w.events('result_action')).toEqual([expect.objectContaining({ action: 'tip', tab: 'workshop' })]);
   });
 
@@ -217,7 +217,7 @@ describe('the result screen', () => {
       Object.defineProperty(w.host, 'name', { value: 'web' });
       tw.play(w);
       tw.playToEnd(w);
-      expect(w.game.ask).toMatchObject({ run: 9 });
+      expect(w.game.session.ask).toMatchObject({ run: 9 });
       expect(w.events('feedback_shown')).toEqual([{ run: 9 }]);
     } finally {
       vi.doUnmock('../view/feedback');

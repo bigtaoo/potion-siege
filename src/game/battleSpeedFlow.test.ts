@@ -71,7 +71,7 @@ describe('the speed button', () => {
     m.cleared = 60;
     const w = world(m);
     playChallenge(w.game, false);
-    expect(w.game['challenge']).not.toBeNull();
+    expect(w.game.session.challenge).not.toBeNull();
     expect(w.game['battle']!.setup.stage).toBeLessThanOrEqual(w.save().cleared);
     expect(reads(w)).toBeNull();
   });
@@ -79,7 +79,7 @@ describe('the speed button', () => {
   it('is not offered to the idle battle under the home screen', () => {
     const w = world(on(19));
     expect(w.game['menu'].visible).toBe(true);
-    expect(w.game['run']).toBeNull();
+    expect(w.game.session.tracker).toBeNull();
     expect(w.game.hud['hurry']).toBe(false);
   });
 
