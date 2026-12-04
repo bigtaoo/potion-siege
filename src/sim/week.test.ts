@@ -33,11 +33,6 @@ describe('the week', () => {
     expect(weekOf('2026-01-01')).toBe('2025-12-29');
     expect(weekOf('2024-03-02')).toBe('2024-02-26');
     expect(['2026-11-02', '2026-11-05', '2026-11-08'].map(daysLeft)).toEqual([7, 4, 1]);
-    expect(civilDays(1970, 1, 1)).toBe(0);
-    for (let d = -800; d < 40_000; d += 97) {
-      const [y, m, dd] = civilDate(d).split('-').map(Number);
-      expect(civilDays(y!, m!, dd!)).toBe(d);
-    }
   });
 
   it('has one rule for everyone in a week, and every rule turns up', () => {

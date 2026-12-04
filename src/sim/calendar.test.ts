@@ -18,4 +18,11 @@ describe('calendar dates', () => {
     expect(civilDate(civilDays(2000, 3, 1) - 1)).toBe('2000-02-29');
     expect(civilDate(civilDays(2100, 3, 1) - 1)).toBe('2100-02-28');
   });
+
+  it('reads back every day it writes', () => {
+    for (let d = -800; d < 40_000; d += 97) {
+      const [y, m, dd] = civilDate(d).split('-').map(Number);
+      expect(civilDays(y!, m!, dd!)).toBe(d);
+    }
+  });
 });
