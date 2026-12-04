@@ -4,7 +4,7 @@
 
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
-vi.mock('node:http', () => ({ createServer: () => ({ listen: () => {} }) }));
+vi.mock('node:http', () => ({ createServer: () => ({ on: () => {}, listen: () => {} }) }));
 vi.mock('node:fs', () => ({
   mkdirSync: () => {},
   appendFileSync: () => {},

@@ -370,6 +370,12 @@ const server = createServer((req, res) => {
     failed(res, err);
   }
 });
+// a port already taken would only be logged by the guard above, and the process would end with 0 as
+// if stopped on purpose: it fails instead, so the logs and any restart policy see a failure
+server.on('error', (err) => {
+  console.log(`collector: could not listen on :${port}: ${err instanceof Error ? err.message : err}`);
+  process.exit(1);
+});
 server.listen(port, () => {
   const at = server.address?.();
   console.log(`collector on :${at && typeof at === 'object' ? at.port : port}/e -> ${dir ? join(dir, 'events-<day>.ndjson') : single}`);

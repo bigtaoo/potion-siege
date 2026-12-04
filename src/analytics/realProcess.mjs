@@ -66,8 +66,12 @@ export function startCollector(env) {
     });
     child.on('exit', (code) => reject(new Error(`collector exited ${code}: ${out}`)));
   });
+  const exited = new Promise((resolve) => child.on('exit', (code) => resolve(code ?? -1)));
+  // a caller that waits on `exited` alone must not see `ready` reject unhandled
+  ready.catch(() => {});
   return {
     ready,
+    exited,
     output: () => out,
     alive: () => child.exitCode === null && child.signalCode === null,
     stop: () => new Promise((resolve) => {

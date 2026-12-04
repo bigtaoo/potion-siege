@@ -5,6 +5,8 @@ export function runSh(script: string, o: { bin: string; home: string; stdin: Uin
 export function tarGz(files: Record<string, string>): Uint8Array;
 export function startCollector(env: Record<string, string>): {
   ready: Promise<number>;
+  /** The exit code once the process is gone. */
+  exited: Promise<number>;
   output: () => string;
   alive: () => boolean;
   stop: () => Promise<void>;

@@ -110,7 +110,7 @@ export class SaveVault {
     const runs = runsOf(copy.save);
     const doc = JSON.stringify({ id: copy.id, tokenHash, ...(copy.acct ? { acct: copy.acct } : {}), at: now, runs, save: copy.save });
     // a copy may always shrink; it may start or grow only while there is room (an index is ~100 bytes)
-    const grows = doc.length - (was ? this.sizeOf(path) : 0);
+    const grows = Buffer.byteLength(doc) - (was ? this.sizeOf(path) : 0);
     if (grows > 0 && this.bytes + grows + 200 > this.maxBytes) return 'full';
     if (!was && !this.newId(from, now)) return 'busy';
     this.write(path, doc);

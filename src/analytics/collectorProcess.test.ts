@@ -47,4 +47,12 @@ describe('the collector process', () => {
     expect(collector.alive()).toBe(true);
     expect(collector.output()).toContain('a request failed');
   });
+
+  it('fails when its port is taken, instead of ending as if stopped on purpose', async () => {
+    const port = await collector.ready;
+    const second = startCollector({ COLLECTOR_DIR: box.dir, PORT: String(port) });
+    expect(await second.exited).toBe(1);
+    expect(second.output()).toContain(`could not listen on :${port}`);
+    expect(collector.alive()).toBe(true);
+  });
 });

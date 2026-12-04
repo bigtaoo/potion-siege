@@ -52,6 +52,7 @@ export const fakeHttp = {
   createServer: (handler: Handler) => {
     state.handler = handler;
     return {
+      on: () => {},
       listen: (port: number, cb?: () => void) => {
         state.port = port;
         cb?.();
