@@ -5,7 +5,6 @@ import { describe, expect, it } from 'vitest';
 import { Battle, WALL_ROW } from './battle';
 import { FP, TICK_RATE, ticks, toFp } from './math/fixed';
 import { BALANCE, type Enemy, HERO_KINDS, type HeroKind, LINEUP, type Projectile } from './types';
-import type { Spawn } from './waves';
 
 /** The first cell of the wall row, open from the start. */
 const W = WALL_ROW * BALANCE.grid.cols;
@@ -92,7 +91,7 @@ describe('damage dealt', () => {
     let lost = 0;
     // an enemy can come in and die in the same step (a splash already in flight), so what
     // spawns counts too: the hit points that left the wave plan less those still standing
-    const pending = () => (b as unknown as { pending: Spawn[] }).pending;
+    const pending = () => b.pending;
     for (let i = 0; i < 900 && !b.paused && !b.result; i++) {
       const before = new Map(b.enemies.map((e) => [e.id, Math.max(0, e.hp)]));
       const planned = new Set(pending());

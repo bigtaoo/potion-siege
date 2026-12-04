@@ -7,7 +7,6 @@ import { Battle } from './battle';
 import { charged, grunt } from './commanderKit';
 import { ticks, toFp } from './math/fixed';
 import { BALANCE, type Enemy, type HeroKind, type Projectile } from './types';
-import type { Spawn } from './waves';
 
 /** A shot of `kind` already on `target` (`damage` in world units), landing on the next tick. */
 function shot(kind: HeroKind, target: Enemy, damage: number): Projectile {
@@ -20,7 +19,7 @@ describe('commander skills', () => {
 
   it('charges one a kill and a boss more, up to full', () => {
     const b = new Battle(5);
-    (b as unknown as { pending: Spawn[] }).pending = [];
+    b.pending = [];
     b.enemies = [grunt(1, 500, 400, 1)];
     b.projectiles.push(shot('arcane', b.enemies[0], 10));
     b.step();
@@ -38,7 +37,7 @@ describe('commander skills', () => {
 
   it('comes back from the revive with the wall whole and the bomb ready', () => {
     const b = new Battle(5);
-    (b as unknown as { pending: Spawn[] }).pending = [];
+    b.pending = [];
     const boss = grunt(2, 500, 400, 1e6);
     boss.kind = 'boss';
     b.enemies = [grunt(1, 300, 1900, 1e6), boss]; // the grunt at the wall

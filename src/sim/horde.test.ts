@@ -4,7 +4,7 @@ import { FP, ticks, toFp } from './math/fixed';
 import { Prng } from './math/prng';
 import { BALANCE, type Enemy, type HeroKind, type Projectile } from './types';
 import { isHordeWave } from './horde';
-import { planWave, type Spawn } from './waves';
+import { planWave } from './waves';
 
 const H = BALANCE.waves.horde;
 const F = BALANCE.field;
@@ -27,7 +27,7 @@ function shot(kind: HeroKind, target: Enemy, damage: number): Projectile {
 }
 
 function quiet(b: Battle): void {
-  (b as unknown as { pending: Spawn[] }).pending = [];
+  b.pending = [];
   b.enemies = [];
 }
 
@@ -91,7 +91,7 @@ describe('the horde (wave 1)', () => {
     const b = new Battle(5);
     quiet(b);
     const lane = { x0: 400, x1: 520, back: 160 };
-    (b as unknown as { pending: Spawn[] }).pending = [{ kind: 'grunt', at: 0, hp: 10_000, heft: 250, size: 800, lane }];
+    b.pending = [{ kind: 'grunt', at: 0, hp: 10_000, heft: 250, size: 800, lane }];
     b.step();
     const e = b.enemies[0];
     expect(e.radius).toBe(toFp(BALANCE.enemies.grunt.radius * 0.8));
