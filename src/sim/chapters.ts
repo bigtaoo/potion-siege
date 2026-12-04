@@ -17,7 +17,6 @@ export function chapterChest(chapter: number): number {
 }
 
 export type TwistId = keyof typeof BALANCE.twists;
-export const TWIST_IDS = Object.keys(BALANCE.twists) as TwistId[];
 
 interface Mods {
   speed?: number;

@@ -6,6 +6,7 @@ import { Container, Graphics, type Text } from 'pixi.js';
 import { t, type TextKey } from '../../i18n';
 import { msToTomorrow } from '../../sim/challenge';
 import { paceHeld } from '../../sim/buyPace';
+import { two } from '../../sim/calendar';
 import { chapterInfo } from '../../sim/chapters';
 import type { MetaSave } from '../../sim/meta';
 import { fit, ink, inkWrapped, LIGHT, P, refuse, type PillButton } from '../kit';
@@ -94,8 +95,7 @@ export function untilMidnight(key: TextKey, size: number): Text {
   let shown = '';
   left.onRender = () => {
     const secs = Math.ceil(msToTomorrow(new Date()) / 1000);
-    const p = (v: number) => String(v).padStart(2, '0');
-    const text = t(key, { time: `${p(Math.floor(secs / 3600))}:${p(Math.floor(secs / 60) % 60)}:${p(secs % 60)}` });
+    const text = t(key, { time: `${two(Math.floor(secs / 3600))}:${two(Math.floor(secs / 60) % 60)}:${two(secs % 60)}` });
     if (text !== shown) left.text = shown = text;
   };
   return left;

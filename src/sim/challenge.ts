@@ -3,6 +3,7 @@
 // pays crystals by the wave it reached, once a day at the best tier, plus a bonus for every
 // seven days in a row it was played. Days are local calendar dates, as in `daily`.
 
+import { dateOf } from './calendar';
 import { battleSetup, type BattleModifiers, type BattleSetup, type MetaSave } from './meta';
 import { hash, Rng } from './rng';
 import { BALANCE, HERO_KINDS, type HeroKind } from './types';
@@ -75,9 +76,7 @@ export function parseChallenge(v: unknown): ChallengeSave {
 /** The calendar day before `day`. */
 export function prevDay(day: string): string {
   const [y, m, d] = day.split('-').map(Number);
-  const p = (n: number) => String(n).padStart(2, '0');
-  const at = new Date(y, m - 1, d - 1);
-  return `${at.getFullYear()}-${p(at.getMonth() + 1)}-${p(at.getDate())}`;
+  return dateOf(new Date(y, m - 1, d - 1));
 }
 
 /** The stage the challenge is fought on: two past the furthest cleared, never below 3. */
@@ -221,7 +220,6 @@ export function bookAttempt(m: MetaSave, wave: number): ChallengeResult {
 
 /** The reward tiers, for the screens. */
 export const CHALLENGE_TIERS: readonly { wave: number; reward: number }[] = C.tiers;
-export const STREAK_STEP = C.streakStep;
 export const STREAK_CAP = C.streakCap;
 
 /** Milliseconds from `now` to the next local midnight, when a new challenge is drawn. */

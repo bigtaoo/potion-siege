@@ -3,10 +3,9 @@ import { endlessSetup } from './endless';
 import { newMeta, parseMeta } from './meta';
 import { SAVES } from './setupCatalog';
 import { BALANCE, REACTION_IDS } from './types';
+import { civilDate, civilDays } from './calendar';
 import {
   bookWeekFloor,
-  civilDate,
-  civilDays,
   claimWeekTask,
   countWeekReaction,
   daysLeft,

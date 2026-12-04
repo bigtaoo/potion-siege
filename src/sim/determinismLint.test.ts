@@ -23,6 +23,7 @@ const ALLOWED: readonly { file: string; pattern: RegExp; why: string }[] = [
   { file: 'meta.ts', pattern: /\*\*/, why: 'stage hit points and shop prices: worked out before the battle, the replay records the setup' },
   { file: 'daily.ts', pattern: /\bDate\b/, why: "the day's key picks the daily before the battle, the replay records its setup" },
   { file: 'challenge.ts', pattern: /\bDate\b/, why: "the challenge's day and the countdown to the next one, outside the battle" },
+  { file: 'calendar.ts', pattern: /\bDate\b/, why: "the device's day as the saves key it (dateOf), outside the battle" },
 ];
 
 /** Blanks comments and string literals, keeping line breaks so line numbers stay true. */
