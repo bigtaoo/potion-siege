@@ -76,6 +76,18 @@ describe('a rig with a shaped part', () => {
     expect([tex[1].width, tex[1].height]).toEqual([8, 6]);
   });
 
+  it('frees its own canvas when destroyed, never the art it was cut from', () => {
+    recording();
+    const b = base();
+    const rig = new Rig(data, b);
+    const tex = (rig as unknown as { tex: Texture[] }).tex;
+    const own = vi.spyOn(tex[1].source, 'destroy');
+    const art = vi.spyOn(b.source, 'destroy');
+    rig.destroy();
+    expect(own).toHaveBeenCalledTimes(1);
+    expect(art).not.toHaveBeenCalled();
+  });
+
   it('copies it whole where it cannot be cut', () => {
     noCanvas();
     const b = base();

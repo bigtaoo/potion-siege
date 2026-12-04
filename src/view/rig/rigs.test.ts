@@ -1,7 +1,7 @@
 // Which enemies are rigged, one rig per look, and which clip each one is posed with: the walkers
 // on legs of their own carry the whole figure, the rest only a part of theirs.
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { Enemy, EnemyKind } from '../../sim/types';
 import { SpriteLayer } from '../art';
 import type { ArtLook } from '../artLook';
@@ -14,7 +14,7 @@ import { FLYER_RIG, flyerFlap } from './flyer';
 import { GEAR_CORE_RIG } from './gearCore';
 import { GRUNT_RIG, gruntWalk } from './grunt';
 import { type Body, Rig, type RigData } from './rig';
-import { rigDress, rigFor, rigSag, rigWalk, rigWalks } from './rigs';
+import { forgetRigs, rigDress, rigFor, rigSag, rigWalk, rigWalks } from './rigs';
 import { RUNNER_RIG } from './runner';
 import { TANK_RIG, tankRumble } from './tank';
 import { PART as TRIPOD, TRIPOD_BARE_RIG, TRIPOD_RIG, tripodLift } from './tripod';
@@ -190,5 +190,18 @@ describe('rigDress', () => {
     expect(over('boss', 'boss')).toBeGreaterThan(0);
     expect(over('grunt', 'grunt')).toBe(0);
     expect(over('clock', 'clock')).toBe(0);
+  });
+});
+
+describe('forgetRigs', () => {
+  it('frees the rigs cut from a texture that goes, leaving the texture to its owner', () => {
+    const t = tex();
+    const rig = rigFor('grunt', t) as Rig;
+    const kill = vi.spyOn(rig, 'destroy');
+    const source = vi.spyOn(t.source, 'destroy');
+    forgetRigs(t);
+    expect(kill).toHaveBeenCalled();
+    expect(source).not.toHaveBeenCalled();
+    expect(rigFor('grunt', t)).not.toBe(rig);
   });
 });

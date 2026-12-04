@@ -107,6 +107,14 @@ export function rigFor(look: ArtLook, tex: Texture): Rig | undefined {
   return rig;
 }
 
+/** Frees the rigs cut from `tex`, which is going (enemyLooks.ts lets a chapter's looks go). */
+export function forgetRigs(tex: Texture): void {
+  for (const byTex of made.values()) {
+    byTex.get(tex)?.destroy();
+    byTex.delete(tex);
+  }
+}
+
 /** Poses `rig` for whatever `e` is doing this frame at battle time `t`. */
 export function rigWalk(look: ArtLook, rig: Rig, e: Enemy, t: number): void {
   RIGGED[look]?.walk(rig, e, t);

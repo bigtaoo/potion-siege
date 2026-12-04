@@ -1,7 +1,7 @@
 // Finished art from public/art/ (WebP, written from the sources in art/web/ by tools/to_webp.py).
 // Anything without a texture yet keeps its placeholder shape.
 
-import { Assets, Container, Sprite, type Texture } from 'pixi.js';
+import { Assets, Container, Sprite, Texture } from 'pixi.js';
 import { HERO_KINDS, LINEUP, type EnemyKind, type HeroKind } from '../sim/types';
 import type { SkillId } from '../sim/skills';
 import { isLand } from './landView';
@@ -312,7 +312,14 @@ export class SpriteLayer extends Container {
     return s;
   }
 
+  /** Hides the sprites this frame did not put, and lets go of their textures: a look let go of
+   *  (enemyLooks.ts) is freed, and a hidden sprite must not hold on to it. */
   end(): void {
-    for (let i = this.used; i < this.children.length; i++) this.children[i].visible = false;
+    for (let i = this.used; i < this.children.length; i++) {
+      const s = this.children[i] as Sprite;
+      if (!s.visible) continue;
+      s.visible = false;
+      s.texture = Texture.EMPTY;
+    }
   }
 }

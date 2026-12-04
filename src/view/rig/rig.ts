@@ -9,7 +9,7 @@
 // grunt's shoulders on its torso), are cut to their shape on a small canvas of their own
 // (shaped.ts).
 
-import { Rectangle, Texture } from 'pixi.js';
+import { Rectangle, Texture, type TextureSource } from 'pixi.js';
 import type { SpriteLayer } from '../art';
 import { type Runs, type ShapedPart, shapedParts } from './shaped';
 
@@ -106,7 +106,11 @@ export class Rig {
   private readonly feetX: number;
   private readonly feetY: number;
 
+  /** The source of the texture it was cut from. */
+  private readonly from: TextureSource;
+
   constructor(data: RigData, base: Texture) {
+    this.from = base.source;
     const k = (this.k = base.orig.width / data.size[0]);
     // where the art starts in the source, and how far its rim spills past its own edges: a baked
     // look (enemyLooks) sits in a padded canvas, raw art has no pad at all
@@ -171,6 +175,13 @@ export class Rig {
     const i = this.names.indexOf(name);
     if (i < 0) throw new Error(`rig has no part called ${name}`);
     return i;
+  }
+
+  /** Frees the canvas its shaped parts were cut onto (shaped.ts); the rest share the texture it
+   *  was cut from, which goes with whoever owns that. Undrawable after. */
+  destroy(): void {
+    const own = new Set(this.tex.map((t) => t.source).filter((src) => src !== this.from));
+    for (const src of own) src.destroy();
   }
 
   /** Swaps the plain rectangle of each part that has a shape for one cut to it (shaped.ts),

@@ -7,6 +7,7 @@
 import { CanvasSource, Rectangle, Texture } from 'pixi.js';
 import type { Enemy } from '../sim/types';
 import { METALS, metalled, rimmed, type Pixels } from './enemyBake';
+import { forgetRigs } from './rig/rigs';
 import { ENEMY_ART } from './shapes';
 
 /** How wide an elite's rim is, in design units, on an enemy of its kind's size. */
@@ -32,16 +33,44 @@ export function chapterMetal(chapter: number): (typeof METALS)[number] {
 }
 
 /** Each base texture's baked looks: 0 the grey one, 1-5 the chapters', each plus ELITE for an
- *  elite's. Only the grey ones and the last chapter asked for are kept: endless mode walks
- *  through all five. */
+ *  elite's. Only the grey ones, the last chapter asked for and the one baked ahead for the next
+ *  band are kept: endless mode walks through all five. */
 const baked = new Map<Texture, Map<number, Texture>>();
+/** The hit circle each base was first baked for, to bake it ahead for the next band. */
+const radii = new Map<Texture, number>();
 let kept = 0;
+let ahead = 0;
 
-/** Lets go of every chapter's looks but `chapter`'s (Pixi's GC frees them once undrawn). */
+/** How long a look let go of is kept before it is freed: by then no wreck (wrecks.ts) or pooled
+ *  sprite still draws it. */
+export const RETIRE_MS = 3000;
+const retired: Texture[] = [];
+let sweep: ReturnType<typeof setTimeout> | undefined;
+
+/** Frees `t` (its canvas, its GPU copy and the rigs cut from it) RETIRE_MS from now. */
+function retire(t: Texture): void {
+  retired.push(t);
+  sweep ??= setTimeout(() => {
+    sweep = undefined;
+    for (const r of retired.splice(0)) {
+      forgetRigs(r);
+      r.destroy(true);
+    }
+  }, RETIRE_MS);
+}
+
+/** Lets go of every chapter's looks but `chapter`'s and the one baked ahead. */
 function keepOnly(chapter: number): void {
   if (chapter === kept) return;
   kept = chapter;
-  for (const looks of baked.values()) for (const k of looks.keys()) if (k % ELITE > 0 && k % ELITE !== chapter) looks.delete(k);
+  for (const [base, looks] of baked) {
+    for (const [k, t] of looks) {
+      const c = k % ELITE;
+      if (c === 0 || c === chapter || c === ahead) continue;
+      looks.delete(k);
+      if (t !== base) retire(t);
+    }
+  }
 }
 
 /** Reads `base`'s pixels off a canvas; undefined without a 2D context. */
@@ -77,21 +106,53 @@ function textureOf(base: Texture, px: Pixels, pad: number): Texture | undefined 
 export function enemyLook(base: Texture, radius: number, chapter: number, elite = false): Texture {
   if (chapter > 0) keepOnly(chapter);
   let looks = baked.get(base);
-  if (!looks) baked.set(base, (looks = new Map()));
+  if (!looks) {
+    baked.set(base, (looks = new Map()));
+    radii.set(base, radius);
+  }
   const key = chapter + (elite ? ELITE : 0);
-  const have = looks.get(key);
-  if (have) return have;
-  let made = base;
+  let have = looks.get(key);
+  if (!have) looks.set(key, (have = bake(base, radius, chapter, elite)));
+  return have;
+}
+
+function bake(base: Texture, radius: number, chapter: number, elite: boolean): Texture {
   try {
     const px = pixelsOf(base);
-    if (px) {
-      const pad = elite ? Math.max(1, Math.round((RIM_WIDTH * base.height) / (radius * ENEMY_ART.height))) : 0;
-      if (chapter > 0) metalled(px, chapterMetal(chapter));
-      made = textureOf(base, pad ? rimmed(px, pad) : px, pad) ?? base;
-    }
+    if (!px) return base;
+    const pad = elite ? Math.max(1, Math.round((RIM_WIDTH * base.height) / (radius * ENEMY_ART.height))) : 0;
+    if (chapter > 0) metalled(px, chapterMetal(chapter));
+    return textureOf(base, pad ? rimmed(px, pad) : px, pad) ?? base;
   } catch (err) {
     console.warn('enemy art: could not bake, drawing it as it comes', err);
+    return base;
   }
-  looks.set(key, made);
-  return made;
+}
+
+/** Bakes `chapter`'s looks of every enemy the current chapter has drawn, one per idle moment, so
+ *  the next band does not stall its first frames baking them. Called every frame; it starts once
+ *  per chapter. */
+export function bakeAhead(chapter: number): void {
+  if (kept === 0 || chapter <= 0 || chapter === ahead || chapter === kept) return;
+  ahead = chapter;
+  const todo: [Texture, number][] = [];
+  for (const [base, looks] of baked) {
+    for (const k of looks.keys()) if (k % ELITE === kept) todo.push([base, chapter + (k >= ELITE ? ELITE : 0)]);
+  }
+  const next = (): void => {
+    const job = todo.pop();
+    // a band changed again meanwhile: what is left is not wanted any more
+    if (!job || (ahead !== chapter && kept !== chapter)) return;
+    const [base, key] = job;
+    const looks = baked.get(base);
+    if (looks && !looks.has(key)) looks.set(key, bake(base, radii.get(base) ?? 1, chapter, key >= ELITE));
+    idle(next);
+  };
+  idle(next);
+}
+
+/** Runs `fn` when the page is idle; Safari before 18 has no requestIdleCallback. */
+function idle(fn: () => void): void {
+  if (typeof requestIdleCallback === 'function') requestIdleCallback(fn, { timeout: 2000 });
+  else setTimeout(fn, 50);
 }
