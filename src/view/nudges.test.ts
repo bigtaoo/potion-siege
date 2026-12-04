@@ -362,3 +362,33 @@ describe('codex stage', () => {
     expect(codexStage('flyer', FIRST_STAGE.flyer + 1)).toBe(FIRST_STAGE.flyer + 1);
   });
 });
+
+describe("the first battles' pace", () => {
+  /** After battle 1 with both of its buys made and crystals for plenty more. */
+  function held() {
+    const m = newMeta();
+    m.runs = 1;
+    m.stage = 2;
+    m.heroes[m.lineup[0]] = 2;
+    m.workshop.wall = 1;
+    m.crystals = 10_000;
+    return m;
+  }
+
+  it('puts out the potion and workshop dots while it holds buys back, and the loss tip points to battle', () => {
+    const m = held();
+    expect(canUpgradeLineup(m)).toBe(false);
+    expect(dotKeys(m, 'workshop', today)).toEqual([]);
+    expect(navDots(m, today)).toMatchObject({ potions: false, workshop: false });
+    expect(lossStep(m)).toBe('battle');
+  });
+
+  it('lights them again once the next battle opens more buys', () => {
+    const m = held();
+    m.runs = 2;
+    expect(canUpgradeLineup(m)).toBe(true);
+    expect(dotKeys(m, 'workshop', today).length).toBeGreaterThan(0);
+    expect(navDots(m, today)).toMatchObject({ potions: true, workshop: true });
+    expect(lossStep(m)).toBe('potions');
+  });
+});

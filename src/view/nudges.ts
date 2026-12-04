@@ -1,11 +1,12 @@
 // The home screen's nudges, as plain rules over the save: which tabs get a red dot, when the
 // daily challenge starts showing, and the stage the codex quotes an enemy's numbers for.
 
+import { paceHeld } from '../sim/buyPace';
 import { openWorkshop } from '../sim/workshopOpen';
 import { nextTier, TRACK_IDS, trackReady } from '../sim/achievements';
 import { CHAPTER_COUNT, chestWaiting } from '../sim/chapters';
 import { guideLeft } from '../sim/guide';
-import { chestReady, heroCost, heroUnlocked, maxStage, unlockPrice, workshopCost, type MetaSave, type SeenTab } from '../sim/meta';
+import { chestReady, heroCost, heroUnlocked, maxStage, unlockPrice, workshopCost, type MetaSave, type SeenTab, type WorkshopId } from '../sim/meta';
 import { reach } from '../sim/rebrew';
 import { anyStarChestWaiting } from '../sim/starChest';
 import { HERO_KINDS, LINEUP, type EnemyKind, type HeroKind } from '../sim/types';
@@ -17,6 +18,7 @@ import { FIRST_STAGE } from '../sim/waves';
 // and shop tabs once for each new thing they offer (an upgrade level that became affordable, an
 // achievement tier reached, today's chest, a potion for sale) until that tab has been open; the
 // battle tab while a chapter chest waits. A mid-game home then shows one or two at a time.
+// None of the buys lights a dot while the first battles' pace holds them back (sim/buyPace.ts).
 // While the one-time upgrade pointer is up (the first home screens, where every tab has
 // something), the potions tab it points at is the only one lit; the others light once it is done.
 
@@ -29,9 +31,16 @@ export function lineupUpgrade(m: MetaSave): HeroKind | null {
   }) ?? null;
 }
 
-/** One of the four fielded potions can level up with the crystals at hand. */
+/** One of the four fielded potions can level up with the crystals at hand, and the first
+ *  battles' pace (sim/buyPace.ts) lets a buy through. */
 export function canUpgradeLineup(m: MetaSave): boolean {
-  return lineupUpgrade(m) !== null;
+  return !paceHeld(m) && lineupUpgrade(m) !== null;
+}
+
+/** A workshop level the crystals at hand pay for, the pace letting a buy through. */
+function workshopBuy(m: MetaSave, id: WorkshopId): boolean {
+  const cost = workshopCost(id, m.workshop[id]);
+  return cost !== null && cost <= m.crystals && !paceHeld(m);
 }
 
 /** What a tab's dot can be about, a key each: the things there to claim or buy now, or with
@@ -39,10 +48,7 @@ export function canUpgradeLineup(m: MetaSave): boolean {
 export function dotKeys(m: MetaSave, tab: SeenTab, today: string, ready = true): string[] {
   if (tab === 'potions') return HERO_KINDS.filter((k) => !LINEUP.includes(k) && (!ready || heroUnlocked(m, k))).map((k) => `new:${k}`);
   if (tab === 'workshop') {
-    return openWorkshop(m).filter((id) => {
-      const cost = workshopCost(id, m.workshop[id]);
-      return cost !== null && (!ready || cost <= m.crystals);
-    }).map((id) => `${id}:${m.workshop[id]}`);
+    return openWorkshop(m).filter((id) => (ready ? workshopBuy(m, id) : workshopCost(id, m.workshop[id]) !== null)).map((id) => `${id}:${m.workshop[id]}`);
   }
   if (tab === 'codex') return TRACK_IDS.filter((id) => (ready ? trackReady(m, id) : nextTier(m, id) !== null)).map((id) => `${id}:${nextTier(m, id)}`);
   const chest = !ready || chestReady(m, today) ? [`chest:${today}`] : [];
@@ -172,10 +178,7 @@ export function pointWait(m: MetaSave, lost: boolean, stage: boolean): number | 
  *  them is there to do. */
 export function lossStep(m: MetaSave): 'potions' | 'workshop' | 'battle' | null {
   if (canUpgradeLineup(m)) return 'potions';
-  if (openWorkshop(m).some((id) => {
-    const cost = workshopCost(id, m.workshop[id]);
-    return cost !== null && cost <= m.crystals;
-  })) return 'workshop';
+  if (openWorkshop(m).some((id) => workshopBuy(m, id))) return 'workshop';
   return m.stage > 1 ? 'battle' : null;
 }
 
