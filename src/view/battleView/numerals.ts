@@ -3,7 +3,7 @@
 // canvas Text draws its whole string again and uploads it on every change, and a horde changes
 // these numbers many times a second. Words stay canvas Text: they are in every language.
 
-import { BitmapFont, BitmapText, Cache, type Text, type TextStyleOptions } from 'pixi.js';
+import { BitmapFont, BitmapText, Cache, DynamicBitmapFont, type Text, type TextStyleOptions } from 'pixi.js';
 import { getLocale } from '../../i18n';
 import { label } from '../ui';
 
@@ -15,6 +15,17 @@ const CHARS = '0123456789+-×';
 const names = new Map<string, string>();
 /** Half each font's stroke, in pixels at the size it was installed for. */
 const leads = new Map<string, number>();
+
+/** The side of a font's glyph page, in its own pixels: the smallest power of two from 128 that
+ *  holds every glyph `size` high with `pad` around it (Pixi's 512 is a 1024² canvas at resolution
+ *  2, mostly empty for 13 glyphs). A guess on the small side only adds a page. */
+export function pageSize(size: number, pad: number): number {
+  const w = 0.7 * size + 2 * pad;
+  const h = 1.3 * size + 2 * pad;
+  let side = 128;
+  while (side < 512 && Math.floor(side / w) * Math.floor(side / h) < CHARS.length) side *= 2;
+  return side;
+}
 
 /** The bitmap font drawing numbers as `label(…, size, style)` draws them in the language's font,
  *  `key` naming the style. Its glyphs are drawn `res` times over, for a number shown up to that
@@ -28,11 +39,22 @@ export function numeralFont(key: string, size: number, style: TextStyleOptions, 
   const probe = label('', size, style);
   let name = `num:${asked}`;
   try {
-    BitmapFont.install({ name, style: probe.style, chars: CHARS, resolution: res });
+    const style = probe.style;
+    const pad = 4 + (style._stroke?.width ?? 0) + (style.dropShadow ? style.dropShadow.distance : 0);
+    const was = DynamicBitmapFont.defaultOptions.textureSize;
+    DynamicBitmapFont.defaultOptions.textureSize = pageSize(size, pad);
+    try {
+      BitmapFont.install({ name, style, chars: CHARS, resolution: res });
+    } finally {
+      DynamicBitmapFont.defaultOptions.textureSize = was;
+    }
     const font = Cache.get<BitmapFont>(`${name}-bitmap`);
+    // held for the session as the art is: Pixi's GC would drop a page unseen for a minute and
+    // upload it again mid-battle
+    for (const page of font.pages) page.texture.source.autoGarbageCollect = false;
     // Pixi draws each glyph `stroke × size / 100 / 2` right of and below where a label draws it;
     // the offsets count in units of size / 100, so that is half the stroke in them
-    const half = (probe.style._stroke?.width ?? 0) / 2;
+    const half = (style._stroke?.width ?? 0) / 2;
     for (const c of Object.values(font.chars)) {
       c.xOffset -= half;
       c.yOffset -= half;
