@@ -1,0 +1,61 @@
+// The daily loop: the shop, the daily reward, welcome gifts, reminders and daily tasks. Key for key
+// with daily/en.ts.
+import type { Widen } from '../en';
+import type { daily as en } from './en';
+
+export const daily: Widen<typeof en> = {
+  store: {
+    daily: 'Regalos diarios',
+    chest: { name: 'Cofre gratis', desc: 'Un cofre gratis al día' },
+    ad: { name: 'Ver un anuncio', desc: 'Quedan {n}/{total} hoy' },
+    open: 'Abrir',
+    noAds: 'No disponible',
+    unlocks: 'Desbloquear pociones',
+    unlockHint: 'Consigue una poción ya, sin esperar a su fase',
+    owned: 'Obtenido',
+    adFree: {
+      name: 'Sin anuncios',
+      desc: 'Recompensas de anuncios al instante: sin esperas ni interrupciones',
+      restore: 'Restaurar compra',
+      restored: 'Compra restaurada',
+      nothing: 'No hay compras que restaurar',
+      pending: 'Esperando aprobación',
+      failed: 'La tienda no pudo completar la operación',
+    },
+  },
+  login: 'Recompensa diaria',
+  top: { login: 'Premio', tasks: 'Tareas', settings: 'Ajustes' },
+  welcome: { title: 'Regalos de bienvenida', button: 'Regalos', note: 'Un regalo por cada día que juegues esta semana' },
+  remind: {
+    setting: 'Recordatorios',
+    offer: '¿Quieres un aviso cuando te espere un regalo o el desafío diario? Nunca de noche.',
+    yes: 'Avísame',
+    no: 'No, gracias',
+    blocked: 'Desactivados en los ajustes del iPhone',
+    giftTitle: 'Te espera un regalo',
+    giftBody: 'El regalo de bienvenida de hoy ya está listo.',
+    dailyTitle: 'El desafío de hoy está abierto',
+    dailyBody: 'Nuevas oleadas, nuevas reglas: un intento gratis hoy.',
+  },
+  day: 'Día {n}',
+  claim: 'Recoger',
+  claimed: 'Recogido',
+  tomorrow: 'Vuelve mañana',
+  tasks: 'Tareas diarias',
+  tasksNext: 'Nuevas tareas en {time}',
+  allDone: 'Premio por todas',
+  allDoneCount: '{n}/{total} recogidas',
+  task: {
+    play: 'Termina {n} {n|one:batalla|other:batallas}',
+    win: 'Gana {n} {n|one:batalla|other:batallas}',
+    kill: 'Derrota a {n} {n|one:enemigo|other:enemigos}',
+    summon: 'Invoca {n} {n|one:poción|other:pociones}',
+    merge: 'Fusiona {n} {n|one:vez|other:veces}',
+    ultimate: 'Prepara {n} {n|one:poción suprema|other:pociones supremas}',
+    skill: 'Elige {n} {n|one:habilidad|other:habilidades}',
+    boss: 'Derrota a {n} {n|one:jefe|other:jefes}',
+    challenge: 'Juega el desafío diario',
+    endless: 'Juega en modo infinito',
+    react: 'Provoca {n} reacciones',
+  },
+};

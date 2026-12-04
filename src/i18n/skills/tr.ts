@@ -1,0 +1,46 @@
+// The skill cards picked on upgrades in battle. Key for key with skills/en.ts.
+import type { Widen } from '../en';
+import type { skills as en } from './en';
+import { potions } from '../potions/tr';
+
+export const skills: Widen<typeof en> = {
+  skill: {
+    allDamage: { name: 'Bilenmiş', desc: 'Tüm iksirler +%15 hasar' },
+    allSpeed: { name: 'Savaş Ritmi', desc: 'Tüm iksirler +%12 saldırı hızı' },
+    crit: { name: 'Şanslı Vuruş', desc: 'Çift hasar verme şansı +%10' },
+    gold: { name: 'Ganimet', desc: 'Öldürme başına +2 altın' },
+    wallRepair: { name: 'Taş Ustası', desc: 'Sur azami canı +%20, %30 onarım' },
+    arcanePower: { name: 'Konsantre', desc: 'Gizem iksirleri +%40 hasar' },
+    arcaneMulti: { name: 'Çifte Karışım', desc: 'Gizem iksirleri yarı hasarla bir ok daha atar' },
+    arcaneMark: { name: 'Gizem İşareti', desc: 'Gizem okları 3 sn işaretler: alınan hasar +%15' },
+    arcaneSplit: { name: 'Bölünen Ok', desc: 'Öldüren gizem okları ikiye bölünür, %60 hasar' },
+    arcaneIce: { name: 'Buz Oku', desc: 'Gizem okları 1,5 sn boyunca %30 yavaşlatır' },
+    fireRadius: { name: 'Yayılan Ateş', desc: 'Ateş patlamaları %35 daha geniş' },
+    fireDamage: { name: 'Alaz', desc: 'Ateş iksirleri +%40 hasar' },
+    fireBurn: { name: 'Yanma', desc: "Ateş düşmanları 3 sn tutuşturur, saniyede vuruşun %15'i kadar" },
+    fireChain: { name: 'Zincirleme Patlama', desc: 'Yanarak ölen düşmanlar %50 hasarla bir kez daha patlar' },
+    fireArcane: { name: 'Patlayan Ok', desc: 'Gizem okları çarpınca patlar, çevreye %120 hasar' },
+    iceFreeze: { name: 'Derin Donma', desc: 'Buz vuruşları 1 sn dondurabilir; patronlar %70 yavaşlar' },
+    lightningChain: { name: 'Aşırı Yük', desc: 'Şimşek 2 kez daha sıçrar' },
+    iceDamage: { name: 'Derin Ayaz', desc: 'Buz iksirleri +%40 hasar' },
+    iceFrostbite: { name: 'Soğuk Isırığı', desc: '4 buz vuruşu 1,2 sn dondurur; patronlar %70 yavaşlar' },
+    iceShatter: { name: 'Paramparça', desc: "Donarak ölenler parçalanır: çevreye azami canlarının %40'ı; buz patronları %300 hasarla çatlatır" },
+    iceLightning: { name: 'Süperiletken', desc: 'Şimşek yavaşlamış ya da donmuş düşmanlara +%150 hasar' },
+    lightningDamage: { name: 'Gök Gürültüsü', desc: 'Fırtına iksirleri +%40 hasar' },
+    lightningStatic: { name: 'Statik', desc: 'Şimşek düşmanları yükler; başka bir iksirin vuruşu %40 ekler' },
+    lightningStrike: { name: 'Yıldırım', desc: 'Her 4. şimşek gökten yıldırım indirir, çevreye %150' },
+    lightningFire: { name: 'Plazma', desc: 'Şimşek 3 sn yakar, ateş gibi saniyede %50' },
+    poisonDamage: { name: 'Güçlü Asit', desc: 'Asit iksirleri +%40 hasar' },
+    poisonRust: { name: 'Derin Pas', desc: 'Düşmanlar 2 pas katmanı daha taşır' },
+    poisonSplash: { name: 'Asit Sıçraması', desc: 'Asit vuruşları çevreye zehir ve pas sıçratır' },
+    poisonMelt: { name: 'Erime', desc: 'Paslı düşmanlar ölünce paslarını çevredekilere geçirir' },
+    poisonLightning: { name: 'Elektroliz', desc: 'Şimşek vuruşları bir pas katmanı ekler' },
+    windDamage: { name: 'Keskin Rüzgâr', desc: 'Rüzgâr iksirleri +%40 hasar' },
+    windPush: { name: 'Bora', desc: 'Rüzgâr geri itmesi +%35' },
+    windHaste: { name: 'Pupa Rüzgâr', desc: 'Rüzgâr iksirleri %20 daha hızlı saldırır' },
+    windGust: { name: 'Rüzgâr Duvarı', desc: 'Her 4. rüzgâr atışı alanı boydan boya bir rüzgâr duvarıyla süpürür' },
+    windVortex: { name: 'Hortum', desc: 'Rüzgârla ölen düşmanlar, 2 sn boyunca düşmanları içine çeken bir hortum bırakır' },
+    windFire: { name: 'Yangına Körük', desc: 'Yanan düşmanlara rüzgâr vuruşu ateşi çevredekilere taşır' },
+    ...potions.skill,
+  },
+};

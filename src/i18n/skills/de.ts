@@ -1,0 +1,46 @@
+// The skill cards picked on upgrades in battle. Key for key with skills/en.ts.
+import type { Widen } from '../en';
+import type { skills as en } from './en';
+import { potions } from '../potions/de';
+
+export const skills: Widen<typeof en> = {
+  skill: {
+    allDamage: { name: 'Geschärft', desc: 'Alle Tränke +15% Schaden' },
+    allSpeed: { name: 'Kampfrhythmus', desc: 'Alle Tränke +12% Angriffstempo' },
+    crit: { name: 'Glückstreffer', desc: '+10% Chance auf doppelten Schaden' },
+    gold: { name: 'Kopfgeld', desc: '+2 Gold pro Abschuss' },
+    wallRepair: { name: 'Maurerkunst', desc: 'Mauer +20% max. LP, repariert 30%' },
+    arcanePower: { name: 'Konzentrat', desc: 'Arkantränke +40% Schaden' },
+    arcaneMulti: { name: 'Doppelsud', desc: 'Arkantränke feuern ein Geschoss mehr, mit halbem Schaden' },
+    arcaneMark: { name: 'Arkanzeichen', desc: 'Arkangeschosse markieren 3 s lang: +15% erlittener Schaden' },
+    arcaneSplit: { name: 'Spaltschuss', desc: 'Tötet ein Arkangeschoss, teilt es sich in 2 mit je 60% Schaden' },
+    arcaneIce: { name: 'Frostgeschoss', desc: 'Arkangeschosse verlangsamen 1,5 s lang um 30%' },
+    fireRadius: { name: 'Flächenbrand', desc: 'Feuerexplosionen 35% größer' },
+    fireDamage: { name: 'Lodern', desc: 'Feuertränke +40% Schaden' },
+    fireBurn: { name: 'Brand', desc: 'Feuer setzt Feinde 3 s in Brand: pro Sekunde 15% des Treffers' },
+    fireChain: { name: 'Kettenexplosion', desc: 'Verbrannte Feinde explodieren erneut mit 50% Schaden' },
+    fireArcane: { name: 'Berstgeschoss', desc: 'Arkangeschosse bersten beim Aufprall: 120% Schaden ringsum' },
+    iceFreeze: { name: 'Schockfrost', desc: 'Frosttreffer können 1 s einfrieren; Bosse werden 70% langsamer' },
+    lightningChain: { name: 'Überladung', desc: 'Blitze springen 2-mal mehr' },
+    iceDamage: { name: 'Eiseskälte', desc: 'Frosttränke +40% Schaden' },
+    iceFrostbite: { name: 'Erfrierung', desc: '4 Frosttreffer frieren 1,2 s ein; Bosse werden 70% langsamer' },
+    iceShatter: { name: 'Eisbruch', desc: 'Erfrorene zerspringen: 40% max. LP ringsum; Frost sprengt Bosse für 300%' },
+    iceLightning: { name: 'Supraleiter', desc: 'Blitze +150% Schaden gegen Verlangsamte oder Gefrorene' },
+    lightningDamage: { name: 'Donner', desc: 'Sturmtränke +40% Schaden' },
+    lightningStatic: { name: 'Ladung', desc: 'Blitze laden Feinde auf; ein Treffer eines anderen Tranks bringt 40% extra' },
+    lightningStrike: { name: 'Donnerschlag', desc: 'Jeder 4. Blitz ruft einen Himmelsblitz: 150% ringsum' },
+    lightningFire: { name: 'Plasmabrand', desc: 'Blitze brennen 3 s lang wie Feuer, 50% pro Sekunde' },
+    poisonDamage: { name: 'Starke Säure', desc: 'Ätztränke +40% Schaden' },
+    poisonRust: { name: 'Tiefer Rost', desc: 'Feinde tragen 2 Rostschichten mehr' },
+    poisonSplash: { name: 'Säurespritzer', desc: 'Ätztreffer verspritzen Gift und Rost ringsum' },
+    poisonMelt: { name: 'Kernschmelze', desc: 'Sterben verrostete Feinde, geht ihr Rost auf die Feinde ringsum über' },
+    poisonLightning: { name: 'Elektrolyse', desc: 'Blitztreffer fügen eine Rostschicht hinzu' },
+    windDamage: { name: 'Scharfer Wind', desc: 'Windtränke +40% Schaden' },
+    windPush: { name: 'Kräftige Böe', desc: 'Wind-Rückstoß +35%' },
+    windHaste: { name: 'Rückenwind', desc: 'Windtränke greifen 20% schneller an' },
+    windGust: { name: 'Windwand', desc: 'Jeder 4. Windschuss fegt eine Windwand übers Feld' },
+    windVortex: { name: 'Wirbelwind', desc: 'Wind-Abschüsse hinterlassen einen Wirbel, der Feinde 2 s lang anzieht' },
+    windFire: { name: 'Feuer schüren', desc: 'Windtreffer auf brennende Feinde wehen das Feuer auf Feinde ringsum' },
+    ...potions.skill,
+  },
+};

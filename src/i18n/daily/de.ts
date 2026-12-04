@@ -1,0 +1,61 @@
+// The daily loop: the shop, the daily reward, welcome gifts, reminders and daily tasks. Key for key
+// with daily/en.ts.
+import type { Widen } from '../en';
+import type { daily as en } from './en';
+
+export const daily: Widen<typeof en> = {
+  store: {
+    daily: 'Tagesgeschenke',
+    chest: { name: 'Gratistruhe', desc: 'Eine Gratistruhe pro Tag' },
+    ad: { name: 'Video ansehen', desc: 'Heute noch {n}/{total}' },
+    open: 'Öffnen',
+    noAds: 'Nicht verfügbar',
+    unlocks: 'Tränke freischalten',
+    unlockHint: 'Hol dir einen Trank sofort, statt auf sein Level zu warten',
+    owned: 'Gekauft',
+    adFree: {
+      name: 'Werbefrei',
+      desc: 'Werbebelohnungen sofort: keine Videos, keine Pausen',
+      restore: 'Kauf wiederherstellen',
+      restored: 'Kauf wiederhergestellt',
+      nothing: 'Kein Kauf zum Wiederherstellen',
+      pending: 'Wartet auf Zustimmung',
+      failed: 'Der Store konnte das nicht abschließen',
+    },
+  },
+  login: 'Tagesbelohnung',
+  top: { login: 'Bonus', tasks: 'Aufgaben', settings: 'Optionen' },
+  welcome: { title: 'Willkommensgeschenke', button: 'Geschenke', note: 'Ein Geschenk für jeden Tag, an dem du diese Woche spielst' },
+  remind: {
+    setting: 'Erinnerungen',
+    offer: 'Erinnerung, wenn ein Geschenk oder die Tagesherausforderung wartet? Nie in der Nacht.',
+    yes: 'Erinnere mich',
+    no: 'Nein danke',
+    blocked: 'In den iPhone-Einstellungen aus',
+    giftTitle: 'Ein Geschenk wartet',
+    giftBody: 'Das heutige Willkommensgeschenk liegt bereit.',
+    dailyTitle: 'Die Tagesherausforderung ist offen',
+    dailyBody: 'Neue Wellen, neue Regeln: heute ein freier Versuch.',
+  },
+  day: 'Tag {n}',
+  claim: 'Abholen',
+  claimed: 'Abgeholt',
+  tomorrow: 'Morgen wieder',
+  tasks: 'Tagesaufgaben',
+  tasksNext: 'Neue Aufgaben in {time}',
+  allDone: 'Komplettbonus',
+  allDoneCount: '{n}/{total} abgeholt',
+  task: {
+    play: 'Beende {n} {n|one:Kampf|other:Kämpfe}',
+    win: 'Gewinne {n} {n|one:Kampf|other:Kämpfe}',
+    kill: 'Besiege {n} {n|one:Feind|other:Feinde}',
+    summon: 'Braue {n} {n|one:Trank|other:Tränke}',
+    merge: 'Mische {n}-mal',
+    ultimate: 'Braue {n} {n|one:Ultratrank|other:Ultratränke}',
+    skill: 'Wähle {n} {n|one:Fähigkeit|other:Fähigkeiten}',
+    boss: 'Besiege {n} {n|one:Boss|other:Bosse}',
+    challenge: 'Spiel die Tagesherausforderung',
+    endless: 'Spiel eine Endlos-Runde',
+    react: 'Löse {n} Reaktionen aus',
+  },
+};

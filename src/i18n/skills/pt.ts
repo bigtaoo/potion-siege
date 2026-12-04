@@ -1,0 +1,46 @@
+// The skill cards picked on upgrades in battle. Key for key with skills/en.ts.
+import type { Widen } from '../en';
+import type { skills as en } from './en';
+import { potions } from '../potions/pt';
+
+export const skills: Widen<typeof en> = {
+  skill: {
+    allDamage: { name: 'Afiado', desc: 'Todas as poções +15% de dano' },
+    allSpeed: { name: 'Ritmo de Batalha', desc: 'Todas as poções +12% de velocidade de ataque' },
+    crit: { name: 'Golpe de Sorte', desc: '+10% de chance de causar dano dobrado' },
+    gold: { name: 'Recompensa', desc: '+2 de ouro por abate' },
+    wallRepair: { name: 'Alvenaria', desc: 'Muralha +20% de PV máx., repara 30%' },
+    arcanePower: { name: 'Concentrado', desc: 'Tônicos arcanos +40% de dano' },
+    arcaneMulti: { name: 'Dose Dupla', desc: 'Tônicos arcanos disparam mais um dardo, com metade do dano' },
+    arcaneMark: { name: 'Marca Arcana', desc: 'Dardos arcanos marcam por 3s: +15% de dano recebido' },
+    arcaneSplit: { name: 'Dardo Partido', desc: 'Dardos arcanos que matam se dividem em 2, com 60% de dano' },
+    arcaneIce: { name: 'Dardo Gélido', desc: 'Dardos arcanos deixam os alvos 30% mais lentos por 1,5s' },
+    fireRadius: { name: 'Incêndio', desc: 'Explosões de fogo 35% maiores' },
+    fireDamage: { name: 'Labareda', desc: 'Tônicos de fogo +40% de dano' },
+    fireBurn: { name: 'Queimadura', desc: 'O fogo incendeia os inimigos por 3s, 15% do golpe por segundo' },
+    fireChain: { name: 'Detonação', desc: 'Inimigos mortos pelo fogo explodem de novo com 50% de dano' },
+    fireArcane: { name: 'Dardo Explosivo', desc: 'Dardos arcanos explodem no impacto, 120% de dano ao redor' },
+    iceFreeze: { name: 'Congelamento', desc: 'Golpes de gelo podem congelar por 1s; chefes ficam 70% mais lentos' },
+    lightningChain: { name: 'Sobrecarga', desc: 'Os raios saltam mais 2 vezes' },
+    iceDamage: { name: 'Frio Intenso', desc: 'Tônicos de gelo +40% de dano' },
+    iceFrostbite: { name: 'Geladura', desc: '4 golpes de gelo congelam por 1,2s; chefes ficam 70% mais lentos' },
+    iceShatter: { name: 'Estilhaçar', desc: 'Mortos congelados estilhaçam: 40% do PV máx. ao redor; o gelo racha chefes com 300%' },
+    iceLightning: { name: 'Supercondutor', desc: 'Raios +150% de dano em alvos lentos ou congelados' },
+    lightningDamage: { name: 'Trovão', desc: 'Tônicos elétricos +40% de dano' },
+    lightningStatic: { name: 'Estática', desc: 'Raios carregam os inimigos; um golpe de outro tônico soma 40%' },
+    lightningStrike: { name: 'Relâmpago', desc: 'A cada 4 raios, um relâmpago cai do céu, 150% ao redor' },
+    lightningFire: { name: 'Plasma', desc: 'Raios queimam por 3s, 50% por segundo, como fogo' },
+    poisonDamage: { name: 'Ácido Forte', desc: 'Tônicos corrosivos +40% de dano' },
+    poisonRust: { name: 'Oxidação', desc: 'Inimigos aguentam mais 2 acúmulos de ferrugem' },
+    poisonSplash: { name: 'Respingo Ácido', desc: 'Golpes corrosivos respingam veneno e ferrugem ao redor' },
+    poisonMelt: { name: 'Contágio', desc: 'Inimigos enferrujados que morrem passam a ferrugem aos vizinhos' },
+    poisonLightning: { name: 'Eletrólise', desc: 'Golpes de raio somam um acúmulo de ferrugem' },
+    windDamage: { name: 'Vento Cortante', desc: 'Tônicos de vento +40% de dano' },
+    windPush: { name: 'Rajada Forte', desc: 'Repulsão do vento +35%' },
+    windHaste: { name: 'Vento a Favor', desc: 'Tônicos de vento atacam 20% mais rápido' },
+    windGust: { name: 'Muro de Vento', desc: 'A cada 4 tiros de vento, um muro de vento varre o campo' },
+    windVortex: { name: 'Redemoinho', desc: 'Abates de vento deixam um redemoinho que puxa inimigos por 2s' },
+    windFire: { name: 'Atiçar as Chamas', desc: 'Golpes de vento em inimigos em chamas espalham o fogo ao redor' },
+    ...potions.skill,
+  },
+};

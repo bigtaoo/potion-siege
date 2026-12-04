@@ -1,0 +1,61 @@
+// The daily loop: the shop, the daily reward, welcome gifts, reminders and daily tasks. Key for key
+// with daily/en.ts.
+import type { Widen } from '../en';
+import type { daily as en } from './en';
+
+export const daily: Widen<typeof en> = {
+  store: {
+    daily: '毎日のプレゼント',
+    chest: { name: '無料宝箱', desc: '1日1回無料' },
+    ad: { name: '広告を見る', desc: '今日はあと {n}/{total} 回' },
+    open: '開ける',
+    noAds: '利用不可',
+    unlocks: 'ポーションを解放',
+    unlockHint: 'ステージを待たずに今すぐ入手',
+    owned: '所持済み',
+    adFree: {
+      name: '広告なし',
+      desc: '広告報酬をすぐ受け取り：動画もCMもなし',
+      restore: '購入を復元',
+      restored: '購入を復元しました',
+      nothing: '復元できる購入はありません',
+      pending: '承認待ち',
+      failed: 'ストアで処理を完了できませんでした',
+    },
+  },
+  login: 'ログインボーナス',
+  top: { login: 'ボーナス', tasks: '任務', settings: '設定' },
+  welcome: { title: 'ウェルカムギフト', button: 'ギフト', note: '今週は遊んだ日ごとにギフトをプレゼント' },
+  remind: {
+    setting: '通知',
+    offer: 'ギフトやデイリーチャレンジが待っている時にお知らせしますか？夜間は通知しません。',
+    yes: '通知する',
+    no: 'いいえ',
+    blocked: 'iPhoneの設定でオフになっています',
+    giftTitle: 'ギフトが届いています',
+    giftBody: '今日のウェルカムギフトを受け取れます。',
+    dailyTitle: '今日のチャレンジが開いています',
+    dailyBody: '新しいウェーブ、新しいルール：今日は1回無料。',
+  },
+  day: '{n}日目',
+  claim: '受け取る',
+  claimed: '受け取り済み',
+  tomorrow: 'また明日',
+  tasks: 'デイリー任務',
+  tasksNext: '新しい任務まで {time}',
+  allDone: '全達成ボーナス',
+  allDoneCount: '受け取り済み {n}/{total}',
+  task: {
+    play: 'バトルを{n}回終える',
+    win: 'バトルに{n}回勝つ',
+    kill: '敵を{n}体倒す',
+    summon: 'ポーションを{n}回召喚',
+    merge: '{n}回合成する',
+    ultimate: '究極ポーションを{n}個作る',
+    skill: 'スキルを{n}個選ぶ',
+    boss: 'ボスを{n}体倒す',
+    challenge: 'デイリーチャレンジをプレイ',
+    endless: 'エンドレスモードを1回プレイ',
+    react: '反応を{n}回起こす',
+  },
+};

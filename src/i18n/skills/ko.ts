@@ -1,0 +1,46 @@
+// The skill cards picked on upgrades in battle. Key for key with skills/en.ts.
+import type { Widen } from '../en';
+import type { skills as en } from './en';
+import { potions } from '../potions/ko';
+
+export const skills: Widen<typeof en> = {
+  skill: {
+    allDamage: { name: '연마', desc: '모든 포션 피해 +15%' },
+    allSpeed: { name: '전투 리듬', desc: '모든 포션 공격 속도 +12%' },
+    crit: { name: '행운의 일격', desc: '피해 2배 확률 +10%' },
+    gold: { name: '현상금', desc: '처치당 골드 +2' },
+    wallRepair: { name: '석공술', desc: '성벽 최대 체력 +20%, 30% 수리' },
+    arcanePower: { name: '농축', desc: '비전 토닉 피해 +40%' },
+    arcaneMulti: { name: '이중 양조', desc: '비전 토닉이 비전탄 1발 추가 발사, 피해 절반' },
+    arcaneMark: { name: '비전 표식', desc: '비전탄이 3초간 표식: 받는 피해 +15%' },
+    arcaneSplit: { name: '분열탄', desc: '적을 처치한 비전탄이 2발로 분열, 피해 60%' },
+    arcaneIce: { name: '서리탄', desc: '비전탄이 1.5초간 30% 감속' },
+    fireRadius: { name: '들불', desc: '화염 폭발 범위 +35%' },
+    fireDamage: { name: '맹화', desc: '화염 토닉 피해 +40%' },
+    fireBurn: { name: '화상', desc: '화염이 적을 3초간 불태움, 초당 타격 피해의 15%' },
+    fireChain: { name: '연쇄 폭발', desc: '불타 죽은 적이 한 번 더 폭발, 피해 50%' },
+    fireArcane: { name: '폭발탄', desc: '비전탄이 맞는 순간 터져 주변에 피해 120%' },
+    iceFreeze: { name: '급속 냉동', desc: '서리 공격이 확률적으로 1초 빙결; 보스는 70% 감속' },
+    lightningChain: { name: '과충전', desc: '번개가 2번 더 튐' },
+    iceDamage: { name: '혹한', desc: '서리 토닉 피해 +40%' },
+    iceFrostbite: { name: '동상', desc: '서리 4회 명중 시 1.2초 빙결; 보스는 70% 감속' },
+    iceShatter: { name: '산산조각', desc: '얼어 죽은 적이 부서지며 주변에 최대 체력 40% 피해; 서리가 보스를 깨뜨려 300% 피해' },
+    iceLightning: { name: '초전도', desc: '감속되거나 얼어붙은 적에게 번개 피해 +150%' },
+    lightningDamage: { name: '천둥', desc: '폭풍 토닉 피해 +40%' },
+    lightningStatic: { name: '정전기', desc: '번개가 적을 대전시킴; 다른 토닉에 맞으면 40% 추가 피해' },
+    lightningStrike: { name: '낙뢰', desc: '번개 4번째마다 하늘에서 벼락, 주변에 150%' },
+    lightningFire: { name: '플라스마', desc: '번개가 3초간 불태움, 초당 50% 화염 피해' },
+    poisonDamage: { name: '강산', desc: '부식 토닉 피해 +40%' },
+    poisonRust: { name: '깊은 녹', desc: '적의 녹 중첩 한도 +2' },
+    poisonSplash: { name: '산성 분사', desc: '부식 공격이 주변에 독과 녹을 흩뿌림' },
+    poisonMelt: { name: '용해', desc: '녹슨 적이 죽으면 녹이 주변 적에게 옮겨 감' },
+    poisonLightning: { name: '전기분해', desc: '번개 명중 시 녹 1중첩 추가' },
+    windDamage: { name: '날선 질풍', desc: '질풍 토닉 피해 +40%' },
+    windPush: { name: '강풍', desc: '질풍 넉백 +35%' },
+    windHaste: { name: '순풍', desc: '질풍 토닉 공격 속도 +20%' },
+    windGust: { name: '바람벽', desc: '질풍 4번째 공격마다 바람벽이 전장을 쓸어 냄' },
+    windVortex: { name: '회오리', desc: '질풍으로 처치한 자리에 회오리가 남아 2초간 적을 빨아들임' },
+    windFire: { name: '부채질', desc: '불타는 적을 질풍이 맞히면 불길이 주변으로 번짐' },
+    ...potions.skill,
+  },
+};

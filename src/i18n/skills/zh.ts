@@ -1,0 +1,46 @@
+// The skill cards picked on upgrades in battle. Key for key with skills/en.ts.
+import type { Widen } from '../en';
+import type { skills as en } from './en';
+import { potions } from '../potions/zh';
+
+export const skills: Widen<typeof en> = {
+  skill: {
+    allDamage: { name: '磨砺', desc: '所有药剂伤害 +15%' },
+    allSpeed: { name: '战斗节奏', desc: '所有药剂攻速 +12%' },
+    crit: { name: '幸运一击', desc: '+10% 几率造成双倍伤害' },
+    gold: { name: '赏金', desc: '每次击杀 +2 金币' },
+    wallRepair: { name: '加固', desc: '城墙生命上限 +20%，修复 30%' },
+    arcanePower: { name: '浓缩配方', desc: '奥术药剂伤害 +40%' },
+    arcaneMulti: { name: '双重调和', desc: '奥术药剂多发射一颗奥术飞弹，伤害减半' },
+    arcaneMark: { name: '奥术印记', desc: '奥术飞弹标记敌人 3 秒，其受到伤害 +15%' },
+    arcaneSplit: { name: '魔弹分裂', desc: '奥术飞弹击杀后分裂成 2 颗，造成 60% 伤害' },
+    arcaneIce: { name: '寒霜法球', desc: '奥术飞弹减速敌人 30%，持续 1.5 秒' },
+    fireRadius: { name: '燎原', desc: '火焰爆炸范围 +35%' },
+    fireDamage: { name: '烈焰', desc: '火焰药剂伤害 +40%' },
+    fireBurn: { name: '燃烧', desc: '火焰点燃敌人 3 秒，每秒造成命中伤害的 15%' },
+    fireChain: { name: '连环爆炸', desc: '被火焰烧死的敌人再爆炸一次，造成 50% 伤害' },
+    fireArcane: { name: '爆裂法球', desc: '奥术飞弹命中后爆炸，波及周围敌人 120% 伤害' },
+    iceFreeze: { name: '深度冻结', desc: '冰霜攻击有几率冻结 1 秒，BOSS 改为减速 70%' },
+    lightningChain: { name: '超载', desc: '闪电多弹射 2 次' },
+    iceDamage: { name: '寒冰浓缩', desc: '冰霜药剂伤害 +40%' },
+    iceFrostbite: { name: '冻伤', desc: '冰霜命中叠冻伤，满 4 层冻结 1.2 秒，BOSS 改为减速 70%' },
+    iceShatter: { name: '碎冰', desc: '冻死的敌人碎裂，对周围造成其最大生命 40% 的伤害；冰冻 BOSS 时崩裂 300% 伤害' },
+    iceLightning: { name: '超导', desc: '闪电对减速或冻结的敌人伤害 +150%' },
+    lightningDamage: { name: '雷霆浓缩', desc: '雷电药剂伤害 +40%' },
+    lightningStatic: { name: '静电', desc: '闪电使敌人带电，被其他药剂击中时追加 40%' },
+    lightningStrike: { name: '落雷', desc: '每 4 次闪电召唤落雷，对周围造成 150% 伤害' },
+    lightningFire: { name: '等离子', desc: '闪电点燃敌人 3 秒，每秒造成 50% 火焰伤害' },
+    poisonDamage: { name: '强酸浓缩', desc: '腐蚀药剂伤害 +40%' },
+    poisonRust: { name: '深度锈蚀', desc: '敌人锈蚀层数上限 +2' },
+    poisonSplash: { name: '酸液飞溅', desc: '腐蚀命中时向周围飞溅毒素与锈蚀' },
+    poisonMelt: { name: '熔蚀', desc: '带锈蚀的敌人死亡时，把锈蚀传给周围敌人' },
+    poisonLightning: { name: '电解', desc: '闪电命中叠加一层锈蚀' },
+    windDamage: { name: '锋利疾风', desc: '疾风药剂伤害 +40%' },
+    windPush: { name: '强风', desc: '疾风击退距离 +35%' },
+    windHaste: { name: '顺风', desc: '疾风药剂攻速 +20%' },
+    windGust: { name: '风墙', desc: '疾风每第 4 发化作横扫全场的风墙' },
+    windVortex: { name: '旋风', desc: '疾风击杀处留下旋风，2 秒内把周围敌人吸过去' },
+    windFire: { name: '煽风点火', desc: '疾风命中燃烧的敌人，把火吹到周围敌人身上' },
+    ...potions.skill,
+  },
+};

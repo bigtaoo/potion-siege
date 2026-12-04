@@ -1,0 +1,61 @@
+// The daily loop: the shop, the daily reward, welcome gifts, reminders and daily tasks. Key for key
+// with daily/en.ts.
+import type { Widen } from '../en';
+import type { daily as en } from './en';
+
+export const daily: Widen<typeof en> = {
+  store: {
+    daily: 'Подарки дня',
+    chest: { name: 'Сундук дня', desc: 'Один бесплатный сундук в день' },
+    ad: { name: 'Реклама', desc: 'Осталось сегодня: {n}/{total}' },
+    open: 'Открыть',
+    noAds: 'Недоступно',
+    unlocks: 'Открыть зелья',
+    unlockHint: 'Получи зелье сейчас, не дожидаясь его этапа',
+    owned: 'Куплено',
+    adFree: {
+      name: 'Без рекламы',
+      desc: 'Награды за рекламу сразу: без роликов и пауз',
+      restore: 'Восстановить покупку',
+      restored: 'Покупка восстановлена',
+      nothing: 'Нет покупок для восстановления',
+      pending: 'Ждёт одобрения',
+      failed: 'Магазин не смог завершить покупку',
+    },
+  },
+  login: 'Награда дня',
+  top: { login: 'Награда', tasks: 'Задания', settings: 'Опции' },
+  welcome: { title: 'Подарки новичку', button: 'Подарки', note: 'Подарок за каждый день игры на этой неделе' },
+  remind: {
+    setting: 'Напоминания',
+    offer: 'Напомнить, когда ждёт подарок или ежедневное испытание? Никогда ночью.',
+    yes: 'Напоминать',
+    no: 'Нет, спасибо',
+    blocked: 'Выключены в настройках iPhone',
+    giftTitle: 'Вас ждёт подарок',
+    giftBody: 'Сегодняшний подарок новичку готов.',
+    dailyTitle: 'Испытание дня открыто',
+    dailyBody: 'Новые волны, новые правила: сегодня одна бесплатная попытка.',
+  },
+  day: 'День {n}',
+  claim: 'Забрать',
+  claimed: 'Забрано',
+  tomorrow: 'Приходи завтра',
+  tasks: 'Задания дня',
+  tasksNext: 'Новые задания через {time}',
+  allDone: 'Бонус за все задания',
+  allDoneCount: 'Забрано {n}/{total}',
+  task: {
+    play: 'Заверши {n} {n|one:бой|few:боя|many:боёв|other:боя}',
+    win: 'Выиграй {n} {n|one:бой|few:боя|many:боёв|other:боя}',
+    kill: 'Победи {n} {n|one:врага|few:врагов|many:врагов|other:врага}',
+    summon: 'Призови {n} {n|one:зелье|few:зелья|many:зелий|other:зелья}',
+    merge: 'Сделай {n} {n|one:слияние|few:слияния|many:слияний|other:слияния}',
+    ultimate: 'Свари {n} {n|one:высшее зелье|few:высших зелья|many:высших зелий|other:высшего зелья}',
+    skill: 'Выбери {n} {n|one:навык|few:навыка|many:навыков|other:навыка}',
+    boss: 'Победи {n} {n|one:босса|few:боссов|many:боссов|other:босса}',
+    challenge: 'Сыграй испытание дня',
+    endless: 'Сыграй в бесконечном режиме',
+    react: 'Вызови реакции: {n}',
+  },
+};

@@ -1,0 +1,40 @@
+// The first battles' tutorial and the guide's hints on the home screen. A part of en.ts's table;
+// every other language's onboarding/<lang>.ts matches it key for key.
+
+export const onboarding = {
+  guide: {
+    gift: 'Welcome gift: one for each day you play, 7 in all',
+    upgrade: 'Spend crystals on a potion: it hits harder',
+    toBattle1: 'Try stage {n} with your stronger potions!',
+    toBattle: 'On to stage {n}!',
+    login: 'Check in every day: day 7 has the big prize',
+    tasks: 'Finish daily tasks for crystals',
+    workshop: 'Workshop upgrades help every potion',
+    codex: 'Achievements keep paying crystals',
+    shop: 'The shop gives a free chest every day',
+    challenge: 'Daily challenge: special rules, bigger rewards',
+    skip: 'Skip',
+    upgrade2: 'Upgrade once for a new skill',
+    stars: 'Wall at 50%: 2 stars, at 80%: 3 stars. Stars open chests',
+    pickTip: 'The recommended pick suits your potions best',
+    lineup: 'A new potion: tap it to put it in your lineup',
+    chapterChest: 'Chapter cleared: open its chest',
+    starChest: 'Your stars filled a chest: open it',
+    endless: 'Endless mode is open: how many waves can you hold?',
+    hard: 'Hard mode is open: tougher stages, more stars',
+    sieve: 'Crystal Sieve: more crystals from every battle',
+    castTip: 'Drag the commander onto the crowd to aim the spell yourself',
+    flyerTip: 'Fire and lightning hit flyers hardest, and wind from stage 10',
+    speedTip: 'Won here before: tap ×1 for 1.5× speed',
+  },
+  tutorial: {
+    step: 'Tutorial {n}/{total}',
+    skip: 'Skip',
+    skipSure: 'Sure? Tap again',
+    summon: 'Tap Summon to brew a potion',
+    merge: 'Two matching potions! Drag one onto the other to fuse them into a stronger one',
+    more: 'No matching pair yet: tap Summon for one more potion',
+    upgrade: 'Enough gold for an upgrade: tap it to learn a skill',
+    pick: 'Pick one of the three skill cards. It lasts for the whole battle, and picking the same skill again levels it up',
+  },
+};

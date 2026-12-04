@@ -1,0 +1,46 @@
+// The skill cards picked on upgrades in battle. Key for key with skills/en.ts.
+import type { Widen } from '../en';
+import type { skills as en } from './en';
+import { potions } from '../potions/fr';
+
+export const skills: Widen<typeof en> = {
+  skill: {
+    allDamage: { name: 'Aiguisé', desc: 'Toutes les potions +15% de dégâts' },
+    allSpeed: { name: 'Rythme de combat', desc: 'Toutes les potions +12% de vitesse d’attaque' },
+    crit: { name: 'Coup de chance', desc: '+10% de chances d’infliger des dégâts doubles' },
+    gold: { name: 'Prime', desc: '+2 or par élimination' },
+    wallRepair: { name: 'Maçonnerie', desc: 'Mur +20% de PV max, répare 30%' },
+    arcanePower: { name: 'Concentré', desc: 'Élixirs arcaniques +40% de dégâts' },
+    arcaneMulti: { name: 'Double dose', desc: 'Les élixirs arcaniques tirent un trait de plus, à demi-dégâts' },
+    arcaneMark: { name: 'Marque arcanique', desc: 'Les traits arcaniques marquent 3s : +15% de dégâts subis' },
+    arcaneSplit: { name: 'Trait divisé', desc: 'Un trait arcanique qui tue se divise en 2, à 60% des dégâts' },
+    arcaneIce: { name: 'Trait de givre', desc: 'Les traits arcaniques ralentissent de 30% pendant 1,5s' },
+    fireRadius: { name: 'Incendie', desc: 'Explosions de feu 35% plus larges' },
+    fireDamage: { name: 'Brasier', desc: 'Élixirs de feu +40% de dégâts' },
+    fireBurn: { name: 'Brûlure', desc: 'Le feu embrase les ennemis 3s : 15% du coup par seconde' },
+    fireChain: { name: 'Réaction en chaîne', desc: 'Un ennemi tué par les flammes explose à nouveau : 50% de dégâts' },
+    fireArcane: { name: 'Trait explosif', desc: 'Les traits arcaniques explosent à l’impact : 120% de dégâts autour' },
+    iceFreeze: { name: 'Gel profond', desc: 'Les coups de givre peuvent geler 1s ; les boss sont ralentis de 70%' },
+    lightningChain: { name: 'Surcharge', desc: 'La foudre rebondit 2 fois de plus' },
+    iceDamage: { name: 'Froid intense', desc: 'Élixirs de givre +40% de dégâts' },
+    iceFrostbite: { name: 'Engelure', desc: '4 coups de givre gèlent 1,2s ; les boss sont ralentis de 70%' },
+    iceShatter: { name: 'Éclatement', desc: 'Un ennemi gelé qui meurt éclate : 40% de ses PV max autour ; le givre fissure les boss pour 300%' },
+    iceLightning: { name: 'Supraconduction', desc: 'Foudre +150% de dégâts sur les ennemis ralentis ou gelés' },
+    lightningDamage: { name: 'Tonnerre', desc: 'Élixirs d’orage +40% de dégâts' },
+    lightningStatic: { name: 'Statique', desc: 'La foudre charge les ennemis ; un coup d’un autre élixir ajoute 40%' },
+    lightningStrike: { name: 'Frappe céleste', desc: 'Chaque 4e éclair fait tomber la foudre du ciel : 150% autour' },
+    lightningFire: { name: 'Plasma', desc: 'La foudre brûle 3s, 50% par seconde, comme le feu' },
+    poisonDamage: { name: 'Acide fort', desc: 'Élixirs corrosifs +40% de dégâts' },
+    poisonRust: { name: 'Rouille profonde', desc: 'Les ennemis portent 2 couches de rouille de plus' },
+    poisonSplash: { name: 'Giclée d’acide', desc: 'Les coups corrosifs éclaboussent poison et rouille autour' },
+    poisonMelt: { name: 'Fonte', desc: 'Un ennemi rouillé qui meurt transmet sa rouille à ses voisins' },
+    poisonLightning: { name: 'Électrolyse', desc: 'Les coups de foudre ajoutent une couche de rouille' },
+    windDamage: { name: 'Vent tranchant', desc: 'Élixirs de vent +40% de dégâts' },
+    windPush: { name: 'Forte rafale', desc: 'Recul du vent +35%' },
+    windHaste: { name: 'Vent arrière', desc: 'Les élixirs de vent attaquent 20% plus vite' },
+    windGust: { name: 'Mur de vent', desc: 'Chaque 4e tir de vent balaie le terrain d’un mur de vent' },
+    windVortex: { name: 'Tourbillon', desc: 'Une élimination au vent laisse un tourbillon qui aspire les ennemis 2s' },
+    windFire: { name: 'Attiser les flammes', desc: 'Le vent qui frappe un ennemi en feu propage les flammes à ses voisins' },
+    ...potions.skill,
+  },
+};

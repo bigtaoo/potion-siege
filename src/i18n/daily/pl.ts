@@ -1,0 +1,61 @@
+// The daily loop: the shop, the daily reward, welcome gifts, reminders and daily tasks. Key for key
+// with daily/en.ts.
+import type { Widen } from '../en';
+import type { daily as en } from './en';
+
+export const daily: Widen<typeof en> = {
+  store: {
+    daily: 'Dzienne gratisy',
+    chest: { name: 'Darmowa skrzynia', desc: 'Codziennie jedna za darmo' },
+    ad: { name: 'Obejrzyj reklamę', desc: 'Zostało dziś: {n}/{total}' },
+    open: 'Otwórz',
+    noAds: 'Niedostępne',
+    unlocks: 'Odblokuj mikstury',
+    unlockHint: 'Zdobądź miksturę od razu, bez czekania na jej etap',
+    owned: 'Masz',
+    adFree: {
+      name: 'Bez reklam',
+      desc: 'Nagrody za reklamy od razu: bez filmów, bez przerw',
+      restore: 'Przywróć zakup',
+      restored: 'Zakup przywrócony',
+      nothing: 'Brak zakupów do przywrócenia',
+      pending: 'Czeka na zgodę',
+      failed: 'Sklep nie mógł tego dokończyć',
+    },
+  },
+  login: 'Dzienna nagroda',
+  top: { login: 'Nagroda', tasks: 'Zadania', settings: 'Opcje' },
+  welcome: { title: 'Prezenty powitalne', button: 'Prezenty', note: 'Prezent za każdy dzień gry w tym tygodniu' },
+  remind: {
+    setting: 'Przypomnienia',
+    offer: 'Przypomnieć, gdy czeka prezent albo codzienne wyzwanie? Nigdy w nocy.',
+    yes: 'Przypominaj',
+    no: 'Nie, dzięki',
+    blocked: 'Wyłączone w ustawieniach iPhone\'a',
+    giftTitle: 'Czeka na ciebie prezent',
+    giftBody: 'Dzisiejszy prezent powitalny jest gotowy.',
+    dailyTitle: 'Dzisiejsze wyzwanie jest otwarte',
+    dailyBody: 'Nowe fale, nowe zasady: dziś jedna darmowa próba.',
+  },
+  day: 'Dzień {n}',
+  claim: 'Odbierz',
+  claimed: 'Odebrano',
+  tomorrow: 'Wróć jutro',
+  tasks: 'Zadania dzienne',
+  tasksNext: 'Nowe zadania za {time}',
+  allDone: 'Premia za komplet',
+  allDoneCount: 'Odebrano {n}/{total}',
+  task: {
+    play: 'Ukończ {n} {n|one:walkę|few:walki|many:walk|other:walki}',
+    win: 'Wygraj {n} {n|one:walkę|few:walki|many:walk|other:walki}',
+    kill: 'Pokonaj {n} {n|one:wroga|few:wrogów|many:wrogów|other:wroga}',
+    summon: 'Przyzwij {n} {n|one:miksturę|few:mikstury|many:mikstur|other:mikstury}',
+    merge: 'Połącz {n} {n|one:parę|few:pary|many:par|other:pary}',
+    ultimate: 'Uwarz {n} {n|one:arcymiksturę|few:arcymikstury|many:arcymikstur|other:arcymikstury}',
+    skill: 'Wybierz {n} {n|one:kartę|few:karty|many:kart|other:karty}',
+    boss: 'Pokonaj {n} {n|one:bossa|few:bossów|many:bossów|other:bossa}',
+    challenge: 'Zagraj w wyzwanie dnia',
+    endless: 'Zagraj w trybie bez końca',
+    react: 'Wywołaj reakcje: {n}',
+  },
+};

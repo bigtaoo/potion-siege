@@ -1,0 +1,46 @@
+// The skill cards picked on upgrades in battle. Key for key with skills/en.ts.
+import type { Widen } from '../en';
+import type { skills as en } from './en';
+import { potions } from '../potions/es';
+
+export const skills: Widen<typeof en> = {
+  skill: {
+    allDamage: { name: 'Afilado', desc: 'Todas las pociones +15% de daño' },
+    allSpeed: { name: 'Ritmo de batalla', desc: 'Todas las pociones +12% de velocidad de ataque' },
+    crit: { name: 'Golpe de suerte', desc: '+10% de probabilidad de hacer daño doble' },
+    gold: { name: 'Recompensa', desc: '+2 de oro por baja' },
+    wallRepair: { name: 'Albañilería', desc: 'Muralla +20% de PV máx., repara un 30%' },
+    arcanePower: { name: 'Concentrado', desc: 'Tónicos arcanos +40% de daño' },
+    arcaneMulti: { name: 'Doble mezcla', desc: 'Los tónicos arcanos lanzan una saeta más, con la mitad de daño' },
+    arcaneMark: { name: 'Marca arcana', desc: 'Las saetas arcanas marcan 3s: +15% de daño recibido' },
+    arcaneSplit: { name: 'Saeta partida', desc: 'Las saetas arcanas que matan se dividen en 2, con un 60% de daño' },
+    arcaneIce: { name: 'Saeta gélida', desc: 'Las saetas arcanas ralentizan un 30% durante 1.5s' },
+    fireRadius: { name: 'Incendio', desc: 'Explosiones de fuego un 35% más amplias' },
+    fireDamage: { name: 'Llamarada', desc: 'Tónicos ígneos +40% de daño' },
+    fireBurn: { name: 'Quemadura', desc: 'El fuego hace arder a los enemigos 3s: 15% del golpe por segundo' },
+    fireChain: { name: 'Cadena explosiva', desc: 'Los enemigos que mueren quemados vuelven a explotar con un 50% de daño' },
+    fireArcane: { name: 'Saeta explosiva', desc: 'Las saetas arcanas estallan al impactar: 120% de daño en área' },
+    iceFreeze: { name: 'Ultracongelación', desc: 'Los golpes gélidos pueden congelar 1s; a los jefes los ralentizan un 70%' },
+    lightningChain: { name: 'Sobrecarga', desc: 'El rayo salta 2 veces más' },
+    iceDamage: { name: 'Frío intenso', desc: 'Tónicos gélidos +40% de daño' },
+    iceFrostbite: { name: 'Mordisco helado', desc: '4 golpes gélidos congelan 1.2s; a los jefes los ralentizan un 70%' },
+    iceShatter: { name: 'Añicos', desc: 'Los congelados que mueren estallan: 40% de su PV máx. en área; el hielo agrieta a los jefes con un 300%' },
+    iceLightning: { name: 'Superconductor', desc: 'Rayo +150% de daño a enemigos ralentizados o congelados' },
+    lightningDamage: { name: 'Trueno', desc: 'Tónicos eléctricos +40% de daño' },
+    lightningStatic: { name: 'Estática', desc: 'El rayo carga a los enemigos; un golpe de otro tónico añade un 40%' },
+    lightningStrike: { name: 'Relámpago', desc: 'Cada 4.º rayo invoca un relámpago del cielo: 150% en área' },
+    lightningFire: { name: 'Plasma ígneo', desc: 'El rayo quema 3s, un 50% por segundo, como el fuego' },
+    poisonDamage: { name: 'Ácido fuerte', desc: 'Tónicos corrosivos +40% de daño' },
+    poisonRust: { name: 'Óxido profundo', desc: 'Los enemigos aguantan 2 capas de óxido más' },
+    poisonSplash: { name: 'Rocío ácido', desc: 'Los golpes corrosivos salpican veneno y óxido alrededor' },
+    poisonMelt: { name: 'Contagio', desc: 'Los enemigos oxidados, al morir, pasan su óxido a los de alrededor' },
+    poisonLightning: { name: 'Electrólisis', desc: 'Los golpes de rayo añaden una capa de óxido' },
+    windDamage: { name: 'Viento cortante', desc: 'Tónicos eólicos +40% de daño' },
+    windPush: { name: 'Ráfaga fuerte', desc: 'Retroceso eólico +35%' },
+    windHaste: { name: 'Viento a favor', desc: 'Los tónicos eólicos atacan un 20% más rápido' },
+    windGust: { name: 'Muro de viento', desc: 'Cada 4.º disparo eólico barre el campo con un muro de viento' },
+    windVortex: { name: 'Torbellino', desc: 'Las bajas eólicas dejan un torbellino que atrae enemigos durante 2s' },
+    windFire: { name: 'Avivar las llamas', desc: 'Los golpes eólicos a enemigos en llamas propagan el fuego a los de alrededor' },
+    ...potions.skill,
+  },
+};

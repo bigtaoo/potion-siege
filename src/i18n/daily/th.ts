@@ -1,0 +1,61 @@
+// The daily loop: the shop, the daily reward, welcome gifts, reminders and daily tasks. Key for key
+// with daily/en.ts.
+import type { Widen } from '../en';
+import type { daily as en } from './en';
+
+export const daily: Widen<typeof en> = {
+  store: {
+    daily: 'ของฟรีรายวัน',
+    chest: { name: 'หีบฟรี', desc: 'หีบฟรีวันละ 1 หีบ' },
+    ad: { name: 'ดูโฆษณา', desc: 'วันนี้เหลือ {n}/{total}' },
+    open: 'เปิด',
+    noAds: 'ไม่พร้อมใช้งาน',
+    unlocks: 'ปลดล็อกโพชั่น',
+    unlockHint: 'รับโพชั่นได้เลย ไม่ต้องรอถึงด่านของมัน',
+    owned: 'มีแล้ว',
+    adFree: {
+      name: 'ไร้โฆษณา',
+      desc: 'รับรางวัลโฆษณาทันที: ไม่มีวิดีโอ ไม่มีโฆษณาคั่น',
+      restore: 'กู้คืนการซื้อ',
+      restored: 'กู้คืนการซื้อแล้ว',
+      nothing: 'ไม่มีรายการซื้อให้กู้คืน',
+      pending: 'รอการอนุมัติ',
+      failed: 'ร้านค้าทำรายการไม่สำเร็จ',
+    },
+  },
+  login: 'รางวัลรายวัน',
+  top: { login: 'รางวัล', tasks: 'ภารกิจ', settings: 'ตั้งค่า' },
+  welcome: { title: 'ของขวัญต้อนรับ', button: 'ของขวัญ', note: 'รับของขวัญทุกวันที่เล่นในสัปดาห์นี้' },
+  remind: {
+    setting: 'การแจ้งเตือน',
+    offer: 'ให้แจ้งเตือนเมื่อมีของขวัญหรือชาเลนจ์ประจำวันรออยู่ไหม? ไม่แจ้งตอนกลางคืน',
+    yes: 'แจ้งเตือนฉัน',
+    no: 'ไม่เป็นไร',
+    blocked: 'ปิดอยู่ในการตั้งค่า iPhone',
+    giftTitle: 'มีของขวัญรออยู่',
+    giftBody: 'ของขวัญต้อนรับของวันนี้พร้อมให้รับแล้ว',
+    dailyTitle: 'ชาเลนจ์วันนี้เปิดแล้ว',
+    dailyBody: 'คลื่นใหม่ กติกาใหม่: วันนี้เล่นฟรีหนึ่งครั้ง',
+  },
+  day: 'วันที่ {n}',
+  claim: 'รับ',
+  claimed: 'รับแล้ว',
+  tomorrow: 'กลับมาพรุ่งนี้',
+  tasks: 'ภารกิจรายวัน',
+  tasksNext: 'ภารกิจใหม่ใน {time}',
+  allDone: 'โบนัสทำครบทุกภารกิจ',
+  allDoneCount: 'รับแล้ว {n}/{total}',
+  task: {
+    play: 'เล่นจบ {n} รอบ',
+    win: 'ชนะ {n} รอบ',
+    kill: 'กำจัดศัตรู {n} ตัว',
+    summon: 'เสกโพชั่น {n} ขวด',
+    merge: 'ผสม {n} ครั้ง',
+    ultimate: 'ปรุงโพชั่นสุดยอด {n} ขวด',
+    skill: 'เลือกสกิล {n} อย่าง',
+    boss: 'ปราบบอส {n} ตัว',
+    challenge: 'เล่นชาเลนจ์รายวัน',
+    endless: 'เล่นโหมดไม่สิ้นสุด 1 รอบ',
+    react: 'ทำให้เกิดปฏิกิริยา {n} ครั้ง',
+  },
+};

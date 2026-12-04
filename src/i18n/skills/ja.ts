@@ -1,0 +1,46 @@
+// The skill cards picked on upgrades in battle. Key for key with skills/en.ts.
+import type { Widen } from '../en';
+import type { skills as en } from './en';
+import { potions } from '../potions/ja';
+
+export const skills: Widen<typeof en> = {
+  skill: {
+    allDamage: { name: '研ぎ澄まし', desc: 'すべてのポーションのダメージ +15%' },
+    allSpeed: { name: '戦闘リズム', desc: 'すべてのポーションの攻撃速度 +12%' },
+    crit: { name: '会心の一撃', desc: 'ダメージ2倍の確率 +10%' },
+    gold: { name: '賞金', desc: '撃破ごとにゴールド +2' },
+    wallRepair: { name: '補強工事', desc: '城壁の最大HP +20%、30%修復' },
+    arcanePower: { name: '濃縮', desc: '秘術ポーションのダメージ +40%' },
+    arcaneMulti: { name: '二重調合', desc: '秘術ポーションの弾が1発増える（ダメージ半分）' },
+    arcaneMark: { name: '秘術の刻印', desc: '秘術弾が敵に3秒間刻印：被ダメージ +15%' },
+    arcaneSplit: { name: '分裂弾', desc: '敵を倒した秘術弾が2つに分裂、ダメージ60%' },
+    arcaneIce: { name: '氷結弾', desc: '秘術弾が敵を1.5秒間30%減速' },
+    fireRadius: { name: '野火', desc: '火炎の爆発範囲 +35%' },
+    fireDamage: { name: '烈火', desc: '火炎ポーションのダメージ +40%' },
+    fireBurn: { name: '燃焼', desc: '火炎で敵を3秒間燃やす：毎秒、命中ダメージの15%' },
+    fireChain: { name: '連鎖爆発', desc: '燃え尽きた敵がもう一度爆発、ダメージ50%' },
+    fireArcane: { name: '炸裂弾', desc: '秘術弾が着弾で炸裂、周囲に120%ダメージ' },
+    iceFreeze: { name: '氷漬け', desc: '氷結攻撃で1秒凍結することがある。ボスは70%減速' },
+    lightningChain: { name: '過充電', desc: '雷の連鎖 +2回' },
+    iceDamage: { name: '極寒', desc: '氷結ポーションのダメージ +40%' },
+    iceFrostbite: { name: '凍傷', desc: '氷結攻撃4回で1.2秒凍結。ボスは70%減速' },
+    iceShatter: { name: '粉砕', desc: '凍ったまま倒れた敵が砕け、周囲に最大HPの40%ダメージ。ボスは氷結でひび割れ300%ダメージ' },
+    iceLightning: { name: '超伝導', desc: '減速・凍結中の敵への雷ダメージ +150%' },
+    lightningDamage: { name: '雷鳴', desc: '雷撃ポーションのダメージ +40%' },
+    lightningStatic: { name: '静電気', desc: '雷で敵が帯電、他のポーションが当てると40%追加' },
+    lightningStrike: { name: '天雷', desc: '雷4発ごとに天から落雷、周囲に150%ダメージ' },
+    lightningFire: { name: 'プラズマ', desc: '雷が敵を3秒間燃やす：毎秒50%の火炎ダメージ' },
+    poisonDamage: { name: '強酸', desc: '腐食ポーションのダメージ +40%' },
+    poisonRust: { name: '深いサビ', desc: '敵のサビ上限 +2スタック' },
+    poisonSplash: { name: '酸しぶき', desc: '腐食の命中で周囲に毒とサビが飛び散る' },
+    poisonMelt: { name: 'メルトダウン', desc: 'サビた敵が倒れると、周りの敵にサビがうつる' },
+    poisonLightning: { name: '電気分解', desc: '雷の命中でサビ +1スタック' },
+    windDamage: { name: '鋭風', desc: '疾風ポーションのダメージ +40%' },
+    windPush: { name: '強風', desc: '疾風のノックバック +35%' },
+    windHaste: { name: '追い風', desc: '疾風ポーションの攻撃速度 +20%' },
+    windGust: { name: '風の壁', desc: '疾風4発ごとに風の壁がフィールドを一掃' },
+    windVortex: { name: 'つむじ風', desc: '疾風で倒した場所につむじ風、2秒間敵を引き寄せる' },
+    windFire: { name: '火に油', desc: '燃えている敵に疾風が当たると、周りの敵に火が燃え移る' },
+    ...potions.skill,
+  },
+};

@@ -1,0 +1,46 @@
+// The skill cards picked on upgrades in battle. Key for key with skills/en.ts.
+import type { Widen } from '../en';
+import type { skills as en } from './en';
+import { potions } from '../potions/it';
+
+export const skills: Widen<typeof en> = {
+  skill: {
+    allDamage: { name: 'Affilatura', desc: 'Tutte le pozioni +15% danni' },
+    allSpeed: { name: 'Ritmo di Battaglia', desc: 'Tutte le pozioni +12% vel. attacco' },
+    crit: { name: 'Colpo Fortunato', desc: '+10% probabilità di infliggere danni doppi' },
+    gold: { name: 'Taglia', desc: '+2 oro per uccisione' },
+    wallRepair: { name: 'Muratura', desc: 'Mura +20% PV max, ripara il 30%' },
+    arcanePower: { name: 'Concentrato', desc: 'Tonici arcani +40% danni' },
+    arcaneMulti: { name: 'Doppia Dose', desc: 'I tonici arcani sparano un dardo in più, a metà danni' },
+    arcaneMark: { name: 'Marchio Arcano', desc: 'I dardi arcani marchiano per 3s: +15% danni subiti' },
+    arcaneSplit: { name: 'Dardo Diviso', desc: 'I dardi arcani che uccidono si dividono in 2, 60% danni' },
+    arcaneIce: { name: 'Dardo di Gelo', desc: 'I dardi arcani rallentano del 30% per 1,5s' },
+    fireRadius: { name: 'Incendio', desc: 'Esplosioni di fuoco +35% ampiezza' },
+    fireDamage: { name: 'Vampata', desc: 'Tonici di fuoco +40% danni' },
+    fireBurn: { name: 'Ustione', desc: 'Il fuoco incendia i nemici per 3s, 15% del colpo al secondo' },
+    fireChain: { name: 'Reazione a Catena', desc: 'I nemici uccisi dalle fiamme esplodono di nuovo, 50% danni' },
+    fireArcane: { name: 'Dardo Esplosivo', desc: "I dardi arcani esplodono all'impatto, 120% danni intorno" },
+    iceFreeze: { name: 'Congelamento', desc: 'I colpi di gelo possono congelare per 1s; i boss rallentano del 70%' },
+    lightningChain: { name: 'Sovraccarico', desc: 'Il fulmine salta 2 volte in più' },
+    iceDamage: { name: 'Gelo Profondo', desc: 'Tonici di gelo +40% danni' },
+    iceFrostbite: { name: 'Assideramento', desc: '4 colpi di gelo congelano per 1,2s; i boss rallentano del 70%' },
+    iceShatter: { name: 'Frantumi', desc: 'I congelati che muoiono esplodono: 40% PV max intorno; il gelo spacca i boss per il 300%' },
+    iceLightning: { name: 'Superconduttore', desc: 'Fulmine +150% danni su rallentati o congelati' },
+    lightningDamage: { name: 'Tuono', desc: 'Tonici elettrici +40% danni' },
+    lightningStatic: { name: 'Statica', desc: 'Il fulmine carica i nemici; un colpo di un altro tonico aggiunge il 40%' },
+    lightningStrike: { name: 'Folgore', desc: 'Ogni 4° dardo richiama un fulmine dal cielo, 150% intorno' },
+    lightningFire: { name: 'Plasma', desc: 'Il fulmine brucia per 3s, 50% al secondo, come il fuoco' },
+    poisonDamage: { name: 'Acido Forte', desc: 'Tonici corrosivi +40% danni' },
+    poisonRust: { name: 'Ruggine Profonda', desc: 'I nemici reggono 2 cariche di ruggine in più' },
+    poisonSplash: { name: 'Schizzo Acido', desc: 'I colpi corrosivi spargono veleno e ruggine intorno' },
+    poisonMelt: { name: 'Contagio', desc: 'I nemici arrugginiti che muoiono passano la ruggine a quelli vicini' },
+    poisonLightning: { name: 'Elettrolisi', desc: 'I colpi del fulmine aggiungono una carica di ruggine' },
+    windDamage: { name: 'Vento Tagliente', desc: 'Tonici di vento +40% danni' },
+    windPush: { name: 'Raffica Forte', desc: 'Respinta del vento +35%' },
+    windHaste: { name: 'Vento in Poppa', desc: 'Tonici di vento +20% vel. attacco' },
+    windGust: { name: 'Muro di Vento', desc: "Ogni 4° colpo di vento spazza il campo con un muro d'aria" },
+    windVortex: { name: 'Mulinello', desc: 'Le uccisioni del vento lasciano un mulinello che risucchia i nemici per 2s' },
+    windFire: { name: 'Soffia sul Fuoco', desc: 'I colpi di vento sui nemici in fiamme spingono il fuoco su quelli vicini' },
+    ...potions.skill,
+  },
+};
