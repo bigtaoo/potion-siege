@@ -14,13 +14,13 @@
 
 import { parseMeta } from '../sim/meta';
 
-/** Who a save belongs to: 'guest', or an account: Playgama's ('pg:<hash>'), CrazyGames' ('cg:')
- *  or Game Center's ('gc:'). */
+/** Who a save belongs to: 'guest', or an account: Playgama's ('pg:<hash>'), CrazyGames' ('cg:'),
+ *  Game Center's ('gc:') or Yandex's ('ya:'). */
 export type Owner = string;
 export const GUEST: Owner = 'guest';
 
-/** Where an account comes from: Playgama, CrazyGames or Game Center. */
-export type AccountHost = 'pg' | 'cg' | 'gc';
+/** Where an account comes from: Playgama, CrazyGames, Game Center or Yandex. */
+export type AccountHost = 'pg' | 'cg' | 'gc' | 'ya';
 
 /** An account's owner: a hash of its id, so our server never holds the host's own id. */
 export function accountOwner(accountId: string, host: AccountHost = 'pg'): Owner {
