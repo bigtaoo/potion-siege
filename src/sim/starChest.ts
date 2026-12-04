@@ -3,7 +3,7 @@
 // each chapter is and opens the ones waiting.
 
 import { CHAPTER_COUNT } from './chapters';
-import type { MetaSave } from './meta';
+import type { MetaSave } from './metaSchema';
 import { chapterStars } from './stars';
 
 /** The tiers a chapter pays at, by stars (of 30) and crystals; tuned with `npm run economy`. */

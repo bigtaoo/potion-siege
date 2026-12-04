@@ -1,6 +1,6 @@
 // The shop's free crystals: the daily chest and the rewarded ads, counted per day on the save.
 
-import type { MetaSave } from './meta';
+import type { MetaSave } from './metaSchema';
 import { BALANCE } from './types';
 
 const S = BALANCE.shop;

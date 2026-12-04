@@ -4,7 +4,8 @@
 // seven days in a row it was played. Days are local calendar dates, as in `daily`.
 
 import { dateOf } from './calendar';
-import { battleSetup, type BattleModifiers, type BattleSetup, type MetaSave } from './meta';
+import { battleSetup, type BattleModifiers, type BattleSetup } from './battleSetup';
+import type { MetaSave } from './metaSchema';
 import { hash, Rng } from './rng';
 import { BALANCE, HERO_KINDS, type HeroKind } from './types';
 import { bossWavesFor, waveCount } from './waves';

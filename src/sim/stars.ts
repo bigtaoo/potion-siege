@@ -8,7 +8,9 @@
 import { stuckAssist } from './stuck';
 import { CHAPTER_COUNT, CHAPTER_SIZE, chapterOf, chapterProgress, chapterStages } from './chapters';
 import { lossAssist } from './lossStreak';
-import { battleSetup, stageHp, workshopValue, type BattleSetup, type MetaSave, type Reward, type RunResult } from './meta';
+import { battleSetup, stageHp, type BattleSetup } from './battleSetup';
+import { workshopValue, type Reward, type RunResult } from './economy';
+import type { MetaSave } from './metaSchema';
 import { EXTRA_SUMMONS } from './tutorial';
 import { BALANCE } from './types';
 import { bossWavesFor } from './waves';

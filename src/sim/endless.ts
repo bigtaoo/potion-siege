@@ -4,7 +4,9 @@
 // long run is no crystal farm, and a bigger sum the first time each milestone wave is reached.
 
 import { perkOf, reach } from './rebrew';
-import { battleSetup, workshopValue, type BattleSetup, type MetaSave } from './meta';
+import { battleSetup, type BattleSetup } from './battleSetup';
+import { workshopValue } from './economy';
+import type { MetaSave } from './metaSchema';
 import { BALANCE } from './types';
 
 const E = BALANCE.endless;

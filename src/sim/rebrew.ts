@@ -6,7 +6,7 @@
 // `reach` is the furthest stage the save has ever cleared: what stars, achievements, endless and
 // the lab go by, so nothing earned closes again.
 
-import type { MetaSave } from './meta';
+import type { MetaSave } from './metaSchema';
 import { BALANCE, HERO_KINDS } from './types';
 
 const R = BALANCE.alchemy.rebrew;

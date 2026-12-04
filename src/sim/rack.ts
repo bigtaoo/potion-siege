@@ -2,7 +2,7 @@
 // closed, more the further the campaign has come, up to `capHours` of it; the home screen empties
 // it. A clock set back starts it over from now rather than paying for time that never passed.
 
-import type { MetaSave } from './meta';
+import type { MetaSave } from './metaSchema';
 import { reach } from './rebrew';
 import { BALANCE } from './types';
 

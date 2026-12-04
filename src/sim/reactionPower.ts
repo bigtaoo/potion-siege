@@ -6,7 +6,7 @@
 // they earn, for the reward and the line that says so.
 
 import type { Battle } from './battle';
-import type { MetaSave } from './meta';
+import type { MetaSave } from './metaSchema';
 import type { SkillId } from './skills';
 import { BALANCE, REACTION_IDS, type BattleEvent, type ReactionId } from './types';
 import { catalystReaction } from './tower';

@@ -3,7 +3,8 @@
 // twists on some stages on top (balance.json `chapters` and `twists`). Stage 10 of a chapter is
 // its finale, with an extra boss wave; finishing a chapter opens a one-time crystal chest.
 
-import type { BattleModifiers, MetaSave } from './meta';
+import type { BattleModifiers } from './battleSetup';
+import type { MetaSave } from './metaSchema';
 import { BALANCE } from './types';
 import type { WaveMods } from './waves';
 import { bossWavesFor } from './waves';

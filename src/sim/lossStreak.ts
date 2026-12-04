@@ -2,7 +2,8 @@
 // starts the next one there with a little more gold and one summon free, so the third try
 // is not the same wall again; on stage 1 already after one loss, as a slow new player met its
 // wave-5 boss short of a lineup. A win there clears the streak.
-import type { BattleSetup, MetaSave } from './meta';
+import type { BattleSetup } from './battleSetup';
+import type { MetaSave } from './metaSchema';
 
 /** The last stage the streak counts on and helps on. */
 export const ASSIST_UNTIL = 3;

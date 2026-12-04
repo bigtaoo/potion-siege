@@ -2,7 +2,7 @@
 // at half the average level of the potions already open, so it can be fielded without a long
 // climb first.
 
-import type { MetaSave } from './meta';
+import type { MetaSave } from './metaSchema';
 import { BALANCE, HERO_KINDS, LINEUP, type HeroKind } from './types';
 
 /** The share of the open potions' average level a newly unlocked one starts at. */

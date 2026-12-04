@@ -6,7 +6,10 @@
 import { openWorkshop } from './workshopOpen';
 import { challengeSetup, challengeStage, MODIFIER_IDS, type Challenge, type ModifierId } from './challenge';
 import { endlessSetup } from './endless';
-import { battleSetup, buyHero, buyWorkshop, heroCost, newMeta, WORKSHOP_IDS, workshopCost, type BattleSetup, type MetaSave } from './meta';
+import { battleSetup, type BattleSetup } from './battleSetup';
+import { buyHero, heroCost } from './roster';
+import { buyWorkshop, workshopCost } from './economy';
+import { newMeta, WORKSHOP_IDS, type MetaSave } from './metaSchema';
 import { parseStars } from './stars';
 import { BALANCE, HERO_KINDS, LINEUP, type HeroKind } from './types';
 

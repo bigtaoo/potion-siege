@@ -4,7 +4,8 @@
 // Days are local calendar dates, as in `daily`. A save from before the welcome week that has
 // played already counts as done, so only new players see it.
 
-import { heroUnlocked, unlockHero, type MetaSave } from './meta';
+import { heroUnlocked, unlockHero } from './roster';
+import type { MetaSave } from './metaSchema';
 import { int } from './parse';
 import { BALANCE, HERO_KINDS, type HeroKind } from './types';
 

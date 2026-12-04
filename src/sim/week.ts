@@ -4,7 +4,8 @@
 // them, so a clock turned back never opens a week twice.
 
 import { civilDate, civilDays } from './calendar';
-import type { BattleSetup, MetaSave } from './meta';
+import type { BattleSetup } from './battleSetup';
+import type { MetaSave } from './metaSchema';
 import { hash, Rng } from './rng';
 import { BALANCE, REACTION_IDS, type ReactionId } from './types';
 

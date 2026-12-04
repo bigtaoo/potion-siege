@@ -32,7 +32,7 @@ import { pm, TICK_RATE, times, toFp } from './math/fixed';
 import { pick } from './math/pick';
 import { Prng } from './math/prng';
 import { mergedKind } from './mergeKind';
-import { BASE_SETUP, type BattleSetup } from './meta';
+import { baseSetup, type BattleSetup } from './battleSetup';
 import { stepHeroes, stepProjectiles } from './shots';
 import { applyTalents } from './talents';
 import { emptySkills, mods, perksFor, rollChoices, type Mods, type PerkId, type SkillId, type SkillLevels } from './skills';
@@ -169,7 +169,7 @@ export class Battle {
   /** The stage and the upgrades bought between battles. */
   constructor(
     readonly seed: number,
-    readonly setup: BattleSetup = BASE_SETUP,
+    readonly setup: BattleSetup = baseSetup(),
   ) {
     this.enemyRng = new Prng(seed);
     this.summonRng = new Prng(seed ^ STREAM.summon);

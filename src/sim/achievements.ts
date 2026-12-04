@@ -3,7 +3,7 @@
 // tier further along waits for the ones before it. Lifetime counts are kept in `stats`, fed by
 // the battle's events; the rest is read straight off the save.
 
-import type { MetaSave } from './meta';
+import type { MetaSave } from './metaSchema';
 import { BALANCE, ENEMY_KINDS, HERO_KINDS, isBoss, LINEUP, REACTION_IDS, type BattleEvent, type EnemyKind, type HeroKind, type ReactionId } from './types';
 import { FIRST_STAGE } from './waves';
 
