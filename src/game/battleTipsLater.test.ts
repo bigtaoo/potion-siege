@@ -96,7 +96,7 @@ describe('the later words in battle', () => {
     expect(w.game.hud.noted).toBe('');
   });
 
-  it('names the first elites once the first of them is on the field, once a battle', () => {
+  it('names the first elites once the first of them is on the field and nothing else is up, once a battle', () => {
     const w = world(after(3));
     play(w);
     const b = w.game['battle']!;
@@ -107,6 +107,15 @@ ${t('twist.elite.desc')}`;
     expect(w.game.hud.noted).not.toBe(words);
     spawn(b, { kind: 'grunt', at: 0, hp: 1e9 });
     b.enemies[b.enemies.length - 1].elite = true;
+    // another line up, or the pause: it waits for them
+    w.game.hud.note('other', 3);
+    battleTips(w.game, b, []);
+    expect(w.game.hud.noted).toBe('other');
+    w.game.hud.note('', 0);
+    Object.defineProperty(b, 'paused', { value: true, configurable: true });
+    battleTips(w.game, b, []);
+    expect(w.game.hud.noted).toBe('');
+    delete (b as { paused?: boolean }).paused;
     battleTips(w.game, b, []);
     expect(w.game.hud.noted).toBe(words);
     w.game.hud.note('', 0);

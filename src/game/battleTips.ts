@@ -42,7 +42,9 @@ export function battleTips(g: Game, b: Battle | null, events: BattleEvent[]): vo
   const pick = on && g.save.runs === 2 && !seen('pickTip');
   if (pick !== !!g.overlay.pickTip) g.overlay.pickTip = pick ? () => pickTip(g) : null;
   if (on) laterTips(g, b, events, seen);
-  if (on && !elitesNamed.has(b) && debutsIn('elite', b.wave, b.setup.stage) && b.enemies.some((e) => e.elite && e.hp > 0)) {
+  // like the later tips, it waits while another line, a pick, the pause or the result is up
+  const clear = on && !g.hud.noted && !b.choices && !b.paused && !b.result;
+  if (clear && !elitesNamed.has(b) && debutsIn('elite', b.wave, b.setup.stage) && b.enemies.some((e) => e.elite && e.hp > 0)) {
     elitesNamed.add(b);
     g.hud.note(`${t('twist.elite.name')}
 ${t('twist.elite.desc')}`, ELITE_SECONDS);
