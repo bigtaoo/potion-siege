@@ -8,6 +8,7 @@ import { t } from '../i18n';
 import { gameDay, loginReward } from '../sim/daily';
 import { TRACKS } from '../sim/achievements';
 import { heroCost, unlockPrice, workshopCost } from '../sim/meta';
+import { rackFill } from '../sim/rack';
 import { BALANCE } from '../sim/types';
 import { WELCOME_GIFTS } from '../sim/welcome';
 import { setCodexPage } from '../view/codex';
@@ -87,6 +88,16 @@ describe('what the host offers', () => {
     const x = extras(w.game);
     expect(x).toMatchObject({ adFree: { price: '$4.99', owned: false, note: null }, privacy: true, policy: true, vibrate: true, remind: 'on' });
     expect(x.data?.copy).toBe(true);
+  });
+
+  it("fills the rack by the game's clock", () => {
+    const now = new Date('2026-12-04T12:00:00Z');
+    const w = world(veteran(), () => {}, 'speed=200', now);
+    w.game.save.alchemy.rack = now.getTime() - 2 * 3600_000;
+    const x = extras(w.game);
+    expect(x.rack?.fill).toBe(rackFill(w.game.save, now.getTime()));
+    expect(x.rack?.fill).toBeGreaterThan(0);
+    expect(x.rack?.full).toBe(false);
   });
 
   it('forgets the copy note once the settings are closed', () => {

@@ -4,6 +4,10 @@
 // hit point scale, say), but named on the console, so a misspelt one does not pass unseen.
 
 import type { BalanceOverride } from '../src/sim/balanceSchema';
+// meta.ts builds the default battle setup (BASE_SETUP, battleSetup.baseSetup) as it loads: loaded
+// here, before any override, a `new Battle(seed)` keeps the stock table's setup in every run, as
+// it did when the sim took BASE_SETUP from meta.ts, whatever else the script loads first
+import '../src/sim/meta';
 import { BALANCE } from '../src/sim/types';
 
 const isObject = (v: unknown): v is object => v !== null && typeof v === 'object';

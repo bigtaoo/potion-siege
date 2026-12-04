@@ -34,7 +34,7 @@ export function home(g: Game, panel: HomePanel = null): void {
   const today = g.today();
   rollDay(g.save, today);
   // the brewing rack starts brewing the first time it is open (and again after the clock went back)
-  if (startRack(g.save, Date.now())) g.store();
+  if (startRack(g.save, g.now().getTime())) g.store();
   const entering = !g.menu.visible;
   if (entering) {
     g.homeUi.consentVisit = false;
@@ -177,7 +177,7 @@ export function home(g: Game, panel: HomePanel = null): void {
     perk: (id) => doPerk(g, id),
     claimWeek: (id, at) => doClaimWeek(g, id, at),
     rack: (at) => {
-      const n = claimRack(g.save, Date.now());
+      const n = claimRack(g.save, g.now().getTime());
       if (n > 0) claimed(g, 'rack', n, panel, at);
     },
     sound: (which) => {
@@ -233,7 +233,7 @@ export { homeFrame } from './homeIdle';
 /** The ad-free card and the ad privacy options, where the host has them (iOS), the link to
  *  our privacy policy (everywhere but CrazyGames), and the play statistics switch with the
  *  player ID. */
-export function extras(g: Pick<Game, 'platform' | 'homeUi' | 'autoplay' | 'analytics' | 'privacy' | 'save'>): HomeExtras {
+export function extras(g: Pick<Game, 'platform' | 'homeUi' | 'autoplay' | 'analytics' | 'privacy' | 'save' | 'now'>): HomeExtras {
   const store = g.platform.store;
   if (g.homeUi.panel !== 'settings') g.homeUi.idNote = null;
   return {
@@ -246,6 +246,6 @@ export function extras(g: Pick<Game, 'platform' | 'homeUi' | 'autoplay' | 'analy
     data: g.privacy.unsent ? undefined : { sending: g.analytics.sending, id: g.analytics.playerId, copy: !!g.platform.copyText, note: g.homeUi.idNote },
     remind: reminderBook(g)?.state(),
     board: boardView(g),
-    rack: rackOpen(g.save) ? { fill: rackFill(g.save, Date.now()), full: rackFull(g.save, Date.now()) } : undefined,
+    rack: rackOpen(g.save) ? { fill: rackFill(g.save, g.now().getTime()), full: rackFull(g.save, g.now().getTime()) } : undefined,
   };
 }

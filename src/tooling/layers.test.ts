@@ -71,8 +71,8 @@ export function importsOf(file: string, src: string): Edge[] {
     const to = resolve(file, spec);
     if (!to.startsWith('..')) edges.push({ file, to: to.replace(/\.ts$/, ''), type });
   };
-  for (const m of src.matchAll(/^\s*(?:import|export)\s+(type\s+)?(?:[^'"]*?\sfrom\s+)?'([^']+)'/gm)) add(m[2], !!m[1]);
-  for (const m of src.matchAll(/\bimport\(\s*'([^']+)'\s*\)/g)) add(m[1], false);
+  for (const m of src.matchAll(/^\s*(?:import|export)\s+(type\s+)?(?:[^'"]*?\sfrom\s+)?(['"])([^'"]+)\2/gm)) add(m[3], !!m[1]);
+  for (const m of src.matchAll(/\bimport\(\s*(['"])([^'"]+)\1\s*\)/g)) add(m[2], false);
   return edges;
 }
 
@@ -117,19 +117,23 @@ describe('layers', () => {
     for (const l of ['core', 'sim', 'view', 'game', 'platform'] as const) expect(files.some((f) => layerOf(f) === l)).toBe(true);
   });
 
-  it('reads static, type-only, re-export and dynamic imports', () => {
+  it('reads static, type-only, re-export and dynamic imports, in either quote', () => {
     const src = [
       "import { a } from '../sim/meta';",
       "import type { B } from '../platform/types';",
       "export { c } from './kit';",
       "const later = () => import('./homeBuild');",
       "import 'pixi.js';",
+      'import { d } from "../sim/rng";',
+      'const soon = () => import("./codex");',
     ].join('\n');
     expect(importsOf('view/Home.ts', src)).toEqual([
       { file: 'view/Home.ts', to: 'sim/meta', type: false },
       { file: 'view/Home.ts', to: 'platform/types', type: true },
       { file: 'view/Home.ts', to: 'view/kit', type: false },
+      { file: 'view/Home.ts', to: 'sim/rng', type: false },
       { file: 'view/Home.ts', to: 'view/homeBuild', type: false },
+      { file: 'view/Home.ts', to: 'view/codex', type: false },
     ]);
   });
 

@@ -77,8 +77,6 @@ export function safeDevice(app: Application): ReturnType<typeof deviceProps> {
   }
 }
 
-/** Console with `?track`, an in-memory log in dev, the collector when VITE_ANALYTICS_URL is set
- *  and the host lets it through, which also takes the battles' replays, and the host's own. */
 /** The player's play-statistics choice where they are (asked first in the EEA, the UK and
  *  Switzerland); on a host whose page blocks our collector and that has no telemetry of its own
  *  (Yandex) nothing goes out, so nothing is asked. */
@@ -87,6 +85,8 @@ export function privacyFor(platform: Platform): PrivacyChoice {
   return new PrivacyChoice(platform.storage, region, !!platform.collectorBlocked && !platform.hostSink);
 }
 
+/** Console with `?track`, an in-memory log in dev, the collector when VITE_ANALYTICS_URL is set
+ *  and the host lets it through, which also takes the battles' replays, and the host's own. */
 export function createAnalytics(platform: Platform, params: URLSearchParams, privacy: PrivacyChoice): Analytics {
   const sinks: Sink[] = [];
   if (import.meta.env.DEV) sinks.push(new MemorySink());

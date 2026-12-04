@@ -21,7 +21,6 @@ export function chapterChest(chapter: number): number {
 
 export type { TwistId };
 
-
 /** The 1-based chapter a stage is in. */
 export function chapterOf(stage: number): number {
   return Math.min(CHAPTER_COUNT, Math.max(1, Math.ceil(stage / CHAPTER_SIZE)));
