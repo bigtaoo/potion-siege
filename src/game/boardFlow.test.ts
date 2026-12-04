@@ -33,7 +33,7 @@ function at(board: Leaderboard | null) {
   m.endless.best = 17;
   m.stars.normal.fill(2, 0, 19);
   const w = world(m, (h) => Object.assign(h, { leaderboard: board }));
-  w.game['tab'] = 'shop';
+  w.game.homeUi.tab = 'shop';
   home(w.game);
   return w;
 }
@@ -62,7 +62,7 @@ describe('the leaderboards on the home screen', () => {
     const { board, asks } = stand();
     const w = at(board);
     tap(w.stage, t('board.button'));
-    expect(w.game['panel']).toBe('board');
+    expect(w.game.homeUi.panel).toBe('board');
     expect(texts(w.stage)).toContain(t('board.loading'));
     expect(asks.map((a) => a.board)).toEqual(['endless']);
     asks[0].answer(page('endless', 10, 2));

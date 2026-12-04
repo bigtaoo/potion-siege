@@ -18,10 +18,10 @@ function tasks(list: DailyTask[], bonus = false): World {
   m.daily.tasks = list;
   m.daily.bonus = bonus;
   const w = world(m);
-  w.game['tab'] = 'battle';
+  w.game.homeUi.tab = 'battle';
   home(w.game);
   tap(w.stage, t('top.tasks'));
-  expect(w.game['panel']).toBe('tasks');
+  expect(w.game.homeUi.panel).toBe('tasks');
   return w;
 }
 
@@ -48,7 +48,7 @@ describe('the daily tasks panel', () => {
     tap(w.stage, reward);
     expect(w.save().crystals).toBe(100 + taskReward('play'));
     expect(w.save().daily.tasks[0].claimed).toBe(true);
-    expect(w.game['panel']).toBe('tasks');
+    expect(w.game.homeUi.panel).toBe('tasks');
     expect(buttons(w.stage, reward)).toHaveLength(0);
     expect(texts(w.stage).filter((s) => s === t('claimed'))).toHaveLength(2);
     expect(w.events('daily_claim')).toEqual([{ item: 'task_play', crystals: taskReward('play'), total: 100 + taskReward('play') }]);
@@ -77,7 +77,7 @@ describe('the daily tasks panel', () => {
     tap(w.stage, String(ALL_DONE_BONUS));
     expect(w.save().crystals).toBe(100 + ALL_DONE_BONUS);
     expect(w.save().daily.bonus).toBe(true);
-    expect(w.game['panel']).toBe('tasks');
+    expect(w.game.homeUi.panel).toBe('tasks');
     expect(buttons(w.stage, String(ALL_DONE_BONUS))).toHaveLength(0);
     expect(texts(w.stage).filter((s) => s === t('claimed'))).toHaveLength(4);
     expect(w.events('daily_claim')).toEqual([{ item: 'task_all', crystals: ALL_DONE_BONUS, total: 100 + ALL_DONE_BONUS }]);
@@ -104,7 +104,7 @@ describe('the daily tasks panel', () => {
   it('closes with the cross, and says so', () => {
     const w = tasks([task('play', true), task('summon', false), task('win', true, true)]);
     tap(w.stage, '✕');
-    expect(w.game['panel']).toBeNull();
+    expect(w.game.homeUi.panel).toBeNull();
     expect(texts(w.stage)).not.toContain(t('allDone'));
     expect(w.events('dialog')).toContainEqual({ id: 'tasks', action: 'close', run: 8 });
   });

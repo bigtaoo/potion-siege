@@ -16,8 +16,8 @@ function secondVisit() {
   const w = world(m);
   const g = w.game;
   (g as unknown as { privacy: PrivacyChoice }).privacy = new PrivacyChoice(w.host.storage, 'consent');
-  g.loginShown = '';
-  g.consentShown = false;
+  g.homeUi.loginShown = '';
+  g.homeUi.consentShown = false;
   const enter = () => {
     g['menu'].visible = false;
     home(g);
@@ -29,20 +29,20 @@ describe('panels on the way home', () => {
   it('opens the consent question alone, and the login on the next visit', () => {
     const { w, g, enter } = secondVisit();
     enter();
-    expect(g.panel).toBe('privacy');
+    expect(g.homeUi.panel).toBe('privacy');
     tap(w.stage, t('privacy.decline'));
-    expect(g.panel, 'no login straight after the consent answer').toBeNull();
-    g.tab = 'potions';
+    expect(g.homeUi.panel, 'no login straight after the consent answer').toBeNull();
+    g.homeUi.tab = 'potions';
     home(g);
-    expect(g.panel, 'nor on a tab change in the same visit').toBeNull();
+    expect(g.homeUi.panel, 'nor on a tab change in the same visit').toBeNull();
     enter();
-    expect(g.panel).toBe('login');
+    expect(g.homeUi.panel).toBe('login');
   });
 
   it('opens the login on the first visit when there is no consent to ask', () => {
     const { g, enter } = secondVisit();
     g.privacy.set(true);
     enter();
-    expect(g.panel).toBe('login');
+    expect(g.homeUi.panel).toBe('login');
   });
 });

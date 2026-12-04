@@ -55,7 +55,7 @@ await evaluate(`(async () => {
   window.__mem = {
     protos: { Graphics: Object.getPrototypeOf(graphics), GraphicsContext: Object.getPrototypeOf(graphics.context), Text: Object.getPrototypeOf(find('text')), Sprite: Object.getPrototypeOf(find('sprite')), Container: Object.getPrototypeOf(g.app.stage) },
     async run(kind, maxS) {
-      for (const tab of ['potions', 'workshop', 'codex', 'shop', 'battle']) { g.tab = tab; home(g); await frames(2); }
+      for (const tab of ['potions', 'workshop', 'codex', 'shop', 'battle']) { g.homeUi.tab = tab; home(g); await frames(2); }
       for (const panel of ['tasks', 'settings']) { home(g, panel); await frames(2); }
       home(g);
       await frames(2);
@@ -67,10 +67,10 @@ await evaluate(`(async () => {
         g.root.visible = true;
       }
       const t0 = performance.now();
-      while (!g.ended && performance.now() - t0 < maxS * 1000) await new Promise((r) => setTimeout(r, 250));
-      const out = { kind, ended: g.ended, wave: g.battle.wave, secs: Math.round((performance.now() - t0) / 1000) };
+      while (!g.session.ended && performance.now() - t0 < maxS * 1000) await new Promise((r) => setTimeout(r, 250));
+      const out = { kind, ended: g.session.ended, wave: g.battle.wave, secs: Math.round((performance.now() - t0) / 1000) };
       // the result screen, then autoplay's own next battle (ending.ts), before the next home
-      if (g.ended) await new Promise((r) => setTimeout(r, 2000));
+      if (g.session.ended) await new Promise((r) => setTimeout(r, 2000));
       return out;
     },
     counts() {

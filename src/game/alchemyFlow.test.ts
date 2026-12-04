@@ -22,7 +22,7 @@ beforeAll(async () => {
 
 /** Starts a tower run from the battle tab's endless button. */
 function climb(w: World): void {
-  w.game['tab'] = 'battle';
+  w.game.homeUi.tab = 'battle';
   home(w.game);
   tap(w.stage, t('endless.title'));
   expect(w.game['battle']!.setup.endless).toBe(true);
@@ -42,7 +42,7 @@ describe('the tower and the week', () => {
     const w = world();
     climb(w);
     // the run began in a week that has since gone
-    w.game['endless']!.week = '2000-01-03';
+    w.game.session.endless!.week = '2000-01-03';
     playToEnd(w);
     expect(w.save().alchemy.week.best).toBe(0);
   });
@@ -80,7 +80,7 @@ describe('the rebrew', () => {
     expect(after.cleared).toBe(0);
     expect(after.alchemy.rebrew.essence).toBeGreaterThan(0);
     expect(after.alchemy.rebrew.peak).toBe(BALANCE.meta.stageCount);
-    expect(w.game['tab']).toBe('battle');
+    expect(w.game.homeUi.tab).toBe('battle');
     expect(w.events('rebrew')).toHaveLength(1);
   });
 

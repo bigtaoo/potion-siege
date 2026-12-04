@@ -120,7 +120,9 @@ export interface World {
   events(name: string): Record<string, unknown>[];
 }
 
-export function world(save: MetaSave = veteran(), setup: (h: Host) => void = () => {}, switches = 'speed=200'): World {
+/** The real Game over the stand-ins; `now` fixes its clock (Game.now) from the start, else it
+ *  reads real time. */
+export function world(save: MetaSave = veteran(), setup: (h: Host) => void = () => {}, switches = 'speed=200', now?: Date): World {
   const host = new Host();
   setup(host);
   host.storage.setItem('mb.save', JSON.stringify(save));
@@ -129,6 +131,7 @@ export function world(save: MetaSave = veteran(), setup: (h: Host) => void = () 
   const sink = new MemorySink();
   const analytics = new Analytics(host.storage, [sink], 'test', host.name);
   const game = new Game(app, host, new URLSearchParams(switches), analytics, new PrivacyChoice(host.storage, 'notice'));
+  if (now) game.now = () => new Date(now);
   game.start();
   return {
     game,
@@ -172,17 +175,17 @@ export function tap(root: Container, caption: string): void {
 /** Runs the battle on, picking the first card at each offer, until its result screen is up. */
 export function playToEnd(w: World, pick = (g: Game) => pickSkill(g, g['battle']!.choices![0])): void {
   const g = w.game;
-  for (let i = 0; i < 2000 && !g['ended']; i++) {
+  for (let i = 0; i < 2000 && !g.session.ended; i++) {
     g['tick'](0.1);
     if (g['battle']?.choices && g['overlay'].visible) pick(g);
   }
-  expect(g['ended'], 'the battle ended').toBe(true);
+  expect(g.session.ended, 'the battle ended').toBe(true);
   expect(g['overlay'].visible).toBe(true);
 }
 
 /** Starts a battle from the home screen's play button. */
 export function play(w: World): void {
-  w.game['tab'] = 'battle';
+  w.game.homeUi.tab = 'battle';
   home(w.game);
   tap(w.stage, t('start'));
   expect(w.game['menu'].visible).toBe(false);

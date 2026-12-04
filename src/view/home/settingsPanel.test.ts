@@ -19,10 +19,10 @@ afterEach(() => void setLocale('en'));
 /** A host with what `extra` adds (vibration, links, a clipboard, notifications). */
 function settings(extra: Partial<Record<'vibrate' | 'openUrl' | 'adPrivacy' | 'copyText' | 'notify', unknown>> = {}, save = veteran()): World {
   const w = world(save, (h: Host) => Object.assign(h, extra));
-  w.game['tab'] = 'battle';
+  w.game.homeUi.tab = 'battle';
   home(w.game);
   tap(w.stage, t('sound.settings'));
-  expect(w.game['panel']).toBe('settings');
+  expect(w.game.homeUi.panel).toBe('settings');
   return w;
 }
 
@@ -73,7 +73,7 @@ describe('the settings panel', () => {
     expect(reads(w, caption)).toBe(t(was ? 'sound.on' : 'sound.off'));
     tap(w.stage, caption);
     expect(switchOn(w.save(), which)).toBe(!was);
-    expect(w.game['panel']).toBe('settings');
+    expect(w.game.homeUi.panel).toBe('settings');
     expect(reads(w, caption)).toBe(t(was ? 'sound.off' : 'sound.on'));
     tap(w.stage, caption);
     expect(switchOn(w.save(), which)).toBe(was);
@@ -115,10 +115,10 @@ describe('the settings panel', () => {
     Object.assign(document, { documentElement: {}, title: '' });
     const w = settings();
     tap(w.stage, t('sound.language'));
-    expect(w.game['panel']).toBe('language');
+    expect(w.game.homeUi.panel).toBe('language');
     tap(w.stage, localeName('de'));
     await vi.waitFor(() => expect(w.host.storage.getItem(LANG_KEY)).toBe('de'));
-    expect(w.game['panel']).toBe('settings');
+    expect(w.game.homeUi.panel).toBe('settings');
     expect(texts(w.stage)).toContain(t('sound.settings'));
     expect(t('sound.settings')).not.toBe('Settings');
     expect(w.events('language')).toEqual([{ lang: 'de', from: 'en' }]);
@@ -129,7 +129,7 @@ describe('the settings panel', () => {
     tap(w.stage, t('sound.language'));
     tap(w.stage, localeName('en'));
     await flush();
-    expect(w.game['panel']).toBe('settings');
+    expect(w.game.homeUi.panel).toBe('settings');
     expect(w.host.storage.getItem(LANG_KEY)).toBeNull();
     expect(w.events('language')).toEqual([]);
   });
@@ -161,7 +161,7 @@ describe('the settings panel', () => {
     tap(w.stage, t('privacy.setting'));
     expect(w.analytics.sending).toBe(false);
     expect(w.game['privacy'].choice()).toBe('no');
-    expect(w.game['panel']).toBe('settings');
+    expect(w.game.homeUi.panel).toBe('settings');
     expect(reads(w, t('privacy.setting'))).toBe(t('sound.off'));
     tap(w.stage, t('privacy.setting'));
     expect(w.analytics.sending).toBe(true);
@@ -209,7 +209,7 @@ describe('the settings panel', () => {
     tap(w.stage, t('remind.setting'));
     await flush();
     expect(JSON.parse(w.host.storage.getItem(REMINDERS_KEY)!)).toEqual({ on: false, asked: true });
-    expect(w.game['panel']).toBe('settings');
+    expect(w.game.homeUi.panel).toBe('settings');
     expect(reads(w, t('remind.setting'))).toBe(t('sound.off'));
     expect(w.events('dialog')).toContainEqual({ id: 'remind', action: 'no', from: 'settings', run: 8 });
   });
@@ -234,7 +234,7 @@ describe('the settings panel', () => {
     const w = settings();
     tap(w.stage, t('sound.music'));
     tap(w.stage, '✕');
-    expect(w.game['panel']).toBeNull();
+    expect(w.game.homeUi.panel).toBeNull();
     expect(texts(w.stage)).not.toContain(t('sound.music'));
     expect(w.save().sound.music).toBe(false);
   });

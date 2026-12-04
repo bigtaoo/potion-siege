@@ -34,7 +34,7 @@ function at(tab: 'battle' | 'potions' | 'shop', edit: (m: MetaSave) => void = ()
   m.daily.lastClaim = gameDay(m, new Date());
   edit(m);
   const w = world(m, setup);
-  w.game['tab'] = tab;
+  w.game.homeUi.tab = tab;
   home(w.game);
   return { w, act: drawn.act! };
 }
@@ -89,7 +89,7 @@ describe('the player ID copy', () => {
     home(w.game, 'settings');
     drawn.act!.copyId();
     act.copyId();
-    expect(w.game.idNote).toBeNull();
+    expect(w.game.homeUi.idNote).toBeNull();
   });
 
   it('keeps its note but opens no settings again once they were closed before it landed', async () => {
@@ -100,8 +100,8 @@ describe('the player ID copy', () => {
     drawn.act!.panel(null);
     await flush();
     expect(copied).toEqual([w.analytics.playerId]);
-    expect(w.game.idNote).toBe('copied');
-    expect(w.game.panel).toBeNull();
+    expect(w.game.homeUi.idNote).toBe('copied');
+    expect(w.game.homeUi.panel).toBeNull();
   });
 
   it('draws nothing when it lands during a battle', async () => {
@@ -110,7 +110,7 @@ describe('the player ID copy', () => {
     drawn.act!.copyId();
     drawn.act!.play();
     await flush();
-    expect(w.game.idNote).toBe('failed');
+    expect(w.game.homeUi.idNote).toBe('failed');
     expect(w.game['menu'].visible).toBe(false);
     expect(w.game['menu'].children).toHaveLength(0);
   });
@@ -126,20 +126,20 @@ describe('the upgrade pointer', () => {
 
   it('points at the potions tab from another tab, then at the button there', () => {
     const { w, act } = pointer('battle');
-    expect(w.game.hintOnButton).toBe(false);
+    expect(w.game.homeUi.hintOnButton).toBe(false);
     expect(w.events('hint_upgrade_tab')).toEqual([{ run: 8 }]);
     act.tab('potions');
-    expect(w.game.hintOnButton).toBe(true);
+    expect(w.game.homeUi.hintOnButton).toBe(true);
     expect(w.events('hint_upgrade_button')).toEqual([{ run: 8 }]);
   });
 
   it('stays on the button while the potions tab is tapped again, and is over once the player leaves', () => {
     const { w } = pointer('potions');
     drawn.act!.tab('potions');
-    expect(w.game.hintOnButton).toBe(true);
+    expect(w.game.homeUi.hintOnButton).toBe(true);
     expect(w.events('hint_upgrade_done')).toEqual([]);
     drawn.act!.tab('battle');
-    expect(w.game.hintOnButton).toBe(false);
+    expect(w.game.homeUi.hintOnButton).toBe(false);
     expect(w.save().upgradeHint).toBe(true);
     expect(w.events('hint_upgrade_done')).toEqual([{ bought: false, run: 8 }]);
   });

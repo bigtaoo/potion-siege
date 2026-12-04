@@ -4,7 +4,6 @@
 import { Battle, WALL_ROW } from './battle';
 import { toFp } from './math/fixed';
 import { BALANCE, type Enemy } from './types';
-import type { Spawn } from './waves';
 
 /** The first cell of the wall row, open from the start. */
 export const W = WALL_ROW * BALANCE.grid.cols;
@@ -23,7 +22,7 @@ export function grunt(id: number, x: number, y: number, hp: number): Enemy {
  *  spells hurt anything). */
 export function charged(): Battle {
   const b = new Battle(5);
-  (b as unknown as { pending: Spawn[] }).pending = [];
+  b.pending = [];
   b.enemies = [];
   b.charge = BALANCE.commander.charge;
   b.slots[W] = { id: 100, kind: 'arcane', star: 2, slot: W, cooldown: 1e9 };

@@ -15,9 +15,12 @@ interface BoardState {
   ask: number;
 }
 
-const states = new WeakMap<Game, BoardState>();
+/** What the board panel uses of the game. */
+export type BoardHost = Pick<Game, 'platform' | 'menu' | 'homeUi'>;
 
-function stateOf(g: Game): BoardState {
+const states = new WeakMap<Pick<Game, 'platform'>, BoardState>();
+
+function stateOf(g: Pick<Game, 'platform'>): BoardState {
   let s = states.get(g);
   if (!s) states.set(g, (s = { tab: 'endless', page: 'loading', ask: 0 }));
   return s;
@@ -27,12 +30,12 @@ function stateOf(g: Game): BoardState {
 export const scoresOf = (m: MetaSave): Scores => ({ endless: m.endless.best, stars: totalStars(m) });
 
 /** Puts this save's scores on the host's boards, where it has them. */
-export function submitScores(g: Game): void {
+export function submitScores(g: Pick<Game, 'platform' | 'save'>): void {
   g.platform.leaderboard?.submit(scoresOf(g.save));
 }
 
 /** Fetches `tab`'s page and, once it is in, draws the panel again with `redraw` if it is still open. */
-export function fetchBoard(g: Game, tab: BoardId, redraw: () => void): void {
+export function fetchBoard(g: BoardHost, tab: BoardId, redraw: () => void): void {
   const board = g.platform.leaderboard;
   if (!board) return;
   const s = stateOf(g);
@@ -43,18 +46,18 @@ export function fetchBoard(g: Game, tab: BoardId, redraw: () => void): void {
     (page) => {
       if (ask !== s.ask) return;
       s.page = page ?? 'offline';
-      if (g.menu.visible && g.panel === 'board') redraw();
+      if (g.menu.visible && g.homeUi.panel === 'board') redraw();
     },
     () => {
       if (ask !== s.ask) return;
       s.page = 'offline';
-      if (g.menu.visible && g.panel === 'board') redraw();
+      if (g.menu.visible && g.homeUi.panel === 'board') redraw();
     },
   );
 }
 
 /** What the panel shows, where the host has leaderboards. */
-export function boardView(g: Game): BoardView | undefined {
+export function boardView(g: Pick<Game, 'platform'>): BoardView | undefined {
   if (!g.platform.leaderboard) return undefined;
   const s = stateOf(g);
   return { tab: s.tab, page: s.page };

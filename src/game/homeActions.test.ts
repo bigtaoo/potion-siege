@@ -17,7 +17,7 @@ beforeAll(englishPage);
 describe('the shop ad', () => {
   const today = dayOf(new Date());
   const open = (w: World) => {
-    w.game['tab'] = 'shop';
+    w.game.homeUi.tab = 'shop';
     home(w.game);
   };
 
@@ -109,14 +109,14 @@ describe('the ad-free card', () => {
     const card = new Card();
     setup(card);
     const w = world(veteran(), (h) => (h.store = card));
-    w.game['tab'] = 'shop';
+    w.game.homeUi.tab = 'shop';
     home(w.game);
     return { w, card };
   };
 
   it('is not in the shop where nothing is sold', () => {
     const w = world();
-    w.game['tab'] = 'shop';
+    w.game.homeUi.tab = 'shop';
     home(w.game);
     expect(buttons(w.stage, t('store.adFree.restore'))).toHaveLength(0);
   });
@@ -185,18 +185,18 @@ describe('the ad-free card', () => {
     const { w } = shop((c) => (c.restores = ['cancelled']));
     tap(w.stage, t('store.adFree.restore'));
     await flush();
-    expect(w.game.storeNote).toBeNull();
+    expect(w.game.homeUi.storeNote).toBeNull();
     expect(texts(w.stage)).toContain(t('store.adFree.desc'));
     expect(w.events('iap')).toEqual([{ op: 'restore', outcome: 'cancelled', run: 8 }]);
   });
 
   it('buys and restores nothing on a host with no store', async () => {
     const w = world();
-    w.game.storeNote = 'kept';
+    w.game.homeUi.storeNote = 'kept';
     await buyAdFree(w.game);
     await restoreAdFree(w.game);
     expect(w.game['menu'].interactiveChildren, 'the menu never locked').not.toBe(false);
-    expect(w.game.storeNote).toBe('kept');
+    expect(w.game.homeUi.storeNote).toBe('kept');
     expect(w.events('iap')).toEqual([]);
   });
 
@@ -225,7 +225,7 @@ describe('the language switch', () => {
     expect([doc.documentElement.lang, doc.title]).toEqual(['de', t('title')]);
     expect(w.host.storage.getItem(LANG_KEY)).toBe('de');
     expect(w.events('language')).toEqual([{ lang: 'de', from: 'en' }]);
-    expect(w.game.panel).toBe('settings');
+    expect(w.game.homeUi.panel).toBe('settings');
   });
 
   it('changes nothing for the language already on, or one that cannot load', async () => {
@@ -246,7 +246,7 @@ describe('the language switch', () => {
     expect(getLocale()).toBe('fr');
     expect(w.host.storage.getItem(LANG_KEY)).toBe('fr');
     expect(w.game['menu'].visible).toBe(false);
-    expect(w.game.panel).not.toBe('settings');
+    expect(w.game.homeUi.panel).not.toBe('settings');
   });
 });
 
@@ -255,10 +255,10 @@ describe('the upgrade pointer', () => {
     const m = veteran();
     m.upgradeHint = false;
     const w = world(m);
-    w.game.hintOnButton = true;
+    w.game.homeUi.hintOnButton = true;
     hintDone(w.game, true);
     hintDone(w.game, false);
-    expect(w.game.hintOnButton).toBe(false);
+    expect(w.game.homeUi.hintOnButton).toBe(false);
     expect(w.save().upgradeHint).toBe(true);
     expect(w.events('hint_upgrade_done')).toEqual([{ bought: true, run: 8 }]);
   });
@@ -271,14 +271,14 @@ describe('the lineup strip', () => {
     const [reserve, other] = benched(g.save);
     expect(other, 'two in reserve on stage 20').toBeDefined();
     lineup(g, LINEUP[0]);
-    expect([g.picked, w.save().lineup]).toEqual([null, [...LINEUP]]);
+    expect([g.homeUi.picked, w.save().lineup]).toEqual([null, [...LINEUP]]);
     lineup(g, reserve);
-    expect(g.picked).toBe(reserve);
+    expect(g.homeUi.picked).toBe(reserve);
     lineup(g, reserve);
-    expect(g.picked, 'a second tap unpicks it').toBeNull();
+    expect(g.homeUi.picked, 'a second tap unpicks it').toBeNull();
     lineup(g, reserve);
     lineup(g, LINEUP[0]);
-    expect(g.picked).toBeNull();
+    expect(g.homeUi.picked).toBeNull();
     expect(w.save().lineup).toContain(reserve);
     expect(w.save().lineup).not.toContain(LINEUP[0]);
     expect(w.events('lineup')).toEqual([{ out: LINEUP[0], in: reserve }]);
@@ -312,7 +312,7 @@ describe('claimed crystals', () => {
     expect(w.events('daily_claim')).toEqual([{ item: 'shop_chest', crystals: 30, total: 130 }]);
     w.game.save.crystals += 5;
     claimed(w.game, 'gift', 5, 'settings');
-    expect(w.game.panel).toBe('settings');
+    expect(w.game.homeUi.panel).toBe('settings');
     expect(w.events('daily_claim')[1]).toEqual({ item: 'gift', crystals: 5, total: 135 });
   });
 });
@@ -333,13 +333,13 @@ describe('claimed crystals in flight', () => {
     try {
       const w = world();
       home(w.game);
-      const fit = w.game.menuFit!;
+      const fit = w.game.homeUi.menuFit!;
       w.game.save.crystals += 30;
       claimed(w.game, 'gift', 30, null);
       expect(flight(w)).toEqual({ x: fit.w / 2, y: fit.h / 2 });
       // the purse counts up from what it held before
       expect(texts(w.stage)).toContain('100');
-      w.game.menuFit = null;
+      w.game.homeUi.menuFit = null;
       w.game.save.crystals += 30;
       claimed(w.game, 'gift', 30, null);
       expect(flight(w)).toEqual({ x: 0, y: 0 });

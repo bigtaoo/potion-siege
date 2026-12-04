@@ -6,7 +6,7 @@ import { submitScores } from './boardFlow';
 import { recordChallenge } from '../sim/achievements';
 import type { Battle } from '../sim/battle';
 import { bookAttempt } from '../sim/challenge';
-import { addProgress, gameDay, rollDay } from '../sim/daily';
+import { addProgress, rollDay } from '../sim/daily';
 import { bookWeekFloor } from '../sim/week';
 import { bookEndless, endlessPay } from '../sim/endless';
 import { bookLoss } from '../sim/lossStreak';
@@ -15,25 +15,35 @@ import { bookReplay, shareOf } from '../sim/replayPay';
 import { bookStars, hardReward, runStars } from '../sim/stars';
 import { bookStuck } from '../sim/stuck';
 import { again, showEnd } from './resultScreen';
+import type { ChallengeRun, EndlessRun } from './runSession';
 import { endTutorial } from './tutorialFlow';
 
+/** What booking a battle's end uses of the game. */
+export type Booking = Pick<Game, 'session' | 'save' | 'platform' | 'autoplay' | 'analytics' | 'perf' | 'store' | 'today'>;
+
+/** The battle `b` is over: booked by its mode, then its result screen. */
 export function finish(g: Game, b: Battle): void {
-  g.ended = true;
-  g.rewardedSinceEnd = false;
-  if (g.challenge) {
-    finishChallenge(g, b, g.challenge);
-    return;
-  }
-  if (g.endless) {
-    finishEndless(g, b, g.endless);
-    return;
-  }
+  const s = g.session;
+  s.ended = true;
+  s.rewardedSinceEnd = false;
   g.platform.gameplayStop();
-  // the tutorial belongs to the first battle only, however far it got
-  if (g.tutorial) endTutorial(g, true);
-  const day = gameDay(g.save, new Date());
+  const stage = !s.challenge && !s.endless;
+  if (s.challenge) bookChallenge(g, b, s.challenge);
+  else if (s.endless) bookEndlessRun(g, b, s.endless);
+  else {
+    // the tutorial belongs to the first battle only, however far it got
+    if (g.tutorial) endTutorial(g, true);
+    bookStage(g, b);
+  }
+  showEnd(g, b);
+  if (stage && g.autoplay) setTimeout(() => void again(g), 1500);
+}
+
+/** Books a stage's battle: the run, the loss streak, the crystals and the stars. */
+export function bookStage(g: Booking, b: Battle): void {
+  const day = g.today();
   rollDay(g.save, day);
-  if (!g.revived) {
+  if (!g.session.revived) {
     g.save.runs++; // a revived run ending again is still one run
     if (!g.autoplay) addProgress(g.save, 'play');
   }
@@ -41,34 +51,31 @@ export function finish(g: Game, b: Battle): void {
   const result = { stage: b.setup.stage, won: b.result === 'won', wave: b.wave, kills: b.kills };
   const hard = b.setup.hard === true;
   // a revived run losing again is still one loss
-  if (!g.autoplay && !(g.revived && !result.won)) {
+  if (!g.autoplay && !(g.session.revived && !result.won)) {
     bookLoss(g.save, result.stage, result.won, hard);
     bookStuck(g.save, result.stage, result.won, hard);
   }
   // the latest stage pays less from its 4th battle of the day; hard mode pays as stages on
-  const share = bookReplay(g.save, result.stage, hard, day, g.revived);
+  const share = bookReplay(g.save, result.stage, hard, day, g.session.revived);
   const reward = hard ? hardReward(g.save, result) : shareOf(runReward(g.save, result), share);
   // a revived battle ending again pays only what it earned on top
-  const { crystals: gain, firstClear } = g.purse.settle(g.save, result, reward);
+  const { crystals: gain, firstClear } = g.session.purse.settle(g.save, result, reward);
   if (result.won) {
-    g.stars = bookStars(g.save, result.stage, hard, runStars(true, g.revived, Math.max(0, b.wall) / b.wallMax));
-    g.analytics.track('stars', { stage: result.stage, hard, stars: g.stars.stars, before: g.stars.before });
+    g.session.stars = bookStars(g.save, result.stage, hard, runStars(true, g.session.revived, Math.max(0, b.wall) / b.wallMax));
+    g.analytics.track('stars', { stage: result.stage, hard, stars: g.session.stars.stars, before: g.session.stars.before });
   }
   g.store();
   // the portal's happytime is for rare moments: a stage beaten for the first time, not every win
   if (b.result === 'won' && firstClear && result.stage > g.save.alchemy.rebrew.peak && !g.autoplay) g.platform.celebrate();
-  g.run?.onEnd();
+  g.session.tracker?.onEnd();
   g.perf.end();
   g.analytics.track('crystals', { gain, total: g.save.crystals, stage: result.stage, first: firstClear, share });
-  showEnd(g, b);
-  if (g.autoplay) setTimeout(() => void again(g), 1500);
 }
 
 /** Books a challenge attempt: the tier it reached pays what it adds to today's best; no
  *  campaign crystals, no revive and no ×2. */
-export function finishChallenge(g: Game, b: Battle, run: NonNullable<Game['challenge']>): void {
-  g.platform.gameplayStop();
-  rollDay(g.save, gameDay(g.save, new Date()));
+export function bookChallenge(g: Booking, b: Battle, run: ChallengeRun): void {
+  rollDay(g.save, g.today());
   g.save.runs++;
   addProgress(g.save, 'play');
   addProgress(g.save, 'challenge');
@@ -80,24 +87,22 @@ export function finishChallenge(g: Game, b: Battle, run: NonNullable<Game['chall
   g.store();
   if (!g.autoplay) g.platform.leaderboard?.daily?.(b.wave);
   if (run.result.crystals > 0) g.platform.celebrate(); // a new best tier today
-  g.run?.onEnd();
+  g.session.tracker?.onEnd();
   g.perf.end();
   g.analytics.track('challenge_end', { day: run.ch.day, wave: b.wave, tier: run.result.tier, gain: run.result.crystals, attempt: g.save.challenge.attempts });
-  showEnd(g, b);
 }
 
 /** Books an endless run: the per-wave crystals through the purse (so the revive and the ×2
  *  work as after a stage), then the best wave and any milestone reached for the first time. */
-export function finishEndless(g: Game, b: Battle, run: NonNullable<Game['endless']>): void {
-  g.platform.gameplayStop();
-  rollDay(g.save, gameDay(g.save, new Date()));
-  if (!g.revived) {
+export function bookEndlessRun(g: Booking, b: Battle, run: EndlessRun): void {
+  rollDay(g.save, g.today());
+  if (!g.session.revived) {
     g.save.runs++;
     addProgress(g.save, 'play');
     addProgress(g.save, 'endless');
   }
   const result = { stage: b.setup.stage, won: false, wave: b.wave, kills: b.kills };
-  const { crystals: gain } = g.purse.settle(g.save, result, { crystals: endlessPay(g.save, b.wave), firstClear: false, unlocked: [] });
+  const { crystals: gain } = g.session.purse.settle(g.save, result, { crystals: endlessPay(g.save, b.wave), firstClear: false, unlocked: [] });
   const booked = bookEndless(g.save, b.wave);
   if (bookWeekFloor(g.save, b.wave, run.week) && !g.autoplay) g.platform.leaderboard?.weekly?.(b.wave);
   // a revived run ending again: the best before the run still counts, milestones add up
@@ -105,8 +110,7 @@ export function finishEndless(g: Game, b: Battle, run: NonNullable<Game['endless
   g.store();
   if (booked.milestones > 0 || (booked.record && booked.before > 0)) g.platform.celebrate();
   if (!g.autoplay) submitScores(g);
-  g.run?.onEnd();
+  g.session.tracker?.onEnd();
   g.perf.end();
-  g.analytics.track('endless_end', { wave: b.wave, best: g.save.endless.best, record: run.result.record, gain, milestones: booked.milestones, revived: g.revived });
-  showEnd(g, b);
+  g.analytics.track('endless_end', { wave: b.wave, best: g.save.endless.best, record: run.result.record, gain, milestones: booked.milestones, revived: g.session.revived });
 }

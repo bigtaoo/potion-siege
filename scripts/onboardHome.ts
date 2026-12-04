@@ -7,7 +7,6 @@ import type { Game } from '../src/app';
 import { guideAim } from '../src/game/homeGuide';
 import { home } from '../src/game/homeScreen';
 import type { World } from '../src/game/testWorld';
-import { gameDay } from '../src/sim/daily';
 
 /** Taps on one home screen before the player gives up on the guide and taps start. */
 const MOST_TAPS = 30;
@@ -34,13 +33,13 @@ const press = (g: Game, label: string): boolean => {
 export function homeVisit(w: World): Visit {
   const g = w.game;
   const before = w.events('guide_step').length;
-  g['tab'] = 'battle';
+  g.homeUi.tab = 'battle';
   home(g);
   let taps = 0;
   let lost = 0;
   let toStart = false;
   while (g['menu'].visible && taps < MOST_TAPS) {
-    const aim = guideAim(g, g['panel'], g['tab'], gameDay(g.save, new Date()));
+    const aim = guideAim(g, g.homeUi.panel, g.homeUi.tab, g.today());
     if (!aim?.target) break;
     taps++;
     if (aim.target === 'start') toStart = true;
@@ -51,8 +50,8 @@ export function homeVisit(w: World): Visit {
   }
   // the guide done (or lost): the player starts the battle by itself
   if (g['menu'].visible) {
-    g['tab'] = 'battle';
-    g['panel'] = null;
+    g.homeUi.tab = 'battle';
+    g.homeUi.panel = null;
     home(g);
     press(g, 'start');
   }

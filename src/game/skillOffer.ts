@@ -11,7 +11,7 @@ import { topPick } from '../view/nudges';
 export function showSkills(g: Game, b: Battle): void {
   // no ad in the tutorial's first pick: it is there to teach the cards
   const canReroll = b.canReroll() && !g.autoplay && !g.tutorial && g.platform.rewardedAvailable();
-  if (canReroll) g.run?.onRerollOffer();
+  if (canReroll) g.session.tracker?.onRerollOffer();
   const title = t(b.choiceReason === 'ultimate' ? 'ultimatePick' : b.choiceReason === 'boss' ? 'bossPick' : 'upgradePick');
   const choices = b.choices ?? [];
   const top = !g.autoplay && topPick(g.save) ? suggestSkill(b, choices) : null;
@@ -21,7 +21,7 @@ export function showSkills(g: Game, b: Battle): void {
 /** The rewarded refresh: a new set of cards for the waiting offer. */
 async function reroll(g: Game, b: Battle): Promise<void> {
   const ok = await g.watch();
-  g.run?.onRerollResult(ok);
+  g.session.tracker?.onRerollResult(ok);
   if (ok) b.reroll();
   else b.apply({ type: 'noReroll' }); // one offer of the ad per pick, even when it failed
   if (b.choices && g.overlay.visible) showSkills(g, b);
@@ -29,7 +29,7 @@ async function reroll(g: Game, b: Battle): Promise<void> {
 
 export function pickSkill(g: Game, id: Parameters<Battle['choose']>[0]): void {
   if (g.battle?.choices) {
-    g.run?.onSkillPick(id, g.battle.choices);
+    g.session.tracker?.onSkillPick(id, g.battle.choices);
     if (!g.autoplay) addProgress(g.save, 'skill');
     g.audio.play('levelup');
   }

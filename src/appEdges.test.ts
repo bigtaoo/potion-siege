@@ -21,7 +21,7 @@ describe('the heartbeat and the frame', () => {
 
   it('counts no enemies on a frame with no battle', () => {
     const w = liveWorld();
-    w.game.battle = null;
+    w.game.session.battle = null;
     const tick = vi.spyOn(w.game.perf, 'tick');
     w.frame(16);
     expect(tick).toHaveBeenCalledWith(16, false, 0);
@@ -32,11 +32,11 @@ describe('back from the back/forward cache', () => {
   it('does not reopen a run whose battle is over, nor one with no battle', () => {
     const w = world();
     play(w);
-    const run = w.game.run!;
+    const run = w.game.session.tracker!;
     const reopen = vi.spyOn(run, 'reopen');
     w.game.battle!.result = 'lost';
     w.game.back();
-    w.game.battle = null;
+    w.game.session.battle = null;
     w.game.back();
     expect(reopen).not.toHaveBeenCalled();
   });

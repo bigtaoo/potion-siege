@@ -25,7 +25,7 @@ export function gameHandle(g: Game, updates?: AppUpdates): GameHandle {
 
 /** Home with nothing over it: no battle, panel, pointing hand or stale-tab notice. */
 export function homeIdle(g: Game): boolean {
-  return g.menu.visible && g.panel === null && !g.overlay.visible && !(g.hintHand && !g.hintHand.destroyed) && !g.tabs?.stale;
+  return g.menu.visible && g.homeUi.panel === null && !g.overlay.visible && !(g.homeUi.hintHand && !g.homeUi.hintHand.destroyed) && !g.tabs?.stale;
 }
 
 function watchUpdates(g: Game, updates: AppUpdates): UpdatePrompt {

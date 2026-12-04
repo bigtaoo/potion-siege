@@ -28,7 +28,7 @@ function back(runs: number, cleared: number, edit: (m: MetaSave) => void = () =>
   m.guide = GUIDE_CHAPTERS.flat();
   edit(m);
   const w = world(m);
-  w.game['tab'] = 'battle';
+  w.game.homeUi.tab = 'battle';
   home(w.game);
   return w;
 }
@@ -39,7 +39,7 @@ const line = (w: World) => texts(page(w).getChildByLabel('guideCard', true) ?? n
 const press = (w: World, label: string) => page(w).getChildByLabel(label, true)!.emit('pointertap', { stopPropagation() {} } as never);
 const steps = (w: World) => w.events('guide_step').map((e) => `${e.id}:${e.result}`);
 /** What the hand is on: the guide's target on this screen. */
-const aimed = (w: World) => guideAim(w.game, w.game.panel, w.game.tab, gameDay(w.game.save, new Date()))?.target ?? null;
+const aimed = (w: World) => guideAim(w.game, w.game.homeUi.panel, w.game.homeUi.tab, gameDay(w.game.save, new Date()))?.target ?? null;
 
 describe('the one-time home pointers', () => {
   it("leads to a finished chapter's chest and its star chest, then to the panel's close, then to endless", () => {

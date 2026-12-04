@@ -30,14 +30,14 @@ function after(runs: number): MetaSave {
  *  wall whole, so stage 1 on a random seed is always won. */
 function botToEnd(w: World, hold = false): void {
   const g = w.game;
-  for (let i = 0; i < 20_000 && !g['ended']; i++) {
+  for (let i = 0; i < 20_000 && !g.session.ended; i++) {
     const b = g['battle']!;
     if (hold) b.wall = b.wallMax;
     if (b.choices) pickSkill(g, b.choices[0]);
     else botAct(b);
     g['tick'](0.005);
   }
-  expect(g['ended'], 'the battle ended').toBe(true);
+  expect(g.session.ended, 'the battle ended').toBe(true);
 }
 
 const marked = (w: World) => w.events('guide_step').map((e) => e.id);

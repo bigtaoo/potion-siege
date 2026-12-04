@@ -47,7 +47,7 @@ describe('the update prompt', () => {
   it('waits while a panel is open', async () => {
     let checks = 0;
     const { g, tick } = homeWith({ check: async () => (checks++, null) });
-    g.panel = 'settings' as typeof g.panel;
+    g.homeUi.panel = 'settings' as typeof g.homeUi.panel;
     expect(homeIdle(g)).toBe(false);
     tick();
     await settle();

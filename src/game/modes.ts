@@ -3,12 +3,13 @@
 
 import type { Game } from '../app';
 import { adPaid, beginAttempt, todaysChallenge } from '../sim/challenge';
-import { gameDay } from '../sim/daily';
 import { beginEndless } from '../sim/endless';
-import { home } from './homeScreen';
+
+/** What starting a mode uses of the game. */
+export type ModeStart = Pick<Game, 'save' | 'store' | 'analytics' | 'platform' | 'newBattle' | 'menu' | 'root' | 'hud' | 'session' | 'today' | 'mute' | 'showHome'>;
 
 /** Starts an endless run from the battle tab. */
-export function playEndless(g: Game): void {
+export function playEndless(g: ModeStart): void {
   beginEndless(g.save);
   g.store();
   g.analytics.track('endless_start', { best: g.save.endless.best, runs: g.save.endless.runs });
@@ -20,8 +21,8 @@ export function playEndless(g: Game): void {
 }
 
 /** Starts today's challenge (`ad`: the retry a rewarded ad bought). */
-export function playChallenge(g: Game, ad: boolean): void {
-  const today = gameDay(g.save, new Date());
+export function playChallenge(g: ModeStart, ad: boolean): void {
+  const today = g.today();
   const ch = todaysChallenge(g.save, today);
   const bonus = beginAttempt(g.save, today, ad);
   if (bonus === null) return;
@@ -29,7 +30,7 @@ export function playChallenge(g: Game, ad: boolean): void {
   g.analytics.track('challenge_start', { day: today, stage: ch.stage, mods: ch.mods.join(','), ad, streak: g.save.challenge.streak });
   g.newBattle('challenge', ch);
   g.hud.showMods(ch.mods, ch.trial);
-  g.challenge = { ch, streakBonus: bonus, result: null };
+  g.session.challenge = { ch, streakBonus: bonus, result: null };
   g.menu.visible = false;
   g.menu.removeChildren().forEach((c) => c.destroy({ children: true }));
   g.root.visible = true;
@@ -38,8 +39,8 @@ export function playChallenge(g: Game, ad: boolean): void {
 
 /** The rewarded ad for a second go at today's challenge; the menu takes no taps while it plays.
  *  A go whose ad was watched and that was left midway starts again without one. */
-export async function challengeAd(g: Game): Promise<void> {
-  if (adPaid(g.save, gameDay(g.save, new Date()))) return playChallenge(g, true);
+export async function challengeAd(g: ModeStart): Promise<void> {
+  if (adPaid(g.save, g.today())) return playChallenge(g, true);
   g.menu.interactiveChildren = false;
   let ok = false;
   try {
@@ -52,5 +53,5 @@ export async function challengeAd(g: Game): Promise<void> {
   }
   g.analytics.track('ad_challenge', { ok });
   if (ok) playChallenge(g, true);
-  else if (g.menu.visible) home(g);
+  else if (g.menu.visible) g.showHome();
 }

@@ -56,9 +56,9 @@ describe("the guide hand on every home button", () => {
       const w = liveWorld(m, "", { width, height });
       w.frame();
       for (const [tab, panel] of SCREENS) {
-        w.game["tab"] = tab;
+        w.game.homeUi.tab = tab;
         home(w.game, panel);
-        const fit = w.game.menuFit!;
+        const fit = w.game.homeUi.menuFit!;
         const root: Container = w.game["menu"].children[0];
         // what is on the page before any mark goes on it
         const old = root.getChildByLabel("guideMark", true);

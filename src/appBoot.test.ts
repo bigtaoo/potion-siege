@@ -4,7 +4,7 @@ import './view/layout/measure';
 import { Container } from 'pixi.js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { TrackedEvent } from './analytics/analytics';
-import { boot } from './app';
+import { boot } from './boot';
 import { Host, veteran } from './game/testWorld';
 import { newMeta, type MetaSave } from './sim/meta';
 
@@ -182,11 +182,11 @@ describe('boot on rarer pages', () => {
     const p = page();
     const { h, names } = host(newMeta());
     await boot(h);
-    const game = (window as unknown as { __game: { run: { closed: boolean } | null } }).__game;
+    const game = (window as unknown as { __game: { session: { tracker: { closed: boolean } | null } } }).__game;
     p.fire('win:pagehide');
     expect(names()).toContain('session_end');
     p.fire('win:pageshow', { persisted: true });
     expect(names().filter((n) => n === 'session_end')).toHaveLength(1);
-    expect(game.run).not.toBeNull();
+    expect(game.session.tracker).not.toBeNull();
   });
 });
