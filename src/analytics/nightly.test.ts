@@ -7,7 +7,7 @@ import pkg from '../../package.json';
 
 // a Windows checkout has CRLF
 const nightly = nightlyRaw.replace(/\r\n/g, '\n');
-const NIGHTLY = ['late', 'stars', 'replays', 'spells', 'onboard', 'gaps', 'targeting', 'check:balance:slow'];
+const NIGHTLY = ['coverage', 'late', 'stars', 'replays', 'spells', 'onboard', 'gaps', 'targeting', 'check:balance:slow'];
 
 describe('nightly workflow', () => {
   it('runs each long report in its own job', () => {

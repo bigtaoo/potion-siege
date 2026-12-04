@@ -13,3 +13,4 @@ ref/
 dist-ota/
 .stryker-tmp/
 reports/
+coverage/

@@ -25,5 +25,18 @@ export default defineConfig({
   server: { port: 5180, host: true, watch: { ignored: WATCH_IGNORED } },
   build: { target: 'es2020', outDir: 'dist', chunkSizeWarningLimit: CHUNK_WARN_KB },
   // 5 s is vitest's default; the sim-heavy tests pass it under the full suite's load on CI
-  test: { include: ['src/**/*.test.ts'], testTimeout: 30_000, setupFiles: ['src/view/testSetup.ts'] },
+  test: {
+    include: ['src/**/*.test.ts'],
+    testTimeout: 30_000,
+    setupFiles: ['src/view/testSetup.ts'],
+    // `npm run coverage` (nightly.yml): a floor a little under the 2026-12-04 measure (statements
+    // 97.3, branches 95.5, functions 97.2, lines 97.9), so a change that drops tests shows red.
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.ts'],
+      exclude: ['src/**/*.test.ts'],
+      reporter: ['text-summary'],
+      thresholds: { statements: 96.5, branches: 94.5, functions: 96.5, lines: 97 },
+    },
+  },
 });
