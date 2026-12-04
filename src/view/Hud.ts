@@ -2,19 +2,15 @@
 // either side of the commander at the bottom.
 
 import { Container, Graphics } from 'pixi.js';
-import { t, type TextKey } from '../i18n';
+import { t } from '../i18n';
 import { slotCenter, type Battle } from '../sim/battle';
 import type { ModifierId } from '../sim/challenge';
-import { resists } from '../sim/enemies';
 import { mergeablePair } from '../sim/tutorial';
-import { BALANCE, BOSS_KINDS, ENEMY_KINDS, isBoss, type BattleEvent, type BossKind, type HeroKind } from '../sim/types';
-import { FIRST_STAGE, FIRST_WAVE, bossForStage, endlessBoss, endlessChapter, waveCount } from '../sim/waves';
-import { isHordeWave } from '../sim/horde';
+import type { BattleEvent, HeroKind } from '../sim/types';
+import { waveCount } from '../sim/waves';
 import { COIN_TARGET } from './battleView/killFx';
 import { Bump, medal, numeral, P, tappable } from './kit';
 import { BoardNudge } from './boardNudge';
-import { BossPreview } from './bossPreview';
-import { bossCard } from './hudBossCard';
 import { HudButton } from './hudButton';
 import { buttonFill, drawFill } from './buttonFill';
 import { BAND_GAP, BAND_RIGHT, bandSpots, flowWords, type BandSpots } from './hudLand';
@@ -22,6 +18,7 @@ import { clearWords } from './hudUpright';
 import { HintBox } from './hudHint';
 import { MOD_CHIP, ModChips } from './hudMods';
 import { HudPlates } from './hudPlates';
+import { WaveNews } from './hudWaveNews';
 import type { NextMove } from './nextMove';
 import { SpeedButton } from './speedButton';
 import { summonLook, upgradeLook } from './summonPrice';
@@ -29,11 +26,6 @@ import { label } from './ui';
 import { DESIGN_H, DESIGN_W } from './viewport';
 import { BAND_BUTTON } from './wideLayout';
 
-/** The wave banner's height; a boss wave's goes down the field, out of the way of the boss
- *  coming in at the top, with the boss card under it. */
-const BANNER_Y = 270;
-const BOSS_BANNER_Y = 620;
-const BOSS_CARD_Y = 850;
 const BUTTON = { w: 320, h: 150, y: DESIGN_H - 120 };
 export { VETERAN_MERGES } from './boardNudge';
 
@@ -48,9 +40,8 @@ export class Hud extends Container {
   private readonly waveBump = new Bump();
   /** The opening hint as a banner, under the wave line (hudHint.ts). */
   private readonly hintBox = new HintBox();
-  private readonly banner = label('', 76, { fill: P.gold });
-  /** Under the wave banner, on the wave a kind first comes in: its name and what it fears. */
-  private readonly newcomer = label('', 44, { wordWrap: true, wordWrapWidth: 960, breakWords: true, align: 'center' });
+  /** The wave banner, the newcomer's line and a new boss's card (hudWaveNews.ts). */
+  private readonly news = new WaveNews();
   /** In a daily challenge, its modifiers as chips under the stage. */
   private readonly mods = new ModChips();
   private readonly summonButton: HudButton;
@@ -67,17 +58,10 @@ export class Hud extends Container {
   /** The speed button shows in this battle (offerSpeed); `fast`: the player turned it on. */
   private hurry = false;
   fast = false;
-  private bannerTime = 0;
-  /** The banner's size before its pop: small enough that a long line stays on the board at the pop's peak. */
-  private bannerFit = 1;
   /** The small words' growth on a small board (see textBoost). */
   private boost = 1;
   /** 1 as a coin of a kill lands on the counter, settling back to 0 (coinLanded). */
   private coinPop = 0;
-  private newcomerTime = 0;
-  /** A new chapter boss's card: its art, name, what it does and what it is weak to. */
-  private readonly bossCard = new Container();
-  private readonly preview = new BossPreview(BOSS_CARD_Y);
   private battle: Battle | null = null;
   /** Off while the tutorial does the explaining. */
   hint = true;
@@ -151,12 +135,7 @@ export class Hud extends Container {
     this.coin.circle(83, 53, 8).fill(P.goldLight);
     this.goldText.anchor.set(0, 0.5);
     this.goldText.position.set(130, 60);
-    // high on the field, above where the enemies walk in, so it does not hide them
-    this.banner.position.set(DESIGN_W / 2, BANNER_Y);
-    this.banner.alpha = 0;
-    this.newcomer.position.set(DESIGN_W / 2, 370);
-    this.newcomer.alpha = 0;
-    this.addChild(this.plates, this.coin, this.waveText, this.stageText, this.goldText, this.hintBox, this.banner, this.newcomer, this.bossCard, this.preview, this.mods);
+    this.addChild(this.plates, this.coin, this.waveText, this.stageText, this.goldText, this.hintBox, this.news, this.mods);
     const { rings, arc, hand } = this.guide;
     this.addChild(rings, arc, this.upgradeButton, this.summonButton, this.pauseButton, this.speedButton, hand);
   }
@@ -205,12 +184,7 @@ export class Hud extends Container {
   attach(battle: Battle): void {
     this.battle = battle;
     this.guide.reset(battle);
-    this.bannerTime = 0;
-    this.banner.alpha = 0;
-    this.newcomerTime = 0;
-    this.newcomer.alpha = 0;
-    this.bossCard.removeChildren().forEach((c) => c.destroy({ children: true }));
-    this.preview.reset();
+    this.news.reset();
     this.stageText.text = battle.setup.endless ? t('endless.title') : t('stage', { n: battle.setup.stage });
     this.mods.show([], null);
     this.shake = 0;
@@ -248,8 +222,7 @@ export class Hud extends Container {
     COIN_TARGET.y = this.band === null ? coin.y : DESIGN_H - (coin.x + this.x);
     this.sizeCoin();
     this.hintBox.legible(k, top);
-    this.newcomer.scale.set(Math.min(k, 1.3));
-    this.newcomer.style.wordWrapWidth = 960 / Math.min(k, 1.3);
+    this.news.legible(k);
   }
 
   /** The challenge's modifiers, a chip each down the right under the stage (hudMods.ts); the
@@ -264,49 +237,18 @@ export class Hud extends Container {
   }
 
   react(events: BattleEvent[]): void {
-    this.preview.react(events, this.battle);
-    for (const ev of events) {
-      // the merge hint has done its job once the player merges
-      if (ev.type === 'merge') this.hint = false;
-      if (ev.type !== 'wave') continue;
-      this.show(ev.boss ? t('bossWave') : isHordeWave(ev.wave) ? t('hordeWave') : this.waveLabel(ev.wave), ev.boss ? BOSS_BANNER_Y : BANNER_Y);
-      const stage = this.battle?.setup.stage;
-      // endless mode brings in every other chapter's boss in turn: each gets its card on its first lap
-      const visitor = this.battle?.setup.endless && ev.boss ? endlessBoss(ev.wave) : undefined;
-      const firstLap = ev.wave - BALANCE.waves.count <= (BOSS_KINDS.length - 1) * BALANCE.endless.bossEvery;
-      const kind =
-        visitor && visitor !== bossForStage(BALANCE.endless.stage)
-          ? firstLap ? visitor : undefined
-          : (ENEMY_KINDS.find((k) => FIRST_STAGE[k] > 1 && FIRST_STAGE[k] === stage && FIRST_WAVE[k] === ev.wave) ?? (this.firstBoss && ev.boss && stage ? bossForStage(stage) : undefined));
-      if (kind) {
-        const weak = resists(kind).filter((r) => r.value > 1).map((r) => t(`hero.${r.element}`));
-        if (isBoss(kind)) {
-          this.newcomer.text = '';
-          this.showBoss(kind, weak.join(t('listSep')));
-        } else this.newcomer.text = t('newEnemy', { name: t(`enemy.${kind}`), weak: weak.join(t('listSep')) });
-        this.newcomerTime = 5;
-      } else if (this.battle?.setup.endless && ev.wave > 1 && endlessChapter(ev.wave) !== endlessChapter(ev.wave - 1)) {
-        // endless mode moves on to the next chapter's field: say where
-        this.newcomer.text = t('endlessChapter', { name: t(`chapter.name.${BALANCE.chapters[endlessChapter(ev.wave) - 1].id}` as TextKey) });
-        this.newcomerTime = 5;
-      }
-    }
+    // the merge hint has done its job once the player merges
+    if (events.some((ev) => ev.type === 'merge')) this.hint = false;
+    this.news.react(events, this.battle, this.firstBoss, (n) => this.waveLabel(n));
   }
 
   /** A line where the new enemy's goes, for `seconds`; '' takes it away. */
   note(text: string, seconds: number): void {
-    this.newcomer.text = text;
-    this.newcomerTime = text ? seconds : 0;
+    this.news.note(text, seconds);
   }
 
   get noted(): string {
-    return this.newcomerTime > 0 ? this.newcomer.text : '';
-  }
-
-  private showBoss(kind: BossKind, weak: string): void {
-    bossCard(this.bossCard, kind, weak);
-    // under the BOSS WAVE banner
-    this.bossCard.position.set(DESIGN_W / 2, BOSS_CARD_Y);
+    return this.news.noted;
   }
 
   /** A coin flying off a kill (BattleView's kills) reached the counter: the coin bumps. */
@@ -371,15 +313,7 @@ export class Hud extends Container {
     drawFill(this.upgradeFill, buttonFill(b, 'upgrade', this.guide.early), BUTTON.w, BUTTON.h);
     // the opening hint, or a word on what to do while the board points at a pair
     this.hintBox.update(b.seconds, this.hint, this.guide.pointing, full, this.veteran, this.mods.children.length > 0);
-
-    this.bannerTime = b.paused ? 0 : Math.max(0, this.bannerTime - dt);
-    this.banner.alpha = Math.min(1, this.bannerTime);
-    this.banner.scale.set(this.bannerFit * (1 + Math.max(0, this.bannerTime - 1.7) * 0.6));
-    this.newcomerTime = b.paused ? this.newcomerTime : Math.max(0, this.newcomerTime - dt);
-    this.newcomer.alpha = Math.min(1, this.newcomerTime);
-    this.bossCard.alpha = this.newcomer.alpha;
-    this.bossCard.scale.set(1 + Math.max(0, this.newcomerTime - 4.8) * 0.8);
-    this.preview.update(dt, b);
+    this.news.update(dt, b);
   }
 
   /** A tap on the grey summon button: it shakes, and on a full grid the board points at a pair. */
@@ -404,14 +338,6 @@ export class Hud extends Container {
 
   /** A line in the wave banner's place, e.g. the tutorial saying it did a step. */
   say(text: string): void {
-    this.show(text);
-  }
-
-  private show(text: string, y = BANNER_Y): void {
-    this.banner.text = text;
-    this.banner.y = y;
-    this.banner.scale.set(1);
-    this.bannerFit = Math.min(1, (DESIGN_W - 40) / (this.banner.width * 1.18));
-    this.bannerTime = 2;
+    this.news.show(text);
   }
 }

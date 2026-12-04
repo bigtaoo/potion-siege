@@ -20,9 +20,9 @@ const wave = (n: number, boss = false): BattleEvent => ({ type: 'wave', wave: n,
 function hud(battle = new Battle(1, battleSetup(newMeta(), 1))) {
   const h = new Hud(() => {}, () => {}, () => {});
   h.attach(battle);
-  const banner = h['banner'] as Text;
-  const newcomer = h['newcomer'] as Text;
-  const card = h['bossCard'] as Container;
+  const banner = h['news'].banner;
+  const newcomer = h['news'].newcomer;
+  const card = h['news'].bossCard;
   const summon = h['summonButton'] as HudButton;
   const upgrade = h['upgradeButton'] as HudButton;
   const pointing = () => h.guide.hand.visible;

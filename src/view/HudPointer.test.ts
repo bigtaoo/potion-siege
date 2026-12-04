@@ -35,7 +35,7 @@ describe('the boss card', () => {
     const count = BALANCE.waves.count;
     const every = BALANCE.endless.bossEvery;
     const h = hud(new Battle(1, endlessSetup(newMeta())));
-    const card = h['bossCard'] as Container;
+    const card = h['news'].bossCard;
     h.react([{ type: 'wave', wave: count + every, boss: true } as BattleEvent]);
     const first = card.children[0];
     h.react([{ type: 'wave', wave: count + every * 2, boss: true } as BattleEvent]);
