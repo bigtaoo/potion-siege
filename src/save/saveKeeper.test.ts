@@ -140,11 +140,22 @@ describe('keepSaves', () => {
     vi.spyOn(console, 'info').mockImplementation(() => {});
     const d = device();
     const host = memory();
-    const get = vi.fn(async (_url: string) => ({ at: 3, save: saveWith(4) }));
+    const get = vi.fn(async (_url: string, _body: string) => ({ at: 3, save: saveWith(4) }));
     const k = await keepSaves(host, A, { url: '/s', get, mirror: d.mirror() });
-    expect([get.mock.calls[0][0], k.restored?.source, host.getItem(SAVE_KEY)]).toEqual(['/s?acct=aaaa', 'server', saveWith(4)]);
+    expect([get.mock.calls[0][0], JSON.parse(get.mock.calls[0][1]), k.restored?.source, host.getItem(SAVE_KEY)]).toEqual(['/s/get', { acct: 'pg-aaaa' }, 'server', saveWith(4)]);
     expect(console.info).toHaveBeenCalledWith('[potion-siege] save restored from server');
     const none = await keepSaves(memory(), GUEST, { url: null, mirror: device().mirror() });
     expect(none.restored).toBeNull();
+  });
+
+  it("asks as the device whose copy the mirror holds, with the account's CrazyGames token", async () => {
+    vi.spyOn(console, 'info').mockImplementation(() => {});
+    const d = device();
+    const mirror = d.mirror();
+    const mine = mirror.put(A, saveWith(2), 1);
+    const get = vi.fn(async (_url: string, _body: string) => null);
+    const k = await keepSaves(memory(), A, { url: '/s', get, mirror, cg: 'jwt' });
+    expect(JSON.parse(get.mock.calls[0][1])).toEqual({ acct: 'pg-aaaa', id: mine.id, token: mine.token, cg: 'jwt' });
+    expect((k as unknown as { parts: { upload: { cg: string | null } } }).parts.upload.cg).toBe('jwt');
   });
 });

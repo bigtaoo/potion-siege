@@ -53,6 +53,13 @@ a body not done in 20 s gets 408. The leaderboards (`/l`) have their own budget 
 and 32 KB a minute, with bodies of 1 KB at most. Once a minute the log says how many addresses went over a byte
 budget.
 
+Nothing grows without end: a day's events file stops at 512 MB and all of them together at 8 GiB
+(`COLLECTOR_EVENT_BYTES`; events past it are dropped, said once in the log), the save copies stop
+at 1 GiB together (`COLLECTOR_SAVE_BYTES`; past it a new or bigger copy gets 507) and the replays
+at 1 GiB. A request whose handling throws, such as a write that fails, gets 503 and a
+`collector: a request failed` line, and the collector goes on; an error outside a request is
+logged as `collector: uncaught` and does not stop it either.
+
 `GET /health` answers 200 `ok` while the data folder takes writes and the disk has 256 MB free,
 503 `unhealthy` otherwise; it is never rate limited. Point an uptime monitor at
 https://ps.gamestao.com/health (e.g. UptimeRobot, every 5 minutes, alert on anything but 200).
@@ -74,11 +81,18 @@ ssh blightbloom 'cd /home/deploy/potion-siege/backups && for f in events-*.ndjso
 
 The game also keeps a copy of each player's save here, whatever their statistics choice
 (`src/save/`, privacy policy §2): `POST /s` replaces the copy a device made under its random id
-when it brings the same secret, and `GET /s?acct=<hash>` hands a signed-in account's (Playgama, CrazyGames or Game Center)
-copy with the most battles back to a device whose portal save came up empty (204 when the account has none)
-(`scripts/saveVault.mjs`). One `<id>.json` per device and owner and one `acct-<hash>.json` per
-account in `data/saves`, each deleted 14 months after its last change (`KEEP_MONTHS`). The
-nightly backup does not copy them.
+when it brings the same secret (`scripts/saveVault.mjs`). A signed-in account (`pg-`, `cg-`, `gc-`
+and the 16 hex digits the game hashes from the portal's user id) is bound to the device that first
+wrote a copy for it: only that device's copies become the account's, and `POST /s/get` with
+`{acct, id, token}` hands the account's copy back only to that device (any device gets its own
+copy back; 204 otherwise). A CrazyGames player may also bring the portal's signed user token
+(`cg`, `scripts/cgToken.mjs`): a valid token of that account reads it from any device and, on
+`POST /s`, binds the account to the device that sent it. Tokens are taken only once
+`CG_GAME_ID` in `scripts/cgToken.mjs` holds the game's CrazyGames id (or the compose file sets
+`COLLECTOR_CG_GAME_ID`). Accounts named before the binding (`acct-<hash>.json`, no host) stay with
+the device whose copy they name; `GET /s?acct=` of the old games now answers 204. One
+`<id>.json` per device and owner and one `acct-<host>-<hash>.json` per account in `data/saves`,
+each deleted 14 months after its last change (`KEEP_MONTHS`). The nightly backup does not copy them.
 
 ## Leaderboards
 
@@ -94,12 +108,23 @@ hashed from the id and the score, and the asking player's own row. One `<board>.
 
 Every green push to `main` deploys it (`.github/workflows/ci.yml`, job `deploy-server`, before
 the web build goes out); a push that leaves the collector unchanged restarts nothing. CI sends
-the collector's four files (`collector.mjs`, `collectorLimits.mjs`, `replayShelf.mjs`,
-`saveVault.mjs`) and
-nothing else: the `Dockerfile` and `docker-compose.yml` say what runs and
-what is mounted, so a leaked key that could send them could take the box. They are installed by
-hand, and `ci-deploy.sh` refuses to build unless both hash to the values written in it
-(`src/analytics/deploy.test.ts` keeps those equal to this folder's copies).
+the collector's modules (`collector.mjs` and every `scripts/*.mjs` it imports; the tar line in
+`ci.yml`, which `src/analytics/deploy.test.ts` keeps equal to that set) and nothing else: the
+`Dockerfile` and `docker-compose.yml` say what runs and what is mounted, so a leaked key that
+could send them could take the box. They are installed by hand, and `ci-deploy.sh` refuses to
+build unless both hash to the values written in it (`src/analytics/deploy.test.ts` keeps those
+equal to this folder's copies). The script takes from the archive only plain `<name>.mjs` files
+at its root (letters and digits, 32 at most, `collector.mjs` among them) and the `Dockerfile`
+copies `*.mjs`, so a new module needs no hand install.
+
+A deploy first lays the new modules out in `/home/deploy/potion-siege/.next` and copies the ones
+they replace to `.prev`; a failure there (a full disk) stops it with the live modules and the
+`.prev` of before untouched. Then it moves the new ones into place (a module no longer sent goes),
+and rebuilds the collector alone
+(`docker compose up -d --build --no-deps collector`; the tunnel and the backup keep running, or
+start when they were not). When the new collector is not healthy within a minute, the old
+modules go back, the collector is rebuilt from them and the job fails
+(`src/analytics/deployScript.test.ts` runs the script against a stand-in `docker`).
 
 CI holds an ssh key (`D:\cloud\potion_siege_ci_ed25519`, the only readable copy; the private
 half is the repo Secret `SERVER_DEPLOY_KEY`) that can do one thing on the box: it is registered
@@ -121,10 +146,9 @@ tr -d '\r' < server/ci-deploy.sh | ssh blightbloom 't=$(mktemp) && cat > $t && s
 
 After editing the `Dockerfile` or `docker-compose.yml` (and so the hashes in `ci-deploy.sh`),
 install all three by hand before the push reaches `main`; root owns the two, so nothing running
-as `deploy` can change them. The order matters when CI starts sending a new file (as when
-`collectorLimits.mjs` and `replayShelf.mjs` came, and `saveVault.mjs`): an old script would copy `collector.mjs`
-alone and build an image without the others, which then fails at start, while the new script on
-an old push only refuses to deploy. Then create the backup folder once:
+as `deploy` can change them. Installing them changes nothing that runs: the next deploy builds
+with them. An old script with the new `Dockerfile` refuses to deploy (hash), so install the
+script and the `Dockerfile` together. Then create the backup folder once:
 `ssh blightbloom 'sudo install -d -o deploy -g deploy /home/deploy/potion-siege/backups'`
 (`ci-deploy.sh` also makes it; `ps-backup` writes there as uid 1000, so not root-owned).
 

@@ -1,9 +1,12 @@
 // Our server's copy of a player's save (the collector's /s, scripts/saveVault.mjs): every change
 // goes up a little later (SEND_MS) or at once when the page is hidden, under the copy's random id
 // and secret (saveMirror.ts). A signed-in portal account's copy is also found by the account's
-// hash, which the game asks for at boot (FETCH_MS at most): a save its host lost comes back from
-// there (saveCopies.ts). A game service rather than play statistics: sent whatever the player's
-// statistics choice (public/privacy.html §2).
+// host and hash, which the game asks for at boot (FETCH_MS at most): a save its host lost comes
+// back from there (saveCopies.ts). The server hands it only to the device the account is bound to
+// (the first to write for it), proven by that device's copy's id and secret, or to one that
+// brings a CrazyGames token of the account (scripts/saveVault.mjs, scripts/cgToken.mjs). A game
+// service rather than play statistics: sent whatever the player's statistics choice
+// (public/privacy.html §2).
 
 import { GUEST, type Owner, type SaveCopy } from './saveCopies';
 import type { MirrorCopy } from './saveMirror';
@@ -22,20 +25,38 @@ export const vaultUrl = (eventsUrl: string): string => `${eventsUrl.replace(/\/e
 export interface VaultPost {
   id: string;
   token: string;
-  /** The account's hash, for a portal account's copy. */
+  /** The account's host and hash, for a portal account's copy. */
   acct?: string;
+  /** A CrazyGames token of the account, which lets this device take the account's copy over. */
+  cg?: string;
   at: number;
   save: string;
 }
 
-/** The account part of an account's owner ('pg:<hash>', 'cg:…', 'gc:…'), or null for a guest. */
-export const acctOf = (owner: Owner): string | null => (owner === GUEST ? null : owner.slice(owner.indexOf(':') + 1));
+/** What POST /s/get takes. */
+export interface VaultRead {
+  acct: string;
+  id?: string;
+  token?: string;
+  cg?: string;
+}
 
-export type Get = (url: string, signal: AbortSignal) => Promise<unknown>;
+/** What proves this device to the server: its copy's id and secret, and a CrazyGames token. */
+export interface Proof {
+  key?: { id: string; token: string } | null;
+  cg?: string | null;
+}
+
+/** An account's owner as the server knows it ('pg:<hash>' → 'pg-<hash>'), or null for a guest. */
+export const acctOf = (owner: Owner): string | null => (owner === GUEST ? null : owner.replace(':', '-'));
+
+/** POSTs `body` and resolves to the answer's JSON, null when there is none. */
+export type Get = (url: string, body: string, signal: AbortSignal) => Promise<unknown>;
 export type Post = (url: string, body: string) => void;
 
-const fetchGet: Get = async (url, signal) => {
-  const res = await fetch(url, { signal });
+const fetchGet: Get = async (url, body, signal) => {
+  // text/plain (a string body's type): no preflight, and the answer is readable (CORS *)
+  const res = await fetch(url, { method: 'POST', body, signal });
   return res.status === 200 ? res.json() : null;
 };
 
@@ -44,14 +65,16 @@ const fetchPost: Post = (url, body) => {
   void fetch(url, { method: 'POST', body, mode: 'no-cors', keepalive: body.length <= KEEPALIVE_MAX }).catch(() => {});
 };
 
-/** The server's copy of `owner`, an account; null for a guest, when there is none, or after FETCH_MS. */
-export async function fetchCopy(url: string, owner: Owner, get: Get = fetchGet, ms = FETCH_MS): Promise<SaveCopy | null> {
+/** The server's copy of `owner`, an account, for this device (`proof`); null for a guest, when
+ *  there is none for it, or after FETCH_MS. */
+export async function fetchCopy(url: string, owner: Owner, proof: Proof = {}, get: Get = fetchGet, ms = FETCH_MS): Promise<SaveCopy | null> {
   const acct = acctOf(owner);
   if (!acct) return null;
+  const ask: VaultRead = { acct, ...(proof.key ? { id: proof.key.id, token: proof.key.token } : {}), ...(proof.cg ? { cg: proof.cg } : {}) };
   const abort = new AbortController();
   const timer = setTimeout(() => abort.abort(), ms);
   try {
-    const doc = (await get(`${url}?acct=${encodeURIComponent(acct)}`, abort.signal)) as { at?: unknown; save?: unknown } | null;
+    const doc = (await get(`${url}/get`, JSON.stringify(ask), abort.signal)) as { at?: unknown; save?: unknown } | null;
     if (!doc || typeof doc.save !== 'string' || typeof doc.at !== 'number') return null;
     return { owner, at: doc.at, save: doc.save };
   } catch {
@@ -65,6 +88,8 @@ export async function fetchCopy(url: string, owner: Owner, get: Get = fetchGet, 
 export class VaultUpload {
   private waiting: VaultPost | null = null;
   private timer: unknown = null;
+  /** A CrazyGames token of the account, sent with its copies while it lasts (an hour). */
+  cg: string | null = null;
 
   constructor(
     private readonly url: string,
@@ -77,7 +102,8 @@ export class VaultUpload {
 
   queue(copy: MirrorCopy): void {
     const acct = acctOf(copy.owner);
-    this.waiting = { id: copy.id, token: copy.token, ...(acct ? { acct } : {}), at: copy.at, save: copy.save };
+    const cg = acct?.startsWith('cg-') && this.cg ? { cg: this.cg } : {};
+    this.waiting = { id: copy.id, token: copy.token, ...(acct ? { acct, ...cg } : {}), at: copy.at, save: copy.save };
     if (this.timer === null) this.timer = this.timers.set(() => this.flush(), SEND_MS);
   }
 

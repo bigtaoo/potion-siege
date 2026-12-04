@@ -29,7 +29,7 @@ export function rateOf(method, url) {
   if (method === 'POST' && url === '/e') return 'events';
   if (method === 'GET' && url?.startsWith('/b?')) return 'events';
   if (method === 'POST' && url === '/r') return 'replays';
-  if ((method === 'POST' && url === '/s') || (method === 'GET' && url?.startsWith('/s?'))) return 'saves';
+  if ((method === 'POST' && (url === '/s' || url === '/s/get')) || (method === 'GET' && url?.startsWith('/s?'))) return 'saves';
   if ((method === 'POST' && url === '/l') || (method === 'GET' && url?.startsWith('/l?'))) return 'boards';
   return null;
 }

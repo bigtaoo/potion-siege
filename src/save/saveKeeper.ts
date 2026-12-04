@@ -80,15 +80,19 @@ export function vaultFor(blocked: boolean, loc: Pick<Location, 'hostname' | 'pro
   return vaultUrl(url);
 }
 
-/** `inner` with our copies kept beside it, for `owner`; asks our server first for an account's copy. */
+/** `inner` with our copies kept beside it, for `owner`; asks our server first for an account's
+ *  copy, as the device whose copy the mirror holds (and with `cg`, a CrazyGames token of the
+ *  account, which the server takes from any device). */
 export async function keepSaves(
   inner: KeyValueStore,
   owner: Owner,
-  opts: { url: string | null; get?: Get; mirror?: SaveMirror; doc?: Document; win?: Window } = { url: null },
+  opts: { url: string | null; get?: Get; mirror?: SaveMirror; doc?: Document; win?: Window; cg?: string | null } = { url: null },
 ): Promise<SaveKeeper> {
   const mirror = opts.mirror ?? new SaveMirror(browserStorage());
-  const server = opts.url ? await fetchCopy(opts.url, owner, opts.get) : null;
+  const mine = mirror.of(owner);
+  const server = opts.url ? await fetchCopy(opts.url, owner, { key: mine && { id: mine.id, token: mine.token }, cg: opts.cg }, opts.get) : null;
   const upload = opts.url ? new VaultUpload(opts.url) : null;
+  if (upload) upload.cg = opts.cg ?? null;
   if (upload && opts.doc && opts.win) upload.listen(opts.doc, opts.win);
   const keeper = new SaveKeeper(inner, { owner, mirror, upload }, server);
   if (keeper.restored) console.info(`[potion-siege] save restored from ${keeper.restored.source}${keeper.restored.adopted ? ` (${keeper.restored.adopted})` : ''}`);

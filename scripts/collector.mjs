@@ -9,8 +9,14 @@
 // With COLLECTOR_DIR set (the container does) it writes one file per UTC day instead,
 // <dir>/events-YYYY-MM-DD.ndjson, and deletes the day files older than 14 months (the period
 // public/privacy.html §8 promises), checked on the first request of each UTC day, so the
-// container's healthcheck alone keeps it going. GET /health answers 200 while the directory is
-// writable with MIN_FREE left on its disk, 503 otherwise, so the healthcheck sees a full disk.
+// container's healthcheck alone keeps it going (scripts/eventFiles.mjs, which also caps a day's
+// file and all of them together: COLLECTOR_EVENT_BYTES). GET /health answers 200 while the
+// directory is writable with MIN_FREE left on its disk, 503 otherwise, so the healthcheck sees a
+// full disk.
+//
+// A request that throws is answered 503 and logged; nothing a request does takes the process
+// down (an error thrown outside a request is logged too, and the collector goes on). A write that
+// fails is a 503, so the game keeps what it sent and tries again later.
 //
 // GET /b?h=<host>&s=<step>&b=<build>[&ms=<n>][&n=0|1][&r=<source>] counts an anonymous load
 // checkpoint, no id: `open_*` from the page's inline script before anything else downloads
@@ -27,66 +33,42 @@
 //
 // POST /r keeps one battle's replay, sent by the game only while the player shares statistics
 // (src/analytics/replayUpload.ts), in <dir>/replays for 15 days (scripts/replayShelf.mjs);
-// `npm run replays` plays them again. POST /l puts a save copy's scores on the leaderboards and
+// `npm run replays` plays them again. POST /s keeps a player's save copy and POST /s/get hands a
+// signed-in account's back to the device it is bound to (scripts/saveVault.mjs). POST /l puts a save copy's scores on the leaderboards and
 // GET /l?board=<endless|stars> reads one (scripts/leaderboard.mjs). Every route but /health is charged to a per-address budget
 // before its body is read (scripts/collectorLimits.mjs).
 
-import { accessSync, appendFileSync, constants, mkdirSync, readdirSync, statfsSync, statSync, unlinkSync } from 'node:fs';
+import { accessSync, constants, mkdirSync, statfsSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { dirname, join } from 'node:path';
 import { addressOf, BodyGate, countryOf, declared, Limits, MAX_BODY, MAX_REPLAY, rateOf, readBody, STATUS } from './collectorLimits.mjs';
 import { cleanReplay, MAX_BYTES, ReplayShelf } from './replayShelf.mjs';
-import { acctOfQuery, cleanSave, SaveVault } from './saveVault.mjs';
+import { cleanRead, cleanSave, SaveVault } from './saveVault.mjs';
+import { CG_GAME_ID, CgTokens } from './cgToken.mjs';
 import { boardQuery, cleanPost, Leaderboards, MAX_POST } from './leaderboard.mjs';
+import { EventFiles } from './eventFiles.mjs';
 
-const port = Number(process.env.PORT) || Number(process.argv[2]) || 8787;
+// PORT=0 asks the system for a free port (the tests that start a real collector)
+const port = process.env.PORT ? Number(process.env.PORT) : Number(process.argv[2]) || 8787;
 const dir = process.env.COLLECTOR_DIR;
 const single = process.argv[3] || 'telemetry/events.ndjson';
 /** One stored line, at most. */
 const MAX_EVENT = 4096;
 /** Any string in an event's props, at most. */
 const MAX_TEXT = 200;
-/** A day's file stops growing past this, so a flood cannot fill the disk. */
-const MAX_FILE = 512 * 1024 * 1024;
 /** Free disk below this and /health answers 503. */
 const MIN_FREE = 256 * 1024 * 1024;
-/** Day files are kept this many months (privacy policy §8). */
-const KEEP_MONTHS = 14;
 mkdirSync(dir ?? dirname(single), { recursive: true });
 
-const fileFor = (now) => (dir ? join(dir, `events-${new Date(now).toISOString().slice(0, 10)}.ndjson`) : single);
-const sizeOf = (file) => {
-  try {
-    return statSync(file).size;
-  } catch {
-    return 0;
-  }
-};
+/** Bytes from the environment, or undefined for the module's default. */
+const bytesOf = (name) => Number(process.env[name]) || undefined;
+const eventFiles = new EventFiles(dir, single, { maxTotal: bytesOf('COLLECTOR_EVENT_BYTES') });
+eventFiles.prune(Date.now());
 
-let prunedOn = '';
-/** Deletes the day files from before the retention window, once per UTC day. */
-function prune(now) {
-  const today = new Date(now).toISOString().slice(0, 10);
-  if (!dir || today === prunedOn) return;
-  prunedOn = today;
-  const cutoff = new Date(now);
-  cutoff.setUTCMonth(cutoff.getUTCMonth() - KEEP_MONTHS);
-  const oldest = cutoff.toISOString().slice(0, 10);
-  for (const name of readdirSync(dir)) {
-    const day = /^events-(\d{4}-\d{2}-\d{2})\.ndjson$/.exec(name)?.[1];
-    if (!day || day >= oldest) continue;
-    try {
-      unlinkSync(join(dir, name));
-      console.log(`collector: deleted ${name} (older than ${KEEP_MONTHS} months)`);
-    } catch (err) {
-      console.log(`collector: could not delete ${name}: ${err}`);
-    }
-  }
-}
-prune(Date.now());
-
-const shelf = new ReplayShelf(join(dir ?? dirname(single), 'replays'), Number(process.env.COLLECTOR_REPLAY_BYTES) || MAX_BYTES);
-const vault = new SaveVault(join(dir ?? dirname(single), 'saves'));
+const shelf = new ReplayShelf(join(dir ?? dirname(single), 'replays'), bytesOf('COLLECTOR_REPLAY_BYTES') || MAX_BYTES);
+const vault = new SaveVault(join(dir ?? dirname(single), 'saves'), console.log, bytesOf('COLLECTOR_SAVE_BYTES'));
+// COLLECTOR_CG_GAME_ID stands in for CG_GAME_ID (the tests)
+const cgTokens = new CgTokens({ gameId: process.env.COLLECTOR_CG_GAME_ID || CG_GAME_ID });
 const boards = new Leaderboards(join(dir ?? dirname(single), 'boards'));
 let replaysPrunedAt = -1;
 /** Drops the replays past their days and the save copies and board entries past their months, once an hour. */
@@ -206,15 +188,6 @@ const refuse = (res, status, extra = {}) => res.writeHead(status, { ...cors, ...
 const limits = new Limits();
 const bigReads = new BodyGate();
 
-let fullFile = '';
-/** Appends `lines` to the day's file unless it is full, which it says once per file. */
-function append(file, lines) {
-  if (sizeOf(file) < MAX_FILE) return appendFileSync(file, lines);
-  if (fullFile === file) return;
-  fullFile = file;
-  console.log(`collector: ${file} reached ${MAX_FILE} bytes, dropping events until the next file`);
-}
-
 /** Whether the collector can keep what it is sent: its directory writable, with room on the disk. */
 function healthy() {
   const target = dir ?? dirname(single);
@@ -227,18 +200,20 @@ function healthy() {
   }
 }
 
-/** POST /e: an array of events, each kept as one line of the day's file. */
+/** POST /e: an array of events, each kept as one line of the day's file (400 when it is not an
+ *  array; a write that fails throws, and the request is answered 503). */
 function events(text, res, country) {
+  let list = null;
   try {
-    const list = JSON.parse(text);
-    if (!Array.isArray(list)) throw new Error('not an array');
-    const received = Date.now();
-    const lines = list.map((e) => cleanEvent(e, received, country)).filter(Boolean);
-    if (lines.length) append(fileFor(received), lines.join('\n') + '\n');
-    res.writeHead(204, cors).end();
+    list = JSON.parse(text);
   } catch {
-    res.writeHead(400, cors).end();
+    // not JSON
   }
+  if (!Array.isArray(list)) return res.writeHead(400, cors).end();
+  const received = Date.now();
+  const lines = list.map((e) => cleanEvent(e, received, country)).filter(Boolean);
+  if (lines.length) eventFiles.append(received, lines.join('\n') + '\n');
+  res.writeHead(204, cors).end();
 }
 
 /** POST /r: one battle's replay, kept on the shelf. */
@@ -259,31 +234,41 @@ function replay(text, res) {
   res.writeHead(204, cors).end();
 }
 
-/** POST /s: one save copy, kept unless its id belongs to another device. */
-function saveCopy(text, res) {
-  let copy = null;
+const parsed = (text, clean) => {
   try {
-    copy = cleanSave(JSON.parse(text));
+    return clean(JSON.parse(text));
   } catch {
-    // not JSON
+    return null; // not JSON
   }
+};
+
+/** Whether a request's CrazyGames token (if it brought one) proves its account: a promise when
+ *  it brought one, so a request without stays synchronous. */
+const provenOf = (doc, then) => (doc.cg ? cgTokens.proves(doc.cg, doc.acct).then(then) : then(false));
+
+/** POST /s: one save copy, kept unless its id belongs to another device (403), it is one new
+ *  copy too many from its address today (429) or the saves have no room left (507). */
+function saveCopy(text, res, ip) {
+  const copy = parsed(text, cleanSave);
   if (!copy) return res.writeHead(400, cors).end();
-  try {
-    return res.writeHead(vault.put(copy, Date.now()) === 'kept' ? 204 : 403, cors).end();
-  } catch (err) {
-    console.log(`collector: could not keep a save: ${err}`);
-    return res.writeHead(503, cors).end();
-  }
+  return provenOf(copy, (proven) => {
+    const kept = vault.put(copy, Date.now(), ip, proven);
+    res.writeHead({ kept: 204, busy: 429, full: 507 }[kept] ?? 403, cors).end();
+  });
 }
 
-/** GET /s?acct=<hash>: the account's save copy. */
-function savedCopy(url, res) {
-  const acct = acctOfQuery(url);
-  if (!acct) return res.writeHead(400, cors).end();
-  const doc = vault.get(acct);
-  // 204, not 404: a new account has no copy yet, and portal QA tools flag a 404 as a missing resource
-  if (!doc) return res.writeHead(204, cors).end();
-  res.writeHead(200, { ...cors, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }).end(JSON.stringify(doc));
+/** POST /s/get: the account's save copy for the device it is bound to (or one that proves the
+ *  account), else the asking device's own copy, else 204. A POST so the device's secret never
+ *  sits in a URL; text/plain, so the browser sends it without a preflight. */
+function accountCopy(text, res) {
+  const ask = parsed(text, cleanRead);
+  if (!ask) return res.writeHead(400, cors).end();
+  return provenOf(ask, (proven) => {
+    const doc = vault.get(ask.acct, ask.key, proven) ?? (ask.key && vault.copyOf(ask.key.id, ask.key.token));
+    // 204, not 404: a new account has no copy yet, and portal QA tools flag a 404 as a missing resource
+    if (!doc) return res.writeHead(204, cors).end();
+    res.writeHead(200, { ...cors, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }).end(JSON.stringify(doc));
+  });
 }
 
 /** POST /l: the scores of the copy whose secret came, read from the copy itself. */
@@ -314,9 +299,20 @@ function boardRows(url, res) {
   res.writeHead(200, { ...cors, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }).end(JSON.stringify(boards.top(q.board, q.n, q.me, q)));
 }
 
-createServer((req, res) => {
+/** Answers 503 (or drops the connection when the answer has begun) to a request whose handling threw. */
+function failed(res, err) {
+  console.log(`collector: a request failed: ${err instanceof Error ? (err.stack ?? err.message) : err}`);
+  try {
+    if (!res.headersSent) res.writeHead(503, { ...cors, Connection: 'close' }).end();
+    else res.destroy?.();
+  } catch {
+    // the connection is gone
+  }
+}
+
+function handle(req, res) {
   const now = Date.now();
-  prune(now);
+  eventFiles.prune(now);
   pruneReplays(now);
   if (req.method === 'GET' && req.url === '/health') {
     const ok = healthy();
@@ -328,12 +324,14 @@ createServer((req, res) => {
   const ip = addressOf(req);
   const length = declared(req);
   if (!limits.allow(rate, ip, length)) return refuse(res, 429);
-  if (rate === 'saves' && req.method === 'GET') return savedCopy(req.url, res);
+  // GET /s?acct= handed any account's copy to whoever knew its hash; the games before POST /s/get
+  // still ask, and hear that there is none
+  if (rate === 'saves' && req.method === 'GET') return res.writeHead(204, cors).end();
   if (rate === 'boards' && req.method === 'GET') return boardRows(req.url, res);
   if (req.method === 'GET') {
     const line = beaconLine(req.url, now, countryOf(req));
     if (!line) return res.writeHead(400, cors).end();
-    append(fileFor(now), JSON.stringify(line) + '\n');
+    eventFiles.append(now, JSON.stringify(line) + '\n');
     return res.writeHead(204, cors).end();
   }
   const big = rate === 'replays';
@@ -341,11 +339,44 @@ createServer((req, res) => {
   if (length > limit) return refuse(res, 413);
   if (big && !bigReads.take()) return refuse(res, 503, { 'Retry-After': '5' });
   readBody(req, { limit, over: (n) => limits.spend(rate, ip, n) }, (err, text) => {
-    if (big) bigReads.give();
-    if (err) return err in STATUS ? refuse(res, STATUS[err]) : undefined;
-    if (big) replay(text, res);
-    else if (rate === 'saves') saveCopy(text, res);
-    else if (rate === 'boards') boardPost(text, res);
-    else events(text, res, countryOf(req));
+    try {
+      if (big) bigReads.give();
+      if (err) return err in STATUS ? refuse(res, STATUS[err]) : undefined;
+      let out = null;
+      if (big) replay(text, res);
+      else if (rate === 'saves') out = req.url === '/s/get' ? accountCopy(text, res) : saveCopy(text, res, ip);
+      else if (rate === 'boards') boardPost(text, res);
+      else events(text, res, countryOf(req));
+      // a request that checks a CrazyGames token answers later
+      if (out instanceof Promise) out.catch((e) => failed(res, e));
+    } catch (e) {
+      failed(res, e);
+    }
   });
-}).listen(port, () => console.log(`collector on :${port}/e -> ${dir ? join(dir, 'events-<day>.ndjson') : single}`));
+}
+
+// An error outside a request (a timer, a stream) is logged and the collector goes on: its state is
+// files written whole and counters, and a restart would only drop the rate limits. Installed once,
+// however many times the tests load this module.
+if (!globalThis.collectorGuarded) {
+  globalThis.collectorGuarded = true;
+  process.on('uncaughtException', (err) => console.log(`collector: uncaught: ${err instanceof Error ? (err.stack ?? err.message) : err}`));
+}
+
+const server = createServer((req, res) => {
+  try {
+    handle(req, res);
+  } catch (err) {
+    failed(res, err);
+  }
+});
+// a port already taken would only be logged by the guard above, and the process would end with 0 as
+// if stopped on purpose: it fails instead, so the logs and any restart policy see a failure
+server.on('error', (err) => {
+  console.log(`collector: could not listen on :${port}: ${err instanceof Error ? err.message : err}`);
+  process.exit(1);
+});
+server.listen(port, () => {
+  const at = server.address?.();
+  console.log(`collector on :${at && typeof at === 'object' ? at.port : port}/e -> ${dir ? join(dir, 'events-<day>.ndjson') : single}`);
+});

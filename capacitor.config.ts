@@ -8,6 +8,13 @@ import type { CapacitorConfig } from '@capacitor/cli';
 // bridge.ts) bar two Capacitor plugins: SystemBars, built into the core, and Capgo's updater for
 // hot updates (src/platform/ios/ota.ts). This file is compiled into the shell, so a change
 // here needs a new binary.
+
+// Our public key for hot updates (PKCS#1 PEM, `-----BEGIN RSA PUBLIC KEY-----`, RSA-2048), pasted
+// in whole between the backticks; the private half is only the OTA_PRIVATE_KEY secret of
+// ota-ios.yml (docs/ios.md "Hot updates"). With it the updater takes only bundles sealed by that
+// key (scripts/otaSign.mjs); empty, it takes any zip whose sha256 the manifest names.
+const OTA_PUBLIC_KEY = ``;
+
 const config: CapacitorConfig = {
   appId: 'com.gamestao.potionsiege',
   appName: 'Potion Siege',
@@ -38,6 +45,7 @@ const config: CapacitorConfig = {
       resetWhenUpdate: true,
       autoDeletePrevious: true,
       autoDeleteFailed: false,
+      ...(OTA_PUBLIC_KEY.trim() ? { publicKey: OTA_PUBLIC_KEY.trim() } : {}),
     },
   },
 };

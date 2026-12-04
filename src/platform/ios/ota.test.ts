@@ -18,7 +18,7 @@ function fakeUpdater(bundles: Bundle[] = [], native = '1.0', fail = false): Upda
     current: async () => ({ native }),
     list: async () => ({ bundles }),
     download: async (o) => {
-      calls.push(`download ${o.version} ${o.checksum}`);
+      calls.push(`download ${o.version} ${o.checksum}${'sessionKey' in o ? ` ${o.sessionKey}` : ''}`);
       if (fail) throw new Error('offline');
       onDownload?.({ percent: 50 });
       return { id: 'x', version: o.version, status: 'pending' };
@@ -90,6 +90,16 @@ describe('the updater calls', () => {
     await installOta(manifest, (f) => seen.push(f), u);
     expect(seen).toEqual([0.5, 1]);
     expect(u.calls).toEqual(['download 1.0.18.2 ab12', 'set x', 'unlisten']);
+  });
+
+  it('pass the session key of a sealed bundle, and refuse a manifest whose key is malformed', async () => {
+    const u = fakeUpdater();
+    await installOta({ ...manifest, sessionKey: 'iv:key' }, () => {}, u);
+    expect(u.calls[0]).toBe('download 1.0.18.2 ab12 iv:key');
+    expect(wantsDownload({ ...manifest, sessionKey: 'iv:key' }, '1.0.18', '1.0', [])).toBe(true);
+    for (const sessionKey of ['', 'ivkey', 'a:b:c', 7]) {
+      expect(wantsDownload({ ...manifest, sessionKey } as never, '1.0.18', '1.0', []), String(sessionKey)).toBe(false);
+    }
   });
 
   it('leave the running bundle when the download fails', async () => {

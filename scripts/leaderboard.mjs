@@ -11,8 +11,18 @@
 // The daily challenge's board ranks one day's furthest wave (the save's challenge.best on
 // challenge.date); a later day's post starts the entry over. The weekly board ranks the tower's
 // furthest floor under the week's rule (alchemy.week.best in the week starting alchemy.week.id),
-// the same way by week. A rebrewed save starts the campaign over (cleared back to 0): its stars
+// the same way by week. A save's day or week counts only when it is the server's (UTC) today or a
+// day either side of it (a player's local date, any time zone), or that week; any other date is
+// not ranked, so a save dated far ahead cannot own a board. A board read without a day shows the
+// server's today (or this week). A rebrewed save starts the campaign over (cleared back to 0): its stars
 // and its tower stand on the furthest it ever cleared (alchemy.rebrew.peak).
+//
+// A save is the player's own file, so a made-up one can still look playable. Each entry's score may
+// rise only so fast (RISE): a bucket of rise that refills by the hour, spent by each higher post,
+// so a forged save climbs at a player's pace at most instead of jumping to the top; a higher
+// claim is ranked at what the bucket allows and the rest waits for later posts. A new id, or a
+// new day or week, starts with a full bucket. (Replays are not checked against scores: see
+// ref/design/leaderboard-trust.md.)
 //
 // One `<board>.json` per board in `<data>/boards`: each entry the copy's id, its score, when it
 // first reached it and when it was last posted. The boards show a short tag hashed from the id,
@@ -36,12 +46,42 @@ export const MAX_ROWS = 50;
 export const MAX_POST = 1024;
 
 export const BOARDS = ['endless', 'stars', 'daily_challenge', 'weekly'];
+
+/**
+ * How fast each board's score may rise: `burst` at once (a full bucket), `hour` more each hour.
+ * A battle earns 3 stars at most and takes over a minute; an endless or challenge run or a tower
+ * climb adds a few dozen waves in a quarter of an hour at best. Generous for play, slow for forgery.
+ */
+export const RISE = {
+  endless: { burst: 100, hour: 300 },
+  stars: { burst: 60, hour: 180 },
+  daily_challenge: { burst: 100, hour: 300 },
+  weekly: { burst: 100, hour: 300 },
+};
+const HOUR = 3_600_000;
 /** The boards that rank one day's (or week's) score, and start over on the next. */
 const DATED = ['daily_challenge', 'weekly'];
 
 /** A platform as the game names itself (Platform.name: web, crazygames, ios, playgama). */
 const PLATFORM = /^[a-z][a-z0-9_]{1,23}$/;
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+const DAY_MS = 86_400_000;
+/** The UTC calendar date of `ms`. */
+export const utcDay = (ms) => new Date(ms).toISOString().slice(0, 10);
+/** The Monday (UTC date) of the week `day` falls in, as the game names a week (src/sim/week.ts). */
+export function mondayOf(day) {
+  const ms = Date.parse(`${day}T00:00:00Z`);
+  return utcDay(ms - ((new Date(ms).getUTCDay() + 6) % 7) * DAY_MS);
+}
+/** The days (daily board) and weeks (weekly board) a post at `now` may stand on: the server's
+ *  today and a day either side, so every time zone's today is in. */
+export function datesAt(now) {
+  const days = [now - DAY_MS, now, now + DAY_MS].map(utcDay);
+  return { daily_challenge: new Set(days), weekly: new Set(days.map(mondayOf)) };
+}
+/** The day or week a board read without one shows: the server's today, or this week. */
+const todayOf = (board, now) => (board === 'weekly' ? mondayOf(utcDay(now)) : utcDay(now));
 
 const ID = /^[0-9a-f]{24}$/;
 const TOKEN = /^[0-9a-f]{32}$/;
@@ -96,6 +136,8 @@ export function scoresOf(saveText) {
   const daily = dailyOf(save.challenge);
   if (!daily || !week || peak === null || runs === null || cleared === null || best === null || endlessRuns === null || !normal || !hard) return null;
   const reach = Math.max(cleared, peak);
+  // every stage cleared took a battle of its own (an endless run quit midway is not in runs)
+  if (reach > runs) return null;
   if (normal.some((s, i) => s > 0 && i >= reach) || hard.some((s, i) => s > 0 && normal[i] === 0)) return null;
   const stars = [...normal, ...hard].reduce((a, b) => a + b, 0);
   if (stars > 3 * runs) return null;
@@ -131,6 +173,20 @@ export function boardQuery(url) {
   };
 }
 
+/**
+ * The score `claim` is ranked at on `board` over the entry `was` (null: a new one, or a new day),
+ * and the rise left in its bucket: the bucket refills RISE.hour an hour up to RISE.burst, and a
+ * rise spends it. A lower claim (an older save restored) is taken as it is.
+ */
+export function rise(board, was, claim, now) {
+  const { burst, hour } = RISE[board];
+  const base = was ? was.score : 0;
+  const left = was ? Math.min(burst, (Number.isFinite(was.room) ? was.room : burst) + (hour * Math.max(0, now - was.at)) / HOUR) : burst;
+  if (claim <= base) return { score: claim, room: left };
+  const up = Math.min(claim - base, Math.floor(left));
+  return { score: base + up, room: left - up };
+}
+
 /** Higher scores first, then whoever reached theirs first. */
 const order = (a, b) => b.score - a.score || a.reached - b.reached;
 
@@ -147,21 +203,24 @@ export class Leaderboards {
    * ('' for none named): 'posted', or
    * 'implausible' when the save could not have been played. A score of 0 is not ranked; a lower
    * score than the entry's replaces it (a save restored from an older copy), and only a higher one
-   * moves when it was reached; on the daily and weekly boards a new day or week starts the entry over.
+   * moves when it was reached; on the daily and weekly boards a new day or week starts the entry
+   * over, and a day or week other than the server's (datesAt) leaves that board's entry as it is.
    */
   post(id, save, now, platform = '') {
     const scores = scoresOf(save);
     if (!scores) return 'implausible';
+    const dates = datesAt(now);
     for (const board of BOARDS) {
       const list = this.boards[board];
-      const i = list.findIndex((e) => e.id === id);
-      const was = i >= 0 ? list[i] : null;
-      const score = scores[board];
       const daily = DATED.includes(board);
       const day = daily ? scores.days[board] : '';
+      if (day && !dates[board].has(day)) continue;
+      const i = list.findIndex((e) => e.id === id);
+      const was = i >= 0 ? list[i] : null;
       const same = was && (!daily || was.day === day);
+      const { score, room } = rise(board, same ? was : null, scores[board], now);
       if (i >= 0) list.splice(i, 1);
-      if (score > 0) list.push({ id, score, reached: same && was.score >= score ? was.reached : now, at: now, ...(platform ? { platform } : {}), ...(daily ? { day } : {}) });
+      if (score > 0) list.push({ id, score, reached: same && was.score >= score ? was.reached : now, at: now, room, ...(platform ? { platform } : {}), ...(daily ? { day } : {}) });
       list.sort(order);
       if (list.length > MAX_ENTRIES) list.length = MAX_ENTRIES;
       if (was || score > 0) this.write(board);
@@ -170,11 +229,11 @@ export class Leaderboards {
   }
 
   /** The top `n` rows of `board` and, when `me` is on it, their row too: only `platform`'s
-   *  entries when one is named, and on the daily board only `day`'s (by default the latest day
-   *  posted). Ties share a rank. */
-  top(board, n, me = null, { platform = null, day = null } = {}) {
+   *  entries when one is named, and on the daily and weekly boards only `day`'s (by default the
+   *  server's today at `now`, or this week). Ties share a rank. */
+  top(board, n, me = null, { platform = null, day = null, now = Date.now() } = {}) {
     const all = this.boards[board];
-    const on = DATED.includes(board) ? (day ?? all.reduce((d, e) => (e.day > d ? e.day : d), '')) : null;
+    const on = DATED.includes(board) ? (day ?? todayOf(board, now)) : null;
     const list = all.filter((e) => (!platform || e.platform === platform) && (on === null || e.day === on));
     const rows = [];
     let mine = null;

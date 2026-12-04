@@ -47,11 +47,12 @@ export class CrazyGamesPlatform extends WebPlatform implements Platform {
     await sdk.init();
     sdk.loadingStart();
     const platform = new CrazyGamesPlatform(sdk);
-    const [adblock, account] = await Promise.all([sdk.hasAdblock(), sdk.userId()]);
+    const [adblock, token] = await Promise.all([sdk.hasAdblock(), sdk.userToken()]);
+    const account = await sdk.userId(token);
     platform.adblock = adblock;
     platform.signedIn = account !== null;
     const url = vaultFor(false);
-    const keeper = await keepSaves(platform.storage, account ? accountOwner(account, 'cg') : GUEST, { url, doc, win });
+    const keeper = await keepSaves(platform.storage, account ? accountOwner(account, 'cg') : GUEST, { url, doc, win, cg: account ? token : null });
     platform.storage = new SafeStore(keeper);
     platform.leaderboard = serverBoard(url, keeper, platform.name);
     if (keeper.restored) platform.restored = keeper.restored.adopted ? `${keeper.restored.source}-adopted` : keeper.restored.source;

@@ -98,6 +98,15 @@ describe('ServerBoard', () => {
     expect(urls).toEqual([`/l?board=endless&n=${ROWS}&me=${KEY.id}`, `/l?board=stars&n=${ROWS}`]);
   });
 
+  it("reads the weekly board for the player's own week", async () => {
+    const urls: string[] = [];
+    const get: Get = async (url) => void urls.push(url);
+    // a Sunday on the device's calendar: still the week that started on Monday the 26th
+    const b = new ServerBoard('/l', { copyKey: () => null, flush: () => {} }, { get }, '', () => new Date(2026, 10, 1, 23));
+    await b.top('weekly');
+    expect(urls).toEqual([`/l?board=weekly&n=${ROWS}&day=2026-10-26`]);
+  });
+
   it('answers null when the server is away, slow or makes no sense', async () => {
     expect(await board(async () => null).b.top('stars')).toBeNull();
     expect(await board(async () => ({ rows: 'x' })).b.top('stars')).toBeNull();

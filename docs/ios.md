@@ -175,6 +175,17 @@ The web layer (`dist-ios`) can change without App Review:
   deploys `dist-ota` to the `potion-siege-ota` worker (`wrangler/ota.jsonc`, the web deploy's
   Cloudflare secrets). Only the newest update is served, and the app downloads it only from
   `https://ps-ota.gamestao.com/` (`BUNDLE_ORIGIN` in `ota.ts`).
+- Sealed: once a shell carries our public key (`OTA_PUBLIC_KEY` in `capacitor.config.ts`, which
+  turns on the updater's `publicKey`), it takes only a bundle encrypted and signed with the private
+  half: `ota-ios` seals the zip with the `OTA_PRIVATE_KEY` secret (`scripts/otaSign.mjs`, Capgo's
+  encryption v2: AES-128-CBC zip, RSA-sealed session key and sha256) and the manifest carries the
+  `sessionKey`; its last step opens the published zip the way the shell will. Whoever gets at
+  the OTA host cannot make a bundle the shell runs. A shell without the key still takes a plain
+  zip by its sha256; `minNativeVersion` keeps sealed bundles away from it. One-time setup: make
+  an RSA-2048 pair (`node -e "const {publicKey,privateKey}=require('crypto').generateKeyPairSync('rsa',{modulusLength:2048,publicKeyEncoding:{type:'pkcs1',format:'pem'},privateKeyEncoding:{type:'pkcs1',format:'pem'}});require('fs').writeFileSync('ota_private.pem',privateKey);console.log(publicKey)"`,
+  outside the repo), `gh secret set OTA_PRIVATE_KEY < ota_private.pem`, paste the printed public
+  key into `OTA_PUBLIC_KEY`, raise `MARKETING_VERSION` and release a new shell. Keep the private
+  key offline too: lose it and the next update needs a new shell with a new key.
 - Only JS, art and sound travel this way. A new bridge call or native setting needs a new shell,
   and the workflows hold to that: `ota-ios` refuses when anything native moved since the newest
   shell's commit (`ios/`, `capacitor.config.ts`, `bridge.ts`, the `@capacitor`/`@capgo` packages:

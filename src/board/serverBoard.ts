@@ -5,6 +5,8 @@
 // changed. A post names the platform it came from, so the server keeps every host's scores (Playgama's
 // too, beside Bridge's boards) and reads a board per platform or across all.
 
+import { dayOf } from '../sim/daily';
+import { weekOf } from '../sim/week';
 import type { BoardId, BoardPage, BoardRow, Leaderboard, Scores } from './types';
 
 /** How long after sending the save copy the post goes, so the server ranks the new copy. */
@@ -59,6 +61,7 @@ export class ServerBoard implements Leaderboard {
     private readonly copies: CopySource,
     private readonly io: { get?: Get; post?: Post; later?: (fn: () => void, ms: number) => unknown } = {},
     private readonly platform = '',
+    private readonly now: () => Date = () => new Date(),
   ) {}
 
   submit(scores: Scores): void {
@@ -108,7 +111,9 @@ export class ServerBoard implements Leaderboard {
     const abort = new AbortController();
     const timer = setTimeout(() => abort.abort(), FETCH_MS);
     try {
-      const doc = (await (this.io.get ?? fetchGet)(`${this.url}?board=${board}&n=${ROWS}${me ? `&me=${me}` : ''}`, abort.signal)) as { rows?: unknown; me?: unknown } | null;
+      // the weekly board is read for this player's own week (the server's default is its UTC week)
+      const week = board === 'weekly' ? `&day=${weekOf(dayOf(this.now()))}` : '';
+      const doc = (await (this.io.get ?? fetchGet)(`${this.url}?board=${board}&n=${ROWS}${me ? `&me=${me}` : ''}${week}`, abort.signal)) as { rows?: unknown; me?: unknown } | null;
       if (!doc || !Array.isArray(doc.rows)) return null;
       const rows = doc.rows.map((r) => rowOf(r)).filter((r): r is BoardRow => r !== null);
       return { board, rows, me: rowOf(doc.me, true) };
