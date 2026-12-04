@@ -70,6 +70,7 @@ export const fakeFs = {
     state.dirs.push(key(dir));
   },
   appendFileSync: (file: string, text: string) => {
+    if (state.readOnly) throw Object.assign(new Error('EROFS'), { code: 'EROFS' });
     const was = state.files.get(key(file)) ?? '';
     state.files.set(key(file), String(was) + text);
   },

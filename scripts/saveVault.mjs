@@ -5,8 +5,9 @@
 // found by the account's hash: `acct-<hash>.json` names the copy with the most battles. A copy is
 // dropped KEEP_MONTHS after its last change (public/privacy.html §8). One address may start at most
 // NEW_IDS new copies a (UTC) day, so a script cannot mint ids by the thousand for the leaderboards;
-// the count lives in memory only, under a salted hash of the address. Synchronous like the rest of
-// the collector.
+// the count lives in memory only, under a salted hash of the address. All copies together stop at
+// maxBytes (MAX_BYTES, COLLECTOR_SAVE_BYTES): past it no copy may start or grow ('full'). A write
+// that fails throws (the collector answers 503). Synchronous like the rest of the collector.
 
 import { createHash, randomBytes } from 'node:crypto';
 import { mkdirSync, readdirSync, readFileSync, renameSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
@@ -17,6 +18,8 @@ export const KEEP_MONTHS = 14;
 export const MAX_SAVE = 60_000;
 /** New copies one address may start a day: a household's devices and browsers, many times over. */
 export const NEW_IDS = 20;
+/** All save files together, at most: some 300 000 players' copies. */
+export const MAX_BYTES = 1024 ** 3;
 
 const ID = /^[0-9a-f]{24}$/;
 const TOKEN = /^[0-9a-f]{32}$/;
@@ -55,10 +58,13 @@ export function acctOfQuery(url) {
 }
 
 export class SaveVault {
-  constructor(dir, log = console.log) {
+  constructor(dir, log = console.log, maxBytes = MAX_BYTES) {
     this.dir = dir;
     this.log = log;
+    this.maxBytes = maxBytes;
     mkdirSync(dir, { recursive: true });
+    /** The bytes of all save files, kept up to date by write() and counted again by prune(). */
+    this.bytes = this.count();
     /** New copies started today by each address (salted hash): { day, counts }. */
     this.fresh = { day: '', counts: new Map() };
     this.salt = randomBytes(16).toString('hex');
@@ -76,15 +82,20 @@ export class SaveVault {
   }
 
   /** Keeps `copy` (cleanSave's) at `now`, sent from address `from`: 'kept', 'refused' when its id
-   *  is another device's, or 'busy' when it is new and `from` has started NEW_IDS copies today. */
+   *  is another device's, 'busy' when it is new and `from` has started NEW_IDS copies today, or
+   *  'full' when the saves have no room for it. */
   put(copy, now, from = '') {
     const path = join(this.dir, `${copy.id}.json`);
     const was = this.read(path);
     const tokenHash = hash(copy.token);
     if (was && was.tokenHash !== tokenHash) return 'refused';
-    if (!was && !this.newId(from, now)) return 'busy';
     const runs = runsOf(copy.save);
-    this.write(path, { id: copy.id, tokenHash, ...(copy.acct ? { acct: copy.acct } : {}), at: now, runs, save: copy.save });
+    const doc = JSON.stringify({ id: copy.id, tokenHash, ...(copy.acct ? { acct: copy.acct } : {}), at: now, runs, save: copy.save });
+    // a copy may always shrink; it may start or grow only while there is room (an index is ~100 bytes)
+    const grows = doc.length - (was ? this.sizeOf(path) : 0);
+    if (grows > 0 && this.bytes + grows + 200 > this.maxBytes) return 'full';
+    if (!was && !this.newId(from, now)) return 'busy';
+    this.write(path, doc);
     if (copy.acct) {
       const index = join(this.dir, `acct-${copy.acct}.json`);
       const named = this.read(index);
@@ -107,6 +118,21 @@ export class SaveVault {
     return doc && doc.tokenHash === hash(token) && typeof doc.save === 'string' ? doc.save : null;
   }
 
+  /** The bytes of all save files on disk. */
+  count() {
+    let n = 0;
+    for (const f of readdirSync(this.dir)) if (f.endsWith('.json')) n += this.sizeOf(join(this.dir, f));
+    return n;
+  }
+
+  sizeOf(path) {
+    try {
+      return statSync(path).size;
+    } catch {
+      return 0;
+    }
+  }
+
   /** Drops the copies and account names not written for KEEP_MONTHS; how many went. */
   prune(now) {
     const cutoff = new Date(now);
@@ -123,6 +149,7 @@ export class SaveVault {
       }
     }
     if (n) this.log(`collector: deleted ${n} save file(s) older than ${KEEP_MONTHS} months`);
+    this.bytes = this.count();
     return n;
   }
 
@@ -134,9 +161,12 @@ export class SaveVault {
     }
   }
 
-  /** Written aside and renamed, so a reader never sees half a file. */
+  /** Written aside and renamed, so a reader never sees half a file; `doc` is an object or its JSON. */
   write(path, doc) {
-    writeFileSync(`${path}.tmp`, JSON.stringify(doc));
+    const text = typeof doc === 'string' ? doc : JSON.stringify(doc);
+    const was = this.sizeOf(path);
+    writeFileSync(`${path}.tmp`, text);
     renameSync(`${path}.tmp`, path);
+    this.bytes += Buffer.byteLength(text) - was;
   }
 }

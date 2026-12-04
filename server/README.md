@@ -53,6 +53,13 @@ a body not done in 20 s gets 408. The leaderboards (`/l`) have their own budget 
 and 32 KB a minute, with bodies of 1 KB at most. Once a minute the log says how many addresses went over a byte
 budget.
 
+Nothing grows without end: a day's events file stops at 512 MB and all of them together at 8 GiB
+(`COLLECTOR_EVENT_BYTES`; events past it are dropped, said once in the log), the save copies stop
+at 1 GiB together (`COLLECTOR_SAVE_BYTES`; past it a new or bigger copy gets 507) and the replays
+at 1 GiB. A request whose handling throws, such as a write that fails, gets 503 and a
+`collector: a request failed` line, and the collector goes on; an error outside a request is
+logged as `collector: uncaught` and does not stop it either.
+
 `GET /health` answers 200 `ok` while the data folder takes writes and the disk has 256 MB free,
 503 `unhealthy` otherwise; it is never rate limited. Point an uptime monitor at
 https://ps.gamestao.com/health (e.g. UptimeRobot, every 5 minutes, alert on anything but 200).
