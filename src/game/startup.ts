@@ -13,8 +13,8 @@ import { t, type Locale } from '../i18n';
 import type { Platform } from '../platform/types';
 import type { DeviceInfo } from '../view/quality';
 import { gpuName } from '../view/qualityRuntime';
-import { BUILD } from './keys';
-import { urlSwitches } from './switches';
+import { BUILD } from '../core/keys';
+import { urlSwitches } from '../core/switches';
 
 /** The page follows the language: its title, and its `lang`, which the browser reads to pick
  *  the right glyphs for Chinese, Japanese and Korean text on the canvas. */

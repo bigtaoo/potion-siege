@@ -8,9 +8,9 @@ import { Application } from 'pixi.js';
 import { watchPage } from './analytics/heartbeat';
 import { Game } from './app';
 import { gameHandle, type GameHandle } from './game/handle';
-import { LANG_KEY, SAVE_KEY } from './game/keys';
+import { LANG_KEY, SAVE_KEY } from './core/keys';
 import { createAnalytics, device, loadedBeacon, privacyFor, showLocale, trackSessionStart } from './game/startup';
-import { urlSwitches } from './game/switches';
+import { urlSwitches } from './core/switches';
 import { pageLink, staleNotice, TabLock } from './game/tabLock';
 import { tapToSummon } from './game/tutorialTap';
 import { detectLocale, loadLocale, setLocale } from './i18n';
@@ -24,7 +24,7 @@ import { QualityRuntime } from './view/qualityRuntime';
 import { COLORS } from './view/ui';
 
 export async function boot(platform: Platform): Promise<GameHandle> {
-  // the URL switches; a release build reads only ?lang (game/switches.ts)
+  // the URL switches; a release build reads only ?lang (core/switches.ts)
   const params = urlSwitches(location.search);
   // ?lang= (testing) over the player's pick over the device's language; a table that cannot be
   // fetched (offline) leaves English

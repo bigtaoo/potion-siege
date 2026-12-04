@@ -5,7 +5,7 @@
 // account's, so a second account signing in on the device starts on its own. A save with no battle in it is not copied:
 // it holds nothing to lose, and it must never stand in for one that does.
 
-import { SAVE_KEY } from '../game/keys';
+import { SAVE_KEY } from '../core/keys';
 import { browserStorage } from '../platform/web';
 import type { KeyValueStore } from '../platform/types';
 import { GUEST, isFresh, pickCopy, type CopyPick, type Owner, type SaveCopy } from './saveCopies';

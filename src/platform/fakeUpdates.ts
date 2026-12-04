@@ -1,6 +1,6 @@
 import type { AppUpdates } from './types';
 
-// Dev stand-in for the iOS app's hot updates (?ota=fake, ?ota=fail; game/switches.ts keeps them
+// Dev stand-in for the iOS app's hot updates (?ota=fake, ?ota=fail; core/switches.ts keeps them
 // out of a release): an update on every check whose download takes a few seconds and then
 // reloads the page, or stops at 60% and fails.
 

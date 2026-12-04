@@ -46,7 +46,7 @@ import { home, homeFrame } from './game/homeScreen';
 import { HomeUi } from './game/homeUi';
 import { RunSession, type RunCause } from './game/runSession';
 import { SideWall } from './game/sideWall';
-import { SAVE_KEY } from './game/keys';
+import { SAVE_KEY } from './core/keys';
 import { openPause, pauseFrame, PauseLayer } from './game/pause';
 import { showCatalysts, showSkills } from './game/skillOffer';
 import type { TabLock } from './game/tabLock';

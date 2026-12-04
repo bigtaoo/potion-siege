@@ -1,4 +1,4 @@
-import { urlSwitches } from '../game/switches';
+import { urlSwitches } from '../core/switches';
 import type { Notifier } from './types';
 
 /** The fake with `?notify=fake` (dev builds only, as every switch but ?lang), else none. */

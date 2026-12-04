@@ -5,7 +5,7 @@
 
 import { PLAYER_KEY, type Sink } from '../../analytics/analytics';
 import { PRIVACY_KEY } from '../../analytics/privacy';
-import { BUILD, LANG_KEY, REMINDERS_KEY, SAVE_KEY } from '../../game/keys';
+import { BUILD, LANG_KEY, REMINDERS_KEY, SAVE_KEY } from '../../core/keys';
 import { accountOwner, GUEST } from '../../save/saveCopies';
 import { backed } from '../../board/backedBoard';
 import { bridgeBoard } from '../../board/bridgeBoard';

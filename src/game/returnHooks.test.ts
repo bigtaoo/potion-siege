@@ -8,7 +8,7 @@ import { t } from '../i18n';
 import { gameDay } from '../sim/daily';
 import { heroUnlocked } from '../sim/meta';
 import { WELCOME_GIFTS, WELCOME_POTION } from '../sim/welcome';
-import { REMINDERS_KEY } from './keys';
+import { REMINDERS_KEY } from '../core/keys';
 import { home } from './homeScreen';
 import { claimWelcomeGift, enterHome, remindAnswer, welcomePops, welcomeVisit } from './returnHooks';
 import { Bell, bellWorld } from './testNotifier';

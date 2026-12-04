@@ -113,7 +113,7 @@ move was meant, copy the numbers it prints over the pins in `scripts/guard/*.tes
 
 ## URL switches (dev builds only)
 
-A release build (web, CrazyGames, iOS) reads only `?lang`; the rest are dropped (`src/game/switches.ts`). `?autoplay` never writes the save.
+A release build (web, CrazyGames, iOS) reads only `?lang`; the rest are dropped (`src/core/switches.ts`). `?autoplay` never writes the save.
 
 | Switch | What it does |
 |---|---|

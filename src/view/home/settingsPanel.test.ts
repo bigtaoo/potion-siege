@@ -5,7 +5,7 @@ import '../layout/measure';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { Container } from 'pixi.js';
 import { localeName, setLocale, t } from '../../i18n';
-import { LANG_KEY, REMINDERS_KEY } from '../../game/keys';
+import { LANG_KEY, REMINDERS_KEY } from '../../core/keys';
 import { home } from '../../game/homeScreen';
 import { buttons, englishPage, flush, tap, texts, veteran, world, type Host, type World } from '../../game/testWorld';
 import type { Notifier } from '../../platform/types';

@@ -1,4 +1,4 @@
-import { urlSwitches } from '../../game/switches';
+import { urlSwitches } from '../../core/switches';
 import { accountOwner, GUEST } from '../../save/saveCopies';
 import { serverBoard } from '../../board/serverBoard';
 import { keepSaves, vaultFor } from '../../save/saveKeeper';

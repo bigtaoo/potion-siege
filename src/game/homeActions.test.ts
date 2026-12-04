@@ -9,7 +9,7 @@ import { AD_CRYSTALS, ADS_PER_DAY, adsLeft, benched } from '../sim/meta';
 import { LINEUP } from '../sim/types';
 import { buy, buyAdFree, claimed, hintDone, language, lineup, restoreAdFree, shopAd } from './homeActions';
 import { home } from './homeScreen';
-import { LANG_KEY } from './keys';
+import { LANG_KEY } from '../core/keys';
 import { buttons, Card, englishPage, flush, tap, texts, veteran, world, type World } from './testWorld';
 
 beforeAll(englishPage);

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { SAVE_KEY } from '../game/keys';
+import { SAVE_KEY } from '../core/keys';
 import type { KeyValueStore } from '../platform/types';
 import { GUEST } from './saveCopies';
 import { keepSaves, SaveKeeper, vaultFor } from './saveKeeper';

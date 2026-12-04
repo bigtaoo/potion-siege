@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import { SAVE_KEY } from '../../game/keys';
+import { SAVE_KEY } from '../../core/keys';
 import { MIRROR_KEY } from '../../save/saveMirror';
 import { saveWith } from '../../save/testSaves';
 import { PlaygamaBridge } from './bridge';

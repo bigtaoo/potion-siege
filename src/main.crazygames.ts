@@ -1,5 +1,5 @@
 import { boot } from './boot';
-import { urlSwitches } from './game/switches';
+import { urlSwitches } from './core/switches';
 import { detectLocale, loadLocale } from './i18n';
 import { CrazyGamesPlatform } from './platform/crazygames/CrazyGamesPlatform';
 import { loadArt } from './view/art';

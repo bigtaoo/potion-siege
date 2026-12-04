@@ -9,7 +9,7 @@ import type { HeroKind } from '../sim/types';
 import { flyCrystals } from '../view/fly';
 import type { HomePanel } from '../view/Home';
 import { tapLineup } from '../view/home/lineup';
-import { LANG_KEY } from './keys';
+import { LANG_KEY } from '../core/keys';
 import { showLocale } from './startup';
 
 /** What the home screen's taps use of the game. */

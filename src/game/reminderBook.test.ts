@@ -7,7 +7,7 @@ import { t } from '../i18n';
 import { reminders } from '../sim/reminders';
 import { BALANCE } from '../sim/types';
 import { challengeOpen } from '../view/nudges';
-import { REMINDERS_KEY } from './keys';
+import { REMINDERS_KEY } from '../core/keys';
 import { reminderBook, type ReminderBook } from './reminderBook';
 import { Bell, bellWorld } from './testNotifier';
 import { englishPage, veteran, world, type World } from './testWorld';

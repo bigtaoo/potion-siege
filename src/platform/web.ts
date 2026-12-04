@@ -1,5 +1,5 @@
 import type { Leaderboard } from '../board/types';
-import { urlSwitches } from '../game/switches';
+import { urlSwitches } from '../core/switches';
 import { shareSpeaker } from './audioSession';
 import { devNotifier } from './fakeNotifier';
 import { updatesSwitch } from './fakeUpdates';

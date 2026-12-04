@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Sink, TrackedEvent } from '../analytics/analytics';
 import { PrivacyChoice, type PrivacyRegion } from '../analytics/privacy';
 import { SafeStore, type Platform } from '../platform/types';
-import { BUILD } from './keys';
+import { BUILD } from '../core/keys';
 import { createAnalytics, device, loadedBeacon, pointerKind, privacyFor, safeDevice, showLocale, trackSessionStart } from './startup';
 
 const COLLECTOR = 'https://collect.example/e';

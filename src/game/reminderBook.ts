@@ -10,7 +10,7 @@ import { t } from '../i18n';
 import type { Notifier } from '../platform/types';
 import { offerReminders, REMINDER_IDS, reminders, type ReminderId } from '../sim/reminders';
 import { challengeOpen } from '../view/nudges';
-import { REMINDERS_KEY } from './keys';
+import { REMINDERS_KEY } from '../core/keys';
 
 export type ReminderState = 'on' | 'off' | 'blocked';
 

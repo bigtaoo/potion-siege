@@ -3,7 +3,7 @@
 import '../layout/measure';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { t } from '../../i18n';
-import { REMINDERS_KEY } from '../../game/keys';
+import { REMINDERS_KEY } from '../../core/keys';
 import { home } from '../../game/homeScreen';
 import { englishPage, flush, tap, texts, veteran, world } from '../../game/testWorld';
 import type { Notifier } from '../../platform/types';

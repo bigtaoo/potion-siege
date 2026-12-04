@@ -1,6 +1,6 @@
 import '../view/layout/measure';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { urlSwitches } from './switches';
+import { urlSwitches } from '../core/switches';
 import { englishPage, playToEnd, veteran, world } from './testWorld';
 
 describe('urlSwitches', () => {
