@@ -2,9 +2,10 @@
 // arc to the HUD's counter (wherever the HUD stands it, see `target`), and kills close together count up a streak (a gear and "×N", no words to
 // translate) over the field, popping bigger at each milestone.
 
-import { Container, Graphics, type Text } from 'pixi.js';
+import { type BitmapText, Container, Graphics, type Text } from 'pixi.js';
 import { INK } from '../potion';
-import { COLORS, label } from '../ui';
+import { COLORS } from '../ui';
+import { numeralLabel } from './numerals';
 import { DESIGN_W } from '../viewport';
 
 /** Where the coins fly to until the app says (`target`): the HUD's coin on a portrait screen. */
@@ -63,7 +64,7 @@ export class KillFx extends Container {
   private readonly coins: Coin[] = [];
   private readonly g = new Graphics();
   private readonly icon = new Graphics();
-  private readonly count: Text;
+  private readonly count: BitmapText | Text;
   private streak = 0;
   /** Seconds since the last kill, and since the counter last popped. */
   private sinceKill = 99;
@@ -79,7 +80,8 @@ export class KillFx extends Container {
 
   constructor() {
     super();
-    this.count = label('', 72, { fill: COLORS.gold, stroke: { color: INK, width: 10 } });
+    // drawn twice over: it pops up to 1.8 times its size on a milestone
+    this.count = numeralLabel('kills', 72, { fill: COLORS.gold, stroke: { color: INK, width: 10 } }, 2);
     this.count.anchor.set(0, 0.5);
     this.addChild(this.g, this.icon, this.count);
     this.clear();
