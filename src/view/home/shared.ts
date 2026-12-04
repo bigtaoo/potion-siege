@@ -66,17 +66,39 @@ export function pricedBuy(b: PillButton, m: MetaSave, cost: number): PillButton 
   return b.setPoor(held).whenOff(() => refuseOver(b, t(held ? 'paceHeld' : 'noCrystals')));
 }
 
-/** Says why `b` is off, its card first raised over its neighbours, so a note wider than the
- *  card is not cut off by the next one in the row, and the note slid in over the card, so one
- *  on a button at the card's edge does not run off a card at the screen's. */
+/** Says why `b` is off, its card first raised over its neighbours (never over a pointing
+ *  hand), so a note wider than the card is not cut off by the next one in the row, and the note
+ *  slid in over the card, so one on a button at the card's edge does not run off a card at the
+ *  screen's; a note wider than its card stays inside the row, shrunk if it is wider still. */
 function refuseOver(b: PillButton, text: string): void {
   const card = b.parent;
   const row = card?.parent;
-  if (card && row) row.setChildIndex(card, row.children.length - 1);
+  if (card && row) raise(row, card);
   const box = card?.getLocalBounds().rectangle.clone();
+  const room = card && row ? span(card, row) : null;
   refuse(b, text);
   const note = card?.children.find((c) => c.label === 'refuse');
-  if (box && note) note.x = within(note.x, note.width, box.x, box.x + box.width);
+  if (!box || !note) return;
+  if (!room || note.width <= box.width) {
+    note.x = within(note.x, note.width, box.x, box.x + box.width);
+    return;
+  }
+  if (note.width > room[1] - room[0]) note.scale.set((room[1] - room[0]) / note.width);
+  note.x = within(note.x, note.width, room[0], room[1]);
+}
+
+/** Puts `card` on top of `row`, but under the row's pointing hand if it has one above it. */
+function raise(row: Container, card: Container): void {
+  const kids = row.children;
+  const hand = kids.findIndex((c) => c.label === 'hintHand');
+  const at = kids.indexOf(card);
+  row.setChildIndex(card, hand < 0 || at > hand ? kids.length - 1 : hand - 1);
+}
+
+/** The row's left and right edges in the card's own units. */
+function span(card: Container, row: Container): [number, number] {
+  const r = row.getLocalBounds().rectangle;
+  return [card.toLocal({ x: r.x, y: 0 }, row).x, card.toLocal({ x: r.x + r.width, y: 0 }, row).x];
 }
 
 /** `x`, the middle of something `w` wide, moved the least that keeps it between `lo` and `hi`
