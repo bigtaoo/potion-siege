@@ -56,8 +56,8 @@ describe('waves forecast', () => {
   it('forecasts a challenge\'s own boss waves and flyers', () => {
     expect(B.waves.bossWaves).not.toContain(3);
     expect(waveKinds(3, 1, { bossWaves: [3] })).toContain(bossForStage(1));
-    expect(waveKinds(FIRST_WAVE.flyer, 1)).not.toContain('flyer');
-    expect(waveKinds(FIRST_WAVE.flyer, 1, { flyers: 0.2 })).toContain('flyer');
+    expect(waveKinds(B.flyer.wave, 1)).not.toContain('flyer');
+    expect(waveKinds(B.flyer.wave, 1, { flyers: 0.2 })).toContain('flyer');
   });
 
   it('lays an endless chapter\'s theme over the forecast, and only there', () => {

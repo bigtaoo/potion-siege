@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { enemyStats, extremes, RESIST, resist, resistLabel, resists } from './enemies';
+import { debutsIn } from './debuts';
 import { heroUnlocked, newMeta, stageHp } from './meta';
 import { FP } from './math/fixed';
 import { Prng } from './math/prng';
@@ -95,24 +96,27 @@ describe('enemy stats', () => {
 });
 
 describe('the new kinds in the wave plan', () => {
-  it('plans the stages before them exactly as it did', () => {
+  it('plans the stages before them exactly as it did, the debut waves aside', () => {
     // stages 1 and 2 are both plain first-chapter stages below the flyer and winder stages, so
-    // apart from their length (waves.ramp) and the boss waves that follow from it they plan the
-    // same wave for the same seed: no flyer is rolled and the crowd takes one roll each, as
-    // before flyers came.
-    const both = Math.min(waveCount(1), waveCount(FIRST_STAGE.flyer - 1));
+    // apart from their length (waves.ramp), the boss waves that follow from it and stage 2's
+    // flock (debuts.ts) they plan the same wave for the same seed: no flyer is rolled and the
+    // crowd takes one roll each, as before flyers came.
+    const before = BALANCE.flyer.stage - 1;
+    const both = Math.min(waveCount(1), waveCount(before));
     for (let wave = 1; wave <= both; wave++) {
-      const bossWaves = bossWavesFor(FIRST_STAGE.flyer - 1);
+      if (debutsIn('flyer', wave, before)) continue;
+      const bossWaves = bossWavesFor(before);
       for (const seed of [1, 7, 42]) {
-        expect(planWave(wave, new Prng(seed), FIRST_STAGE.flyer - 1)).toEqual(planWave(wave, new Prng(seed), 1, { bossWaves }));
+        expect(planWave(wave, new Prng(seed), before)).toEqual(planWave(wave, new Prng(seed), 1, { bossWaves }));
       }
     }
   });
 
   it('sends more flyers on later stages, up to a cap', () => {
-    expect(flyerShare(FIRST_STAGE.flyer - 1)).toBe(0);
-    expect(flyerShare(FIRST_STAGE.flyer)).toBe(BALANCE.flyer.share);
-    expect(flyerShare(FIRST_STAGE.flyer + 4)).toBeGreaterThan(flyerShare(FIRST_STAGE.flyer));
+    const own = BALANCE.flyer.stage;
+    expect(flyerShare(own - 1)).toBe(0);
+    expect(flyerShare(own)).toBe(BALANCE.flyer.share);
+    expect(flyerShare(own + 4)).toBeGreaterThan(flyerShare(own));
     expect(flyerShare(99)).toBe(BALANCE.flyer.maxShare);
   });
 

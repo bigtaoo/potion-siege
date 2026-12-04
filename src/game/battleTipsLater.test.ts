@@ -8,6 +8,8 @@ import { doCast } from '../sim/commander';
 import { GUIDE_LATER } from '../sim/guide';
 import { newMeta, type MetaSave } from '../sim/meta';
 import { spawn } from '../sim/spawn';
+import { BALANCE } from '../sim/types';
+import { battleTips } from './battleTips';
 import { englishPage, play, world, type World } from './testWorld';
 
 beforeAll(englishPage);
@@ -27,9 +29,14 @@ function after(runs: number, cleared = runs): MetaSave {
 
 const marked = (w: World) => w.events('guide_step').map((e) => e.id);
 
-/** Fills the commander and lets it throw: on its own (`auto`) or by the player's tap. */
+/** Fills the commander and lets it throw: on its own (`auto`) or by the player's tap. Stage 2
+ *  opens with the flock's new-enemy card (sim/debuts.ts), which the other lines wait out: gone here. */
 function cast(w: World, auto: boolean): void {
   const b = w.game['battle']!;
+  if (b.time === 0) {
+    w.game['tick'](0.001);
+    w.game.hud.note('', 0);
+  }
   spawn(b, { kind: 'grunt', at: 0, hp: 1e9 });
   b.charge = 1_000_000;
   expect(doCast(b, undefined, auto)).toBe(true);
@@ -86,6 +93,18 @@ describe('the later words in battle', () => {
     const w = world(after(5));
     play(w);
     w.game['tick'](0.001);
+    expect(w.game.hud.noted).toBe('');
+  });
+
+  it('names the first elites as the second wave of stage 4 comes in', () => {
+    const w = world(after(3));
+    play(w);
+    const b = w.game['battle']!;
+    battleTips(w.game, b, [{ type: 'wave', wave: BALANCE.debuts.elite.wave, boss: false }]);
+    expect(w.game.hud.noted).toBe(`${t('twist.elite.name')}
+${t('twist.elite.desc')}`);
+    w.game.hud.note('', 0);
+    battleTips(w.game, b, [{ type: 'wave', wave: BALANCE.debuts.elite.wave + 1, boss: false }]);
     expect(w.game.hud.noted).toBe('');
   });
 });

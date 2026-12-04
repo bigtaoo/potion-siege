@@ -204,6 +204,11 @@
     "range": 200,
     "heal": 0.08
   },
+  "debuts": {
+    "flyer": { "stage": 2, "wave": 1, "rush": 1 },
+    "winder": { "stage": 3, "wave": 2 },
+    "elite": { "stage": 4, "wave": 2, "every": 8 }
+  },
   "waves": {
     "count": 10,
     "ramp": [6, 7, 8, 9],

@@ -2,6 +2,7 @@
 
 import { FP, ticks } from './math/fixed';
 import type { Prng } from './math/prng';
+import { DEBUT, debutsIn, firstElites, flock } from './debuts';
 import { isHordeWave, joinHorde, rankAndFile } from './horde';
 import { BALANCE, BOSS_KINDS, isBoss, type BossKind, type EnemyKind } from './types';
 
@@ -52,14 +53,15 @@ function bossStage(kind: BossKind): number {
   return BOSS_KINDS.indexOf(kind) * BALANCE.bosses.chapter + 1;
 }
 
-/** The first stage each kind can turn up on. */
+/** The first stage each kind can turn up on: the flyer and the winder debut (debuts.ts) on
+ *  stages 2 and 3, a few stages before they come for good. */
 export const FIRST_STAGE: Record<EnemyKind, number> = {
   grunt: 1,
   runner: 1,
   brute: 1,
   boss: bossStage('boss'),
-  flyer: BALANCE.flyer.stage,
-  winder: BALANCE.winder.stage,
+  flyer: DEBUT.flyer?.stage ?? BALANCE.flyer.stage,
+  winder: DEBUT.winder?.stage ?? BALANCE.winder.stage,
   clock: bossStage('clock'),
   tripod: bossStage('tripod'),
   anvil: bossStage('anvil'),
@@ -80,17 +82,23 @@ export const FIRST_WAVE: Record<EnemyKind, number> = {
   // a boss first turns up halfway through the first stage it leads, which on a short one
   // (waves.ramp) is earlier than the ten-wave `waves.bossWaves` says
   boss: firstBossWave('boss'),
-  flyer: BALANCE.flyer.wave,
-  winder: BALANCE.winder.wave,
+  flyer: DEBUT.flyer?.wave ?? BALANCE.flyer.wave,
+  winder: DEBUT.winder?.wave ?? BALANCE.winder.wave,
   clock: firstBossWave('clock'),
   tripod: firstBossWave('tripod'),
   anvil: firstBossWave('anvil'),
   gear: firstBossWave('gear'),
 };
 
-/** Whether `kind` can turn up on `stage` at all: a boss only in its own chapter. */
+/** The stage `kind` comes on for good, from then on: its debut aside. */
+function ownStage(kind: EnemyKind): number {
+  return kind === 'flyer' ? BALANCE.flyer.stage : kind === 'winder' ? BALANCE.winder.stage : FIRST_STAGE[kind];
+}
+
+/** Whether `kind` can turn up on `stage` at all: a boss only in its own chapter, a debut kind on
+ *  its debut stage and then from its own stage on. */
 export function onStage(kind: EnemyKind, stage: number): boolean {
-  return isBoss(kind) ? bossForStage(stage) === kind : stage >= FIRST_STAGE[kind];
+  return isBoss(kind) ? bossForStage(stage) === kind : stage >= ownStage(kind) || DEBUT[kind]?.stage === stage;
 }
 
 /** The share of a wave's crowd that flies, on this stage: none before the flyers' stage. */
@@ -277,7 +285,7 @@ export function planWave(wave: number, rng: Prng, stage = 1, mods: WaveMods = {}
   const count = Math.round((crowdCount * (boss ? 0.5 : 1) * crowd) / 1000);
   // the rolls are in permille
   const flyers = flyerShare(stage) + (mods.flyers ?? 0);
-  const fly = wave >= FIRST_WAVE.flyer ? Math.round(Math.min(Math.max(flyers, E.flyerMax), flyers + E.flyerStep * extra) * 1000) : 0;
+  const fly = wave >= BALANCE.flyer.wave ? Math.round(Math.min(Math.max(flyers, E.flyerMax), flyers + E.flyerStep * extra) * 1000) : 0;
   const mix = mods.mix ?? w.mix;
   const baseBrute = Math.round(mix.brute * 1000);
   const brute = Math.min(Math.max(baseBrute, E.bruteMax), baseBrute + E.bruteStep * extra);
@@ -317,6 +325,8 @@ export function planWave(wave: number, rng: Prng, stage = 1, mods: WaveMods = {}
     spawns.push(spawn);
   }
   if (horde) rankAndFile(spawns);
+  flock(spawns, wave, stage, endless);
+  firstElites(spawns, wave, stage, endless);
   if (boss) {
     const kind = endless ? endlessBoss(wave) : bossForStage(stage);
     // a short stage's last boss weighs a later wave's (bossHpWave); the crowd around it does not
@@ -324,7 +334,7 @@ export function planWave(wave: number, rng: Prng, stage = 1, mods: WaveMods = {}
     spawns.unshift({ at: 0, kind, hp: Math.round(bossHp * BALANCE.enemies[kind].hp * FP) });
   }
   const wd = BALANCE.winder;
-  if (onStage('winder', stage) && wave >= wd.wave) {
+  if ((stage >= wd.stage && wave >= wd.wave) || debutsIn('winder', wave, stage, endless)) {
     const own = stage >= wd.twoFrom ? 2 : 1;
     const base = Math.min(wd.at.length, own + (mods.winders ?? 0));
     // endless: the stage's own winders grow to endless.winderMax, a chapter theme's come on top
@@ -347,8 +357,8 @@ export function waveKinds(wave: number, stage: number, mods: WaveMods = {}, endl
   const kinds: EnemyKind[] = ['grunt'];
   if (wave >= FIRST_WAVE.runner) kinds.push('runner');
   if (wave >= FIRST_WAVE.brute) kinds.push('brute');
-  if (wave >= FIRST_WAVE.flyer && flyerShare(stage) + (mods.flyers ?? 0) > 0) kinds.push('flyer');
-  if (onStage('winder', stage) && wave >= BALANCE.winder.wave) kinds.push('winder');
+  if ((wave >= BALANCE.flyer.wave && flyerShare(stage) + (mods.flyers ?? 0) > 0) || debutsIn('flyer', wave, stage, endless)) kinds.push('flyer');
+  if ((stage >= BALANCE.winder.stage && wave >= BALANCE.winder.wave) || debutsIn('winder', wave, stage, endless)) kinds.push('winder');
   if (isBossWave(wave, bossWaves, endless)) kinds.push(endless ? endlessBoss(wave) : bossForStage(stage));
   return kinds;
 }
