@@ -1,7 +1,7 @@
 // The battle's heads-up display: wave, gold and the pause button at the top, the upgrade and summon buttons on
 // either side of the commander at the bottom.
 
-import { Container, Graphics, Sprite } from 'pixi.js';
+import { Container, Graphics } from 'pixi.js';
 import { t, type TextKey } from '../i18n';
 import { slotCenter, type Battle } from '../sim/battle';
 import type { ModifierId } from '../sim/challenge';
@@ -10,42 +10,32 @@ import { mergeablePair } from '../sim/tutorial';
 import { BALANCE, BOSS_KINDS, ENEMY_KINDS, isBoss, type BattleEvent, type BossKind, type HeroKind } from '../sim/types';
 import { FIRST_STAGE, FIRST_WAVE, bossForStage, endlessBoss, endlessChapter, waveCount } from '../sim/waves';
 import { isHordeWave } from '../sim/horde';
-import { handTexture } from './art';
-import { handOff } from './battleView/cmdHints';
 import { COIN_TARGET } from './battleView/killFx';
-import { Bump, LIGHT, medal, numeral, P, readout, tappable } from './kit';
-import { drawArc, pointingHand, quad } from './Tutorial';
+import { Bump, medal, numeral, P, tappable } from './kit';
+import { BoardNudge } from './boardNudge';
 import { BossPreview } from './bossPreview';
 import { bossCard } from './hudBossCard';
 import { HudButton } from './hudButton';
 import { buttonFill, drawFill } from './buttonFill';
 import { BAND_GAP, BAND_RIGHT, bandSpots, flowWords, type BandSpots } from './hudLand';
 import { clearWords } from './hudUpright';
+import { HintBox } from './hudHint';
 import { MOD_CHIP, ModChips } from './hudMods';
 import { HudPlates } from './hudPlates';
-import { NextMove } from './nextMove';
+import type { NextMove } from './nextMove';
 import { SpeedButton } from './speedButton';
 import { summonLook, upgradeLook } from './summonPrice';
 import { label } from './ui';
 import { DESIGN_H, DESIGN_W } from './viewport';
 import { BAND_BUTTON } from './wideLayout';
 
-const HINT_SECONDS = 25;
 /** The wave banner's height; a boss wave's goes down the field, out of the way of the boss
  *  coming in at the top, with the boss card under it. */
 const BANNER_Y = 270;
 const BOSS_BANNER_Y = 620;
 const BOSS_CARD_Y = 850;
 const BUTTON = { w: 320, h: 150, y: DESIGN_H - 120 };
-/** How long the grid stays full with a pair to fuse and gold for a summon before the board
- *  points at the pair by itself. */
-const NUDGE_AFTER = 2;
-/** The same for a veteran, who may well be about to fuse: the board points later, at once only when
- *  a summon is tapped on a full grid. */
-const VETERAN_NUDGE_AFTER = 5;
-/** Merges after which a player knows how: the board points later (VETERAN_NUDGE_AFTER), with no
- *  plate explaining. */
-export const VETERAN_MERGES = 20;
+export { VETERAN_MERGES } from './boardNudge';
 
 export class Hud extends Container {
   private readonly plates = new HudPlates();
@@ -56,11 +46,8 @@ export class Hud extends Container {
   /** The gold and the wave bump as they change. */
   private readonly goldBump = new Bump();
   private readonly waveBump = new Bump();
-  /** The opening hint as a banner: cream words on a readout plate, under the wave line. */
-  private readonly hintText = label(t('hint'), 46, { fill: P.cream, stroke: { color: P.line, width: 6 }, wordWrap: true, wordWrapWidth: 860, breakWords: true, align: 'center', lineHeight: 60 });
-  private readonly hintPlate = new Graphics();
-  private readonly hintBox = new Container();
-  private hintSize = '';
+  /** The opening hint as a banner, under the wave line (hudHint.ts). */
+  private readonly hintBox = new HintBox();
   private readonly banner = label('', 76, { fill: P.gold });
   /** Under the wave banner, on the wave a kind first comes in: its name and what it fears. */
   private readonly newcomer = label('', 44, { wordWrap: true, wordWrapWidth: 960, breakWords: true, align: 'center' });
@@ -94,24 +81,8 @@ export class Hud extends Container {
   private battle: Battle | null = null;
   /** Off while the tutorial does the explaining. */
   hint = true;
-  /** The full-grid pointer on the board; off while the tutorial points at things itself. */
-  nudge = true;
-  /** Past VETERAN_MERGES: the pointer later and no plate. */
-  veteran = false;
-  /** The settings' hints switch: the hand at the next move when idle, past the early battles. */
-  hints = true;
   /** Stage 1's boss gets the new-enemy card too, once (game/battleTips.ts). */
   firstBoss = false;
-  /** Around the two cells that could fuse while the grid is full: pulsing rings, the dragging
-   *  arc and the tutorial's hand. Takes no taps, so the drag reaches the board under it. */
-  private readonly nudgeRings = new Graphics();
-  private readonly nudgeArc = new Graphics();
-  private readonly nudgeHand = new Container();
-  /** Seconds the grid has been full with a pair and gold for a summon; the pointer shows past NUDGE_AFTER. */
-  private fullTime = 0;
-  /** The player tapped the grey summon button on a full grid: point at once until a cell frees up. */
-  private asked = false;
-  private nudgeTime = 0;
   /** The summon button's shake after a tap on it while grey. */
   private shake = 0;
   /** The design y of the band under a field turned on its side, where the gold and buttons go. */
@@ -124,11 +95,40 @@ export class Hud extends Container {
   /** The tutorial points at 召唤: the button swells and settles, so the eye finds it. */
   pulse = false;
   private pulseTime = 0;
-  /** The hand at the next move when the grid is not full (nextMove.ts); its `onHint` reports the
-   *  idle hand. */
-  readonly next = new NextMove();
-  /** One of the player's first battles: the hand shows each move as soon as it can be made. */
-  private early = false;
+  /** The board's own pointing hand, rings and arc (boardNudge.ts), and who else holds a hand. */
+  readonly guide = new BoardNudge({
+    button: (which) => (which === 'summon' ? this.summonButton : this.upgradeButton),
+    cell: (slot) => {
+      const field = this.turned();
+      return field ? this.toLocal(field.toGlobal(slotCenter(slot))) : slotCenter(slot);
+    },
+    turned: () => this.turned() !== null,
+  });
+  /** The hand at the next move when the grid is not full (nextMove.ts); its `onHint` reports the idle hand. */
+  get next(): NextMove {
+    return this.guide.next;
+  }
+  /** The full-grid pointer on the board; off while the tutorial points at things itself. */
+  get nudge(): boolean {
+    return this.guide.on;
+  }
+  set nudge(on: boolean) {
+    this.guide.on = on;
+  }
+  /** Past VETERAN_MERGES: the pointer later and no plate. */
+  get veteran(): boolean {
+    return this.guide.veteran;
+  }
+  set veteran(v: boolean) {
+    this.guide.veteran = v;
+  }
+  /** The settings' hints switch: the hand at the next move when idle, past the early battles. */
+  get hints(): boolean {
+    return this.guide.hints;
+  }
+  set hints(on: boolean) {
+    this.guide.hints = on;
+  }
 
   constructor(onSummon: () => void, onUpgrade: () => void, onPause: () => void) {
     super();
@@ -151,20 +151,14 @@ export class Hud extends Container {
     this.coin.circle(83, 53, 8).fill(P.goldLight);
     this.goldText.anchor.set(0, 0.5);
     this.goldText.position.set(130, 60);
-    // hung from its top, under the wave line, so a bigger hint grows down the field
-    this.hintText.anchor.set(0.5, 0);
-    this.hintBox.position.set(DESIGN_W / 2, 118);
-    this.hintBox.addChild(this.hintPlate, this.hintText);
     // high on the field, above where the enemies walk in, so it does not hide them
     this.banner.position.set(DESIGN_W / 2, BANNER_Y);
     this.banner.alpha = 0;
     this.newcomer.position.set(DESIGN_W / 2, 370);
     this.newcomer.alpha = 0;
-    for (const o of [this.nudgeRings, this.nudgeArc, this.nudgeHand]) o.eventMode = 'none';
-    this.nudgeHand.addChild(pointingHand());
-    this.nudgeHand.rotation = Math.PI - 0.35;
     this.addChild(this.plates, this.coin, this.waveText, this.stageText, this.goldText, this.hintBox, this.banner, this.newcomer, this.bossCard, this.preview, this.mods);
-    this.addChild(this.nudgeRings, this.nudgeArc, this.upgradeButton, this.summonButton, this.pauseButton, this.speedButton, this.nudgeHand);
+    const { rings, arc, hand } = this.guide;
+    this.addChild(rings, arc, this.upgradeButton, this.summonButton, this.pauseButton, this.speedButton, hand);
   }
 
   /** Lays the HUD out for the screen: `band` is the design y of the band under a field turned on
@@ -201,7 +195,7 @@ export class Hud extends Container {
   /** A new battle: at 1x, with the speed button if `hurry` (game/battleSpeed.ts canHurry);
    *  `early`, one of the player's first (nudges.ts topPick). */
   offerSpeed(hurry: boolean, early = false): void {
-    this.early = early;
+    this.guide.early = early;
     this.hurry = hurry;
     this.fast = false;
     // the merge hint's plate would run under the button; a stage won before has taught merging anyway
@@ -210,7 +204,7 @@ export class Hud extends Container {
 
   attach(battle: Battle): void {
     this.battle = battle;
-    this.next.reset(battle);
+    this.guide.reset(battle);
     this.bannerTime = 0;
     this.banner.alpha = 0;
     this.newcomerTime = 0;
@@ -219,8 +213,6 @@ export class Hud extends Container {
     this.preview.reset();
     this.stageText.text = battle.setup.endless ? t('endless.title') : t('stage', { n: battle.setup.stage });
     this.mods.show([], null);
-    this.fullTime = 0;
-    this.asked = false;
     this.shake = 0;
   }
 
@@ -255,9 +247,7 @@ export class Hud extends Container {
     COIN_TARGET.x = this.band === null ? coin.x : coin.y;
     COIN_TARGET.y = this.band === null ? coin.y : DESIGN_H - (coin.x + this.x);
     this.sizeCoin();
-    this.hintBox.scale.set(Math.min(k, 1.3));
-    this.hintBox.y = 118 + (top - 1) * 40;
-    this.hintText.style.wordWrapWidth = 940 / Math.min(k, 1.3) - 80;
+    this.hintBox.legible(k, top);
     this.newcomer.scale.set(Math.min(k, 1.3));
     this.newcomer.style.wordWrapWidth = 960 / Math.min(k, 1.3);
   }
@@ -367,31 +357,20 @@ export class Hud extends Container {
     this.plates.fit([{ text: this.waveText, bump: this.waveBump.at }, { text: this.stageText }, { text: this.goldText, bump: this.goldBump.at, coin: { ...this.coinAt(), r: 26 * Math.min(this.boost, 1.25) } }]);
     this.shake = Math.max(0, this.shake - dt);
     this.summonButton.x = this.summonX + Math.sin(this.shake * 60) * 14 * (this.shake / 0.35);
-    // the next move: at once in the first battles, else for a player who has stopped
-    const shown = this.next.update(b, this.early, this.nudge && (this.early || this.hints), dt);
+    // the board's hand: at a pair on a full grid, else at the next move (boardNudge.ts)
+    const shown = this.guide.update(b, full, pair, dt);
     this.pulseTime = this.pulse || shown === 'summon' ? this.pulseTime + dt : 0;
     this.summonButton.update(dt, this.buttonScale * (1 + 0.08 * Math.sin(this.pulseTime * Math.PI * 1.5) ** 2));
     this.upgradeButton.update(dt, this.buttonScale);
-    if (!full) this.asked = false;
-    this.fullTime = pair && b.gold >= b.summonCost() ? this.fullTime + dt : 0;
-    const nudgePair = this.nudge && pair && (this.asked || this.fullTime >= (this.veteran ? VETERAN_NUDGE_AFTER : NUDGE_AFTER)) ? pair : null;
-    this.pointAt(nudgePair ?? shown, dt);
     this.upgradeButton.set(upgradeLook(b));
     // a gift on its way fills the locked button's face; the gold coming in, a bar under it
-    const fill = buttonFill(b, 'summon', this.early);
+    const fill = buttonFill(b, 'summon', this.guide.early);
     const locked = b.giftLeft() > 0 && b.freeSlots().length > 0;
     this.summonButton.wait(locked ? fill : null);
     drawFill(this.summonFill, locked ? null : fill, BUTTON.w, BUTTON.h);
-    drawFill(this.upgradeFill, buttonFill(b, 'upgrade', this.early), BUTTON.w, BUTTON.h);
+    drawFill(this.upgradeFill, buttonFill(b, 'upgrade', this.guide.early), BUTTON.w, BUTTON.h);
     // the opening hint, or a word on what to do while the board points at a pair
-    const pointing = this.nudgeArc.visible;
-    const opening = this.hint && b.seconds < HINT_SECONDS;
-    this.hintBox.visible = ((pointing && !this.veteran) || opening) && this.mods.children.length === 0;
-    const words = pointing && full ? t('full.hint') : t('hint');
-    if (this.hintText.text !== words) this.hintText.text = words;
-    if (this.hintBox.visible) this.fitHint();
-    // the opening one fades out over its last second
-    this.hintBox.alpha = pointing ? 1 : Math.min(1, HINT_SECONDS - b.seconds);
+    this.hintBox.update(b.seconds, this.hint, this.guide.pointing, full, this.veteran, this.mods.children.length > 0);
 
     this.bannerTime = b.paused ? 0 : Math.max(0, this.bannerTime - dt);
     this.banner.alpha = Math.min(1, this.bannerTime);
@@ -406,68 +385,12 @@ export class Hud extends Container {
   /** A tap on the grey summon button: it shakes, and on a full grid the board points at a pair. */
   private blocked(): void {
     this.shake = 0.35;
-    const b = this.battle;
-    if (b && !b.paused && b.freeSlots().length === 0) this.asked = true;
+    if (this.battle) this.guide.ask(this.battle);
   }
 
-  /** The pointer over the two cells of `pair` (design units), or hidden when it is null: the
-   *  tutorial's merge look, its hand dragging along an arc from one to the other. A button has
-   *  the hand alone tapping it, as the tutorial does. */
-  private pointAt(pair: [number, number] | 'summon' | 'upgrade' | null, dt: number): void {
-    this.nudgeRings.visible = this.nudgeArc.visible = handOff.board = Array.isArray(pair);
-    this.nudgeHand.visible = pair !== null;
-    if (!pair) {
-      this.nudgeTime = 0;
-      return;
-    }
-    // the painted glove once it has loaded
-    if (handTexture() && !(this.nudgeHand.children[0] instanceof Sprite)) {
-      this.nudgeHand.removeChildren().forEach((c) => c.destroy());
-      this.nudgeHand.addChild(pointingHand());
-    }
-    const s = (this.nudgeTime += dt);
-    if (!Array.isArray(pair)) {
-      // taps along the finger: back up toward the wrist, then down onto the button
-      const bob = Math.abs(Math.sin(s * 4)) * 26;
-      const button = pair === 'summon' ? this.summonButton : this.upgradeButton;
-      this.nudgeHand.position.set(button.x - Math.sin(0.35) * bob, button.y - Math.cos(0.35) * bob);
-      this.nudgeHand.alpha = 1;
-      this.nudgeHand.scale.set(1);
-      return;
-    }
-    // the cells where they lie: on a field turned on its side, turned with it
-    const field = this.band === null ? null : this.field;
-    const cellW = field ? BALANCE.grid.cellH : BALANCE.grid.cellW;
-    const cellH = field ? BALANCE.grid.cellW : BALANCE.grid.cellH;
-    const [from, to] = pair.map((slot) => (field ? this.toLocal(field.toGlobal(slotCenter(slot))) : slotCenter(slot)));
-    const pulse = 0.5 + 0.5 * Math.sin(s * 5);
-    const r = this.nudgeRings.clear();
-    for (const c of [from, to]) {
-      const x = c.x - cellW / 2 - 10;
-      const y = c.y - cellH / 2 - 10;
-      r.roundRect(x, y, cellW + 20, cellH + 20, 30).stroke({ width: 10, color: P.brassLight, alpha: 0.35 + 0.55 * pulse });
-      r.roundRect(x, y, cellW + 20, cellH + 20, 30).stroke({ width: 3, color: LIGHT.edge, alpha: 0.6 });
-    }
-    const mid = { x: (from.x + to.x) / 2, y: Math.min(from.y, to.y) - 60 - 0.25 * Math.hypot(to.x - from.x, to.y - from.y) };
-    drawArc(this.nudgeArc.clear(), from, mid, to);
-    // drags along the arc, then lifts and starts again
-    const cycle = (s % 1.8) / 1.8;
-    const k = Math.min(1, Math.max(0, (cycle - 0.15) / 0.65));
-    const p = quad(from, mid, to, k * k * (3 - 2 * k));
-    this.nudgeHand.position.set(p.x, p.y);
-    this.nudgeHand.alpha = cycle > 0.9 ? 1 - (cycle - 0.9) * 10 : Math.min(1, cycle * 10);
-    this.nudgeHand.scale.set(cycle < 0.15 ? 1.08 - cycle * 0.5 : 1);
-  }
-
-  /** The hint's plate around its words, drawn again when they wrap differently. */
-  private fitHint(): void {
-    const w = this.hintText.width + 64;
-    const h = this.hintText.height + 30;
-    const size = `${Math.round(w)}x${Math.round(h)}`;
-    if (size === this.hintSize) return;
-    this.hintSize = size;
-    this.hintText.y = 15;
-    readout(this.hintPlate.clear(), -w / 2, 0, w, h);
+  /** The field when it is turned on its side, to find its cells. */
+  private turned(): Container | null {
+    return this.band === null ? null : this.field;
   }
 
   /** Where a button is on the board, for the tutorial to point at. */

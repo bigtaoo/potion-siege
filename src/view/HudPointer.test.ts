@@ -1,5 +1,5 @@
 // The Hud's rarer paths: a boss card drawn over the last one, and the pointer at a pair on
-// a field turned on its side and with the painted glove (Hud.ts). Its own file: fakeArt is global.
+// a field turned on its side and with the painted glove (boardNudge.ts). Its own file: fakeArt is global.
 import './layout/measure';
 import { Container, Sprite, type Graphics } from 'pixi.js';
 import { describe, expect, it } from 'vitest';
@@ -9,7 +9,6 @@ import { battleSetup, newMeta } from '../sim/meta';
 import { BALANCE, HERO_KINDS, type BattleEvent } from '../sim/types';
 import { endlessBoss } from '../sim/waves';
 import { t } from '../i18n';
-import { handOff } from './battleView/cmdHints';
 import { fakeArt } from './fakeArt';
 import { Hud } from './Hud';
 import { IDLE_AFTER } from './nextMove';
@@ -59,15 +58,15 @@ describe('the pointer at a pair', () => {
     turned.place(700);
     fullWithPair(turned['battle']!);
     turned.update(2.1);
-    const rings = (h: Hud) => (h['nudgeRings'] as Graphics).bounds;
-    expect((turned['nudgeHand'] as Container).visible).toBe(true);
+    const rings = (h: Hud) => h.guide.rings.bounds;
+    expect(turned.guide.hand.visible).toBe(true);
     expect(rings(turned).width).not.toBeCloseTo(rings(upright).width);
   });
 
   it('fades the hand out at the end of each drag, and wears the painted glove once it is in', async () => {
     const h = hud(new Battle(1, battleSetup(newMeta(), 1)));
     fullWithPair(h['battle']!);
-    const hand = h['nudgeHand'] as Container;
+    const hand = h.guide.hand;
     h.update(2.1);
     expect(hand.children[0]).not.toBeInstanceOf(Sprite);
     h.update(1.4);
@@ -88,17 +87,17 @@ describe('the pointer at a pair for a veteran', () => {
     h.veteran = true;
     h.hint = false;
     fullWithPair(h['battle']!);
-    const arc = h['nudgeArc'] as Graphics;
+    const arc = h.guide.arc;
     h.update(2.1);
     expect(arc.visible).toBe(false);
-    expect(handOff.board).toBe(false);
+    expect(h.guide.handOff.board).toBe(false);
     h.update(3);
     expect(arc.visible).toBe(true);
-    expect(handOff.board).toBe(true);
+    expect(h.guide.handOff.board).toBe(true);
     expect((h['hintBox'] as Container).visible).toBe(false);
     h['battle']!.gold = 0;
     h.update(0.01);
-    expect(handOff.board).toBe(false);
+    expect(h.guide.handOff.board).toBe(false);
   });
 });
 
@@ -142,7 +141,7 @@ describe('召唤 pulsing again after the tutorial', () => {
 });
 
 describe('the hand on 召唤 after the tutorial', () => {
-  const hand = (h: Hud) => h['nudgeHand'] as Container;
+  const hand = (h: Hud) => h.guide.hand;
   function idle(secs: number, over: Partial<Hud> = {}) {
     const h = hud(new Battle(1, battleSetup(newMeta(), 1)));
     Object.assign(h, over);
@@ -157,9 +156,9 @@ describe('the hand on 召唤 after the tutorial', () => {
     const h = idle(IDLE_AFTER);
     const button = h['summonButton'] as Container;
     expect(hand(h).visible).toBe(true);
-    expect((h['nudgeRings'] as Container).visible).toBe(false);
-    expect((h['nudgeArc'] as Container).visible).toBe(false);
-    expect((h['hintText'] as { text: string }).text).not.toBe(t('full.hint'));
+    expect(h.guide.rings.visible).toBe(false);
+    expect(h.guide.arc.visible).toBe(false);
+    expect(h['hintBox'].words.text).not.toBe(t('full.hint'));
     expect(Math.hypot(hand(h).x - button.x, hand(h).y - button.y)).toBeLessThanOrEqual(26);
     expect(h.children.indexOf(hand(h))).toBeGreaterThan(h.children.indexOf(button));
   });
@@ -176,7 +175,7 @@ describe('the hand on 召唤 after the tutorial', () => {
 });
 
 describe('the idle hand picks the next move', () => {
-  const hand = (h: Hud) => h['nudgeHand'] as Container;
+  const hand = (h: Hud) => h.guide.hand;
   const scale = (h: Hud) => (h['summonButton'] as Container).scale.x;
   /** A pair of the first hero kind in the first two open cells, the rest of the grid free. */
   function pairOnly(b: Battle): void {
@@ -192,8 +191,8 @@ describe('the idle hand picks the next move', () => {
     const h = hud(b);
     h.update(IDLE_AFTER);
     h.update(0.3);
-    expect((h['nudgeArc'] as Container).visible).toBe(true);
-    expect((h['hintText'] as { text: string }).text).toBe(t('hint'));
+    expect(h.guide.arc.visible).toBe(true);
+    expect(h['hintBox'].words.text).toBe(t('hint'));
     expect(scale(h)).toBe(1);
   });
 
@@ -205,7 +204,7 @@ describe('the idle hand picks the next move', () => {
     h.update(0.3);
     const button = h['upgradeButton'] as Container;
     expect(hand(h).visible).toBe(true);
-    expect((h['nudgeArc'] as Container).visible).toBe(false);
+    expect(h.guide.arc.visible).toBe(false);
     expect(Math.hypot(hand(h).x - button.x, hand(h).y - button.y)).toBeLessThanOrEqual(26);
     b.summon();
     h.update(0.3);
@@ -219,7 +218,7 @@ describe('the hand in the first battles', () => {
     h.offerSpeed(false, true);
     h.update(0);
     h.update(0.7);
-    expect((h['nudgeHand'] as Container).visible).toBe(true);
+    expect(h.guide.hand.visible).toBe(true);
     expect((h['upgradeFill'] as Graphics).context.instructions.length).toBeGreaterThan(0);
     h.offerSpeed(false);
     h.update(0.1);

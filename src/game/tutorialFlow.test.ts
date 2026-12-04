@@ -6,7 +6,6 @@ import { Battle, WALL_ROW } from '../sim/battle';
 import { newMeta } from '../sim/meta';
 import { mergeablePair, Tutorial } from '../sim/tutorial';
 import { BALANCE } from '../sim/types';
-import { handOff } from '../view/battleView/cmdHints';
 import { REST_AFTER_MOVE } from '../view/moveRest';
 import { SKIP_SURE, type Lesson, type Rect } from '../view/Tutorial';
 import { beginTutorial, endTutorial, logStep, pace } from './tutorialFlow';
@@ -278,10 +277,12 @@ describe('the lessons over the first battle', () => {
   it("keeps the commander's hand off while a step points", () => {
     const { g, lessons } = first();
     until(g, lessons, 'summon');
-    expect(handOff.lesson).toBe(true);
+    expect(g.hud.guide.handOff.lesson).toBe(true);
+    expect(g.view['cmd'].hints.held).toBe(true);
     endTutorial(g, true);
     frame(g);
-    expect(handOff.lesson).toBe(false);
+    expect(g.hud.guide.handOff.lesson).toBe(false);
+    expect(g.view['cmd'].hints.held).toBe(false);
   });
 
   it('hides while the board itself is hidden', () => {

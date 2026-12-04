@@ -25,7 +25,7 @@ function hud(battle = new Battle(1, battleSetup(newMeta(), 1))) {
   const card = h['bossCard'] as Container;
   const summon = h['summonButton'] as HudButton;
   const upgrade = h['upgradeButton'] as HudButton;
-  const pointing = () => (h['nudgeHand'] as Container).visible;
+  const pointing = () => h.guide.hand.visible;
   return { h, b: battle, banner, newcomer, card, summon, upgrade, pointing };
 }
 
@@ -192,7 +192,7 @@ describe('the pointer at a pair on a full grid', () => {
     expect(pointing()).toBe(false);
     h.update(0.6);
     expect(pointing()).toBe(true);
-    expect((h['hintText'] as Text).text).toBe(t('full.hint'));
+    expect(h['hintBox'].words.text).toBe(t('full.hint'));
     expect((h['hintBox'] as Container).visible).toBe(true);
     b.slots[b.slots.findIndex((s) => s)] = null;
     h.update(0.1);

@@ -2,7 +2,7 @@
 // the hand at a full charge.
 import '../layout/measure';
 import { Container, Graphics } from 'pixi.js';
-import { afterEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { t } from '../../i18n';
 import type { Battle } from '../../sim/battle';
 import { FP } from '../../sim/math/fixed';
@@ -12,7 +12,7 @@ import { turnView } from '../landView';
 import { badgeAt, CommanderArt } from './commander';
 import { REST_AFTER_MOVE } from '../moveRest';
 import { BAR_Y } from './wall';
-import { BUBBLE, CommanderHints, DRAG, drawCellIcon, drawFullGlow, handOff, resetCellTip, TIP_SECONDS } from './cmdHints';
+import { BUBBLE, CommanderHints, DRAG, drawCellIcon, drawFullGlow, TIP_SECONDS } from './cmdHints';
 
 const battle = (charge = 0, left: number | null = 2, paused = false, enemies: object[] = []) =>
   ({ charge, paused, nextCast: 'bomb', chargedFor: 0, enemies, wallFront: () => 2000 * FP, freeSlots: () => [], summonsToNextCell: () => left }) as unknown as Battle;
@@ -27,8 +27,6 @@ const draw = (c: CommanderArt, b: Battle, dt = 0.1, over = new Graphics()) => {
   art.end();
   return over;
 };
-
-afterEach(resetCellTip);
 
 describe('the cell by the count', () => {
   it('is a small square centred where it is asked', () => {
@@ -63,10 +61,13 @@ describe('the first-time line', () => {
     h.showTip(3, { x: 500, y: 1700 }, 1, TIP_SECONDS);
     h.showTip(3, { x: 500, y: 1700 }, 1, 0.1);
     expect(h.tip.visible).toBe(false);
-    // a new battle, a new view: still gone
-    const again = new CommanderHints();
-    again.showTip(2, { x: 500, y: 1700 }, 1, 0.1);
-    expect(again.tip.visible).toBe(false);
+    // a new battle on the page's one view: still gone
+    const c = new CommanderArt();
+    draw(c, battle(0, 3), TIP_SECONDS + 0.1);
+    c.reset();
+    draw(c, battle(0, 2));
+    expect(c.hints.tip.visible).toBe(false);
+    expect(c.count.visible).toBe(true);
   });
 
   it('goes under the commander on a turned field, wrapped to the narrow board', () => {
@@ -146,12 +147,12 @@ describe('a full charge', () => {
 
   it("waits while the board's own hand points at a pair, the glow still there", () => {
     const c = new CommanderArt();
-    handOff.board = true;
+    c.hints.held = true;
     const over = draw(c, battle(BALANCE.commander.charge));
     expect(c.hints.hand.visible).toBe(false);
     expect(c.castTap.visible).toBe(true);
     expect(over.getLocalBounds().width).toBeGreaterThan(0);
-    handOff.board = false;
+    c.hints.held = false;
     draw(c, battle(BALANCE.commander.charge));
     expect(c.hints.hand.visible).toBe(true);
   });
