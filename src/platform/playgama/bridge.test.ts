@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ADBLOCK_WAIT_MS, AD_PLAY_MS, AD_START_MS, BRIDGE_WAIT_MS, PlaygamaBridge } from './bridge';
+import { ADBLOCK_WAIT_MS, AD_PLAY_MS, AD_START_MS, BRIDGE_ARRIVAL_MS, BRIDGE_POLL_MS, BRIDGE_WAIT_MS, PlaygamaBridge, type BridgeGlobal } from './bridge';
 import { fakeBridge } from './testBridge';
 
 /** Timers a test runs by hand: `run(ms)` fires the one set for `ms`. */
@@ -34,6 +34,41 @@ describe('PlaygamaBridge', () => {
     const b = new PlaygamaBridge({ bridge: { initialize: never } }, async (ms) => void waited.push(ms));
     expect(await b.init()).toBe(false);
     expect(waited).toEqual([BRIDGE_WAIT_MS]);
+  });
+
+  it('waits for an async tag still loading, then gives initialize() its whole budget', async () => {
+    const f = fakeBridge();
+    const sdk = f.global.bridge;
+    const g: BridgeGlobal = { document: { querySelector: () => ({}) } };
+    const waited: number[] = [];
+    const b = new PlaygamaBridge(g, (ms) => {
+      waited.push(ms);
+      if (waited.length === 3) g.bridge = sdk;
+      return ms === BRIDGE_POLL_MS ? Promise.resolve() : never();
+    });
+    expect(await b.init()).toBe(true);
+    expect(waited.slice(0, 3)).toEqual([BRIDGE_POLL_MS, BRIDGE_POLL_MS, BRIDGE_POLL_MS]);
+    expect(waited[3]).toBe(BRIDGE_WAIT_MS);
+  });
+
+  it('stops waiting when the tag fails, and gives up on one that never arrives', async () => {
+    let fail = () => {};
+    const failing: BridgeGlobal = { document: { querySelector: () => ({ addEventListener: (_e: string, cb: () => void) => void (fail = cb) }) } };
+    const polls: number[] = [];
+    const b = new PlaygamaBridge(failing, async (ms) => {
+      polls.push(ms);
+      fail();
+    });
+    expect(await b.init()).toBe(false);
+    expect(polls).toEqual([BRIDGE_POLL_MS]);
+    const flagged: number[] = [];
+    const d = new PlaygamaBridge({ __sdkFailed: true, document: { querySelector: () => ({}) } }, async (ms) => void flagged.push(ms));
+    expect([await d.init(), flagged]).toEqual([false, []]);
+    let spent = 0;
+    const c = new PlaygamaBridge({ document: { querySelector: () => ({}) } }, async (ms) => void (spent += ms));
+    expect(await c.init()).toBe(false);
+    expect(spent).toBeLessThan(BRIDGE_ARRIVAL_MS);
+    expect(spent).toBeGreaterThan(BRIDGE_WAIT_MS);
   });
 
   it('reads stored values as strings, objects stringified again', async () => {

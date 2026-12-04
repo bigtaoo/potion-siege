@@ -6,7 +6,7 @@
 import { Container, Graphics, Sprite, type Texture } from 'pixi.js';
 import type { HeroKind } from '../sim/types';
 import { SpriteLayer } from './art';
-import { marksRest, marksShown, newMarks, poseFace } from './face';
+import { marksRest, marksShown, newMarks, poseFace, type Marks } from './face';
 import { type Face, type Feel, mood, newMood } from './mood';
 import { laySurface, type Slosh, type Surface } from './potionGlass';
 import { layTwinkle, SHINE } from './potionTwinkle';
@@ -126,6 +126,8 @@ class PotionFigure extends Container {
   private readonly mood = newMood();
   private readonly marks = newMarks();
   private readonly slid = { x: 0, y: 0 };
+  /** What its own lids context holds: the potion, height and marks last drawn into it. */
+  private readonly drawnLids: { look: PotionLook | null; bh: number; marks: Marks } = { look: null, bh: 0, marks: newMarks() };
 
   constructor() {
     super();
@@ -264,8 +266,18 @@ class PotionFigure extends Container {
     }
     lids.context = this.own.lids;
     lids.scale.set(1);
+    // its own lids hold the last ones drawn: the same again is left as it is, not tessellated anew
+    const had = this.drawnLids;
+    if (had.look === look && had.bh === bh && sameMarks(had.marks, marks)) return;
+    had.look = look;
+    had.bh = bh;
+    Object.assign(had.marks, marks);
     drawFace(lids, look, bh, marks);
   }
+}
+
+function sameMarks(a: Marks, b: Marks): boolean {
+  return a.lid === b.lid && a.happy === b.happy && a.wink === b.wink && a.brow === b.brow && a.eye === b.eye && a.dx === b.dx && a.dy === b.dy;
 }
 
 /** One potion drawn once in a pose, for a page that does not animate it: with no twinkle, which

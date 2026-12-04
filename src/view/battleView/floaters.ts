@@ -1,27 +1,36 @@
-// The gold and the notes that float up over the battle and fade; hidden ones are reused.
+// The gold and the notes that float up over the battle and fade; hidden ones are reused. Numbers
+// are bitmap text (numerals.ts), one font a colour; words are canvas Text.
 
-import { Container, type Text } from 'pixi.js';
+import { BitmapText, Container, type Text } from 'pixi.js';
 import { aside, isLand } from '../landView';
 import { label } from '../ui';
+import { isNumeral, numeralFont, numeralText } from './numerals';
+
+const SIZE = 40;
+/** The most a note is scaled up: numbers' glyphs are drawn this much over. */
+const MAX_SIZE = 2;
 
 export class Floaters extends Container {
   /** A note floating up from (x, y) and fading, on a hidden one when there is one; at most 31.
    *  `size` scales it up for a note that matters more. */
   show(text: string, x: number, y: number, color: number, size = 1): void {
+    const font = isNumeral(text) ? numeralFont(`floater${color}`, SIZE, { fill: color }, MAX_SIZE) : null;
+    const numeral = font !== null;
     let shown = 0;
-    let free: Text | null = null;
-    for (const f of this.children as Text[]) {
+    let free: Text | BitmapText | null = null;
+    for (const f of this.children as (Text | BitmapText)[]) {
       if (f.visible) shown++;
-      else if (!free) free = f;
+      else if (!free && f instanceof BitmapText === numeral) free = f;
     }
     if (shown > 30) return;
-    if (!free) free = label(text, 40, { fill: color });
-    else {
-      if (free.text !== text) free.text = text;
-      if (free.style.fill !== color) free.style.fill = color;
-      free.alpha = 1;
-      free.visible = true;
-    }
+    if (font) {
+      if (!free) free = numeralText(font, SIZE);
+      else if (free.style.fontFamily !== font) free.style.fontFamily = font;
+    } else if (!free) free = label(text, SIZE, { fill: color });
+    else if (free.style.fill !== color) free.style.fill = color;
+    if (free.text !== text) free.text = text;
+    free.alpha = 1;
+    free.visible = true;
     const p = aside(x, y, 0, -30);
     free.position.set(p.x, p.y);
     free.scale.set(size);

@@ -98,23 +98,33 @@ export function rimmed(px: Pixels, pad: number, { color, alpha } = RIM): Pixels 
   return { data: out, width: w, height: h };
 }
 
+/** The lightness each of a metal's stops stands at: the line colour, then shadow, body and shine. */
+const STOP_AT = [0, 0.25, 0.55, 0.9] as const;
+const stopColor = (metal: Metal, k: number): number => (k === 0 ? P.line : metal[k - 1]);
+const lerpByte = (c0: number, c1: number, s: number, f: number): number => Math.round(((c0 >> s) & 255) + (((c1 >> s) & 255) - ((c0 >> s) & 255)) * f);
+
 /** Where lightness 0-1 falls on `metal`: ink turns the house line colour (P.line, never black),
- *  then shadow, body and shine. */
-export function metalAt(metal: Metal, lum: number): [number, number, number] {
-  const stops: [number, number][] = [[0, P.line], [0.25, metal[0]], [0.55, metal[1]], [0.9, metal[2]]];
-  let k = stops.length - 1;
-  while (k > 0 && lum < stops[k][0]) k--;
-  const [t0, c0] = stops[k];
-  const [t1, c1] = stops[Math.min(k + 1, stops.length - 1)];
+ *  then shadow, body and shine. Written into `out`, so a whole image's worth makes no garbage. */
+export function metalAt(metal: Metal, lum: number, out: [number, number, number] = [0, 0, 0]): [number, number, number] {
+  let k = STOP_AT.length - 1;
+  while (k > 0 && lum < STOP_AT[k]) k--;
+  const k1 = Math.min(k + 1, STOP_AT.length - 1);
+  const t0 = STOP_AT[k];
+  const t1 = STOP_AT[k1];
+  const c0 = stopColor(metal, k);
+  const c1 = stopColor(metal, k1);
   const f = t1 > t0 ? Math.min(1, (lum - t0) / (t1 - t0)) : 0;
-  const ch = (c: number, s: number) => (c >> s) & 255;
-  return [16, 8, 0].map((s) => Math.round(ch(c0, s) + (ch(c1, s) - ch(c0, s)) * f)) as [number, number, number];
+  out[0] = lerpByte(c0, c1, 16, f);
+  out[1] = lerpByte(c0, c1, 8, f);
+  out[2] = lerpByte(c0, c1, 0, f);
+  return out;
 }
 
 /** Turns the grey of `px` (in place) to `metal`: the greyer a pixel, the more of the metal it
  *  takes; a coloured one (chroma 0.3 and up) keeps its own colour. */
 export function metalled(px: Pixels, metal: Metal): Pixels {
   const p = px.data;
+  const m: [number, number, number] = [0, 0, 0];
   for (let i = 0; i < p.length; i += 4) {
     if (p[i + 3] === 0) continue;
     const r = p[i];
@@ -123,10 +133,10 @@ export function metalled(px: Pixels, metal: Metal): Pixels {
     const chroma = (Math.max(r, g, b) - Math.min(r, g, b)) / 255;
     const w = Math.max(0, Math.min(1, (0.3 - chroma) / 0.2));
     if (w === 0) continue;
-    const [mr, mg, mb] = metalAt(metal, (0.299 * r + 0.587 * g + 0.114 * b) / 255);
-    p[i] = r + (mr - r) * w;
-    p[i + 1] = g + (mg - g) * w;
-    p[i + 2] = b + (mb - b) * w;
+    metalAt(metal, (0.299 * r + 0.587 * g + 0.114 * b) / 255, m);
+    p[i] = r + (m[0] - r) * w;
+    p[i + 1] = g + (m[1] - g) * w;
+    p[i + 2] = b + (m[2] - b) * w;
   }
   return px;
 }

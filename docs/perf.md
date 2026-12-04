@@ -180,3 +180,169 @@ Same result before and after fixes 1 and 2.
 run did not start);
 interval median 17.4 vs 17.3–17.5 ms, p95 18.1 vs 18.0–18.1. The fixes are about memory and
 hitches after a minute, which a 10 s bench does not reach, so this only shows no cost.
+
+## Load and runtime pass (2026-12-04, branch claude/perf-load-runtime-2ae6fc)
+
+Before is 8db3f93; after is the branch head. Same laptop, headless Chrome, other sessions' builds
+sometimes running alongside, so every timing below is noisy; counts (bytes, shapes, textures) are
+not.
+
+### Boot bytes
+
+`vite build`, the JS that index.html loads (entry + modulepreload links), KB:
+
+| | raw | gzip | brotli |
+|---|---|---|---|
+| before | 1033.9 | 339.7 | 286.4 |
+| after | 993.6 | 326.1 | 276.7 |
+| main chunk alone | 840.2 → 799.9 | 286.7 → 273.2 | 239.2 → 229.5 |
+
+- **Home in its own chunk** (6e2e464): `homeBuild` (47.7 KB raw, 17.7 gz) is fetched after the
+  first frame, or before it for a returning player whose game opens on home. −15.3 KB gz.
+- **Later rig cuts in their own chunk** (21992f3): `laterData` (23.1 raw, 6.1 gz) is fetched at the
+  start of `restOfArt`, before the SOON art, so no texture arrives before its cut. −5.0 KB gz.
+- **Bitmap numbers** (efa3186) import BitmapFont statically: +6.6 KB gz back on the main chunk.
+  Loading it lazily was not worth the extra round trip in a battle's first second.
+- **`manageImports: false`, tried and dropped**: boot only −0.4 KB gz, the main chunk grew and
+  `browserAll` stayed preloaded (dropping it means editing scripts/pixiPreload.mjs).
+- **Portal SDK tags async** (3591bdc): Bridge and the CrazyGames SDK no longer block the entry
+  module, so the first battle's art and code download alongside them. The wrappers poll for their
+  global for up to SDK_ARRIVAL_MS / BRIDGE_ARRIVAL_MS (10 s), then give init its own SDK_WAIT_MS /
+  BRIDGE_WAIT_MS, so a slow download does not eat into init's time; each tag's `onerror` sets
+  `window.__sdkFailed`, so a blocked script is given up at once.
+
+`npm run firstframe -- dist 3` on a web build (Fast 3G, 4x CPU), builds alternated: before 5.19 /
+5.23 s, after 5.23 / 5.24 s, 477 → 463 kB over the wire by then. No change: 14 kB less is under
+the noise on Fast 3G. The async SDK tags are not measured here: firstframe blocks the portals,
+so a blocked tag fails at once in both builds; their gain is the SDK download time on a real portal page.
+
+### Memory: looks, fields and fonts
+
+- **Endless band looks were leaked** (55d0c7c): `keepOnly()` dropped a band's metal-tinted looks
+  from its map but never destroyed their canvases or the rigs cut from them. They are now destroyed
+  3 s after they are let go (past every wreck and pooled sprite). During a band's last wave,
+  `bakeAhead()` bakes the next band's looks one per idle slot (requestIdleCallback, 2 s timeout),
+  so the band change no longer bakes them all in one frame; that work moves into wave 20 itself,
+  which shows up as a little more script time there in framecost.
+- **Chapter fields freed** (1d06fa4): every field a player reached stayed on the GPU for the
+  session (all five after an endless run). A field on no sprite is now unloaded through
+  `Assets.unload`, keeping the first chapter's and the one asked for last. Trade-off: going back to
+  a chapter decodes its field again (from the HTTP cache).
+- **Bitmap font pages** (71dc375): `BitmapFont.install` puts every font on Pixi's 512 page, a
+  1024² canvas at resolution 2, about 4 MB each for 13 glyphs. Each font now gets the smallest page
+  that holds its glyphs (256 for the 40 px numbers, 512 for the 72 px streak count), and the pages
+  are held from texture GC, which had dropped one unseen for a minute and uploaded it again
+  mid-battle. Canvas textures in a horde: 32.5 → 19.2 MB.
+
+`node scripts/memRuns.mjs 12 8` (430×932 at 2x), after a run:
+
+| | before | after |
+|---|---|---|
+| heap MB (stage / endless) | 46–62 / 46–49 | 53–61 / 52–59 |
+| GPU textures (stage / endless) | 73–96 / 117–134 | 80–102 / 112–139 |
+| textMB (stage / endless) | 11–21 / 26–30 | 21–28.5 / 33–39 |
+| art re-uploads after texture GC | none | none |
+
+textMB now includes the four font pages (about 7 MB, fixed for the session) in place of one canvas
+Text per number. The heap and the Sprite count are a little higher from the pooled effect sprites.
+Allocation in 10 s at speed 1 swings 35–84 MB/s between runs of the same build (51 before), all
+of it led by Pixi's Graphics rebuild (`buildSimpleUvs`, `buildLine`), so it is not compared.
+
+Endless band change on a dev build (`?autoplay`, speed 25, wall held full): 4.5 s after the
+second change the GPU holds the first chapter's field and the current one (bg_snow is gone), no
+errors or warnings, and the home screen comes up after.
+
+### Battle frame cost
+
+`npm run framecost -- <dev dist> horde|endless 10`, builds alternated, 4x CPU, 390×844@3.
+
+| horde (wave 1) | before | after |
+|---|---|---|
+| contexts / shapes rebuilt per frame | 16.8–17.1 / 136–146 | 13.6–14.0 / 87–96 (−35%) |
+| Graphics rebuild ms per frame (quiet runs) | 3.56, 4.47 | 2.57, 3.70 |
+| script ms per frame (quiet runs) | 14.0, 18.2 | 11.4, 18.0 |
+| interval p95 (quiet runs) | 33.3, 50 ms | 16.8, 33.4 ms |
+
+| endless wave 20 | before | after |
+|---|---|---|
+| shapes rebuilt per frame | 405–462 | 251–342 (−30%) |
+| Graphics rebuild share of script | 19–25% | 17–20% |
+
+Endless script ms is not compared: the fast-forward lands on 84–134 enemies from run to run, and
+script per frame follows the count (37–113 ms in both builds).
+
+The battle items behind these numbers:
+
+- **Layer groups** (c48ea0c): the 31 layers sit in four named containers (ground, foes, heroes,
+  overlay), in the same order.
+- **Pointer out of the drawn layers** (87390d9): `interactiveChildren` off on the view and
+  `eventMode 'none'` on the groups; Pixi no longer hit-tests every shape on each pointer move.
+- **Still shapes redrawn only on change** (2cd2dd4): the wall's health tube, the commander's circle
+  and marks, the cells' level badges, the streak gear.
+- **Effect discs and squares as pooled sprites** (f14bf98, bbf0ebe): one white disc texture,
+  tinted; Graphics circles where no 2D canvas can bake it.
+- **Bitmap numbers** (efa3186, a3840ac, 71dc375): coin, hit, streak and wall-loss numbers lay out
+  pre-drawn glyphs instead of drawing and uploading a canvas per change. Words, and CJK/Thai, stay
+  canvas Text.
+- **No per-frame allocation** in the cells, figures, commander and merges (cbe17ba).
+
+Visual trade-offs: sprite discs have smooth filtered edges in place of tessellated ones; bitmap
+number ink is within about 0.5 px of the canvas Text (wall loss about 1 px); kerning may differ
+slightly. `numerals.ts` reads two Pixi internals (the `<name>-bitmap` cache key and the chars'
+offsets) and sets `DynamicBitmapFont.defaultOptions.textureSize` around the install: recheck them
+on a Pixi upgrade.
+
+### contextloss
+
+`npm run contextloss` after: battle noise 0%, while lost 98.4% off, after restore 0%; home noise
+0%, while lost 97.4% off, after restore 0%. Same as before.
+
+### Telemetry
+
+`session_end` gets a `screen` prop (e2518f7): `home:<panel or tab>` while home is up, else the
+heartbeat's `place` (run, results, title).
+
+## Polish round (2026-12-04, 73c34ba..d3f4212)
+
+Graphics that redrew the same thing every frame now keep what they last drew. In Pixi v8, `clear()`
+marks a context to be built again even when it stays empty.
+
+- **HUD on an upright board** (73c34ba): "Wave 21" stepped into "Endless Mode" on narrow phones.
+  The wave now moves left out of the stage label's way, and the label narrows (to half at the
+  least) when the gold leaves no room. A layout fix, not a cost.
+- **Potion lids** (1a8f407): left as last drawn while the marks are the same.
+- **Boss bar** (81a97ca): drawn afresh only when its boss is hit, its trail moves, or a plate or
+  the alarm shows with it.
+- **Kill coins** (fe73bad): their Graphics is left alone while no coin flies.
+- **Enemy metal bake** (d3f4212): the colour stops are looked up without building arrays per
+  pixel. The bytes are the same, 17.2 → 5.0 ms per 512×512. It matters when an endless band
+  change bakes the chapter metal into the looks during battle.
+
+`npm run framecost`, 390×844 at 3x, quality high, the two builds alternated (13b8a7c before,
+d3f4212 after):
+
+| horde opener, 3 runs | before | after |
+|---|---|---|
+| script ms per frame | 9.98 / 10.24 / 9.69 | 9.32 / 9.71 / 8.48 |
+| Graphics rebuild ms per frame | 2.51 / 2.54 / 2.36 | 2.33 / 2.40 / 2.16 |
+| contexts rebuilt per frame | 13.9–14.0 | 13.4–13.5 |
+| interval median | 16.7–16.8 ms | 16.7–16.8 ms |
+
+| endless wave 20, 2 runs | before | after |
+|---|---|---|
+| enemies at the time | 84 / 100 | 101 / 99 |
+| contexts rebuilt per frame | 40.8 / 36.5 | 33.0 / 32.4 |
+| shapes rebuilt per frame | 343 / 278 | 257 / 269 |
+| Graphics rebuild ms per frame | 7.53 / 5.74 | 5.75 / 5.59 |
+
+What was looked at and left:
+
+- **Whole instruction rebuild each frame.** Any changed Graphics that batches makes Pixi rebuild
+  its render group's instruction set (`GraphicsPipe.validateRenderable`). The world redraws every
+  frame, so that happens every frame (0.5–0.8 ms in the horde). Moving the ground and the overlay
+  into their own render groups measured no gain, so it was not kept.
+- **Culling**: every enemy of an endless wave 20 is on screen; nothing to cull.
+- **Allocations**: a sampling heap profile puts nearly all of them in Pixi's tessellation
+  (`buildLine`, `triangulate`, shape-path data). App code allocates little.
+- **Potion arms** redraw while wind or recoil moves them (about 69 shapes per frame in endless).
+  Kept frames would mean stepping the wind and recoil, a visual trade-off, so they stay as they are.

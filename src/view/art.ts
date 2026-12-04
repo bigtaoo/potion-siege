@@ -1,12 +1,13 @@
 // Finished art from public/art/ (WebP, written from the sources in art/web/ by tools/to_webp.py).
 // Anything without a texture yet keeps its placeholder shape.
 
-import { Assets, Container, Sprite, type Texture } from 'pixi.js';
+import { Assets, Container, Sprite, Texture } from 'pixi.js';
 import { HERO_KINDS, LINEUP, type EnemyKind, type HeroKind } from '../sim/types';
 import type { SkillId } from '../sim/skills';
 import { isLand } from './landView';
 import type { PotionLook } from './potion';
 import { artLook } from './artLook';
+import { loadLaterCuts } from './rig/later';
 
 /** What the first battle shows from its first frame: the field, the commander, the tutorial's
  *  glove, the starting four potions and the first wave's grunts. The first frame waits for these
@@ -92,9 +93,10 @@ export function loadArt(): Promise<void> {
 
 /** Fetches the art loadArt did not (SOON, then LATER) once the first battle's is in, and
  *  resolves when it is in too (or failed). boot() asks for it once the first frame is on screen;
- *  until then a texture getter can come back empty, as for art that never loaded. */
+ *  until then a texture getter can come back empty, as for art that never loaded. The rig cuts of
+ *  what that art shows come first (rig/later.ts), so no texture is in before its cut. */
 export function restOfArt(): Promise<void> {
-  rest ??= loadArt().then(() => load(SOON).then(() => load(LATER)));
+  rest ??= loadArt().then(() => loadLaterCuts().then(() => load(SOON).then(() => load(LATER))));
   return rest;
 }
 
@@ -237,9 +239,13 @@ export function commanderTexture(): Texture | undefined {
  *  first battle waits on none of them. */
 const FIELDS = new Set(['bg_snow', 'bg_rail', 'bg_foundry', 'bg_clock']);
 const fetching = new Map<string, Promise<Texture | undefined>>();
+/** The chapter field last asked for: the one on its way, or the next endless band's fetched
+ *  ahead. freeFields() spares it. */
+let wanted: string | null = null;
 
 /** Starts fetching a chapter's field; resolves with it, or undefined when it cannot be had. */
 export function loadField(key: string): Promise<Texture | undefined> {
+  if (FIELDS.has(key)) wanted = key;
   const have = textures.get(key);
   if (have || !FIELDS.has(key)) return Promise.resolve(have);
   let p = fetching.get(key);
@@ -253,12 +259,26 @@ export function loadField(key: string): Promise<Texture | undefined> {
   return p;
 }
 
-/** The playfield above the wall: the chapter's own once it is in, else the first chapter's. */
+/** Frees the chapter fields past the first that are not in `inUse` (the battle's field sprites)
+ *  and not the one last asked for. Each is a full-screen image, a few MB of GPU memory that keep()
+ *  holds for the session otherwise; a chapter chosen again fetches its field again (from the HTTP
+ *  cache). The first chapter's field stays: it is the stand-in for every other. */
+export function freeFields(inUse: readonly Texture[]): void {
+  for (const key of FIELDS) {
+    const t = textures.get(key);
+    if (!t || key === wanted || inUse.includes(t)) continue;
+    textures.delete(key);
+    fetching.delete(key);
+    Assets.unload(`${import.meta.env.BASE_URL}art/${key}.webp`).catch(() => {});
+  }
+}
+
 /** Chapter field `key` itself, once it has come in (no stand-in for it). */
 export function loadedField(key: string): Texture | undefined {
   return textures.get(key);
 }
 
+/** The playfield above the wall: the chapter's own once it is in, else the first chapter's. */
 export function fieldTexture(key = 'bg_field'): Texture | undefined {
   return textures.get(key) ?? textures.get('bg_field');
 }
@@ -310,7 +330,14 @@ export class SpriteLayer extends Container {
     return s;
   }
 
+  /** Hides the sprites this frame did not put, and lets go of their textures: a look let go of
+   *  (enemyLooks.ts) is freed, and a hidden sprite must not hold on to it. */
   end(): void {
-    for (let i = this.used; i < this.children.length; i++) this.children[i].visible = false;
+    for (let i = this.used; i < this.children.length; i++) {
+      const s = this.children[i] as Sprite;
+      if (!s.visible) continue;
+      s.visible = false;
+      s.texture = Texture.EMPTY;
+    }
   }
 }

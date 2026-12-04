@@ -67,7 +67,7 @@ export function hitSpark(fx: FxLayer, x: number, y: number): void {
 export function killBurst(fx: FxLayer, x: number, y: number, tier: KillTier): void {
   const boss = tier === 'boss';
   const k = boss ? 2.4 : tier === 'elite' ? 1.4 : 1;
-  fx.effect(FLASH_TIME, (g, life) => g.circle(x, y - 20, 46 * k * (1.3 - life * 0.3)).fill({ color: P.cream, alpha: life * 0.85 }));
+  fx.paint(FLASH_TIME, (lv, life) => lv.disc(x, y - 20, 46 * k * (1.3 - life * 0.3), P.cream, life * 0.85));
   const n = particles(PIECES[tier]);
   fx.effect(PIECES_TIME[tier], (g, life) => gearBurst(g, x, y, boss, 1 - life, n));
   if (tier === 'plain') return;

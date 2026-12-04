@@ -25,5 +25,5 @@ export default defineConfig({
   server: { port: 5180, host: true, watch: { ignored: WATCH_IGNORED } },
   build: { target: 'es2020', outDir: 'dist', chunkSizeWarningLimit: CHUNK_WARN_KB },
   // 5 s is vitest's default; the sim-heavy tests pass it under the full suite's load on CI
-  test: { include: ['src/**/*.test.ts'], testTimeout: 30_000 },
+  test: { include: ['src/**/*.test.ts'], testTimeout: 30_000, setupFiles: ['src/view/testSetup.ts'] },
 });

@@ -20,6 +20,7 @@ import { bossCard } from './hudBossCard';
 import { HudButton } from './hudButton';
 import { buttonFill, drawFill } from './buttonFill';
 import { BAND_GAP, BAND_RIGHT, bandSpots, flowWords, type BandSpots } from './hudLand';
+import { clearWords } from './hudUpright';
 import { MOD_CHIP, ModChips } from './hudMods';
 import { HudPlates } from './hudPlates';
 import { NextMove } from './nextMove';
@@ -359,7 +360,9 @@ export class Hud extends Container {
     const full = !b.paused && !b.result && b.freeSlots().length === 0;
     const pair = full ? mergeablePair(b) : null;
     this.summonButton.set(summonLook(b, pair !== null));
-    if (this.spots) flowWords(this.goldText, this.waveText, this.stageText, this.spots.upgrade - (BUTTON.w * BAND_BUTTON) / 2 - BAND_GAP, Math.min(this.boost, 1.25), this.goldBump.at, this.waveBump.at);
+    const top = Math.min(this.boost, 1.25);
+    if (this.spots) flowWords(this.goldText, this.waveText, this.stageText, this.spots.upgrade - (BUTTON.w * BAND_BUTTON) / 2 - BAND_GAP, top, this.goldBump.at, this.waveBump.at);
+    else clearWords(this.goldText, this.waveText, this.stageText, top, this.goldBump.at, this.waveBump.at);
     this.mods.update(b, (p) => (this.band === null || !this.field ? p : this.toLocal(this.field.toGlobal(p))), dt);
     this.plates.fit([{ text: this.waveText, bump: this.waveBump.at }, { text: this.stageText }, { text: this.goldText, bump: this.goldBump.at, coin: { ...this.coinAt(), r: 26 * Math.min(this.boost, 1.25) } }]);
     this.shake = Math.max(0, this.shake - dt);

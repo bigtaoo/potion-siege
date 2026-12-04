@@ -9,7 +9,7 @@ import { FP } from '../../sim/math/fixed';
 import { BALANCE, isBoss, type Enemy, type EnemyKind } from '../../sim/types';
 import { SpriteLayer, enemyTexture } from '../art';
 import { iceShell } from '../effects';
-import { enemyLook, statusTint } from '../enemyLooks';
+import { bakeAhead, enemyLook, statusTint } from '../enemyLooks';
 import { poseEnemy } from '../enemyPose';
 import { endlessChapter } from '../../sim/waves';
 import { lerpX, lerpY } from '../fixedStep';
@@ -124,6 +124,8 @@ export class EnemyLayer {
       if (this.tracks.blow(track, e, bt, bashing)) this.onBlow(e.x, e.y, e.radius, e.kind);
     }
     depth.length = 0;
+    // the last wave of an endless band bakes the next band's metal while the page is idle
+    if (b.setup.endless) bakeAhead(endlessChapter(b.wave + 1));
     this.tracks.end((snap, boss) => this.wrecks.add(snap, now, boss));
     this.wrecks.draw(this.dead, this.flash, now, this.soft);
     this.art.end();

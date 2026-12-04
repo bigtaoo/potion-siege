@@ -1,45 +1,76 @@
-// The home screen between battles, in the alchemist's-workshop look: a top bar with the daily
-// login, the daily tasks and the crystals, five tabs (potions, workshop, battle, codex, shop)
-// and the daily login reward, the daily tasks, the settings and a hero's milestones as panels
-// over it. Each tab and panel is built in home/ (the codex in codex/); this puts them together.
-// Laid out on the whole screen: a portrait page with the tabs along the bottom, or on a wide
-// (desktop) screen a landscape page with the tabs down the left side. Built afresh after every
-// purchase, claim or resize.
+// The home screen as the game sees it. Its tabs, panels and the codex (homeBuild.ts and what it
+// imports) are a chunk of their own, so the first battle does not download them: boot() loads them
+// up front for a returning player (whose game opens on the home screen) and after the first frame
+// for everyone else. Asked for a home before then (a very slow line), buildHome gives the bare
+// workshop room and loadHome() says so, so the caller can build it again.
 
 import { Container } from 'pixi.js';
 import type { MetaSave } from '../sim/meta';
 import type { HeroKind } from '../sim/types';
-import { buildCodex, enemyPanel, isEnemy, scrollFeats } from './codex';
 import { workshopRoom } from './kit';
-import { homeDots } from './homeDots';
 import type { MenuFit } from './viewport';
-import { battleTab } from './home/battleTab';
-import { boardPanel } from './home/boardPanel';
-import { challengePanel } from './home/challengePanel';
-import { chaptersPanel, scrollChapters } from './home/chaptersPanel';
-import { consentPanel } from './home/consentPanel';
-import { frame } from './home/frame';
-import { heroPanel } from './home/heroPanel';
-import { talentPanel } from './home/talentPanel';
-import { rebrewPanel } from './home/rebrewPanel';
-import { weekPanel } from './home/weekPanel';
-import { endlessOpen } from '../sim/endless';
-import { languagePanel } from './home/languagePanel';
-import { loginPanel } from './home/loginPanel';
-import { nav, NAV, RAIL, TOP } from './home/nav';
-import { potionsTab } from './home/potionsTab';
-import { settingsPanel } from './home/settingsPanel';
-import type { Area } from './home/shared';
-import { shopTab } from './home/shopTab';
-import { tasksPanel } from './home/tasksPanel';
-import { barEnd, topBar } from './home/topBar';
+import { RAIL } from './home/nav';
 import type { HomeActions, HomeExtras, HomePanel, HomeTab } from './home/types';
-import { remindPanel } from './home/remindPanel';
-import { welcomePanel } from './home/welcomePanel';
-import { workshopTab } from './home/workshopTab';
 
 export { HOME_TABS } from './home/types';
 export type { HomeActions, HomeExtras, HomePanel, HomeTab, PlayData } from './home/types';
+
+type Build = typeof import('./homeBuild');
+
+let built: Build | null = null;
+let loading: Promise<Build> | null = null;
+/** A bare room went on screen while the code was still on its way. */
+let stale = false;
+
+/** The chunk, fetched once; a failed fetch is tried again next time. */
+function fetchHome(): Promise<Build> {
+  return (loading ??= import('./homeBuild').then(
+    (m) => (built = m),
+    (err: unknown) => {
+      loading = null;
+      throw err;
+    },
+  ));
+}
+
+/** Builds the screen again (the app's refresh) when the code comes in after a bare room. */
+let onLate: (() => void) | null = null;
+/** How long a bare room waits before it asks again for code that failed to come. */
+export const HOME_RETRY_MS = 3000;
+let asking = false;
+
+/** `fn` runs when the home screen's code comes in after a bare room went up for it. */
+export function whenHomeLate(fn: () => void): void {
+  onLate = fn;
+}
+
+/** Fetches the code for a bare room on screen: builds the screen again once it is in, and asks
+ *  again every HOME_RETRY_MS while it fails. */
+function askLate(): void {
+  if (asking) return;
+  asking = true;
+  fetchHome().then(
+    () => {
+      asking = false;
+      if (stale && onLate) {
+        stale = false;
+        onLate();
+      }
+    },
+    () => {
+      asking = false;
+      if (stale) setTimeout(askLate, HOME_RETRY_MS);
+    },
+  );
+}
+
+/** Fetches the home screen's code; true when a bare room was shown meanwhile. */
+export async function loadHome(): Promise<boolean> {
+  await fetchHome();
+  const was = stale;
+  stale = false;
+  return was;
+}
 
 /** `picked`: a reserve potion tapped on the potions tab's lineup strip, waiting for the one it replaces; `ads`:
  *  a rewarded ad can be offered; `hint`: the potion whose upgrade the one-time pointer is after
@@ -56,38 +87,10 @@ export function buildHome(
   hint: HeroKind | null = null,
   extras: HomeExtras = {},
 ): Container {
+  if (built) return built.buildHome(m, act, tab, panel, today, fit, picked, ads, hint, extras);
+  stale = true;
+  askLate();
   const root = new Container();
-  const { w, h, wide } = fit;
-  const left = wide ? RAIL : 0;
-  root.addChild(workshopRoom(w, h, left));
-  // under the wide page's bigger top bar
-  const top = wide ? TOP + 20 : TOP;
-  const area: Area = { x: left, y: top, w: w - left, h: (wide ? h : h - NAV) - top, wide };
-  // the red-dot rules are in nudges.ts and homeDots.ts; never on the tab already open
-  const dots = homeDots(m, today, tab, hint !== null || !!extras.guiding);
-  if (tab === 'battle') battleTab(root, m, act, area, today, dots.battle, extras.rack);
-  else if (tab === 'potions') potionsTab(root, m, act, area, picked, hint);
-  else if (tab === 'workshop') workshopTab(root, m, act, area);
-  else if (tab === 'codex') root.addChild(buildCodex(m, { ...area, bar: left + barEnd(m, wide, !!extras.board) }, act.claimTier, act.panel));
-  else shopTab(root, m, act, area, today, ads, ads || !!extras.adsHosted, extras.adFree ?? null);
-  // the achievements are sorted afresh, from the top, when the codex is opened again
-  if (tab !== 'codex') scrollFeats();
-  if (panel !== 'chapters') scrollChapters();
-  topBar(root, m, act, left, w, wide, dots, !!extras.board);
-  nav(root, act, tab, fit, { ...dots, [tab]: false }, hint !== null && tab !== 'potions' && !panel);
-  if (panel === 'login') root.addChild(loginPanel(m, act, today, fit));
-  else if (panel === 'welcome') root.addChild(welcomePanel(m, act, today, fit));
-  else if (panel === 'remind') root.addChild(remindPanel(act, fit));
-  else if (panel === 'tasks') root.addChild(tasksPanel(m, act, fit));
-  else if (panel === 'settings') root.addChild(settingsPanel(m, act, fit, !!extras.privacy, !!extras.policy, extras.data ?? null, !!extras.vibrate, extras.remind ?? null));
-  else if (panel === 'privacy') root.addChild(consentPanel(act, fit, !!extras.policy));
-  else if (panel === 'language') root.addChild(languagePanel(act, fit));
-  else if (panel === 'challenge') root.addChild(challengePanel(m, act, today, ads, fit));
-  else if (panel === 'chapters') root.addChild(chaptersPanel(m, act, fit));
-  else if (panel === 'board') root.addChild(boardPanel(act, fit, extras.board ?? { tab: 'endless', page: 'offline' }));
-  else if (panel === 'rebrew' || panel === 'rebrewSure') root.addChild(rebrewPanel(m, act, fit, panel === 'rebrewSure'));
-  else if (panel === 'week') root.addChild(weekPanel(m, act, today, endlessOpen(m), fit));
-  else if (panel?.startsWith('talents_')) root.addChild(talentPanel(m, act, panel.slice(8) as HeroKind, fit));
-  else if (panel) root.addChild(isEnemy(panel) ? enemyPanel(m, panel, (title, ph) => frame(act, title, ph, fit)) : heroPanel(m, act, panel as HeroKind, fit));
+  root.addChild(workshopRoom(fit.w, fit.h, fit.wide ? RAIL : 0));
   return root;
 }

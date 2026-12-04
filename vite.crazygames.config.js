@@ -12,7 +12,9 @@ import { openBeacon } from './scripts/openBeacon.mjs';
 // script ahead of the SDK tag: a tick after it would miss every launch given up while the SDK
 // itself downloads. The portal's zip leaves out public/privacy.html: the game links to the policy
 // on p.gamestao.com, and a copy inside the zip would be one more to keep current.
-const SDK_TAG = '<script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>';
+// async, so the game's art loads while it downloads; its onerror flag tells sdk.ts at once when
+// the script cannot come (an adblocker), rather than after the whole wait
+const SDK_TAG = '<script async src="https://sdk.crazygames.com/crazygames-sdk-v3.js" onerror="window.__sdkFailed=true"></script>';
 const DEFAULT_ENTRY = '/src/main.ts';
 const PORTAL_ENTRY = '/src/main.crazygames.ts';
 

@@ -47,8 +47,10 @@ export class BannerStage extends Container {
   private alarm = 0;
   /** The boss bar's fade (0..1), and the last values it showed, kept while it fades out. */
   private bar = 0;
-  private shown = { hp: 0, max: 1, trail: 0, shield: 0, shieldMax: 0 };
+  private readonly shown = { hp: 0, max: 1, trail: 0, shield: 0, shieldMax: 0 };
   private drawn = false;
+  /** The bar's fade and values last drawn with nothing else (fade -1: something else was drawn). */
+  private readonly barDrawn = { bar: -1, shown: { hp: 0, max: 1, trail: 0, shield: 0, shieldMax: 0 } };
 
   constructor() {
     super();
@@ -59,6 +61,7 @@ export class BannerStage extends Container {
     this.plate = this.alarm = this.bar = 0;
     this.g.clear();
     this.drawn = false;
+    this.barDrawn.bar = -1;
   }
 
   /** Whether anything shows (for the tests). */
@@ -84,15 +87,32 @@ export class BannerStage extends Container {
     const e = boss.boss;
     if (e) {
       this.bar = Math.min(1, this.bar + dt / BAR_IN);
-      this.shown = { hp: Math.max(0, e.hp), max: e.maxHp || 1, trail: Math.max(e.hp, boss.trail), shield: e.shield ?? 0, shieldMax: e.shieldMax ?? 0 };
+      const s = this.shown;
+      s.hp = Math.max(0, e.hp);
+      s.max = e.maxHp || 1;
+      s.trail = Math.max(e.hp, boss.trail);
+      s.shield = e.shield ?? 0;
+      s.shieldMax = e.shieldMax ?? 0;
     } else this.bar = Math.max(0, this.bar - dt / BAR_OUT);
     const g = this.g;
     if (!this.drawn && this.plate <= 0 && this.alarm <= 0 && this.bar <= 0) return;
+    // the boss bar alone, as last drawn: left as it is rather than tessellated anew every frame
+    if (this.plate <= 0 && this.alarm <= 0 && this.sameBar()) return;
     g.clear();
     this.drawn = this.plate > 0 || this.alarm > 0 || this.bar > 0;
     if (this.alarm > 0) this.edges(g);
     if (this.plate > 0) this.wavePlate(g);
     if (this.bar > 0) this.bossBar(g);
+    const d = this.barDrawn;
+    d.bar = this.plate > 0 || this.alarm > 0 ? -1 : this.bar;
+    Object.assign(d.shown, this.shown);
+  }
+
+  /** Whether the bar last drawn, alone, is the one to draw now. */
+  private sameBar(): boolean {
+    const { bar, shown: a } = this.barDrawn;
+    const b = this.shown;
+    return bar === this.bar && a.hp === b.hp && a.max === b.max && a.trail === b.trail && a.shield === b.shield && a.shieldMax === b.shieldMax;
   }
 
   /** The screen's edges flashing red, ALARM.flashes times. */

@@ -91,6 +91,22 @@ describe('the page going away and coming back', () => {
     w.game.back();
     w.game.leave();
     expect(w.events('session_end')).toHaveLength(2);
+    expect(w.events('session_end').map((e) => e.screen)).toEqual(['run', 'run']);
+  });
+
+  it('says which screen the page went on: the home tab or the panel open on it, or the results', () => {
+    const w = world();
+    expect([w.game.menu.visible, w.game.panel]).toEqual([true, 'login']);
+    w.game.panel = null;
+    w.game.tab = 'codex';
+    w.game.leave();
+    w.game.panel = 'settings';
+    w.game.leave();
+    w.game.panel = null;
+    play(w);
+    playToEnd(w);
+    w.game.leave();
+    expect(w.events('session_end').map((e) => e.screen)).toEqual(['home:codex', 'home:settings', 'results']);
   });
 
   it('leaves without a run from home and has nothing to reopen', () => {

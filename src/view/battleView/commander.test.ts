@@ -34,7 +34,7 @@ describe('the commander with its art', () => {
   const drawAt = (c: CommanderArt, t: number) => {
     const art = new SpriteLayer();
     art.begin();
-    c.draw(new Graphics(), new Graphics(), art, battle(BALANCE.commander.charge), 0, t);
+    c.draw(new Graphics(), art, battle(BALANCE.commander.charge), 0, t);
     art.end();
     return art.children.filter((s) => s.visible) as Sprite[];
   };

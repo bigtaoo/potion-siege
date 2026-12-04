@@ -9,18 +9,19 @@ import type { Enemy } from '../../sim/types';
 import type { SpriteLayer } from '../art';
 import type { ArtLook } from '../artLook';
 import { anvilSpring, flyerBeat, standPhase, stepPhase, winderJolt } from '../enemyGait';
-import { ANVIL_RIG, anvilSwing, PART as ANVIL } from './anvil';
-import { BRUTE_RIG, bruteWalk, PART as BRUTE } from './brute';
-import { CLOCK_RIG, PART as CLOCK, clockWalk } from './clock';
-import { FLYER_RIG, flyerFlap, PART as FLYER } from './flyer';
-import { GEAR_CORE_RIG, PART as GEAR_CORE, gearCorePatter } from './gearCore';
+import { anvilSwing, PART as ANVIL } from './anvil';
+import { bruteWalk, PART as BRUTE } from './brute';
+import { PART as CLOCK, clockWalk } from './clock';
+import { flyerFlap, PART as FLYER } from './flyer';
+import { PART as GEAR_CORE, gearCorePatter } from './gearCore';
 import { GRUNT_RIG, gruntWalk, PART as GRUNT } from './grunt';
+import { laterCut } from './later';
 import { type Body, Rig, type RigData, rigFits } from './rig';
-import { RUNNER_RIG, runnerWalk, PART as RUNNER } from './runner';
-import { TANK_RIG, PART as TANK, tankKick, tankRumble } from './tank';
+import { runnerWalk, PART as RUNNER } from './runner';
+import { PART as TANK, tankKick, tankRumble } from './tank';
 import { tankDress } from './tankFx';
-import { PART as TRIPOD, TRIPOD_BARE_RIG, TRIPOD_RIG, tripodPlanted, tripodWalk } from './tripod';
-import { WINDER_RIG, winderWind, PART as WINDER } from './winder';
+import { PART as TRIPOD, tripodPlanted, tripodWalk } from './tripod';
+import { winderWind, PART as WINDER } from './winder';
 
 /** How a look is rigged: how its art is cut, the parts its clip poses by the index it poses them
  *  by, the clip itself, and whether that clip carries the whole figure (`legs`) or only moves a
@@ -30,9 +31,10 @@ import { WINDER_RIG, winderWind, PART as WINDER } from './winder';
  *  figure whose bulk sits on a part that moves under its root: the anvil's head on its spring.
  *  `dress` draws over the rig as drawn what its parts alone cannot show (the tank's turning
  *  wheels, its steam, its glowing eyes and the blast of its gun: tankFx.ts).
- *  A cut that does not hold those parts in that order is not used at all. */
+ *  A cut that does not hold those parts in that order is not used at all. `cut` is undefined
+ *  until it has come in: all but the grunt's come after the first frame (later.ts). */
 interface Rigged {
-  data: RigData;
+  cut: () => RigData | undefined;
   at: Record<string, number>;
   walk: (rig: Rig, e: Enemy, t: number) => void;
   legs?: boolean;
@@ -42,17 +44,17 @@ interface Rigged {
 }
 
 const RIGGED: Partial<Record<ArtLook, Rigged>> = {
-  grunt: { data: GRUNT_RIG, at: GRUNT, walk: (r, e) => gruntWalk(r, standPhase(e)), legs: true },
-  runner: { data: RUNNER_RIG, at: RUNNER, walk: (r, e) => runnerWalk(r, standPhase(e)), legs: true },
-  brute: { data: BRUTE_RIG, at: BRUTE, walk: (r, e) => bruteWalk(r, standPhase(e)), legs: true },
-  flyer: { data: FLYER_RIG, at: FLYER, walk: (r, e, t) => flyerFlap(r, flyerBeat(e, t)) },
-  winder: { data: WINDER_RIG, at: WINDER, walk: (r, e) => winderWind(r, stepPhase(e), winderJolt(e)) },
-  boss: { data: TANK_RIG, at: TANK, walk: (r, e, t) => tankRumble(r, stepPhase(e), t, tankKick(e, t)), dress: tankDress },
-  clock: { data: CLOCK_RIG, at: CLOCK, walk: (r, e) => clockWalk(r, standPhase(e)), legs: true },
-  tripod: { data: TRIPOD_RIG, at: TRIPOD, walk: (r, e) => tripodWalk(r, tripodPhase(e)), legs: true },
-  tripod_bare: { data: TRIPOD_BARE_RIG, at: TRIPOD, walk: (r, e) => tripodWalk(r, tripodPhase(e)), legs: true, second: true },
-  anvil: { data: ANVIL_RIG, at: ANVIL, walk: (r, e) => anvilWalk(r, e), sags: ANVIL.head },
-  gear_core: { data: GEAR_CORE_RIG, at: GEAR_CORE, walk: (r, e) => gearCorePatter(r, stepPhase(e)), second: true },
+  grunt: { cut: () => GRUNT_RIG, at: GRUNT, walk: (r, e) => gruntWalk(r, standPhase(e)), legs: true },
+  runner: { cut: () => laterCut('runner'), at: RUNNER, walk: (r, e) => runnerWalk(r, standPhase(e)), legs: true },
+  brute: { cut: () => laterCut('brute'), at: BRUTE, walk: (r, e) => bruteWalk(r, standPhase(e)), legs: true },
+  flyer: { cut: () => laterCut('flyer'), at: FLYER, walk: (r, e, t) => flyerFlap(r, flyerBeat(e, t)) },
+  winder: { cut: () => laterCut('winder'), at: WINDER, walk: (r, e) => winderWind(r, stepPhase(e), winderJolt(e)) },
+  boss: { cut: () => laterCut('tank'), at: TANK, walk: (r, e, t) => tankRumble(r, stepPhase(e), t, tankKick(e, t)), dress: tankDress },
+  clock: { cut: () => laterCut('clock'), at: CLOCK, walk: (r, e) => clockWalk(r, standPhase(e)), legs: true },
+  tripod: { cut: () => laterCut('tripod'), at: TRIPOD, walk: (r, e) => tripodWalk(r, tripodPhase(e)), legs: true },
+  tripod_bare: { cut: () => laterCut('tripodBare'), at: TRIPOD, walk: (r, e) => tripodWalk(r, tripodPhase(e)), legs: true, second: true },
+  anvil: { cut: () => laterCut('anvil'), at: ANVIL, walk: (r, e) => anvilWalk(r, e), sags: ANVIL.head },
+  gear_core: { cut: () => laterCut('gearCore'), at: GEAR_CORE, walk: (r, e) => gearCorePatter(r, stepPhase(e)), second: true },
 };
 
 /** The tripod's stride, stopped with all three legs down at the wall. */
@@ -67,14 +69,18 @@ function anvilWalk(rig: Rig, e: Enemy): void {
   anvilSwing(rig, stepPhase(e), crouch, air);
 }
 
-/** The looks whose cut holds the parts their clip poses, in that order, checked once: the data
- *  never changes, and a cut that does not fit is not used at all. */
-const FITS = new Set(
-  (Object.keys(RIGGED) as ArtLook[]).filter((look) => {
-    const r = RIGGED[look];
-    return !!r && rigFits(r.data, r.at);
-  }),
-);
+/** Whether each look's cut holds the parts its clip poses, in that order, checked once it has come
+ *  in: the data never changes, and a cut that does not fit is not used at all. */
+const fits = new Map<ArtLook, boolean>();
+
+/** `look`'s cut, when it has come in and fits. */
+function fitting(look: ArtLook, rigged: Rigged): RigData | undefined {
+  const data = rigged.cut();
+  if (!data) return undefined;
+  let ok = fits.get(look);
+  if (ok === undefined) fits.set(look, (ok = rigFits(data, rigged.at)));
+  return ok ? data : undefined;
+}
 
 /** One rig per look per texture: two looks can be drawn with the same texture (the art as it
  *  comes, when a look cannot be baked), and each wants its own cut of it. */
@@ -82,22 +88,31 @@ const made = new Map<ArtLook, WeakMap<Texture, Rig>>();
 
 /** Whether `tex` can be the art `rigged` was cut from. A boss's second look is drawn with its
  *  first look's art until its own has come in, and that is cut differently: told apart by shape. */
-function cutFrom(rigged: Rigged, tex: Texture): boolean {
+function cutFrom(rigged: Rigged, data: RigData, tex: Texture): boolean {
   if (!rigged.second) return true;
-  const [w, h] = rigged.data.size;
+  const [w, h] = data.size;
   return Math.abs(tex.orig.width / tex.orig.height - w / h) < 0.02;
 }
 
-/** The rig for `look` drawn with `tex`, or undefined for a look that has none, or a texture that
- *  is not its art. */
+/** The rig for `look` drawn with `tex`, or undefined for a look that has none (yet), or a texture
+ *  that is not its art. */
 export function rigFor(look: ArtLook, tex: Texture): Rig | undefined {
   const rigged = RIGGED[look];
-  if (!rigged || !FITS.has(look) || !cutFrom(rigged, tex)) return undefined;
+  const data = rigged && fitting(look, rigged);
+  if (!rigged || !data || !cutFrom(rigged, data, tex)) return undefined;
   let byTex = made.get(look);
   if (!byTex) made.set(look, (byTex = new WeakMap()));
   let rig = byTex.get(tex);
-  if (!rig) byTex.set(tex, (rig = new Rig(rigged.data, tex)));
+  if (!rig) byTex.set(tex, (rig = new Rig(data, tex)));
   return rig;
+}
+
+/** Frees the rigs cut from `tex`, which is going (enemyLooks.ts lets a chapter's looks go). */
+export function forgetRigs(tex: Texture): void {
+  for (const byTex of made.values()) {
+    byTex.get(tex)?.destroy();
+    byTex.delete(tex);
+  }
 }
 
 /** Poses `rig` for whatever `e` is doing this frame at battle time `t`. */

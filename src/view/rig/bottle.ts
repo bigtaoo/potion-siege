@@ -8,12 +8,8 @@ import type { HeroKind } from '../../sim/types';
 import ARCANE from './potionArcane.json';
 import FIRE from './potionFire.json';
 import ICE from './potionIce.json';
-import LIGHT from './potionLight.json';
 import LIGHTNING from './potionLightning.json';
-import METAL from './potionMetal.json';
-import POISON from './potionPoison.json';
-import VINE from './potionVine.json';
-import WIND from './potionWind.json';
+import { laterCut } from './later';
 import { Rig, type RigData, rigHas } from './rig';
 
 /** The sway and breath rates the figure itself uses (potion.ts), so the bend keeps their beat. */
@@ -26,34 +22,40 @@ const ROLL = 0.04;
 
 /** How a kind's bottle is cut, and how freely it bends. `bend` below 1 is for a bottle with no
  *  neck to speak of, cut through its own wide body (the arcane tube, the lightning jar): bent as
- *  far as a long-necked flask it would swing a shoulder out past the silhouette below it. */
+ *  far as a long-necked flask it would swing a shoulder out past the silhouette below it.
+ *  `data` is undefined until it has come in: the bottles outside the starting lineup come after
+ *  the first frame (later.ts), as their art does. */
 interface Cut {
-  data: RigData;
+  data: () => RigData | undefined;
   bend?: number;
 }
 
 const RIGGED: Partial<Record<HeroKind, Cut>> = {
-  arcane: { data: ARCANE as RigData, bend: 0.7 },
-  fire: { data: FIRE as RigData },
-  ice: { data: ICE as RigData },
-  light: { data: LIGHT as RigData },
-  lightning: { data: LIGHTNING as RigData, bend: 0.6 },
-  metal: { data: METAL as RigData },
-  poison: { data: POISON as RigData },
-  vine: { data: VINE as RigData },
-  wind: { data: WIND as RigData },
+  arcane: { data: () => ARCANE as RigData, bend: 0.7 },
+  fire: { data: () => FIRE as RigData },
+  ice: { data: () => ICE as RigData },
+  light: { data: () => laterCut('potionLight') },
+  lightning: { data: () => LIGHTNING as RigData, bend: 0.6 },
+  metal: { data: () => laterCut('potionMetal') },
+  poison: { data: () => laterCut('potionPoison') },
+  vine: { data: () => laterCut('potionVine') },
+  wind: { data: () => laterCut('potionWind') },
 };
 
 /** The parts bendBottle and markOn pose by name: a cut without them all is not used at all. */
 const NEEDS = ['bulb', 'neck', 'lip'];
 
-/** The kinds whose cut holds all of NEEDS, checked once: the data never changes. */
-const FITS = new Set(
-  (Object.keys(RIGGED) as HeroKind[]).filter((kind) => {
-    const cut = RIGGED[kind];
-    return !!cut && rigHas(cut.data, NEEDS);
-  }),
-);
+/** Whether each kind's cut holds all of NEEDS, checked once it has come in: the data never changes. */
+const fits = new Map<HeroKind, boolean>();
+
+/** `kind`'s cut, when it has come in and holds NEEDS. */
+function fitting(kind: HeroKind, cut: Cut): RigData | undefined {
+  const data = cut.data();
+  if (!data) return undefined;
+  let ok = fits.get(kind);
+  if (ok === undefined) fits.set(kind, (ok = rigHas(data, NEEDS)));
+  return ok ? data : undefined;
+}
 
 /** One rig per kind per texture: two kinds can be drawn with the same texture (a placeholder,
  *  or art that failed to load), and each wants its own cut of it. */
@@ -61,15 +63,16 @@ const made = new Map<HeroKind, WeakMap<Texture, Rig>>();
 /** How freely each rig made above bends, for bendBottle: it is given the rig, not the kind. */
 const freely = new WeakMap<Rig, number>();
 
-/** The rig for `kind` drawn with `tex`, or undefined for a kind whose bottle has none. */
+/** The rig for `kind` drawn with `tex`, or undefined for a kind whose bottle has none (yet). */
 export function bottleRig(kind: HeroKind, tex: Texture): Rig | undefined {
   const cut = RIGGED[kind];
-  if (!cut || !FITS.has(kind)) return undefined;
+  const data = cut && fitting(kind, cut);
+  if (!cut || !data) return undefined;
   let byTex = made.get(kind);
   if (!byTex) made.set(kind, (byTex = new WeakMap()));
   let rig = byTex.get(tex);
   if (!rig) {
-    byTex.set(tex, (rig = new Rig(cut.data, tex)));
+    byTex.set(tex, (rig = new Rig(data, tex)));
     freely.set(rig, cut.bend ?? 1);
   }
   return rig;

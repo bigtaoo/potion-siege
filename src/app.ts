@@ -34,7 +34,7 @@ import type { BattleEvent, HeroKind } from './sim/types';
 import { loadArt, restOfArt } from './view/art';
 import { BattleView } from './view/BattleView';
 import { Hud, VETERAN_MERGES } from './view/Hud';
-import type { HomePanel, HomeTab } from './view/Home';
+import { loadHome, whenHomeLate, type HomePanel, type HomeTab } from './view/Home';
 import type { FeedbackAsk } from './view/feedback';
 import { uiSound } from './view/kit';
 import { Overlay } from './view/Overlay';
@@ -79,6 +79,8 @@ export async function boot(platform: Platform): Promise<GameHandle> {
   // the language's table and the first battle's art come in while the renderer starts
   const table = loadLocale(want);
   const art = loadArt();
+  // a returning player's game opens on the home screen, whose code is a chunk of its own
+  const homeCode = platform.storage.getItem(SAVE_KEY) ? loadHome().catch(() => false) : null;
 
   patchGraphicsDestroy();
   const app = new Application();
@@ -133,6 +135,7 @@ export async function boot(platform: Platform): Promise<GameHandle> {
   });
   // time on screen, an `alive` beat each minute of it, and one leave per time away (bfcache)
   watchPage(game.beat, () => game.leave(), () => game.back());
+  await homeCode;
   game.start();
   // one tab plays: an older one stops, keeps its save off the newer one's, and says why
   game.tabs = new TabLock(pageLink(), () => ((quality.stopped = true), game.audio.host(true), staleNotice(document.body)));
@@ -144,6 +147,8 @@ export async function boot(platform: Platform): Promise<GameHandle> {
       performance.mark('first_frame');
       loadedBeacon(platform, analytics);
       void restOfArt().then(() => game.artIn());
+      whenHomeLate(() => game.refresh());
+      void loadHome().then((late) => late && game.refresh(), () => {});
     }),
   );
   return gameHandle(game, platform.updates);
@@ -193,7 +198,6 @@ export class Game {
   /** The battle is today's challenge: which one, the streak bonus its start paid and, once it
    *  ended, what it booked. */
   challenge: { ch: Challenge; streakBonus: number; result: ChallengeResult | null } | null = null;
-  /** The battle is an endless run: what its ends booked so far (a revived run ends twice). */
   /** The tower run on, and the week whose rule it climbs under. */
   endless: { result: EndlessResult | null; week: string } | null = null;
   revived = false;
@@ -233,8 +237,7 @@ export class Game {
   private readonly speed: number;
   /** Whether a wide screen turns the battle field on its side (?wide=off keeps it upright; view/wideLayout.ts). */
   readonly wide: WideMode;
-  /** Turns frame time into battle ticks, `speed` times over, and says how far into the next
-   *  tick the view is. */
+  /** Turns frame time into battle ticks, `speed` times over, and says how far into the next tick the view is. */
   private loop = new FixedStep();
   readonly audio = new GameAudio();
   /** The `perf` and `anomaly` telemetry: battle frames only, see analytics/perfReport. */
@@ -304,12 +307,12 @@ export class Game {
     this.platform.gameplayStart();
   }
 
-  /** The page is going away: report the run in progress and the session length. */
+  /** The page is going away: report the run in progress, the session length and the screen left on. */
   leave(): void {
     this.store(); // task progress made in the battle so far
     if (this.run && this.battle && !this.battle.result) this.perf.quit();
     this.run?.close('pagehide');
-    this.analytics.track('session_end', { secs: this.analytics.sessionSeconds, vis: this.beat.seconds, runs: this.save.runs, best: this.save.bestWave });
+    this.analytics.track('session_end', { secs: this.analytics.sessionSeconds, vis: this.beat.seconds, runs: this.save.runs, best: this.save.bestWave, screen: this.screen() });
     this.analytics.flush();
   }
 
@@ -369,6 +372,8 @@ export class Game {
     return !(this.run && b && !b.paused && !this.pause.open && !this.menu.visible && !this.overlay.visible && !this.ended && document.visibilityState === 'visible');
   }
 
+  /** For `session_end`: `home:` and the open panel, else the tab, on the home screen; else `place`. */
+  screen = (): string => (this.menu.visible ? `home:${this.panel ?? this.tab}` : this.place().place);
   /** Where the player is, for an `anomaly`; anything but `run` is drawn at full density. */
   place(): { place: string; wave?: number } {
     if (this.menu.visible) return { place: 'home' };

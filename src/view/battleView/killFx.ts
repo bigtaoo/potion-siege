@@ -2,9 +2,10 @@
 // arc to the HUD's counter (wherever the HUD stands it, see `target`), and kills close together count up a streak (a gear and "×N", no words to
 // translate) over the field, popping bigger at each milestone.
 
-import { Container, Graphics, type Text } from 'pixi.js';
+import { type BitmapText, Container, Graphics, type Text } from 'pixi.js';
 import { INK } from '../potion';
-import { COLORS, label } from '../ui';
+import { COLORS } from '../ui';
+import { numeralLabel, numeralLead } from './numerals';
 import { DESIGN_W } from '../viewport';
 
 /** Where the coins fly to until the app says (`target`): the HUD's coin on a portrait screen. */
@@ -63,12 +64,14 @@ export class KillFx extends Container {
   private readonly coins: Coin[] = [];
   private readonly g = new Graphics();
   private readonly icon = new Graphics();
-  private readonly count: Text;
+  private readonly count: BitmapText | Text;
   private streak = 0;
   /** Seconds since the last kill, and since the counter last popped. */
   private sinceKill = 99;
   private sincePop = 99;
   private pop = 1;
+  /** The size the gear was last drawn at. */
+  private iconR = 0;
   private time = 0;
   /** A coin reached the counter (the HUD bumps its coin). */
   landed: () => void = () => {};
@@ -77,7 +80,8 @@ export class KillFx extends Container {
 
   constructor() {
     super();
-    this.count = label('', 72, { fill: COLORS.gold, stroke: { color: INK, width: 10 } });
+    // drawn twice over: it pops up to 1.8 times its size on a milestone
+    this.count = numeralLabel('kills', 72, { fill: COLORS.gold, stroke: { color: INK, width: 10 } }, 2);
     this.count.anchor.set(0, 0.5);
     this.addChild(this.g, this.icon, this.count);
     this.clear();
@@ -112,7 +116,9 @@ export class KillFx extends Container {
     this.time += dt;
     this.sinceKill += dt;
     this.sincePop += dt;
-    const g = this.g.clear();
+    // left alone while no coin flies and none was drawn last frame: a cleared context is still
+    // marked to be built again
+    const g = this.coins.length || this.g.context.instructions.length ? this.g.clear() : this.g;
     const to = this.coins.length ? this.target() : COIN_TARGET;
     let n = 0;
     for (const c of this.coins) {
@@ -148,8 +154,14 @@ export class KillFx extends Container {
     const alpha = this.sinceKill <= STREAK_GAP ? 1 : 1 - (this.sinceKill - STREAK_GAP) / STREAK_LINGER;
     this.count.scale.set(s);
     this.count.alpha = this.icon.alpha = alpha;
-    this.icon.clear();
-    gearIcon(this.icon, STREAK_POS.x, STREAK_POS.y, 30 * s, this.time * 2);
-    this.count.position.set(STREAK_POS.x + 36 * s, STREAK_POS.y);
+    // drawn about its middle and turned as a whole; drawn again only while it pops, so its
+    // outline keeps its width
+    if (s !== this.iconR) {
+      gearIcon(this.icon.clear(), 0, 0, 30 * s, 0);
+      this.iconR = s;
+    }
+    this.icon.position.set(STREAK_POS.x, STREAK_POS.y);
+    this.icon.rotation = this.time * 2;
+    this.count.position.set(STREAK_POS.x + (36 + numeralLead(this.count)) * s, STREAK_POS.y);
   }
 }

@@ -51,4 +51,20 @@ describe('the kills as drawn', () => {
     // a frame short of landing it is nearly there
     expect(Math.hypot(end.x - to.x, end.y - to.y)).toBeLessThan(120);
   });
+
+  it('leaves its coins drawing alone while none flies', () => {
+    const fx = new KillFx();
+    const g = fx['g'] as Graphics;
+    let clears = 0;
+    const clear = g.clear.bind(g);
+    g.clear = () => (clears++, clear());
+    fx.update(1 / 30);
+    expect(clears).toBe(0);
+    fx.kill(300, 500, 1);
+    for (let i = 0; i < 30; i++) fx.update(1 / 30);
+    const flown = clears;
+    expect(g.context.instructions.length).toBe(0);
+    for (let i = 0; i < 10; i++) fx.update(1 / 30);
+    expect(clears).toBe(flown);
+  });
 });

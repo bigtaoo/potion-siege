@@ -16,16 +16,16 @@ describe('the reactions as drawn', () => {
     rx.show(fx, floaters, 'steam', 520, 600, 90);
     rx.show(fx, floaters, 'overload', 300, 400, 80);
     expect(shown(floaters)).toBe(2);
-    expect(fx.mid.bounds.width).toBe(0);
+    expect(fx.mid.getLocalBounds().width).toBe(0);
     fx.update(REACTION_TIME / 2);
-    expect(fx.mid.bounds.width).toBeGreaterThan(80);
+    expect(fx.mid.getLocalBounds().width).toBeGreaterThan(80);
     // a new battle names them again
     rx.clear();
     floaters.hideAll();
     rx.show(fx, floaters, 'steam', 500, 600, 90);
     expect(shown(floaters)).toBe(1);
     fx.update(REACTION_TIME);
-    expect(fx.mid.bounds.width).toBe(0);
+    expect(fx.mid.getLocalBounds().width).toBe(0);
   });
 
   it('gives every reaction its colours and draws each, resonance with no reach as well', () => {

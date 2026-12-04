@@ -2,7 +2,7 @@
 // where at, the one just summoned flying in from the commander's flask, the one just moved landing
 // in its new cell, the ones dazed by the anvil, and the one held under the finger.
 
-import type { Graphics } from 'pixi.js';
+import { Graphics } from 'pixi.js';
 import { SLOT_COUNT, slotCenter, type Battle } from '../../sim/battle';
 import { TICK_RATE } from '../../sim/math/fixed';
 import { BALANCE } from '../../sim/types';
@@ -12,8 +12,10 @@ import { aside, drawUpright, isLand } from '../landView';
 import { INK, type PotionLayer } from '../potion';
 import { COLORS } from '../ui';
 import { commanderMid } from './commander';
+import { CellPose } from './cellPose';
 import { STILL, drawCell, type FigureAnim } from './figures';
 import type { MergeAnims } from './merges';
+import { DrawnFrom } from './redraw';
 
 const G = BALANCE.grid;
 /** Seconds before a throw that the arm starts drawing back. */
@@ -74,13 +76,14 @@ export function landing(since: number): number {
  *  an arc above the straight line. */
 export function arc(x0: number, y0: number, x1: number, y1: number, k: number): { x: number; y: number } {
   const lift = Math.sin(Math.PI * k) * 160;
-  return { ...aside(x0 + (x1 - x0) * k, y0 + (y1 - y0) * k, 0, -lift) };
+  // the point aside fills in again on its next call: read it before then
+  return aside(x0 + (x1 - x0) * k, y0 + (y1 - y0) * k, 0, -lift);
 }
 
 /** What marks cell `s` (centred on `c`, its hero at level `star`) besides its heroes: a gold
  *  glow when the held hero can merge into it, a gold ring round a top-level hero, its level on a
- *  badge in the corner (over the heroes). */
-function cellMarks(g: Graphics, ho: Graphics, c: { x: number; y: number }, match: boolean, star: number, t: number): void {
+ *  badge in the corner (over the heroes, on `badges` when they are drawn again this frame). */
+function cellMarks(g: Graphics, badges: Graphics | null, c: { x: number; y: number }, match: boolean, star: number, t: number): void {
   const x = c.x - G.cellW / 2 + 8;
   const y = c.y - G.cellH / 2 + 8;
   const w = G.cellW - 16;
@@ -89,10 +92,31 @@ function cellMarks(g: Graphics, ho: Graphics, c: { x: number; y: number }, match
   // the cell's slab is part of the wall (drawWall)
   if (star >= BALANCE.maxStar) g.roundRect(x, y, w, ht, 12).stroke({ width: 6, color: COLORS.gold });
   if (match) g.roundRect(x, y, w, ht, 20).stroke({ width: 6, color: COLORS.gold });
-  if (star) starBadge(ho, c.x, c.y, star);
+  if (star && badges) starBadge(badges, c.x, c.y, star);
+}
+
+/** Cells packed into one number of a badge key: 3 bits each, 16 of them and the turn's bit stay
+ *  within the 53 bits a number holds exactly (all 21 would round the last cells' levels away). */
+const KEY_CELLS = 16;
+const keys = [0, 0, 0, 0, 0, 0, 0, 0];
+
+/** The level of each open cell's hero, a digit each, and the field's turn, in up to eight numbers
+ *  of KEY_CELLS cells: the badges' look. */
+export function badgeKeys(b: Battle): readonly number[] {
+  keys.fill(0);
+  keys[0] = isLand() ? 1 : 0;
+  for (let s = 0; s < SLOT_COUNT; s++) {
+    const i = Math.floor(s / KEY_CELLS);
+    keys[i] = keys[i]! * 8 + (b.isOpen(s) ? (b.slots[s]?.star ?? 0) : 0);
+  }
+  return keys;
 }
 
 export class HeroCells {
+  /** The cells' level badges, over the potions and under the rest of what is over them; drawn
+   *  again only when a level changes. */
+  readonly badges = new Graphics();
+  private readonly badgesFrom = new DrawnFrom();
   private anims: (CellAnim | null)[] = [];
   /** View time each slot's summon left the flask. */
   private flights = new Map<number, number>();
@@ -101,7 +125,12 @@ export class HeroCells {
   /** The held hero's lean and stretch, eased toward how fast the finger moves. */
   private lean = 0;
   private stretch = 0;
-  private last = { x: 0, y: 0 };
+  private readonly last = { x: 0, y: 0 };
+  /** The held hero's anim, and a flying one's: each filled in again for every frame. */
+  private readonly heldAnim: FigureAnim = { ...STILL, spin: 0, squash: 0 };
+  private readonly flightAnim: FigureAnim = { ...STILL, spin: 0 };
+  private readonly flightOf = (): FigureAnim => this.flightAnim;
+  private readonly pose = new CellPose();
   /** How many foes are at the wall, 0-1, eased so the heroes' fretting comes and goes gently, and
    *  the view time it was last eased at. */
   private fear = 0;
@@ -144,16 +173,21 @@ export class HeroCells {
   held(at: { x: number; y: number }, dt: number): FigureAnim {
     const vx = dt > 0 ? (isLand() ? this.last.y - at.y : at.x - this.last.x) / dt : 0;
     const vy = dt > 0 ? (isLand() ? at.x - this.last.x : at.y - this.last.y) / dt : 0;
-    this.last = { ...at };
+    this.last.x = at.x;
+    this.last.y = at.y;
     const ease = Math.min(1, dt * 14);
     this.lean += (Math.max(-0.4, Math.min(0.4, vx / 2500)) - this.lean) * ease;
     this.stretch += (Math.min(0.15, Math.hypot(vx, vy) / 12000) - this.stretch) * ease;
-    return { ...STILL, spin: this.lean, squash: -this.stretch };
+    const a = this.heldAnim;
+    a.spin = this.lean;
+    a.squash = -this.stretch;
+    return a;
   }
 
   /** Lets go of the held hero: it starts from rest next time. */
   drop(at: { x: number; y: number }): void {
-    this.last = { ...at };
+    this.last.x = at.x;
+    this.last.y = at.y;
     this.lean = this.stretch = 0;
   }
 
@@ -163,13 +197,15 @@ export class HeroCells {
   draw(b: Battle, g: Graphics, ho: Graphics, art: SpriteLayer, potions: PotionLayer, now: number, bt: number, from: number | null, hint: number[] | null, foes: boolean): void {
     const fear = this.fret(b, now);
     const won = b.result === 'won';
+    const k = badgeKeys(b);
+    const badges = this.badgesFrom.changed(k[0]!, k[1], k[2], k[3], k[4], k[5], k[6], k[7]) ? this.badges.clear() : null;
     for (let s = 0; s < SLOT_COUNT; s++) {
       const h = b.slots[s];
       // cells not built yet are just ground
       if (!b.isOpen(s)) continue;
       const c = slotCenter(s);
       const match = from !== null && b.canMerge(from, s);
-      cellMarks(g, ho, c, match, h ? h.star : 0, now);
+      cellMarks(g, badges, c, match, h ? h.star : 0, now);
       if (!h) {
         this.anims[s] = null;
         continue;
@@ -187,17 +223,7 @@ export class HeroCells {
       const wind = foes && !stunned && left > 0 && left < WIND_UP ? 1 - left / WIND_UP : 0;
       const daze = stunned ? Math.sin(bt * 9 + s) * 0.12 : undefined;
       const squash = landing(now - cell.landed) || undefined;
-      const anim = (i: number): FigureAnim => ({
-        wind: i === cell.shots % n ? wind : 0,
-        since: cell.shots > 0 && i === (cell.shots - 1) % n ? bt - cell.lastShot : Infinity,
-        pop: now - cell.born,
-        fused: cell.fused,
-        aim: cell.aim,
-        spin: daze !== undefined ? daze + i * 0.03 : undefined,
-        squash,
-        fear,
-        won,
-      });
+      const anim = this.pose.set(cell, n, wind, bt, now, daze, squash, fear, won);
       const hop = hint?.includes(s) ? Math.abs(Math.sin(now * 7)) * 16 : 0;
       const mid = aside(c.x, c.y, 0, -10 - hop);
       // while dragging, the heroes it can merge with glow and everything else steps back
@@ -248,8 +274,8 @@ export class HeroCells {
       const p = arc(from.x, from.y, to.x, to.y - 10, k);
       // a spark trails it
       g.circle(p.x, p.y, 10 * (1 - k) + 4).fill({ color: COLORS.gold, alpha: 0.6 });
-      const spin = (1 - k) * Math.PI * 2;
-      drawCell(now, g, ho, art, potions, h.kind, h.star, p.x, p.y, (0.5 + 0.5 * k) * cellScale(h.star), 1, slot, false, () => ({ ...STILL, spin }));
+      this.flightAnim.spin = (1 - k) * Math.PI * 2;
+      drawCell(now, g, ho, art, potions, h.kind, h.star, p.x, p.y, (0.5 + 0.5 * k) * cellScale(h.star), 1, slot, false, this.flightOf);
     }
   }
 }
