@@ -3,7 +3,7 @@
 // flasks in the air.
 
 import type { Graphics } from 'pixi.js';
-import { t as tr } from '../../i18n';
+import { getLocale, t as tr } from '../../i18n';
 import type { Battle } from '../../sim/battle';
 import { aimAt } from '../../sim/commander';
 import { FP, ticks } from '../../sim/math/fixed';
@@ -40,10 +40,14 @@ const BADGE = { dx: 100, landDx: 82, dy: -CMD_HEIGHT + 30, r: 34 };
  *  than the gap between the two buttons, or than the strip behind the wall on a turned field. */
 const TAP = { dy: -34, maxW: 340, landW: 250 };
 
-/** The view point `dx` right of and `dy` below the commander's feet on the screen. */
-export function byCommander(dx: number, dy: number): { x: number; y: number } {
+/** The view point `dx` right of and `dy` below the commander's feet on the screen, filled into
+ *  `out` (a new point unless given). */
+export function byCommander(dx: number, dy: number, out = { x: 0, y: 0 }): { x: number; y: number } {
   const s = isLand() ? LAND_STAND : STAND;
-  return { ...aside(s.x, s.feet, dx, dy) };
+  const p = aside(s.x, s.feet, dx, dy);
+  out.x = p.x;
+  out.y = p.y;
+  return out;
 }
 
 /** The commander's middle. */
@@ -77,6 +81,12 @@ export class CommanderArt {
   /** The commander's last cast, for the raise-and-throw; a summon gets a smaller nod. */
   cast: { at: number; skill: CommanderSkill } = { at: -99, skill: 'bomb' };
   nod = -99;
+  /** Points about it for one frame's drawing: `at` is read as soon as it is filled in, `head` is
+   *  kept to the end of the frame. */
+  private readonly at = { x: 0, y: 0 };
+  private readonly head = { x: 0, y: 0 };
+  /** What the count over its head last said, by the summons left and the summons a cell takes. */
+  private counted = '';
   /** The commander's flasks in the air, as the view throws them. */
   thrown: { x: number; y: number; at: number; flight: number; skill: CommanderSkill }[] = [];
   /** A spell is being aimed: the player has it in hand, so the hand showing how steps aside. */
@@ -111,11 +121,11 @@ export class CommanderArt {
     this.pulse = Math.max(0, this.pulse - dt * 1.5);
     const full = b.charge >= C.charge;
     const pop = 1 + this.pulse * 0.25;
-    const feet = byCommander(0, 0);
+    const feet = byCommander(0, 0, this.at);
     const tex = commanderTexture();
     this.floor.ground(feet.x, feet.y, tex !== undefined, CMD_HEIGHT);
     // charged: a golden glow behind it, pulsing, asking for the tap
-    this.floor.glowAt(full ? byCommander(0, -CMD_HEIGHT * 0.45) : null, t);
+    this.floor.glowAt(full ? byCommander(0, -CMD_HEIGHT * 0.45, this.at) : null, t);
     // the marks over it are drawn again only when they change (always while it is charged)
     const redraw = this.overChanged(over, b, full || !tex);
     if (redraw) over.clear();
@@ -129,17 +139,17 @@ export class CommanderArt {
       lift = Math.sin(c * Math.PI);
     } else if (n >= 0 && n < 1) lift = Math.max(lift, Math.sin(n * Math.PI) * 0.35);
     if (tex) {
-      const at = byCommander(0, -lift * 24);
+      const at = byCommander(0, -lift * 24, this.at);
       const s = art.put(tex, at.x, at.y, CMD_HEIGHT * pop * (1 + lift * 0.08));
       s.scale.y *= 1 + Math.sin(t * 2.2) * 0.03 + (full ? Math.abs(Math.sin(t * 6)) * 0.03 : 0);
       s.rotation = lean;
     } else {
-      const at = byCommander(0, -CMD_HEIGHT / 2 - lift * 24);
+      const at = byCommander(0, -CMD_HEIGHT / 2 - lift * 24, this.at);
       drawHero(over, 'arcane', at.x, at.y, 80 * pop);
     }
     if (redraw) this.drawCharge(over, b, full, t);
     const k = this.boost;
-    const head = byCommander(0, -CMD_HEIGHT - 22);
+    const head = byCommander(0, -CMD_HEIGHT - 22, this.head);
     this.count.position.set(head.x, head.y);
     // once full, the call to tap across its boots on the skill's colour; the cell count stays
     // over its head
@@ -163,7 +173,7 @@ export class CommanderArt {
       this.castTap.scale.set(s);
       const w = this.castTap.width + 40 * k;
       const h = 58 * k;
-      const at = byCommander(0, TAP.dy);
+      const at = byCommander(0, TAP.dy, this.at);
       this.castTap.position.set(at.x, at.y);
       const color = SPELL_COLOR[b.nextCast];
       if (redraw) drawUpright(over, at.x, at.y, (ox, oy) => over.roundRect(ox - w / 2, oy - h / 2, w, h, h / 2).fill({ color, alpha: 0.95 }).stroke({ width: 4, color: P.umber }));
@@ -178,7 +188,11 @@ export class CommanderArt {
       const icon = aside(head.x, head.y, -80 * k, 0);
       drawCellIcon(over, icon.x, icon.y, k);
     }
-    this.count.text = tr('commanderNext', { n: per - next, total: per });
+    const counted = `${per - next}/${per}|${getLocale()}`;
+    if (counted !== this.counted) {
+      this.counted = counted;
+      this.count.text = tr('commanderNext', { n: per - next, total: per });
+    }
   }
 
   /** Whether the marks over the commander on `over` need drawing again: always while they move
