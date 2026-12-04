@@ -45,9 +45,10 @@ function pointed(g: Game, b: Battle): Move | null {
   if (cue === 'upgrade') return 'upgrade';
   if (cue === 'merge') return mergeablePair(b);
   const h = hud(g);
-  if (h.nudgeHand.visible) {
-    if (h.nudgeArc.visible) return mergeablePair(b);
-    return Math.abs(h.nudgeHand.x - h.summonButton.x) < Math.abs(h.nudgeHand.x - h.upgradeButton.x) ? 'summon' : 'upgrade';
+  const { hand, arc } = g.hud.guide;
+  if (hand.visible) {
+    if (arc.visible) return mergeablePair(b);
+    return Math.abs(hand.x - h.summonButton.x) < Math.abs(hand.x - h.upgradeButton.x) ? 'summon' : 'upgrade';
   }
   if (g.hud.pulse && b.canSummon()) return 'summon';
   return b.canCast() ? 'cast' : null;
