@@ -1,6 +1,6 @@
 // The three later potions' words (light, quicksilver, vine): their names and roles, their skill
-// cards and perks, and the reactions they set off. Their own file, as the language's table is
-// near the length limit; spread into hero, role, codex.rx, codex.rxDo, skill and perk there.
+// cards and perks, and the reactions they set off. Their own part,
+// spread into hero, role, codex.rx, codex.rxDo, skill and perk there.
 
 export const potions = {
   hero: { light: 'Radiant Tonic', metal: 'Quicksilver Tonic', vine: 'Bramble Tonic' },
