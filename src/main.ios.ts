@@ -1,4 +1,4 @@
-import { boot } from './app';
+import { boot } from './boot';
 import { IosPlatform } from './platform/ios/IosPlatform';
 import { BootTrail, errorText } from './platform/ios/bootTrail';
 import { applyDownloaded, failedOta, readyOta } from './platform/ios/ota';

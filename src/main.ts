@@ -1,4 +1,4 @@
-import { boot } from './app';
+import { boot } from './boot';
 import { SafeStore } from './platform/types';
 import { WebPlatform } from './platform/web';
 import { GUEST } from './save/saveCopies';

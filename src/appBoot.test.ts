@@ -4,7 +4,7 @@ import './view/layout/measure';
 import { Container } from 'pixi.js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { TrackedEvent } from './analytics/analytics';
-import { boot } from './app';
+import { boot } from './boot';
 import { Host, veteran } from './game/testWorld';
 import { newMeta, type MetaSave } from './sim/meta';
 

@@ -1,4 +1,4 @@
-// What boot() (app.ts) sets up beside the game: the page's language, the device the quality
+// What boot() (boot.ts) sets up beside the game: the page's language, the device the quality
 // level starts from, the play statistics' sinks and the anonymous `loaded` beacon.
 
 import type { Application } from 'pixi.js';
