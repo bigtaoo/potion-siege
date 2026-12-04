@@ -6,8 +6,7 @@ import { Battle, WALL_ROW } from '../sim/battle';
 import { newMeta } from '../sim/meta';
 import { mergeablePair, Tutorial } from '../sim/tutorial';
 import { BALANCE } from '../sim/types';
-import { handOff } from '../view/battleView/cmdHints';
-import { REST_AFTER_MOVE } from '../view/moveRest';
+import { MoveRest, REST_AFTER_MOVE } from '../view/moveRest';
 import { SKIP_SURE, type Lesson, type Rect } from '../view/Tutorial';
 import { beginTutorial, endTutorial, logStep, pace } from './tutorialFlow';
 import { englishPage, tap, world, type World } from './testWorld';
@@ -23,7 +22,8 @@ beforeAll(async () => {
 function game(over: Partial<Game> = {}) {
   const sent: { name: string; props: Record<string, unknown> }[] = [];
   const analytics = { sessionSeconds: 0, track: (name: string, props: Record<string, unknown>) => sent.push({ name, props }) };
-  const g = { autoplay: false, tutorial: new Tutorial(), tutLog: { step: 'summon', shownT: null, shownS: null }, analytics, ...over } as unknown as Game;
+  const hud = { guide: { lessonRest: new MoveRest() } };
+  const g = { autoplay: false, tutorial: new Tutorial(), tutLog: { step: 'summon', shownT: null, shownS: null }, analytics, hud, ...over } as unknown as Game;
   return { g, sent, analytics };
 }
 
@@ -278,10 +278,12 @@ describe('the lessons over the first battle', () => {
   it("keeps the commander's hand off while a step points", () => {
     const { g, lessons } = first();
     until(g, lessons, 'summon');
-    expect(handOff.lesson).toBe(true);
+    expect(g.hud.guide.handOff.lesson).toBe(true);
+    expect(g.view['cmd'].hints.held).toBe(true);
     endTutorial(g, true);
     frame(g);
-    expect(handOff.lesson).toBe(false);
+    expect(g.hud.guide.handOff.lesson).toBe(false);
+    expect(g.view['cmd'].hints.held).toBe(false);
   });
 
   it('hides while the board itself is hidden', () => {

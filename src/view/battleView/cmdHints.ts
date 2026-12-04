@@ -11,9 +11,9 @@ import { COLORS, label } from '../ui';
 import { DESIGN_W } from '../viewport';
 import { BAR_Y } from './wall';
 
-/** Seconds the one-line tip stays, once per page load (the save has no field to spare for it). */
+/** Seconds the one-line tip stays, once per page load (the save has no field to spare for it):
+ *  the page has the one view, whose hints keep the count across battles. */
 export const TIP_SECONDS = 6;
-let tipLeft = TIP_SECONDS;
 /** On a turned field the board beside the wall is narrow: the tip goes under the commander, wrapped. */
 const LAND_BELOW = 250;
 const LAND_WRAP = 230;
@@ -34,16 +34,6 @@ export interface DragTo {
   pick: () => Point | null;
   radius: number;
   color: number;
-}
-
-/** One hand at a time: while the board's own hand drags along a pair to fuse (the HUD's, set as it
- *  draws) or a tutorial step points (the lessons', set as they show), the commander's waits; the
- *  glow and the call to tap still ask for the cast. */
-export const handOff = { board: false, lesson: false };
-
-/** Lets the tip show again, as on a fresh page load. */
-export function resetCellTip(): void {
-  tipLeft = TIP_SECONDS;
 }
 
 /** A small wall cell centred on (x, y), drawn upright: the thing the count over the commander builds. */
@@ -73,6 +63,12 @@ export class CommanderHints extends Container {
   readonly trail = new Graphics();
   private dragTime = 0;
   private to: Point | null = null;
+  /** Seconds the tip has left to show. */
+  private tipLeft = TIP_SECONDS;
+  /** One hand at a time: while the board's own hand drags along a pair to fuse or a tutorial step
+   *  points (boardNudge.ts HandOff, passed on by tutorialFlow.ts), the commander's waits; the glow
+   *  and the call to tap still ask for the cast. */
+  held = false;
 
   constructor() {
     super();
@@ -87,9 +83,9 @@ export class CommanderHints extends Container {
    *  tail at the count at `at`; on a turned field, under the commander. `left` summons to the next
    *  cell, null with no count. */
   showTip(left: number | null, at: { x: number; y: number }, k: number, dt: number): void {
-    this.tip.visible = this.bubble.visible = left !== null && tipLeft > 0;
-    if (left === null || tipLeft <= 0) return;
-    tipLeft -= dt;
+    this.tip.visible = this.bubble.visible = left !== null && this.tipLeft > 0;
+    if (left === null || this.tipLeft <= 0) return;
+    this.tipLeft -= dt;
     const words = t('cellTip', { n: left });
     if (this.tip.text !== words) this.tip.text = words;
     const land = isLand();
@@ -100,7 +96,7 @@ export class CommanderHints extends Container {
       Object.assign(this.tip.style, { fontSize: size, wordWrap: true, wordWrapWidth: wrap, breakWords: land, align: 'center' });
     }
     this.tip.scale.set(k);
-    this.tip.alpha = this.bubble.alpha = Math.min(1, tipLeft / 0.4);
+    this.tip.alpha = this.bubble.alpha = Math.min(1, this.tipLeft / 0.4);
     this.bubble.visible = !land;
     if (land) {
       const p = aside(at.x, at.y, 0, LAND_BELOW * k);
@@ -126,7 +122,7 @@ export class CommanderHints extends Container {
    *  to `to.pick()` (asked once a drag, so it stays on one crowd), the ring there as it rests; with
    *  nobody on the road, pointing up at the badge from below, bobbing. Null hides it. */
   pointAt(at: Point | null, r: number, dt: number, to: DragTo | null = null): void {
-    this.hand.visible = at !== null && !handOff.board && !handOff.lesson;
+    this.hand.visible = at !== null && !this.held;
     this.trail.clear();
     if (!this.hand.visible || !at) {
       this.dragTime = 0;

@@ -177,6 +177,11 @@ export class BattleView extends Container {
   }
 
   /** Turns battle events into short-lived effects. */
+  /** Another hand is up, the HUD's at a pair or a tutorial step's: the commander's waits. */
+  handHeld(held: boolean): void {
+    this.cmd.hints.held = held;
+  }
+
   react(events: BattleEvent[]): void {
     for (const ev of events) {
       switch (ev.type) {
