@@ -383,6 +383,17 @@ describe("the first battles' pace", () => {
     expect(lossStep(m)).toBe('battle');
   });
 
+  it('keeps the upgrade pointer down and lets a win go straight on while it holds buys back', () => {
+    const m = held();
+    m.cleared = 1;
+    m.guide = GUIDE_CHAPTERS.flat();
+    expect(upgradeHintKind(m)).toBe(null);
+    expect(offersNext(m, 1)).toBe(true);
+    m.runs = 2;
+    expect(upgradeHintKind(m)).toBe(m.lineup[0]);
+    expect(offersNext(m, 1)).toBe(false);
+  });
+
   it('lights them again once the next battle opens more buys', () => {
     const m = held();
     m.runs = 2;

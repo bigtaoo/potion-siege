@@ -76,7 +76,7 @@ export function home(g: Game, panel: HomePanel = null): void {
   // the guide of the first three home screens (homeGuide.ts), else the one-time pointer at a
   // potion upgrade until the player has seen its button
   const aim = guideAim(g, panel, g.tab, today);
-  const hint = g.autoplay || panel ? null : aim ? aim.hint : paceHeld(g.save) ? null : upgradeHintKind(g.save);
+  const hint = g.autoplay || panel ? null : aim ? aim.hint : upgradeHintKind(g.save);
   if (hint) g.analytics.first(g.tab === 'potions' ? 'hint_upgrade_button' : 'hint_upgrade_tab', { run: g.save.runs });
   g.hintOnButton = !!hint && g.tab === 'potions';
   const root = g.menu.addChild(buildHome(g.save, idleActs(g, guideActs(g, {

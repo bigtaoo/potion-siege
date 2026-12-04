@@ -138,9 +138,10 @@ export function loginPops(m: MetaSave): boolean {
 }
 
 /** The home screen's one-time pointer at a potion upgrade: after the first battle, won or
- *  lost, with crystals for one; the kind it points at is the first such fielded potion. */
+ *  lost, with crystals for one and the first battles' pace not holding buys back; the kind it
+ *  points at is the first such fielded potion. */
 export function upgradeHintKind(m: MetaSave): HeroKind | null {
-  if (m.upgradeHint || m.runs < 1) return null;
+  if (m.upgradeHint || m.runs < 1 || paceHeld(m)) return null;
   return lineupUpgrade(m);
 }
 
