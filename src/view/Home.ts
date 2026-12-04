@@ -33,6 +33,37 @@ function fetchHome(): Promise<Build> {
   ));
 }
 
+/** Builds the screen again (the app's refresh) when the code comes in after a bare room. */
+let onLate: (() => void) | null = null;
+/** How long a bare room waits before it asks again for code that failed to come. */
+export const HOME_RETRY_MS = 3000;
+let asking = false;
+
+/** `fn` runs when the home screen's code comes in after a bare room went up for it. */
+export function whenHomeLate(fn: () => void): void {
+  onLate = fn;
+}
+
+/** Fetches the code for a bare room on screen: builds the screen again once it is in, and asks
+ *  again every HOME_RETRY_MS while it fails. */
+function askLate(): void {
+  if (asking) return;
+  asking = true;
+  fetchHome().then(
+    () => {
+      asking = false;
+      if (stale && onLate) {
+        stale = false;
+        onLate();
+      }
+    },
+    () => {
+      asking = false;
+      if (stale) setTimeout(askLate, HOME_RETRY_MS);
+    },
+  );
+}
+
 /** Fetches the home screen's code; true when a bare room was shown meanwhile. */
 export async function loadHome(): Promise<boolean> {
   await fetchHome();
@@ -58,7 +89,7 @@ export function buildHome(
 ): Container {
   if (built) return built.buildHome(m, act, tab, panel, today, fit, picked, ads, hint, extras);
   stale = true;
-  void fetchHome().catch(() => {});
+  askLate();
   const root = new Container();
   root.addChild(workshopRoom(fit.w, fit.h, fit.wide ? RAIL : 0));
   return root;

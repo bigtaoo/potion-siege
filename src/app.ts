@@ -34,7 +34,7 @@ import type { BattleEvent, HeroKind } from './sim/types';
 import { loadArt, restOfArt } from './view/art';
 import { BattleView } from './view/BattleView';
 import { Hud, VETERAN_MERGES } from './view/Hud';
-import { loadHome, type HomePanel, type HomeTab } from './view/Home';
+import { loadHome, whenHomeLate, type HomePanel, type HomeTab } from './view/Home';
 import type { FeedbackAsk } from './view/feedback';
 import { uiSound } from './view/kit';
 import { Overlay } from './view/Overlay';
@@ -147,6 +147,7 @@ export async function boot(platform: Platform): Promise<GameHandle> {
       performance.mark('first_frame');
       loadedBeacon(platform, analytics);
       void restOfArt().then(() => game.artIn());
+      whenHomeLate(() => game.refresh());
       void loadHome().then((late) => late && game.refresh(), () => {});
     }),
   );
