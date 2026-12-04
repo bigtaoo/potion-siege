@@ -9,14 +9,7 @@ import { it } from 'vitest';
 import { playOut } from '../src/sim/bot';
 import { chapterOf, stageTwists } from '../src/sim/chapters';
 import { battleSetup, buyHero, buyWorkshop, heroCost, newMeta, workshopCost, type MetaSave, type WorkshopId } from '../src/sim/meta';
-import { BALANCE } from '../src/sim/types';
-
-function merge(into: Record<string, unknown>, from: Record<string, unknown>): void {
-  for (const [k, v] of Object.entries(from)) {
-    if (v && typeof v === 'object' && !Array.isArray(v) && into[k]) merge(into[k] as Record<string, unknown>, v as Record<string, unknown>);
-    else into[k] = v;
-  }
-}
+import { overrideBalance } from './balOverride';
 
 interface Fs {
   mkdirSync(p: string, o: { recursive: boolean }): void;
@@ -52,7 +45,7 @@ function saveFor(budget: number): MetaSave {
 }
 
 it('chapter curve', () => {
-  if (env.BAL) merge(BALANCE as unknown as Record<string, unknown>, JSON.parse(env.BAL));
+  if (env.BAL) overrideBalance(JSON.parse(env.BAL));
   const [a, b] = (env.STAGES ?? '9-50').split('-').map(Number);
   const stages = Array.from({ length: (b ?? a) - a + 1 }, (_, i) => a + i);
   const seeds = Number(env.SEEDS ?? 60);

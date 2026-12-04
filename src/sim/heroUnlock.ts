@@ -2,7 +2,7 @@
 // at half the average level of the potions already open, so it can be fielded without a long
 // climb first.
 
-import type { MetaSave } from './meta';
+import type { MetaSave } from './metaSchema';
 import { BALANCE, HERO_KINDS, LINEUP, type HeroKind } from './types';
 
 /** The share of the open potions' average level a newly unlocked one starts at. */
@@ -16,9 +16,4 @@ export function unlockLevel(m: MetaSave, kind: HeroKind): number {
   if (open.length === 0) return own;
   const avg = open.reduce((s, k) => s + m.heroes[k], 0) / open.length;
   return Math.min(BALANCE.meta.heroMax, Math.max(own, Math.floor(avg * UNLOCK_LEVEL_SHARE)));
-}
-
-/** Raises a newly unlocked potion to its starting level. */
-export function liftUnlocked(m: MetaSave, kind: HeroKind): void {
-  m.heroes[kind] = unlockLevel(m, kind);
 }

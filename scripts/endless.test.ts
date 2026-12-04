@@ -10,15 +10,10 @@ import { playOut } from '../src/sim/bot';
 import { buyHero, buyWorkshop, heroCost, newMeta, workshopCost, type MetaSave, type WorkshopId } from '../src/sim/meta';
 import { endlessSetup, milestonesOf } from '../src/sim/endless';
 import { BALANCE, HERO_KINDS, LINEUP, type HeroKind } from '../src/sim/types';
+import { overrideBalance } from './balOverride';
 
-function merge(into: Record<string, unknown>, from: Record<string, unknown>): void {
-  for (const [k, v] of Object.entries(from)) {
-    if (v && typeof v === 'object' && !Array.isArray(v)) merge(into[k] as Record<string, unknown>, v as Record<string, unknown>);
-    else into[k] = v;
-  }
-}
 const env = (globalThis as unknown as { process: { env: Record<string, string | undefined> } }).process.env;
-if (env.BAL) merge(BALANCE as unknown as Record<string, unknown>, JSON.parse(env.BAL));
+if (env.BAL) overrideBalance(JSON.parse(env.BAL));
 const SEEDS = Number(env.SEEDS ?? 30);
 const MAXSEC = Number(env.MAXSEC ?? 7200);
 const E = BALANCE.endless;

@@ -2,7 +2,8 @@
 // full `replay.free` times a day and `replay.factor` of it from then on, so farming it is not the
 // best way on; hard mode and the tower pay their own way. Pure: the day comes from the caller.
 
-import type { MetaSave, Reward } from './meta';
+import type { MetaSave } from './metaSchema';
+import type { Reward } from './economy';
 import { BALANCE } from './types';
 
 const R = BALANCE.alchemy.replay;

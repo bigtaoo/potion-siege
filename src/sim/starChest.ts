@@ -3,8 +3,9 @@
 // each chapter is and opens the ones waiting.
 
 import { CHAPTER_COUNT } from './chapters';
-import type { MetaSave } from './meta';
+import type { MetaSave } from './metaSchema';
 import { chapterStars } from './stars';
+import { earnCrystals } from './economy';
 
 /** The tiers a chapter pays at, by stars (of 30) and crystals; tuned with `npm run economy`. */
 export const STAR_CHESTS = [
@@ -57,6 +58,6 @@ export function openStarChests(m: MetaSave, chapter: number): number {
     n += STAR_CHESTS[starChestsOpened(m, chapter)].reward;
     m.starChests[chapter - 1] = starChestsOpened(m, chapter) + 1;
   }
-  m.crystals += n;
+  earnCrystals(m, n);
   return n;
 }

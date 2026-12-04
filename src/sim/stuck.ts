@@ -4,7 +4,9 @@
 // it: a lineup that sets off more reactions, hard mode of a chapter behind, the tower.
 
 import { ASSIST_GOLD, ASSIST_UNTIL } from './lossStreak';
-import { heroUnlocked, type BattleSetup, type MetaSave } from './meta';
+import { heroUnlocked } from './roster';
+import type { BattleSetup } from './battleSetup';
+import type { MetaSave } from './metaSchema';
 import { isElement, reactionOf } from './reactions';
 import { BALANCE, HERO_KINDS, type HeroKind, type ReactionId } from './types';
 

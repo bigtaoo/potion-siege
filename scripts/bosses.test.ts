@@ -14,15 +14,9 @@ import { BALANCE, BOSS_KINDS, isBoss, type BossKind } from '../src/sim/types';
 import { bossForStage, FIRST_STAGE } from '../src/sim/waves';
 // the arrive saves the chapter curve and the guard play (7.2% more a stage past 21), bought cheapest first
 import { ARRIVE, saveFor } from './guard/saves';
+import { overrideBalance } from './balOverride';
 
 const env = (globalThis as unknown as { process: { env: Record<string, string | undefined> } }).process.env;
-
-function merge(into: Record<string, unknown>, from: Record<string, unknown>): void {
-  for (const [k, v] of Object.entries(from)) {
-    if (v && typeof v === 'object' && !Array.isArray(v)) merge(into[k] as Record<string, unknown>, v as Record<string, unknown>);
-    else into[k] = v;
-  }
-}
 
 interface Run {
   won: boolean;
@@ -63,7 +57,7 @@ const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / Math.max(1, xs.le
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 
 it('compares each chapter boss with the steam tank', () => {
-  if (env.BAL) merge(BALANCE as unknown as Record<string, unknown>, JSON.parse(env.BAL));
+  if (env.BAL) overrideBalance(JSON.parse(env.BAL));
   const seeds = Number(env.SEEDS ?? 40);
   const kinds = (env.BOSS ? [env.BOSS] : BOSS_KINDS.slice(1)) as BossKind[];
   const slots = BOSS_KINDS as unknown as BossKind[];

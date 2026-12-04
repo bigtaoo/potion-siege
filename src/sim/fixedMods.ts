@@ -2,7 +2,7 @@
 // worked out again on every pick.
 
 import { FP, pm, times } from './math/fixed';
-import type { BattleSetup } from './meta';
+import type { BattleSetup } from './battleSetup';
 import type { Mods } from './skills';
 import { BALANCE as B, type HeroKind } from './types';
 

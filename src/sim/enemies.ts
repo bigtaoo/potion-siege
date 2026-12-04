@@ -1,7 +1,7 @@
 // What each clockwork enemy is weak to or shrugs off, and its numbers on a stage. The battle
 // multiplies every potion's damage by these; the codex shows them.
 
-import { stageHp } from './meta';
+import { stageHp } from './battleSetup';
 import { BALANCE, HERO_KINDS, type EnemyKind, type HeroKind } from './types';
 import { ownStage, ownWave, waveHp } from './waves';
 

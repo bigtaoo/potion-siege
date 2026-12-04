@@ -3,7 +3,7 @@
 // casual reached stage 50 on day 26-30 instead of 32 at any price tried), after it it is the
 // long sink for the crystals that endless and the tower keep paying.
 
-import type { MetaSave, WorkshopId } from './meta';
+import type { MetaSave, WorkshopId } from './metaSchema';
 import { reach } from './rebrew';
 import { BALANCE } from './types';
 

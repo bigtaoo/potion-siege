@@ -4,7 +4,7 @@
 
 import { Battle, SLOT_COUNT } from './battle';
 import { TICK_RATE } from './math/fixed';
-import type { BattleSetup } from './meta';
+import type { BattleSetup } from './battleSetup';
 
 export function botAct(b: Battle): void {
   if (b.choices) {

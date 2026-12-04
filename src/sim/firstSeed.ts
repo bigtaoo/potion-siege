@@ -1,6 +1,6 @@
 // The first battles' seed, kept apart from meta.ts so the save's rules have room there.
 
-import type { MetaSave } from './meta';
+import type { MetaSave } from './metaSchema';
 
 /** The seed of a new player's battles: the first one, and stage 1 again until it is won, so
  *  their telemetry compares run for run (the waves are the same whatever the player does).

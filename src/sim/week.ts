@@ -4,9 +4,11 @@
 // them, so a clock turned back never opens a week twice.
 
 import { civilDate, civilDays } from './calendar';
-import type { BattleSetup, MetaSave } from './meta';
+import type { BattleSetup } from './battleSetup';
+import type { MetaSave } from './metaSchema';
 import { hash, Rng } from './rng';
 import { BALANCE, REACTION_IDS, type ReactionId } from './types';
+import { earnCrystals } from './economy';
 
 const W = BALANCE.alchemy.week;
 
@@ -100,7 +102,7 @@ export function rollWeek(m: MetaSave, day: string): void {
 
 /** The tower's setup under the week's rule. */
 export function weekSetup(s: BattleSetup, rule: WeekRule): BattleSetup {
-  const r = W.rules[rule.id] as { power: number; hp?: number; damage?: number; wall?: number };
+  const r = W.rules[rule.id];
   const out: BattleSetup = { ...s, enemyHp: s.enemyHp * (r.hp ?? 1), wallHp: s.wallHp * (r.wall ?? 1) };
   if (rule.id === 'focus') out.focus = { id: rule.reaction, power: r.power };
   else out.reactionScale = (s.reactionScale ?? 1) * r.power;
@@ -154,7 +156,7 @@ export function claimWeekTask(m: MetaSave, id: WeekTaskId): number {
   const w = m.alchemy.week;
   if (w.claimed.includes(id) || !weekTaskDone(m, id)) return 0;
   w.claimed.push(id);
-  m.crystals += weekReward(id);
+  earnCrystals(m, weekReward(id));
   return weekReward(id);
 }
 

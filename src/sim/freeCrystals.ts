@@ -1,7 +1,8 @@
 // The shop's free crystals: the daily chest and the rewarded ads, counted per day on the save.
 
-import type { MetaSave } from './meta';
+import type { MetaSave } from './metaSchema';
 import { BALANCE } from './types';
+import { earnCrystals } from './economy';
 
 const S = BALANCE.shop;
 
@@ -19,7 +20,7 @@ export function chestReady(m: MetaSave, today: string): boolean {
 export function claimChest(m: MetaSave, today: string): number {
   if (!chestReady(m, today)) return 0;
   m.shop.chestDay = today;
-  m.crystals += S.chest;
+  earnCrystals(m, S.chest);
   return S.chest;
 }
 
@@ -36,6 +37,6 @@ export function claimAd(m: MetaSave, today: string): number {
     m.shop.ads = 0;
   }
   m.shop.ads++;
-  m.crystals += S.ad;
+  earnCrystals(m, S.ad);
   return S.ad;
 }

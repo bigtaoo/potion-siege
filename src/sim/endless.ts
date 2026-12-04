@@ -4,7 +4,9 @@
 // long run is no crystal farm, and a bigger sum the first time each milestone wave is reached.
 
 import { perkOf, reach } from './rebrew';
-import { battleSetup, workshopValue, type BattleSetup, type MetaSave } from './meta';
+import { battleSetup, type BattleSetup } from './battleSetup';
+import { earnCrystals, workshopValue } from './economy';
+import type { MetaSave } from './metaSchema';
 import { BALANCE } from './types';
 
 const E = BALANCE.endless;
@@ -84,7 +86,7 @@ export function bookEndless(m: MetaSave, wave: number): EndlessResult {
   let milestones = 0;
   for (let i = s.paid; i < reached; i++) milestones += E.milestones[i].reward;
   s.paid = Math.max(s.paid, reached);
-  m.crystals += milestones;
+  earnCrystals(m, milestones);
   return { wave, before, record: wave > before, milestones };
 }
 

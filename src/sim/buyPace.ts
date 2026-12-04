@@ -7,7 +7,7 @@
 // and balance runs, and saves built for tests) do not.
 
 import { BALANCE, HERO_KINDS } from './types';
-import { WORKSHOP_IDS, type MetaSave } from './meta';
+import { WORKSHOP_IDS, type MetaSave } from './metaSchema';
 
 const PACE = BALANCE.meta.pace;
 

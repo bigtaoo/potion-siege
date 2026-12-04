@@ -3,7 +3,7 @@
 // over the save: the steps of each chapter, which chapter a save is on, and the steps a save
 // marks done or skipped. Where each step points, and when it can, is the home screen's
 // (game/homeGuide.ts, game/homeGuideLate.ts).
-import type { MetaSave } from './meta';
+import type { MetaSave } from './metaSchema';
 
 /** The home screen's steps after battles 1, 2 and 3, in order; each chapter ends at the start
  *  button. The upgrade points up to three times while the crystals last, and once more in the

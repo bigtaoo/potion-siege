@@ -118,7 +118,7 @@ describe('hard mode', () => {
     m.stars.hard.fill(1, 10, 11);
     const hard = stageSetup(m);
     expect(hard.hard).toBe(true);
-    const scale = (s: number) => (BALANCE.meta.stageHpScale as Record<string, number | undefined>)[s] ?? 1;
+    const scale = (s: number) => BALANCE.meta.stageHpScale[s] ?? 1;
     const growth = stageHp(18) / scale(18) / (stageHp(12) / scale(12));
     expect(hard.enemyHp).toBeCloseTo(normal.enemyHp * growth, 9);
     expect(hard.enemyHp).toBeGreaterThan(normal.enemyHp);

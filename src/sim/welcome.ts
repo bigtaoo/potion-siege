@@ -4,15 +4,17 @@
 // Days are local calendar dates, as in `daily`. A save from before the welcome week that has
 // played already counts as done, so only new players see it.
 
-import { heroUnlocked, unlockHero, type MetaSave } from './meta';
+import { heroUnlocked, unlockHero } from './roster';
+import type { MetaSave } from './metaSchema';
 import { int } from './parse';
 import { BALANCE, HERO_KINDS, type HeroKind } from './types';
+import { earnCrystals } from './economy';
 
 const W = BALANCE.welcome;
 
 /** The gifts, in order: crystals each, and the potion on the last day. */
 export const WELCOME_GIFTS: readonly number[] = W.gifts;
-export const WELCOME_POTION = W.potion as HeroKind;
+export const WELCOME_POTION: HeroKind = W.potion;
 
 export interface WelcomeSave {
   /** Gifts claimed, 0 to WELCOME_GIFTS.length. */
@@ -61,7 +63,7 @@ export function claimWelcome(m: MetaSave, today: string): { crystals: number; po
   const gift = welcomeGift(m, m.welcome.gifts);
   m.welcome.gifts++;
   m.welcome.day = today;
-  m.crystals += gift.crystals;
+  earnCrystals(m, gift.crystals);
   if (gift.potion) unlockHero(m, gift.potion);
   return gift;
 }

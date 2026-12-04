@@ -14,15 +14,9 @@ import { TICK_RATE } from '../src/sim/math/fixed';
 import { battleSetup, FIRST_SEED, newMeta } from '../src/sim/meta';
 import { BALANCE } from '../src/sim/types';
 import { ARRIVE, mean, saveFor } from './guard/saves';
+import { overrideBalance } from './balOverride';
 
 const env = (globalThis as unknown as { process: { env: Record<string, string | undefined> } }).process.env;
-
-function merge(into: Record<string, unknown>, from: Record<string, unknown>): void {
-  for (const [k, v] of Object.entries(from)) {
-    if (v && typeof v === 'object' && !Array.isArray(v)) merge(into[k] as Record<string, unknown>, v as Record<string, unknown>);
-    else into[k] = v;
-  }
-}
 
 /** Enemies with some of their body on the field. */
 const onField = (b: Battle) => b.enemies.filter((e) => e.y + e.radius > K.top).length;
@@ -69,7 +63,7 @@ function report(label: string, runs: ReturnType<typeof run>[]): void {
 }
 
 it('empty field', () => {
-  if (env.BAL) merge(BALANCE as unknown as Record<string, unknown>, JSON.parse(env.BAL));
+  if (env.BAL) overrideBalance(JSON.parse(env.BAL));
   const seeds = Number(env.SEEDS ?? 40);
   const stages = (env.STAGES ?? '1,2,3,4,5,6,7,8,9,10').split(',').map(Number);
   report('first 1764', [run(FIRST_SEED, battleSetup(newMeta(), 1))]);

@@ -2,7 +2,8 @@
 // save's week (alchemySave.ts → week.ts) never pulls the climb, and with it meta.ts, back in.
 
 import { endlessSetup } from './endless';
-import type { BattleSetup, MetaSave } from './meta';
+import type { BattleSetup } from './battleSetup';
+import type { MetaSave } from './metaSchema';
 import { rollWeek, weekRule, weekSetup } from './week';
 
 /** The tower's setup on `day`: the week rolled on first, then its rule laid over the climb. */

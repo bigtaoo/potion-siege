@@ -2,9 +2,10 @@
 // closed, more the further the campaign has come, up to `capHours` of it; the home screen empties
 // it. A clock set back starts it over from now rather than paying for time that never passed.
 
-import type { MetaSave } from './meta';
+import type { MetaSave } from './metaSchema';
 import { reach } from './rebrew';
 import { BALANCE } from './types';
+import { earnCrystals } from './economy';
 
 const R = BALANCE.alchemy.rack;
 const HOUR = 3_600_000;
@@ -50,7 +51,7 @@ export function claimRack(m: MetaSave, now: number): number {
   if (startRack(m, now)) return 0;
   const n = rackFill(m, now);
   if (n <= 0) return 0;
-  m.crystals += n;
+  earnCrystals(m, n);
   m.alchemy.rack = now;
   return n;
 }

@@ -9,16 +9,10 @@ import { Battle } from '../src/sim/battle';
 import { botAct } from '../src/sim/bot';
 import { TICK_RATE } from '../src/sim/math/fixed';
 import { battleSetup, buyHero, buyWorkshop, heroCost, newMeta, workshopCost, type MetaSave, type WorkshopId } from '../src/sim/meta';
-import { BALANCE, LINEUP, type HeroKind } from '../src/sim/types';
+import { LINEUP, type HeroKind } from '../src/sim/types';
+import { overrideBalance } from './balOverride';
 
 const env = (globalThis as unknown as { process: { env: Record<string, string | undefined> } }).process.env;
-
-function merge(into: Record<string, unknown>, from: Record<string, unknown>): void {
-  for (const [k, v] of Object.entries(from)) {
-    if (v && typeof v === 'object' && !Array.isArray(v)) merge(into[k] as Record<string, unknown>, v as Record<string, unknown>);
-    else into[k] = v;
-  }
-}
 
 /** A save that has spent (up to) `budget` crystals, cheapest first, as in early-curve.test.ts. */
 function saveFor(budget: number): MetaSave {
@@ -74,7 +68,7 @@ function run(seed: number, setup: ReturnType<typeof battleSetup>, act: (b: Battl
 }
 
 it('lazy curve', () => {
-  if (env.BAL) merge(BALANCE as unknown as Record<string, unknown>, JSON.parse(env.BAL));
+  if (env.BAL) overrideBalance(JSON.parse(env.BAL));
   const seeds = Number(env.SEEDS ?? 40);
   const stages = (env.STAGES ?? '1,2,3,4,5').split(',').map(Number);
   const budgets = (env.BUDGETS ?? '0,500,1500').split(',').map(Number);

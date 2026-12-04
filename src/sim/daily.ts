@@ -6,11 +6,12 @@
 
 import { dateOf } from './calendar';
 import { endlessOpen } from './endless';
-import type { MetaSave } from './meta';
+import type { MetaSave } from './metaSchema';
 import { int } from './parse';
 import { hash, Rng } from './rng';
 import { BALANCE, REACTION_IDS } from './types';
 import { rollWeek } from './week';
+import { earnCrystals } from './economy';
 
 const D = BALANCE.daily;
 
@@ -111,7 +112,7 @@ export function claimTask(m: MetaSave, index: number): number {
   const t = m.daily.tasks[index];
   if (!t || t.claimed || !taskDone(t)) return 0;
   t.claimed = true;
-  m.crystals += taskReward(t.id);
+  earnCrystals(m, taskReward(t.id));
   return taskReward(t.id);
 }
 
@@ -131,7 +132,7 @@ export function canClaimLogin(m: MetaSave, today: string): boolean {
 export function claimLogin(m: MetaSave, today: string): number {
   if (!canClaimLogin(m, today)) return 0;
   const reward = loginReward(loginDay(m));
-  m.crystals += reward;
+  earnCrystals(m, reward);
   m.daily.claims++;
   m.daily.lastClaim = today;
   return reward;
@@ -148,7 +149,7 @@ export function bonusReady(m: MetaSave): boolean {
 export function claimBonus(m: MetaSave): number {
   if (!bonusReady(m)) return 0;
   m.daily.bonus = true;
-  m.crystals += D.allDone;
+  earnCrystals(m, D.allDone);
   return D.allDone;
 }
 

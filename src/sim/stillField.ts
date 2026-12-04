@@ -2,8 +2,8 @@
 
 import { Battle } from './battle';
 import { toFp } from './math/fixed';
-import { battleSetup, newMeta } from './meta';
-import type { BattleSetup } from './meta';
+import { battleSetup, type BattleSetup } from './battleSetup';
+import { newMeta } from './metaSchema';
 import type { Enemy } from './types';
 
 /** A battle with no enemies and no waves: only the test's own. */

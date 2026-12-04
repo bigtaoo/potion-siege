@@ -1,6 +1,6 @@
 import { Battle, type Stamped } from './battle';
 import { hashBattle } from './hash';
-import type { BattleSetup } from './meta';
+import type { BattleSetup } from './battleSetup';
 import type { BattleEvent } from './types';
 
 // A battle as a replay (after standing's engine/replay.ts): the seed, the setup and the

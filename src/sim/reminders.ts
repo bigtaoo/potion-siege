@@ -7,7 +7,7 @@
 // first launch. Ported from D:\standing's meta/reminders.ts.
 
 import { civilDate } from './calendar';
-import type { MetaSave } from './meta';
+import type { MetaSave } from './metaSchema';
 import { BALANCE } from './types';
 import { welcomeOn } from './welcome';
 

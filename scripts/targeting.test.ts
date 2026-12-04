@@ -9,15 +9,9 @@ import { it } from 'vitest';
 import type { Battle } from '../src/sim/battle';
 import { playOut } from '../src/sim/bot';
 import { battleSetup } from '../src/sim/meta';
-import { BALANCE, LINEUP, type HeroKind } from '../src/sim/types';
+import { LINEUP, type HeroKind } from '../src/sim/types';
 import { ARRIVE, saveFor, winRate } from './guard/saves';
-
-function merge(into: Record<string, unknown>, from: Record<string, unknown>): void {
-  for (const [k, v] of Object.entries(from)) {
-    if (v && typeof v === 'object' && !Array.isArray(v) && into[k]) merge(into[k] as Record<string, unknown>, v as Record<string, unknown>);
-    else into[k] = v;
-  }
-}
+import { overrideBalance } from './balOverride';
 
 const env = (globalThis as unknown as { process: { env: Record<string, string | undefined> } }).process.env;
 
@@ -44,7 +38,7 @@ function shares(runs: Battle[], kinds: readonly HeroKind[]) {
 }
 
 it('targeting', () => {
-  if (env.BAL) merge(BALANCE as unknown as Record<string, unknown>, JSON.parse(env.BAL));
+  if (env.BAL) overrideBalance(JSON.parse(env.BAL));
   const stages = (env.STAGES ?? '1,3,5,8,10,15,20,30,40,50').split(',').map(Number);
   const seeds = Number(env.SEEDS ?? 40);
   const out: string[] = [`# Targeting (${seeds} seeds a cell${env.BAL ? `, BAL=${env.BAL}` : ''})`];
