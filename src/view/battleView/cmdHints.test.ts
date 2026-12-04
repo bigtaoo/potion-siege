@@ -23,7 +23,7 @@ const foe = (x: number, y: number) => ({ id: 1, hp: 10, x: x * FP, y: y * FP, ra
 const draw = (c: CommanderArt, b: Battle, dt = 0.1, over = new Graphics()) => {
   const art = new SpriteLayer();
   art.begin();
-  c.draw(new Graphics(), over, art, b, dt, 1);
+  c.draw(over, art, b, dt, 1);
   art.end();
   return over;
 };

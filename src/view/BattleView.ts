@@ -11,7 +11,6 @@ import { BALANCE, type BattleEvent, type EnemyKind } from '../sim/types';
 import { SpriteLayer, loadField, potionLook } from './art';
 import { HIT_TIME, beamLine, chainBolt, glassShards, gustWave, hitEffect, pushLines, rewindWave, vortexSwirl } from './effects';
 import { PotionLayer, throwingHand } from './potion';
-import { healthTube } from './stone';
 import { DUST_TIME, RushWatch, hordeDust } from './hordeFx';
 import { COLORS } from './ui';
 import { DESIGN_W } from './viewport';
@@ -36,7 +35,7 @@ import { Finale } from './battleView/impactFinale';
 import type { BossShown } from './battleView/bannerStage';
 import { MergeAnims } from './battleView/merges';
 import { ShotLayer } from './battleView/shots';
-import { starMark } from './battleView/starMark';
+import { WallTube } from './battleView/wallTube';
 import { BAR_H, BAR_Y, WALL_TOP, drawWallTop } from './battleView/wall';
 import { reducedMotion } from './media';
 import { WallLoss } from './wallLoss';
@@ -59,6 +58,8 @@ export class BattleView extends Container {
   private wallKey = -1;
   private readonly enemies = new EnemyLayer();
   private readonly world = new Graphics();
+  /** The wall's health tube, over what `world` draws. */
+  private readonly tube = new WallTube();
   private readonly heroArt = new SpriteLayer();
   private readonly potions = new PotionLayer();
   private readonly shots = new ShotLayer();
@@ -100,6 +101,8 @@ export class BattleView extends Container {
   private blows = 0;
   /** The groups of layers over the wall's (see layerGroups.ts), whose figures keepUpright stands up. */
   private readonly above: Container[];
+  /** The layers a win's cheer hops up: the potions and their marks. */
+  private readonly hopping: Container[] = [this.heroArt, this.potions, this.heroes.badges, this.heroOver];
 
   constructor() {
     super();
@@ -107,8 +110,9 @@ export class BattleView extends Container {
     // commander; the words, the coins and a dragged potion over everything
     const ground = layerGroup('ground', this.field.ground, this.scars, this.wall, this.finale);
     const e = this.enemies;
-    const foes = layerGroup('foes', e.marks.shadows, this.under, this.fx.ground, e.dead, e.art, e.flash, this.world, e.marks.bars, this.shots.art, this.fx.mid);
-    const heroes = layerGroup('heroes', this.grid, this.heroArt, this.cmdArt, this.potions, this.heroOver, this.cmdOver, this.fx.top, this.aim.g);
+    const foes = layerGroup('foes', e.marks.shadows, this.under, this.fx.ground, e.dead, e.art, e.flash, this.world, this.tube, e.marks.bars, this.shots.art, this.fx.mid);
+    const floor = this.cmd.floor;
+    const heroes = layerGroup('heroes', this.grid, floor.circle, floor.glow, floor.shadow, this.heroArt, this.cmdArt, this.potions, this.heroes.badges, this.heroOver, this.cmdOver, this.fx.top, this.aim.g);
     const top = layerGroup('overlay', this.cmd.count, this.cmd.castTap, this.cmd.hints, this.wallText, this.kills, this.floaters, this.drag, this.dragArt, this.dragPotions);
     this.addChild(ground, foes, heroes, top);
     this.above = [foes, heroes, top];
@@ -372,8 +376,7 @@ export class BattleView extends Container {
     // wall health
     const frac = Math.max(0, b.wall / b.wallMax);
     const barY = BAR_Y;
-    healthTube(w, F.left, barY, F.right - F.left, BAR_H, frac);
-    if (this.starMark()) starMark(w, F.left, barY, F.right - F.left, BAR_H, frac);
+    this.tube.show(frac, this.starMark());
     const tubeEnd = F.left + Math.max(BAR_H, (F.right - F.left) * frac);
     this.wallText.update(Math.ceil(Math.max(0, b.wall) / FP), tubeEnd, isLand() ? barY + BAR_H + LAND_NUMBERS_GAP + 24 : barY - 26, isLand(), dt);
 
@@ -399,11 +402,11 @@ export class BattleView extends Container {
     this.heroes.draw(b, g, ho, this.heroArt, this.potions, t, bt, from, hint, foes);
     // a win's cheer: the potions hop up on the screen, on a lying field too
     const up = aside(0, 0, 0, -this.finale.hop);
-    for (const l of [this.heroArt, this.potions, ho]) l.position.set(up.x, up.y);
+    for (const l of this.hopping) l.position.set(up.x, up.y);
     this.merges.swirls(g, ho, this.heroArt, this.potions, b, this.time);
     this.cmd.aiming = this.aim.active;
     this.cmdArt.begin();
-    this.cmd.draw(g, this.cmdOver.clear(), this.cmdArt, b, dt, this.time);
+    this.cmd.draw(this.cmdOver, this.cmdArt, b, dt, this.time);
     this.cmdArt.end();
     this.heroArt.end();
     this.potions.end();

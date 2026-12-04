@@ -17,7 +17,7 @@ describe('the battle view’s layer groups', () => {
     expect(v.children.map((c) => c.label)).toEqual(['ground', 'foes', 'heroes', 'overlay']);
     const p = v as any;
     const e = p.enemies;
-    const order = [p.field.ground, p.scars, p.wall, p.finale, e.marks.shadows, p.under, p.fx.ground, e.dead, e.art, e.flash, p.world, e.marks.bars, p.shots.art, p.fx.mid, p.grid, p.heroArt, p.cmdArt, p.potions, p.heroOver, p.cmdOver, p.fx.top, p.aim.g, p.cmd.count, p.cmd.castTap, p.cmd.hints, p.wallText, p.kills, p.floaters, p.drag, p.dragArt, p.dragPotions];
+    const order = [p.field.ground, p.scars, p.wall, p.finale, e.marks.shadows, p.under, p.fx.ground, e.dead, e.art, e.flash, p.world, p.tube, e.marks.bars, p.shots.art, p.fx.mid, p.grid, p.cmd.floor.circle, p.cmd.floor.glow, p.cmd.floor.shadow, p.heroArt, p.cmdArt, p.potions, p.heroes.badges, p.heroOver, p.cmdOver, p.fx.top, p.aim.g, p.cmd.count, p.cmd.castTap, p.cmd.hints, p.wallText, p.kills, p.floaters, p.drag, p.dragArt, p.dragPotions];
     const all = flat(v);
     const at = order.map((l) => all.indexOf(l));
     expect(at.every((i) => i >= 0)).toBe(true);

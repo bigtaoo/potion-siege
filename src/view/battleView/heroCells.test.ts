@@ -175,13 +175,22 @@ describe('the cell size and badge', () => {
     expect(b.width).toBeGreaterThan(a.width + 30);
   });
 
-  it('badges a cell with a hero in it', () => {
+  it('badges a cell with a hero in it, drawing the badges again only when a level changes', () => {
     fakeArt();
-    const { put, draw, layers } = cells();
+    const { heroes, put, draw } = cells();
     draw(5);
-    const empty = layers.ho.getLocalBounds().width;
+    const empty = heroes.badges.getLocalBounds().width;
     put({ star: 3 });
     draw(5);
-    expect(layers.ho.getLocalBounds().width).toBeGreaterThan(empty);
+    const drawn = heroes.badges.context.instructions.length;
+    expect(heroes.badges.getLocalBounds().width).toBeGreaterThan(empty);
+    const ctx = heroes.badges.context;
+    let rebuilt = 0;
+    ctx.on('update', () => rebuilt++);
+    draw(6);
+    expect([rebuilt, ctx.instructions.length]).toEqual([0, drawn]);
+    put({ star: 2 });
+    draw(7);
+    expect(rebuilt).toBeGreaterThan(0);
   });
 });

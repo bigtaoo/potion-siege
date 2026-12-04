@@ -69,6 +69,8 @@ export class KillFx extends Container {
   private sinceKill = 99;
   private sincePop = 99;
   private pop = 1;
+  /** The size the gear was last drawn at. */
+  private iconR = 0;
   private time = 0;
   /** A coin reached the counter (the HUD bumps its coin). */
   landed: () => void = () => {};
@@ -148,8 +150,14 @@ export class KillFx extends Container {
     const alpha = this.sinceKill <= STREAK_GAP ? 1 : 1 - (this.sinceKill - STREAK_GAP) / STREAK_LINGER;
     this.count.scale.set(s);
     this.count.alpha = this.icon.alpha = alpha;
-    this.icon.clear();
-    gearIcon(this.icon, STREAK_POS.x, STREAK_POS.y, 30 * s, this.time * 2);
+    // drawn about its middle and turned as a whole; drawn again only while it pops, so its
+    // outline keeps its width
+    if (s !== this.iconR) {
+      gearIcon(this.icon.clear(), 0, 0, 30 * s, 0);
+      this.iconR = s;
+    }
+    this.icon.position.set(STREAK_POS.x, STREAK_POS.y);
+    this.icon.rotation = this.time * 2;
     this.count.position.set(STREAK_POS.x + 36 * s, STREAK_POS.y);
   }
 }
