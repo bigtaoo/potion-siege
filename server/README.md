@@ -94,12 +94,21 @@ hashed from the id and the score, and the asking player's own row. One `<board>.
 
 Every green push to `main` deploys it (`.github/workflows/ci.yml`, job `deploy-server`, before
 the web build goes out); a push that leaves the collector unchanged restarts nothing. CI sends
-the collector's four files (`collector.mjs`, `collectorLimits.mjs`, `replayShelf.mjs`,
-`saveVault.mjs`) and
-nothing else: the `Dockerfile` and `docker-compose.yml` say what runs and
-what is mounted, so a leaked key that could send them could take the box. They are installed by
-hand, and `ci-deploy.sh` refuses to build unless both hash to the values written in it
-(`src/analytics/deploy.test.ts` keeps those equal to this folder's copies).
+the collector's modules (`collector.mjs` and every `scripts/*.mjs` it imports; the tar line in
+`ci.yml`, which `src/analytics/deploy.test.ts` keeps equal to that set) and nothing else: the
+`Dockerfile` and `docker-compose.yml` say what runs and what is mounted, so a leaked key that
+could send them could take the box. They are installed by hand, and `ci-deploy.sh` refuses to
+build unless both hash to the values written in it (`src/analytics/deploy.test.ts` keeps those
+equal to this folder's copies). The script takes from the archive only plain `<name>.mjs` files
+at its root (letters and digits, 32 at most, `collector.mjs` among them) and the `Dockerfile`
+copies `*.mjs`, so a new module needs no hand install.
+
+A deploy keeps the modules it replaces in `/home/deploy/potion-siege/.prev`, puts the new ones in
+their place (a module no longer sent goes), and rebuilds the collector alone
+(`docker compose up -d --build --no-deps collector`; the tunnel and the backup keep running, or
+start when they were not). When the new collector is not healthy within a minute, the old
+modules go back, the collector is rebuilt from them and the job fails
+(`src/analytics/deployScript.test.ts` runs the script against a stand-in `docker`).
 
 CI holds an ssh key (`D:\cloud\potion_siege_ci_ed25519`, the only readable copy; the private
 half is the repo Secret `SERVER_DEPLOY_KEY`) that can do one thing on the box: it is registered
@@ -121,10 +130,9 @@ tr -d '\r' < server/ci-deploy.sh | ssh blightbloom 't=$(mktemp) && cat > $t && s
 
 After editing the `Dockerfile` or `docker-compose.yml` (and so the hashes in `ci-deploy.sh`),
 install all three by hand before the push reaches `main`; root owns the two, so nothing running
-as `deploy` can change them. The order matters when CI starts sending a new file (as when
-`collectorLimits.mjs` and `replayShelf.mjs` came, and `saveVault.mjs`): an old script would copy `collector.mjs`
-alone and build an image without the others, which then fails at start, while the new script on
-an old push only refuses to deploy. Then create the backup folder once:
+as `deploy` can change them. Installing them changes nothing that runs: the next deploy builds
+with them. An old script with the new `Dockerfile` refuses to deploy (hash), so install the
+script and the `Dockerfile` together. Then create the backup folder once:
 `ssh blightbloom 'sudo install -d -o deploy -g deploy /home/deploy/potion-siege/backups'`
 (`ci-deploy.sh` also makes it; `ps-backup` writes there as uid 1000, so not root-owned).
 
