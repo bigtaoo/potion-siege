@@ -21,6 +21,21 @@ describe('the guide hand', () => {
     expect(at('belowLeft').rotation).toBeGreaterThan(0);
   });
 
+  it('points level at the button from its right (`side`) or its left (`sideLeft`)', () => {
+    const r = box(400, 1000, 200, 100);
+    const right = handAt(r, 'side');
+    const left = handAt(r, 'sideLeft');
+    expect(left.x).toBeLessThan(right.x);
+    expect(left.y).toBe(right.y);
+    expect(left.rotation).toBeCloseTo(Math.PI / 2);
+    expect(right.rotation).toBeCloseTo(-Math.PI / 2);
+    // both fingertips on the button
+    for (const at of [left, right]) {
+      expect(at.x).toBeGreaterThan(r.x);
+      expect(at.x).toBeLessThan(r.x + r.w);
+    }
+  });
+
   it('takes the side that covers least, and never one off the page', () => {
     const r = box(400, 1000, 200, 100);
     // a kept-clear name right under the button: the hand comes from above

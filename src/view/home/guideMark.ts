@@ -19,9 +19,10 @@ export interface Box {
 
 /** Where the hand comes from: below a button high on the page, above one low on it, and from
  *  the right of the wide page's rail of tabs; `side`, level from the right, onto a wide card's
- *  right end; the slanted four from over or under it, leaning off to one side, where straight
+ *  right end, and `sideLeft` from its left (the potions tab's hand, out of the screen's margin);
+ *  the slanted four from over or under it, leaning off to one side, where straight
  *  over or under it would hide what the button is about (a potion's level over its price). */
-export type Side = 'below' | 'above' | 'right' | 'side' | 'inside' | 'aboveLeft' | 'aboveRight' | 'belowLeft' | 'belowRight';
+export type Side = 'below' | 'above' | 'right' | 'side' | 'inside' | 'sideLeft' | 'aboveLeft' | 'aboveRight' | 'belowLeft' | 'belowRight';
 
 export function handSide(r: Box, fit: MenuFit): Side {
   if (fit.wide && r.x + r.w <= RAIL + 10) return 'right';
@@ -35,6 +36,7 @@ export function handAt(r: Box, side: Side): { x: number; y: number; rotation: nu
   if (side === 'inside') return { x: cx + r.w * 0.1, y: r.y + r.h * 0.42, rotation: 0 };
   if (side === 'right') return { x: r.x + r.w * 0.7, y: r.y + r.h * 0.7, rotation: -0.6 };
   if (side === 'side') return { x: r.x + r.w - 40, y: r.y + r.h * 0.45, rotation: -Math.PI / 2 };
+  if (side === 'sideLeft') return { x: r.x + 40, y: r.y + r.h * 0.45, rotation: Math.PI / 2 };
   if (side === 'above') return { x: cx + 8, y: r.y + 10, rotation: Math.PI + 0.15 };
   if (side === 'aboveLeft') return { x: r.x + r.w * 0.3, y: r.y + 12, rotation: Math.PI - SLANT };
   if (side === 'aboveRight') return { x: r.x + r.w * 0.7, y: r.y + 12, rotation: Math.PI + SLANT };
@@ -99,7 +101,10 @@ export function leastHand(r: Box, sides: Side[], page: Box, obs: Obstacle[]): Si
   const room: Box = { x: page.x - 30, y: page.y - 30, w: page.w + 60, h: page.h + 60 };
   return cheapest(sides, (s) => {
     const at = handAt(r, s);
-    const pb = pointer(at.x, at.y, at.rotation, 0.8).getBounds();
+    const probe = pointer(at.x, at.y, at.rotation, 0.8);
+    const pb = probe.getBounds();
+    // only measured, never drawn: the hand's art texture is shared and stays
+    probe.destroy({ children: true });
     const b: Box = { x: pb.x, y: pb.y, w: pb.width, h: pb.height };
     return cost(b, obs, []) + (b.w * b.h - overlap(b, room)) * OFF_PAGE;
   });

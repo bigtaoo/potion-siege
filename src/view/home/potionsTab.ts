@@ -6,7 +6,7 @@ import { t } from '../../i18n';
 import { benched, heroUnlocked, type MetaSave } from '../../sim/meta';
 import { HERO_KINDS, type HeroKind } from '../../sim/types';
 import { plate } from '../kit';
-import { handAt } from './guideMark';
+import { handAt, leastHand, type Side } from './guideMark';
 import { boxIn } from './hintPlace';
 import { LINEUP_H, lineupStrip } from './lineup';
 import { pointer } from './pointer';
@@ -49,12 +49,23 @@ export function potionsTab(root: Container, m: MetaSave, act: HomeActions, a: Ar
     root.addChild(card);
     return card;
   });
-  // over all the cards: up at the hinted potion's price button from below it, leaning off into
-  // the gap between the cards when a card lies below, so neither the level and milestone it buys
-  // nor the next card's name are under the hand
-  const price = hint ? cards[HERO_KINDS.indexOf(hint)]?.getChildByLabel(`price_${hint}`) : null;
+  // over all the cards: at the hinted potion's price button, up from under it while nothing lies
+  // there (the wide page's one row), else level from a side: the left column's from the screen's
+  // margin on the left, the others' from the right, where the glove covers the next button's gem
+  // rather than its price. From under it the hand would hide the next card's name or hang over
+  // the bar of tabs, from over it the level and milestone it buys
+  const i = hint ? HERO_KINDS.indexOf(hint) : -1;
+  const price = i >= 0 ? cards[i].getChildByLabel(`price_${hint}`) : null;
   if (price) {
-    const at = handAt(boxIn(root, price), HERO_KINDS.indexOf(hint!) + cols < n ? 'belowRight' : 'below');
-    root.addChild(pointer(at.x, at.y, at.rotation, 0.8));
+    const r = boxIn(root, price);
+    const level: Side = !a.wide && cards[i].x < cx - 1 ? 'sideLeft' : 'side';
+    const sides: Side[] = i + cols < n ? [level] : ['below', level];
+    const at = handAt(r, leastHand(r, sides, { x: a.x, y: a.y, w: a.w, h: a.h }, []));
+    const p = pointer(at.x, at.y, at.rotation, 0.8);
+    // the bottom row's glove hangs a little past the button: lifted off the bar of tabs, the
+    // fingertip still on the button
+    const b = p.getBounds();
+    p.y -= Math.max(0, b.y + b.height - (a.y + a.h));
+    root.addChild(p);
   }
 }
