@@ -5,7 +5,7 @@ import { MAX_SCARS, SCAR_LIFE, Scars, scarTexture } from './impactScars';
 const shown = (s: Scars) => s.children.filter((c) => c.visible) as Sprite[];
 
 describe('the marks on the road', () => {
-  it('stay 8-12 s, coming in and fading out, then go', () => {
+  it('stay 5-7 s, coming in and fading out, then go', () => {
     const s = new Scars();
     s.add('scorch', 300, 600, 60);
     s.update(0.05);

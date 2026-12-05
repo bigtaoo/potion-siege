@@ -1,7 +1,9 @@
 // The marks the battle leaves on the road: fire scorches it, ice frosts it, poison and acid eat
-// at it. Each stays 8-12 s and fades; marks of a kind close together run into one, and past a cap
+// at it. Each stays 5-7 s and fades; marks of a kind close together run into one, and past a cap
 // the oldest goes. Drawn as sprites of three textures baked on a canvas the first time they are
-// needed (after the first frame), so the road costs nothing to redraw each frame.
+// needed (after the first frame), so the road costs nothing to redraw each frame. Kept faint, a
+// stain rather than a hole: the hit's own blast is the loud part, and the brass enemies have to
+// stay clear on top of the marks.
 
 import { Container, Sprite, Texture } from 'pixi.js';
 import type { HeroKind } from '../../sim/types';
@@ -14,7 +16,7 @@ export const SCAR_OF: Partial<Record<HeroKind | 'poison', ScarKind>> = { fire: '
 /** The most marks on the road at once. */
 export const MAX_SCARS = 24;
 /** Seconds a mark stays: from SCAR_LIFE[0] to SCAR_LIFE[1], by where it fell. */
-export const SCAR_LIFE = [8, 12] as const;
+export const SCAR_LIFE = [5, 7] as const;
 /** Seconds a mark takes to come in and to fade out at the end. */
 const FADE_IN = 0.15;
 const FADE_OUT = 1.5;
@@ -60,13 +62,13 @@ function paint(ctx: CanvasRenderingContext2D, kind: ScarKind): void {
   const R = c - 4;
   if (kind === 'scorch') {
     blob(ctx, R, 1, 16);
-    ctx.fillStyle = 'rgba(46,30,20,0.5)';
+    ctx.fillStyle = 'rgba(70,50,34,0.28)';
     ctx.fill();
     blob(ctx, R * 0.62, 2, 11);
-    ctx.fillStyle = 'rgba(26,16,10,0.55)';
+    ctx.fillStyle = 'rgba(46,30,20,0.3)';
     ctx.fill();
-    ctx.strokeStyle = 'rgba(20,12,8,0.6)';
-    ctx.lineWidth = 3;
+    ctx.strokeStyle = 'rgba(40,26,16,0.3)';
+    ctx.lineWidth = 2;
     for (let i = 0; i < 5; i++) {
       const a = i * 1.3 + 0.4;
       ctx.beginPath();
@@ -76,13 +78,13 @@ function paint(ctx: CanvasRenderingContext2D, kind: ScarKind): void {
     }
   } else if (kind === 'frost') {
     blob(ctx, R, 3, 18);
-    ctx.fillStyle = 'rgba(196,238,255,0.5)';
+    ctx.fillStyle = 'rgba(196,238,255,0.3)';
     ctx.fill();
-    ctx.strokeStyle = 'rgba(58,150,210,0.75)';
-    ctx.lineWidth = 4;
-    ctx.stroke();
-    ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+    ctx.strokeStyle = 'rgba(58,150,210,0.4)';
     ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+    ctx.lineWidth = 2;
     for (const [dx, dy, s] of [[-18, -10, 12], [16, 8, 9], [2, 22, 7]]) {
       ctx.beginPath();
       ctx.moveTo(c + dx - s, c + dy);
@@ -93,13 +95,13 @@ function paint(ctx: CanvasRenderingContext2D, kind: ScarKind): void {
     }
   } else {
     blob(ctx, R, 5, 12);
-    ctx.fillStyle = 'rgba(150,210,60,0.45)';
+    ctx.fillStyle = 'rgba(150,210,60,0.28)';
     ctx.fill();
-    ctx.strokeStyle = 'rgba(70,110,20,0.75)';
-    ctx.lineWidth = 4;
-    ctx.stroke();
-    ctx.strokeStyle = 'rgba(230,255,176,0.85)';
+    ctx.strokeStyle = 'rgba(70,110,20,0.4)';
     ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(230,255,176,0.5)';
+    ctx.lineWidth = 2;
     for (const [dx, dy, s] of [[-14, -8, 9], [18, 10, 6], [-4, 20, 5]]) {
       ctx.beginPath();
       ctx.arc(c + dx, c + dy, s, 0, Math.PI * 2);
@@ -138,7 +140,7 @@ export class Scars extends Container {
   }
 
   /** Marks the road at (x, y), `r` across. One of its kind close by takes it in and grows a
-   *  little, keeping its age, so a spot under steady fire still fades in its 8-12 s; one already
+   *  little, keeping its age, so a spot under steady fire still fades in its 5-7 s; one already
    *  fading takes nothing in, and a fresh mark goes down over it. */
   add(kind: ScarKind, x: number, y: number, r: number): void {
     for (const s of this.list) {
