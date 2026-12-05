@@ -42,6 +42,7 @@ export function heroCard(m: MetaSave, act: HomeActions, kind: HeroKind, cw: numb
   const glow = new Graphics().circle(0, top + 250, size * 0.48).fill({ color: HERO_COLORS[kind], alpha: 0.18 });
   const bt = bottle(kind, size);
   bt.y = top + 250;
+  bt.label = 'potionBottle';
   c.addChild(name, role, glow, bt);
   // the level and the one milestone ahead, sat on the button; every milestone is on the panel.
   // A long milestone takes two lines rather than shrinking to a size nobody reads
@@ -53,11 +54,13 @@ export function heroCard(m: MetaSave, act: HomeActions, kind: HeroKind, cw: numb
     const line = milestoneLine(text, cw - 30);
     line.anchor.set(0.5, 1);
     line.y = bottom - 106;
+    line.label = 'potionNext';
     c.addChild(line);
     above = line.y - line.height;
   }
   const level = ink(t('level', { n: lv }), 50);
   level.y = above - 30;
+  level.label = 'potionLevel';
   c.addChild(level);
   const cost = heroCost(lv);
   if (cost === null) {
@@ -100,8 +103,6 @@ function lockedCard(c: Container, kind: HeroKind, cw: number, ch: number): Conta
   return c;
 }
 
-/** The coloured plate the potion's name sits on, along the top of a `cw` wide card; the guide's
- *  line keeps off it (hintPlace.ts). */
 /** The next milestone in green: one line when it fits at a readable size, otherwise two lines,
  *  wrapped wider and scaled down when a long perk (German, say) would need three. */
 function milestoneLine(text: string, w: number): Text {
@@ -119,6 +120,8 @@ function milestoneLine(text: string, w: number): Text {
   return fitText(two, w);
 }
 
+/** The coloured plate the potion's name sits on, along the top of a `cw` wide card; the guide's
+ *  line keeps off it (hintPlace.ts). */
 function namePlate(cw: number, top: number, color: number): Graphics {
   const g = new Graphics().roundRect(-cw / 2 + 10, top + 10, cw - 20, 84, 18).fill(color).stroke({ width: 4, color: LIGHT.edge });
   g.label = 'potionName';

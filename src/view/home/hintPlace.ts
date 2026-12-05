@@ -1,26 +1,38 @@
 // Where the guide's hand and line go (guideMark.ts): of a few places for each, the one that covers
 // least of the rest of the screen. The pointed button, the hand and the line never cover each
 // other, and the start button, the hard switch, the stage's name, the claim-all on the
-// achievements, a panel's close and a potion card's name are kept clear harder than any other
-// button.
+// achievements, a panel's close and a potion card's name, bottle, level and next milestone are
+// kept clear harder than any other button; a potion card itself counts little, and the line keeps
+// off the top bar and the bar of tabs.
 
 import type { Container } from 'pixi.js';
 import type { MenuFit } from '../viewport';
 import type { Box } from './guideMark';
+import { NAV, RAIL, TOP } from './nav';
 
 /** Something on the screen the hand or the line should not cover, and how much it counts. */
 export interface Obstacle {
   box: Box;
   weight: number;
+  /** Counted by what is covered of it, never whole: a potion card's name, bottle or line still
+   *  reads with an edge under the hand. */
+  part?: boolean;
 }
 
 /** Buttons, the stage's name and the potions' names a hint never sits on if there is any other
  *  room (a potion card is too big to count whole, so its name is kept clear on its own). */
-const KEEP_CLEAR = new Set(['start', 'hardToggle', 'panel_close', 'stagePlate', 'plateStars', 'claim_all', 'potionName']);
+const POTION_FACE = new Set(['potionName', 'potionBottle', 'potionLevel', 'potionNext']);
+const KEEP_CLEAR = new Set(['start', 'hardToggle', 'panel_close', 'stagePlate', 'plateStars', 'claim_all', ...POTION_FACE]);
+/** What covering a potion card counts, per unit of area, apart from what is on it: a card is
+ *  mostly frame and picture, and a locked one an empty slot, so the line sits on one sooner than
+ *  on a button, the top bar or the lineup. */
+const CARD = 0.2;
 /** What covering the pointed button or the hand counts, per unit of area. */
 const HARD = 1000;
 /** What each unit of distance from the pointed button counts, so the line stays near it. */
 const NEAR = 40;
+/** How far past its `cw` x `ch` the line's card reaches or should keep a gap. */
+const EDGE = 8;
 
 /** `c`'s bounds in `root`'s units. */
 export function boxIn(root: Container, c: Container): Box {
@@ -40,7 +52,7 @@ export function overlap(a: Box, b: Box): number {
 /** Everything on `root` that takes taps, other than `target`, what holds it and what fills the
  *  whole page (a panel's shade, which also hides what is under it), and the hands already drawn
  *  (the tabs' own pointers). */
-export function obstacles(root: Container, target: Container, fit: MenuFit): Obstacle[] {
+export function obstacles(root: Container, target: Container, fit: { w: number; h: number }): Obstacle[] {
   const out: Obstacle[] = [];
   const page = fit.w * fit.h;
   const walk = (c: Container) => {
@@ -51,7 +63,7 @@ export function obstacles(root: Container, target: Container, fit: MenuFit): Obs
     }
     if ((c.eventMode === 'static' || KEEP_CLEAR.has(c.label)) && !holds(c, target)) {
       const box = boxIn(root, c);
-      if (box.w * box.h < page * 0.9) out.push({ box, weight: KEEP_CLEAR.has(c.label) ? 10 : 1 });
+      if (box.w * box.h < page * 0.9) out.push({ box, weight: KEEP_CLEAR.has(c.label) ? 10 : c.label?.startsWith('hero_') ? CARD : 1, part: POTION_FACE.has(c.label) || undefined });
       // a panel's shade: what lies under it is out of play, but for the hands drawn on it
       else out.splice(0, out.length, ...out.filter((o) => o.weight >= HARD));
     }
@@ -71,15 +83,15 @@ function holds(c: Container, target: Container): boolean {
  *  further off (wide codex), and a hidden button is worse than part of a big card. */
 const WHOLE = 120_000;
 
-/** What a box covers: the obstacles by their weight (a button counted whole once touched), and
- *  `hard` boxes by far more. */
+/** What a box covers: the obstacles by their weight (a button counted whole once touched, a
+ *  potion's face by what is covered), and `hard` boxes by far more. */
 export function cost(b: Box, obs: Obstacle[], hard: Box[]): number {
   let sum = 0;
   for (const h of hard) sum += overlap(b, h) * HARD;
   for (const o of obs) {
     const area = o.box.w * o.box.h;
     const o2 = overlap(b, o.box);
-    sum += (o2 > 0 && area <= WHOLE ? area * 2 : o2) * o.weight;
+    sum += (o2 > 0 && area <= WHOLE && !o.part ? area * 2 : o2) * o.weight;
   }
   return sum;
 }
@@ -96,20 +108,29 @@ export function cheapest<T>(options: T[], score: (o: T) => number): T {
 }
 
 /** The centre for a `cw` x `ch` line pointing at `r`: past the hand (`first`), else over or
- *  under it, else down the page, wherever it covers least and stays near; never on `r` or the
- *  hands. */
+ *  under it, else anywhere on the page, wherever it covers least and stays near; never on `r`,
+ *  the hands, the top bar or the bar of tabs. */
 export function placeCard(r: Box, first: { x: number; y: number }, cw: number, ch: number, fit: MenuFit, obs: Obstacle[], hands: Box[]): { x: number; y: number; cost: number } {
-  const clampX = (v: number) => Math.max(cw / 2 + 20, Math.min(fit.w - cw / 2 - 20, v));
-  const clampY = (v: number) => Math.max(ch / 2 + 20, Math.min(fit.h - ch / 2 - 20, v));
+  // off the bars: the purse and buttons along the top, the tabs down the left of a wide page or
+  // along the bottom of a portrait one
+  const [x0, x1] = [(fit.wide ? RAIL : 0) + cw / 2 + 20, fit.w - cw / 2 - 20];
+  const [y0, y1] = [TOP + ch / 2 + 20, fit.h - (fit.wide ? 0 : NAV) - ch / 2 - 20];
+  const clampX = (v: number) => Math.max(x0, Math.min(x1, v));
+  const clampY = (v: number) => Math.max(y0, Math.min(y1, v));
   const cx = r.x + r.w / 2;
   const cy = r.y + r.h / 2;
   const spots = [first, { x: cx, y: r.y - 40 - ch / 2 }, { x: cx, y: r.y + r.h + 40 + ch / 2 }];
   if (fit.wide) spots.push({ x: r.x + r.w + 60 + cw / 2, y: cy }, { x: r.x - 60 - cw / 2, y: cy });
-  for (let y = ch / 2 + 20; y <= fit.h - ch / 2 - 20; y += 30) spots.push({ x: cx, y });
-  // rows of buttons leave gaps across too (the codex's columns of claims)
-  for (let x = cw / 2 + 20; x <= fit.w - cw / 2 - 20; x += 40) for (const s of spots.slice(0, 3)) spots.push({ x, y: s.y });
+  const ys = spots.slice(0, 3).map((s) => s.y);
+  for (let y = y0; y <= y1; y += 30) ys.push(y);
+  // down the page under the button, and across it at every height: rows of buttons leave gaps
+  // across too (the codex's columns of claims), and the free room may be anywhere (the empty
+  // floor under the wide potions tab)
+  for (const y of ys.slice(3)) spots.push({ x: cx, y });
+  for (let x = x0; x <= x1; x += 40) for (const y of ys) spots.push({ x, y });
   const pad: Box = { x: r.x - 14, y: r.y - 14, w: r.w + 28, h: r.h + 28 };
-  const score = (p: { x: number; y: number }) => cost({ x: p.x - cw / 2, y: p.y - ch / 2, w: cw, h: ch }, obs, [pad, ...hands]) + Math.hypot(p.x - cx, p.y - cy) * NEAR;
+  // the frame's edge stroke and a little gap past it, so the line never just touches a button
+  const score = (p: { x: number; y: number }) => cost({ x: p.x - cw / 2 - EDGE, y: p.y - ch / 2 - EDGE, w: cw + 2 * EDGE, h: ch + 2 * EDGE }, obs, [pad, ...hands]) + Math.hypot(p.x - cx, p.y - cy) * NEAR;
   const best = cheapest(
     spots.map((s) => ({ x: clampX(s.x), y: clampY(s.y) })),
     score,

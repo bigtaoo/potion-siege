@@ -19,8 +19,9 @@ export interface Box {
 
 /** Where the hand comes from: below a button high on the page, above one low on it, and from
  *  the right of the wide page's rail of tabs; `side`, level from the right, onto a wide card's
- *  right end. */
-export type Side = 'below' | 'above' | 'right' | 'side' | 'inside';
+ *  right end; the slanted four from over or under it, leaning off to one side, where straight
+ *  over or under it would hide what the button is about (a potion's level over its price). */
+export type Side = 'below' | 'above' | 'right' | 'side' | 'inside' | 'aboveLeft' | 'aboveRight' | 'belowLeft' | 'belowRight';
 
 export function handSide(r: Box, fit: MenuFit): Side {
   if (fit.wide && r.x + r.w <= RAIL + 10) return 'right';
@@ -35,8 +36,15 @@ export function handAt(r: Box, side: Side): { x: number; y: number; rotation: nu
   if (side === 'right') return { x: r.x + r.w * 0.7, y: r.y + r.h * 0.7, rotation: -0.6 };
   if (side === 'side') return { x: r.x + r.w - 40, y: r.y + r.h * 0.45, rotation: -Math.PI / 2 };
   if (side === 'above') return { x: cx + 8, y: r.y + 10, rotation: Math.PI + 0.15 };
+  if (side === 'aboveLeft') return { x: r.x + r.w * 0.3, y: r.y + 12, rotation: Math.PI - SLANT };
+  if (side === 'aboveRight') return { x: r.x + r.w * 0.7, y: r.y + 12, rotation: Math.PI + SLANT };
+  if (side === 'belowLeft') return { x: r.x + r.w * 0.25, y: r.y + r.h - 12, rotation: SLANT };
+  if (side === 'belowRight') return { x: r.x + r.w * 0.75, y: r.y + r.h - 12, rotation: -SLANT };
   return { x: cx + r.w * 0.15, y: r.y + r.h - 10, rotation: 0 };
 }
+
+/** How far a slanted hand leans off straight up or down. */
+const SLANT = 0.5;
 
 /** The card's centre for a `cw` x `ch` card: past the hand, kept on the page. */
 export function cardAt(r: Box, side: Side, cw: number, ch: number, fit: MenuFit): { x: number; y: number } {
@@ -47,7 +55,7 @@ export function cardAt(r: Box, side: Side, cw: number, ch: number, fit: MenuFit)
   if (side === 'right' || side === 'side') {
     x = r.x + r.w + reach + cw / 2;
     y = r.y + r.h / 2;
-  } else y = side === 'above' ? r.y - reach - ch / 2 : r.y + r.h + reach + ch / 2;
+  } else y = side.startsWith('above') ? r.y - reach - ch / 2 : r.y + r.h + reach + ch / 2;
   return { x: clamp(x, cw / 2 + 20, fit.w - cw / 2 - 20), y: clamp(y, ch / 2 + 20, fit.h - ch / 2 - 20) };
 }
 
@@ -77,17 +85,23 @@ export function guideMark(root: Container, target: Container, text: string | nul
  *  of the buttons round the target or stays more on the page. */
 function handPick(r: Box, fit: MenuFit, inPanel: boolean, obs: Obstacle[]): Side {
   const first = inPanel ? 'below' : handSide(r, fit);
-  const sides: Side[] = [first, ...(['below', 'above', 'right'] as const).filter((s) => s !== first)];
+  const sides: Side[] = [first, ...(['below', 'above', 'right', 'aboveLeft', 'aboveRight', 'belowLeft', 'belowRight'] as const).filter((s) => s !== first)];
   if (r.w >= 400) sides.push('side');
   if (r.h >= 300 && r.w >= 200) sides.push('inside');
+  return leastHand(r, sides, { x: 0, y: 0, w: fit.w, h: fit.h }, obs);
+}
+
+/** Of `sides`, the hand at `r` that covers least of `obs` and stays most inside `page` (the
+ *  first on a tie). */
+export function leastHand(r: Box, sides: Side[], page: Box, obs: Obstacle[]): Side {
   // a hand a few units past the edge is still whole on the screen; one further off is not seen at
   // all, which is worse than any button it could cover
-  const page: Box = { x: -30, y: -30, w: fit.w + 60, h: fit.h + 60 };
+  const room: Box = { x: page.x - 30, y: page.y - 30, w: page.w + 60, h: page.h + 60 };
   return cheapest(sides, (s) => {
     const at = handAt(r, s);
     const pb = pointer(at.x, at.y, at.rotation, 0.8).getBounds();
     const b: Box = { x: pb.x, y: pb.y, w: pb.width, h: pb.height };
-    return cost(b, obs, []) + (b.w * b.h - overlap(b, page)) * OFF_PAGE;
+    return cost(b, obs, []) + (b.w * b.h - overlap(b, room)) * OFF_PAGE;
   });
 }
 

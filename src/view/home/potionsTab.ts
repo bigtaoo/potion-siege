@@ -6,6 +6,8 @@ import { t } from '../../i18n';
 import { benched, heroUnlocked, type MetaSave } from '../../sim/meta';
 import { HERO_KINDS, type HeroKind } from '../../sim/types';
 import { plate } from '../kit';
+import { handAt } from './guideMark';
+import { boxIn } from './hintPlace';
 import { LINEUP_H, lineupStrip } from './lineup';
 import { pointer } from './pointer';
 import { CARD_H, heroCard, LOCKED_H } from './potionCard';
@@ -47,9 +49,12 @@ export function potionsTab(root: Container, m: MetaSave, act: HomeActions, a: Ar
     root.addChild(card);
     return card;
   });
-  // over all the cards: up at the hinted potion's price button from below it, or down at it from
-  // above when a card lies below (the hand would hang over that card's name)
-  const i = hint ? HERO_KINDS.indexOf(hint) : -1;
-  if (i >= 0 && i + cols < n) root.addChild(pointer(cards[i].x + cw * 0.18 * s, cards[i].y + (CARD_H / 2 - 92) * s, Math.PI + 0.15, 0.8));
-  else if (i >= 0) root.addChild(pointer(cards[i].x + cw * 0.22 * s, cards[i].y + (CARD_H / 2 - 34) * s, 0, 0.8));
+  // over all the cards: up at the hinted potion's price button from below it, leaning off into
+  // the gap between the cards when a card lies below, so neither the level and milestone it buys
+  // nor the next card's name are under the hand
+  const price = hint ? cards[HERO_KINDS.indexOf(hint)]?.getChildByLabel(`price_${hint}`) : null;
+  if (price) {
+    const at = handAt(boxIn(root, price), HERO_KINDS.indexOf(hint!) + cols < n ? 'belowRight' : 'below');
+    root.addChild(pointer(at.x, at.y, at.rotation, 0.8));
+  }
 }
