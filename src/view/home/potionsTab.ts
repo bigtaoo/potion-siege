@@ -1,19 +1,19 @@
-// The home screen's potions tab: a card per potion (potionCard.ts) with its level, milestones and
-// level-up button, under the lineup strip while there is a reserve potion.
+// The home screen's potions tab: a card per potion (potionCard.ts) with its level, next milestone
+// and level-up button, under the lineup strip while there is a reserve potion.
 
 import { Container } from 'pixi.js';
 import { t } from '../../i18n';
-import { benched, type MetaSave } from '../../sim/meta';
+import { benched, heroUnlocked, type MetaSave } from '../../sim/meta';
 import { HERO_KINDS, type HeroKind } from '../../sim/types';
 import { plate } from '../kit';
 import { LINEUP_H, lineupStrip } from './lineup';
 import { pointer } from './pointer';
-import { heroCard } from './potionCard';
+import { CARD_H, heroCard, LOCKED_H } from './potionCard';
 import { recommendedHero } from './potionPick';
 import type { Area } from './shared';
 import type { HomeActions } from './types';
 
-/** A card per potion: portrait, level, the milestones reached and the level-up button; over
+/** A card per potion: portrait, level, the next milestone and the level-up button; over
  *  them the lineup strip while there is a reserve to swap in, else the tab's name. */
 export function potionsTab(root: Container, m: MetaSave, act: HomeActions, a: Area, picked: HeroKind | null, hint: HeroKind | null): void {
   const cx = a.x + a.w / 2;
@@ -24,29 +24,32 @@ export function potionsTab(root: Container, m: MetaSave, act: HomeActions, a: Ar
     head.position.set(cx, a.y + 60);
     root.addChild(head);
   }
-  // one row on a wide page, three to a row on a portrait one; the cards are drawn at their full
-  // size and scaled down together until the grid fits the page
+  // one row on a wide page, three to a row on a portrait one; a row of locked potions only is
+  // short (LOCKED_H). The cards are drawn at their full size and scaled down together until the
+  // grid fits the page
   const n = HERO_KINDS.length;
   const cols = a.wide ? n : 3;
-  const rows = Math.ceil(n / cols);
+  const rowKinds = Array.from({ length: Math.ceil(n / cols) }, (_, r) => HERO_KINDS.slice(r * cols, (r + 1) * cols));
+  const rowH = rowKinds.map((ks) => (ks.some((k) => heroUnlocked(m, k)) ? CARD_H : LOCKED_H));
+  const rowY = rowH.map((_, r) => rowH.slice(0, r).reduce((sum, h) => sum + h + 40, 0));
+  const gridH = rowY[rowY.length - 1] + rowH[rowH.length - 1];
   const cw = a.wide ? 300 : Math.min(380, (a.w - 60) / cols - 30);
-  const ch = a.wide ? 640 : swap ? 625 : 640;
   const y0 = a.y + (swap ? (a.wide ? 270 : 252) : 150);
-  const s = Math.min(1, (a.w - 60) / (cols * (cw + 30)), (a.y + a.h - 20 - y0) / (rows * ch + (rows - 1) * 40));
+  const s = Math.min(1, (a.w - 60) / (cols * (cw + 30)), (a.y + a.h - 20 - y0) / gridH);
   const pick = recommendedHero(m);
   const cards = HERO_KINDS.map((kind, i) => {
     const col = i % cols;
     const row = Math.floor(i / cols);
-    const inRow = Math.min(cols, n - row * cols);
-    const card = heroCard(m, act, kind, cw, ch, kind === pick);
+    const inRow = rowKinds[row].length;
+    const card = heroCard(m, act, kind, cw, rowH[row], kind === pick);
     card.scale.set(s);
-    card.position.set(cx + (col - (inRow - 1) / 2) * (cw + 30) * s, y0 + (ch / 2 + row * (ch + 40)) * s);
+    card.position.set(cx + (col - (inRow - 1) / 2) * (cw + 30) * s, y0 + (rowY[row] + rowH[row] / 2) * s);
     root.addChild(card);
     return card;
   });
   // over all the cards: up at the hinted potion's price button from below it, or down at it from
   // above when a card lies below (the hand would hang over that card's name)
   const i = hint ? HERO_KINDS.indexOf(hint) : -1;
-  if (i >= 0 && i + cols < n) root.addChild(pointer(cards[i].x + cw * 0.18 * s, cards[i].y + (ch / 2 - 92) * s, Math.PI + 0.15, 0.8));
-  else if (i >= 0) root.addChild(pointer(cards[i].x + cw * 0.22 * s, cards[i].y + (ch / 2 - 34) * s, 0, 0.8));
+  if (i >= 0 && i + cols < n) root.addChild(pointer(cards[i].x + cw * 0.18 * s, cards[i].y + (CARD_H / 2 - 92) * s, Math.PI + 0.15, 0.8));
+  else if (i >= 0) root.addChild(pointer(cards[i].x + cw * 0.22 * s, cards[i].y + (CARD_H / 2 - 34) * s, 0, 0.8));
 }

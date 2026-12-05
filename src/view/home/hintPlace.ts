@@ -1,7 +1,8 @@
 // Where the guide's hand and line go (guideMark.ts): of a few places for each, the one that covers
 // least of the rest of the screen. The pointed button, the hand and the line never cover each
 // other, and the start button, the hard switch, the stage's name, the claim-all on the
-// achievements and a panel's close are kept clear harder than any other button.
+// achievements, a panel's close and a potion card's name are kept clear harder than any other
+// button.
 
 import type { Container } from 'pixi.js';
 import type { MenuFit } from '../viewport';
@@ -13,8 +14,9 @@ export interface Obstacle {
   weight: number;
 }
 
-/** Buttons, and the stage's name, a hint never sits on if there is any other room. */
-const KEEP_CLEAR = new Set(['start', 'hardToggle', 'panel_close', 'stagePlate', 'plateStars', 'claim_all']);
+/** Buttons, the stage's name and the potions' names a hint never sits on if there is any other
+ *  room (a potion card is too big to count whole, so its name is kept clear on its own). */
+const KEEP_CLEAR = new Set(['start', 'hardToggle', 'panel_close', 'stagePlate', 'plateStars', 'claim_all', 'potionName']);
 /** What covering the pointed button or the hand counts, per unit of area. */
 const HARD = 1000;
 /** What each unit of distance from the pointed button counts, so the line stays near it. */
