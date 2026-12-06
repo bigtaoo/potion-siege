@@ -41,11 +41,17 @@ export function workshopRoom(w: number, h: number, left = 0): Graphics {
   if (!wide) shelves(g, w - sw - 10, sw, f.floor, h, 2);
   floor(g, w, h, f.floor);
   light(g, win, f);
-  // the room darker toward its top corners and its sides, so the middle reads lit
-  for (let i = 0; i < 4; i++) {
-    g.rect(0, 0, w, h * (0.16 - i * 0.035)).fill({ color: P.shade, alpha: 0.12 });
-    g.rect(0, 0, 40 + i * 30, h).fill({ color: P.shade, alpha: 0.07 });
-    g.rect(w - 40 - i * 30, 0, 40 + i * 30, h).fill({ color: P.shade, alpha: 0.07 });
+  // the room darker toward its top, its bottom and its sides, so the middle reads lit and the
+  // buttons along the top and the bottom stand off a wall in shadow
+  for (let i = 0; i < 5; i++) {
+    const top = h * (0.24 - i * 0.05);
+    g.rect(0, 0, w, top).fill({ color: P.shade, alpha: 0.12 });
+    const bottom = h * (0.2 - i * 0.04);
+    g.rect(0, h - bottom, w, bottom).fill({ color: P.shade, alpha: 0.1 });
+    if (i < 4) {
+      g.rect(0, 0, 40 + i * 30, h).fill({ color: P.shade, alpha: 0.07 });
+      g.rect(w - 40 - i * 30, 0, 40 + i * 30, h).fill({ color: P.shade, alpha: 0.07 });
+    }
   }
   return g;
 }

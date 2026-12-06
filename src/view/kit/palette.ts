@@ -10,6 +10,9 @@ export const P = {
   brassDark: 0x8f5c1d,
   paper: 0xf3e2bd,
   paperDark: 0xdcc08a,
+  /** The face of a home button's medal (the top bar, the tabs): parchment, so the brown and
+   *  brass icons in their black line stand out on it at about 4:1 where wood gave them 1.3:1. */
+  medalFace: 0xe9d3a4,
   ink: 0x4a2c16,
   inkSoft: 0x765637,
   cream: 0xfff1d6,

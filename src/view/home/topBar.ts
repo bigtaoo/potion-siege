@@ -6,7 +6,7 @@ import { Container, Graphics } from 'pixi.js';
 import { formatAmount, t } from '../../i18n';
 import type { MetaSave } from '../../sim/meta';
 import { welcomeOn } from '../../sim/welcome';
-import { calendarIcon, chestIcon, gearIcon, ink, LIGHT, medal, redDot, scrollIcon, tappable } from '../kit';
+import { calendarIcon, chestIcon, gearIcon, ink, LIGHT, medal, P, redDot, scrollIcon, tappable } from '../kit';
 import { gem } from '../ui';
 import { trophyIcon } from './boardPanel';
 import { caption } from './shared';
@@ -41,7 +41,8 @@ export function topBar(root: Container, m: MetaSave, act: HomeActions, left: num
       .fill(LIGHT.face)
       .stroke({ width: 3, color: LIGHT.edge });
     plate.y = cap.y = 58 + Math.max(0, cap.height - 38) / 2;
-    c.addChild(medal(56), icon, plate, cap);
+    // on parchment: on wood the brown icons sank into the wall behind
+    c.addChild(medal(56, P.medalFace), icon, plate, cap);
     if (dot) redDot(c, 42, -42);
     root.addChild(c);
   };

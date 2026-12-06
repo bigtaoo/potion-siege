@@ -62,6 +62,8 @@ const SIDE_R = 64;
 
 /** How far below the plate's middle the chapter line, the enemies and the twist tag reach. */
 const CARD_BOTTOM = 268;
+/** The radius of the parchment disc under each foe in the stage card's row. */
+const CHIP = 37;
 
 /** The stage plate between its arrows; under it one light line with the stage's chapter (its
  *  name, a pip a stage and the progress), a row of the enemies it sends and its twist as one
@@ -120,7 +122,8 @@ function stageCard(root: Container, m: MetaSave, act: HomeActions, x: number, y:
   kinds.forEach((kind, i) => {
     const s = enemySprite(kind, size);
     s.x = (i - (kinds.length - 1) / 2) * step;
-    row.addChild(s);
+    // each on a parchment disc: the dark iron of a clockwork foe was lost on the dark wall
+    row.addChild(new Graphics().circle(s.x, 0, CHIP).fill({ color: LIGHT.face, alpha: 0.92 }).stroke({ width: 3, color: LIGHT.insetEdge }), s);
     if (isBoss(kind)) {
       const tag = bossTag(14);
       tag.position.set(s.x, size / 2 + 2);
