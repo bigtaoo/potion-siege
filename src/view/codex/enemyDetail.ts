@@ -22,7 +22,11 @@ export function enemyPanel(m: MetaSave, kind: EnemyKind, frame: (title: string, 
   meet(m);
   const stage = m.stage;
   const long = TRAITS.includes(kind) ? inkWrapped(t(`codex.trait.${kind as TraitKind}`), 32, 820, { fill: P.ink, lineHeight: 42 }) : null;
-  const h = 960 + (long ? long.height + 40 : 0);
+  const table = chips(kind, 3);
+  table.scale.set(2);
+  // the chips' rows hang under the heading, however many elements there are
+  const half = table.height / 2;
+  const h = 680 + 2 * half + (long ? long.height + 40 : 0);
   const { panel, box } = frame(t(`enemy.${kind}`), h);
   const top = -h / 2;
   box.addChild(new Graphics().roundRect(-440, top + 100, 400, 400, 30).fill({ color: P.paperDark, alpha: 0.55 }));
@@ -53,9 +57,7 @@ export function enemyPanel(m: MetaSave, kind: EnemyKind, frame: (title: string, 
   box.addChild(new Graphics().rect(-410, y - 10, 820, 3).fill({ color: P.inkSoft, alpha: 0.5 }));
   const head = ink(t('codex.resist'), 34, { fill: P.inkSoft });
   head.y = y + 40;
-  const table = chips(kind, 3);
-  table.scale.set(2);
-  table.y = y + 200;
+  table.y = y + 76 + half;
   box.addChild(head, table);
   return panel;
 }

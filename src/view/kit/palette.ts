@@ -46,9 +46,10 @@ export const P = {
   violet: 0x8f5ce0,
   violetDark: 0x5a35a0,
   redDark: 0x9a2a2e,
-  /** A button that cannot be used at all (not just short of gold): the beige and its lip. */
-  off: 0xa8987f,
-  offDark: 0x6e604f,
+  /** A button that cannot be used at all (not just short of gold): the taupe and its lip, dark
+   *  enough that the white words on it read (4.8:1). */
+  off: 0x80705a,
+  offDark: 0x5a4e3f,
   /** The workshop's window light: the shaft across the room and the pool it leaves on the floor. */
   sunlight: 0xffe3a8,
   /** The sky in the workshop's window panes. */

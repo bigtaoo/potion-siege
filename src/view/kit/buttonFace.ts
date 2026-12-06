@@ -4,7 +4,7 @@
 // - poor (short of gold): the same face darkened to 55%, no gloss; the price goes red
 // - locked (waiting on a cooldown or a full grid): the locked grey-brown, with how far the wait
 //   has come as a bar along its bottom
-// - off: the beige, for a button that does nothing here at all
+// - off: a dark taupe, for a button that does nothing here at all
 
 import type { Graphics } from 'pixi.js';
 import { shade } from './materials';

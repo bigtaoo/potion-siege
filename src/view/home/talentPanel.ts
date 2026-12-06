@@ -39,23 +39,27 @@ export function talentPanel(m: MetaSave, act: HomeActions, kind: HeroKind, fit: 
       const c = new Container();
       c.label = `talent_${tier}_${pick}`;
       c.position.set((pick === 0 ? -1 : 1) * (CW + GAP) / 2, y + 70 + CH / 2);
-      c.addChild(lightTile(CW, CH, 22));
+      const locked = tier >= open;
+      const tile = lightTile(CW, CH, 22);
+      // a locked card fades its tile, not its words: they stay dark enough to read
+      if (locked) tile.alpha = 0.55;
+      c.addChild(tile);
       if (on) c.addChild(new Graphics().roundRect(-CW / 2 - 6, -CH / 2 - 6, CW + 12, CH + 12, 26).stroke({ width: 8, color: P.brass }));
       const g = talentGrant(kind, tier, pick);
       const name = tier < 2 ? grantName(g) : t('alchemy.talents.both', { n: TALENT_LEVELS[pick] });
-      const n = fitText(ink(name, 36, { fill: on ? P.brassDark : P.ink, fontWeight: '900' }), CW - 50);
-      n.y = -CH / 2 + 48;
+      const n = fitText(ink(name, 36, { fill: on ? P.brassDark : locked ? P.inkSoft : P.ink, fontWeight: '900' }), CW - (locked ? 150 : 50));
+      // a locked card's name keeps left of its lock
+      n.position.set(locked ? -25 : 0, -CH / 2 + 48);
       const descText = tier < 2 ? t(`skill.${g[0]![0]}.desc`) : g.map(([id]) => t(`skill.${id}.name`)).join(' · ');
       const d = inkWrapped(descText, 28, CW - 50, { fill: P.inkSoft, lineHeight: 36 });
       d.anchor.set(0.5, 0);
       d.y = -CH / 2 + 90;
       if (d.height > CH - 110) d.scale.set((CH - 110) / d.height);
       c.addChild(n, d);
-      if (tier >= open) {
+      if (locked) {
         const l = lock();
         l.position.set(CW / 2 - 40, -CH / 2 + 40);
         c.addChild(l);
-        c.alpha = 0.6;
       } else {
         if (on) {
           const tick = label('✓', 44, { fill: P.green, stroke: { color: P.line, width: 7 } });

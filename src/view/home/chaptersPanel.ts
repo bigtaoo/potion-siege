@@ -93,7 +93,8 @@ export function chaptersPanel(m: MetaSave, act: HomeActions, fit: MenuFit): Cont
       r.addChild(bar);
     }
     if (!open || (hard && !hardOpen(m, ch))) {
-      name.alpha = 0.6;
+      // a soft ink rather than a faded one: still plain to read
+      name.style.fill = P.inkSoft;
       const text = ink(open ? t('stars.locked', { n: STARS.unlock }) : t('chapter.locked', { n: first - 1 }), 34, { fill: P.inkSoft, fontWeight: '900' });
       text.position.set(24, ty);
       const l = lock();
@@ -118,7 +119,11 @@ export function chaptersPanel(m: MetaSave, act: HomeActions, fit: MenuFit): Cont
       row.y = 19;
       tile.addChild(g, n, row);
       if (stageTwists(stage).length > 0) tile.addChild(new Graphics().circle(26, -26, 9).fill(finale ? P.red : P.brassDark).stroke({ width: 3, color: P.line }));
-      if (!can) tile.alpha = 0.45;
+      // a stage not reached yet fades its tile and stars, not its number
+      if (!can) {
+        g.alpha = 0.5;
+        row.alpha = 0.5;
+      }
       r.addChild(tile);
     }
   }

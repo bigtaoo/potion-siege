@@ -38,7 +38,7 @@ describe('PillButton', () => {
     expect(b.setEnabled(false)).toBe(b);
     expect(b.cursor).toBe('default');
     expect(fillColors(bg)).not.toContain(0x8f5ce0);
-    expect(fillColors(bg)).toContain(0xa8987f);
+    expect(fillColors(bg)).toContain(P.off);
     tap(b);
     expect(onTap).not.toHaveBeenCalled();
     expect(why).toHaveBeenCalledOnce();
