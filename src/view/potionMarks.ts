@@ -1,7 +1,7 @@
 // The strokes of a living potion: its feet, its arms, its lids and the element mark out of its
 // neck. Every idle motion repeats over LOOP seconds (each rate a whole number of turns in it), so
-// the mark, and an idle potion's feet and arms, can be drawn once per frame of the loop and kept
-// (potionFrames.ts).
+// an idle potion's feet and arms can be drawn once per frame of the loop and kept, and the mark
+// once per frame of its own, slower loop, MARK_LOOP (potionFrames.ts).
 
 import type { Graphics } from 'pixi.js';
 import { drawLids, type Marks } from './face';
@@ -12,6 +12,13 @@ export const INK = 0x0e0c12;
 export const LOOP = (2 * Math.PI) / 3.2;
 /** Its rate in radians a second; the idle motions run at whole multiples of it. */
 const W = 3.2;
+/** The mark runs at this share of the figure's pace: at full pace a flame flickered and a bolt
+ *  jittered fast enough over a row of heads to blur the eye. */
+export const MARK_PACE = 0.5;
+/** The mark's loop in seconds: one LOOP of its own clock. */
+export const MARK_LOOP = LOOP / MARK_PACE;
+/** Redraws of the jittering bolt a loop of its own clock: about three a second. */
+const SPARK_TICKS = 12;
 /** The ⚡ outline in a unit box centred on 0, top to tip. */
 const BOLT: [number, number][] = [[0.16, -0.5], [-0.34, 0.1], [-0.02, 0.1], [-0.2, 0.5], [0.36, -0.12], [0.06, -0.12], [0.4, -0.5]];
 
@@ -69,10 +76,11 @@ export function drawFace(g: Graphics, look: PotionLook, bh: number, m: Marks): v
   drawLids(g.clear(), look, bh, m, at, lineFor(bh), INK);
 }
 
-/** The element mark out of the neck of a potion `bh` tall, at rest, around (0, 0): the neck. A
- *  throw only scales it up around there (PotionFigure). */
+/** The element mark out of the neck of a potion `bh` tall, at rest, around (0, 0): the neck, at
+ *  the figure's time `t` (it runs at MARK_PACE of it). A throw only scales it up around there
+ *  (PotionFigure). */
 export function drawMark(g: Graphics, look: PotionLook, t: number, bh: number): void {
-  const m: Mark = { f: g.clear(), look, t, bw: (bh * look.body.width) / look.body.height, bh, line: lineFor(bh) };
+  const m: Mark = { f: g.clear(), look, t: t * MARK_PACE, bw: (bh * look.body.width) / look.body.height, bh, line: lineFor(bh) };
   if (look.mark === 'flame') drawFlame(m);
   else if (look.mark === 'frost') drawFrost(m);
   else if (look.mark === 'acid') drawAcid(m);
@@ -108,10 +116,10 @@ function drawFlame({ f, look, t, bw, bh, line }: Mark): void {
   }
 }
 
-/** A cartoon lightning bolt hovering over the neck, redrawn 18 times a loop, with little arcs
- *  jumping off it. */
+/** A cartoon lightning bolt hovering over the neck, redrawn SPARK_TICKS times a loop, with little
+ *  arcs jumping off it. */
 function drawSpark({ f, look, t, bw, bh, line }: Mark): void {
-  const tick = Math.floor(inLoop(t) * 18);
+  const tick = Math.floor(inLoop(t) * SPARK_TICKS);
   const rand = (k: number): number => {
     const v = Math.sin(tick * 12.9898 + k * 78.233) * 43758.5453;
     return v - Math.floor(v);

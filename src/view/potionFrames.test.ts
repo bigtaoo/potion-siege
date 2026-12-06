@@ -1,9 +1,9 @@
 import { Graphics } from 'pixi.js';
 import { describe, expect, it } from 'vitest';
 import type { PotionLook } from './potion';
-import { FRAMES, limbFrame } from './potionFrames';
+import { FRAMES, limbFrame, MARK_FRAMES, markFrame } from './potionFrames';
 import { blankTexture, countColor } from './potionKit';
-import { drawMark, LOOP } from './potionMarks';
+import { drawMark, LOOP, MARK_LOOP } from './potionMarks';
 
 const GLOW: [number, number, number] = [0xc10000, 0x00c200, 0x0000c3];
 
@@ -35,16 +35,29 @@ describe('limbFrame', () => {
     const l = look('star');
     const part = (k: keyof ReturnType<typeof limbFrame>) => new Graphics(limbFrame(l, 0.5)[k]);
     expect(countColor(part('back'), 'fill', 0xb2b2b2)).toBe(2);
-    expect(countColor(part('mark'), 'fill', GLOW[1])).toBe(3);
+    expect(countColor(new Graphics(markFrame(l, 0.5)), 'fill', GLOW[1])).toBe(3);
     expect(countColor(part('front'), 'fill', 0xb2b2b2)).toBe(2);
     expect(countColor(part('front'), 'fill', GLOW[1])).toBe(0);
   });
+});
 
-  it("closes every mark's loop: a loop later it is drawn the same", () => {
-    for (const mark of ['flame', 'frost', 'spark', 'star', 'acid', 'wind'] as const) {
+describe('markFrame', () => {
+  it('runs slower than the feet and arms: its loop is longer, at the same frames a second', () => {
+    expect(MARK_LOOP).toBeGreaterThan(LOOP);
+    expect(MARK_FRAMES / MARK_LOOP).toBeCloseTo(FRAMES / LOOP, 5);
+    const l = look('flame');
+    const step = MARK_LOOP / MARK_FRAMES;
+    expect(markFrame(l, 0.2 * step)).toBe(markFrame(l, 0.8 * step));
+    expect(new Set(Array.from({ length: MARK_FRAMES * 2 }, (_, i) => markFrame(l, (i + 0.5) * step))).size).toBe(MARK_FRAMES);
+    expect(markFrame(l, 0.7 + MARK_LOOP)).toBe(markFrame(l, 0.7));
+    expect(markFrame(l, MARK_LOOP - 1e-9)).toBe(markFrame(l, -1e-9));
+  });
+
+  it("closes every mark's loop: a mark loop later it is drawn the same", () => {
+    for (const mark of ['flame', 'frost', 'spark', 'star', 'acid', 'wind', 'ray', 'drop', 'sprout'] as const) {
       const g = new Graphics();
-      for (const t of [0.13, 0.37, 0.71].map((k) => k * LOOP)) {
-        const [now, later] = [t, t + LOOP].map((at) => {
+      for (const t of [0.13, 0.37, 0.71].map((k) => k * MARK_LOOP)) {
+        const [now, later] = [t, t + MARK_LOOP].map((at) => {
           drawMark(g, look(mark), at, 100);
           return { ...g.context.bounds };
         });

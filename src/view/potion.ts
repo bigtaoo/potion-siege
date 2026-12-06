@@ -10,7 +10,7 @@ import { marksRest, marksShown, newMarks, poseFace, type Marks } from './face';
 import { type Face, type Feel, mood, newMood } from './mood';
 import { laySurface, type Slosh, type Surface } from './potionGlass';
 import { layTwinkle, SHINE } from './potionTwinkle';
-import { limbFrame, REF, restingLids } from './potionFrames';
+import { limbFrame, markFrame, REF, restingLids } from './potionFrames';
 import { drawFace, drawFeet, drawFront, drawMark, neckAt } from './potionMarks';
 import { bendBottle, bottleRig, markOn } from './rig/bottle';
 import { type Temper, temper } from './temper';
@@ -101,7 +101,7 @@ export function throwingHand(look: PotionLook, height: number): { x: number; y: 
 
 /**
  * A potion's body art with its feet behind it and its mark and arms in front. In a layer it shows
- * the kept frames of its loop for its time (potionFrames.ts), scaled to its size: its feet and
+ * the kept frames of its loops for its time (potionFrames.ts), scaled to its size: its feet and
  * mark always (a throw scales the mark up around the neck), its arms while it idles. Its
  * breathing, sway and hop ride on the transform. Its arms wind up, recoil and blink drawn
  * afresh; a still one draws everything afresh.
@@ -227,7 +227,7 @@ class PotionFigure extends Container {
       this.mark.scale.set(size * (1 + 0.45 * r + 0.2 * w));
       // mirrored half way through a twirl, it turns the other way to stay upright
       this.mark.rotation = look.mark === 'flame' || look.mark === 'wind' ? -this.rotation * Math.sign(this.scale.x || 1) : 0;
-      if (frame) this.mark.context = frame.mark;
+      if (frame) this.mark.context = markFrame(look, beat);
       else {
         this.mark.context = this.own.mark;
         drawMark(this.mark, look, beat, bh);
