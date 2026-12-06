@@ -184,8 +184,10 @@ export class CommanderArt {
     if (next === null) return;
     const per = C.summonsPerCell;
     if (redraw) {
-      drawUpright(over, head.x, head.y, (ox, oy) => over.roundRect(ox - 56 * k, oy - 22 * k, 112 * k, 44 * k, 22 * k).fill({ color: LIGHT.edge, alpha: 0.85 }));
-      const icon = aside(head.x, head.y, -80 * k, 0);
+      // one pill holding the cell's sign and the count, the pale stone on dark wood: alone on the
+      // floorboards the sign was a grey square nobody could read
+      drawUpright(over, head.x, head.y, (ox, oy) => over.roundRect(ox - 104 * k, oy - 25 * k, 162 * k, 50 * k, 25 * k).fill({ color: LIGHT.edge, alpha: 0.9 }));
+      const icon = aside(head.x, head.y, -76 * k, 0);
       drawCellIcon(over, icon.x, icon.y, k);
     }
     const counted = `${per - next}/${per}|${getLocale()}`;

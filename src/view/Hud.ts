@@ -81,7 +81,7 @@ export class Hud extends Container {
   private pulseTime = 0;
   /** The board's own pointing hand, rings and arc (boardNudge.ts), and who else holds a hand. */
   readonly guide = new BoardNudge({
-    button: (which) => (which === 'summon' ? this.summonButton : this.upgradeButton),
+    button: (which) => (which === 'summon' ? this.summonButton : this.upgradeButton).tapPoint,
     cell: (slot) => {
       const field = this.turned();
       return field ? this.toLocal(field.toGlobal(slotCenter(slot))) : slotCenter(slot);

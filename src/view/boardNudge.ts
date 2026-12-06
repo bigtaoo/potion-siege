@@ -35,7 +35,7 @@ export interface HandOff {
 
 /** What the nudge needs of the HUD it points over, in the HUD's units. */
 export interface NudgeBoard {
-  /** Where a button's centre is now. */
+  /** Where the hand taps a button now (hudButton.ts tapPoint: beside its price, off its caption). */
   button(which: 'summon' | 'upgrade'): Point;
   /** Where a cell's centre lies: on a field turned on its side, turned with it. */
   cell(slot: number): Point;

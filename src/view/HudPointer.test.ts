@@ -11,6 +11,7 @@ import { endlessBoss } from '../sim/waves';
 import { t } from '../i18n';
 import { fakeArt } from './fakeArt';
 import { Hud } from './Hud';
+import type { HudButton } from './hudButton';
 import { IDLE_AFTER } from './nextMove';
 
 function hud(b: Battle) {
@@ -159,7 +160,11 @@ describe('the hand on 召唤 after the tutorial', () => {
     expect(h.guide.rings.visible).toBe(false);
     expect(h.guide.arc.visible).toBe(false);
     expect(h['hintBox'].words.text).not.toBe(t('full.hint'));
-    expect(Math.hypot(hand(h).x - button.x, hand(h).y - button.y)).toBeLessThanOrEqual(26);
+    const tap = (button as HudButton).tapPoint;
+    expect(Math.hypot(hand(h).x - tap.x, hand(h).y - tap.y)).toBeLessThanOrEqual(26);
+    // on the coin beside the price, left and below the middle: the caption stays to read
+    expect(tap.x).toBeLessThan(button.x);
+    expect(tap.y).toBeGreaterThan(button.y);
     expect(h.children.indexOf(hand(h))).toBeGreaterThan(h.children.indexOf(button));
   });
 
@@ -205,7 +210,8 @@ describe('the idle hand picks the next move', () => {
     const button = h['upgradeButton'] as Container;
     expect(hand(h).visible).toBe(true);
     expect(h.guide.arc.visible).toBe(false);
-    expect(Math.hypot(hand(h).x - button.x, hand(h).y - button.y)).toBeLessThanOrEqual(26);
+    const tap = (button as HudButton).tapPoint;
+    expect(Math.hypot(hand(h).x - tap.x, hand(h).y - tap.y)).toBeLessThanOrEqual(26);
     b.summon();
     h.update(0.3);
     expect(hand(h).visible).toBe(false);

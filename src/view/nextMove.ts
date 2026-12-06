@@ -4,7 +4,8 @@
 // fuse, then 召唤; it waits only for the player's last move to settle (REST_AFTER_MOVE), and gives way to the
 // commander's own hand while a full charge waits to be cast (a player still dragging a spell was
 // sent to 召唤 mid-aim; the charge casts itself after 15 s anyway). Later it shows only to a player
-// who could act and has not for IDLE_AFTER, a pair first, then 强化, then 召唤; a kind of move it
+// who could act and has not for IDLE_AFTER, a pair first, then 强化, then 召唤, and gives way to a
+// full charge too (two hands at once read as noise, 12-06); a kind of move it
 // showed IGNORE_LIMIT times without the player making it is left alone for the rest of the battle
 // (owner 11-02: past battle 3 the player knows the rules, and is only now and then lost).
 // Measured on 11-02: the first battle had 98 s with something to do and nothing pointing at it.
@@ -65,17 +66,18 @@ export class NextMove {
     const upgrade = b.canUpgrade() ? 'upgrade' : null;
     const summon = b.canSummon() ? 'summon' : null;
     const quiet = this.rest.update(b, dt);
-    if (!early) return this.idle(b, live ? [pair, upgrade, summon] : [], on, quiet, dt);
+    const full = b.charge >= BALANCE.commander.charge;
+    if (!early) return this.idle(b, live ? [pair, upgrade, summon] : [], on, quiet, full, dt);
     const move = !live ? null : (upgrade ?? pair ?? summon);
     this.ready = same(move, this.move) ? this.ready + dt : 0;
     this.move = move;
-    const full = b.charge >= BALANCE.commander.charge;
     return on && move !== null && !full && this.ready >= EARLY.show && quiet >= EARLY.rest ? move : null;
   }
 
   /** Past the early battles: the first move at hand of a kind not shown IGNORE_LIMIT times in
-   *  vain, once the player could act and has not for IDLE_AFTER. */
-  private idle(b: Battle, moves: (Move | null)[], on: boolean, quiet: number, dt: number): Move | null {
+   *  vain, once the player could act and has not for IDLE_AFTER; held back while a full charge
+   *  waits (`full`: the commander's hand is up, one hand at a time), its clock still running. */
+  private idle(b: Battle, moves: (Move | null)[], on: boolean, quiet: number, full: boolean, dt: number): Move | null {
     const now = made(b);
     for (const k of Object.keys(now) as MoveKind[]) {
       if (now[k] === this.made[k]) continue;
@@ -89,6 +91,7 @@ export class NextMove {
       this.showing = null;
       return null;
     }
+    if (full) return null;
     const kind = kindOf(move);
     if (kind !== this.showing) {
       this.showing = kind;

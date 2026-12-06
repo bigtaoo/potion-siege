@@ -92,4 +92,12 @@ describe('the next move later on', () => {
     expect(m.update(b, false, true, 0.1)).toBeNull();
     expect(m.update(b, false, true, IDLE_AFTER)).toBe('summon');
   });
+
+  it('holds back while a full charge waits, and points once it is cast', () => {
+    const { b, m } = fresh(false);
+    b.charge = BALANCE.commander.charge;
+    expect(m.update(b, false, true, IDLE_AFTER + 1)).toBeNull();
+    b.charge = 0;
+    expect(m.update(b, false, true, 0.1)).toBe('summon');
+  });
 });

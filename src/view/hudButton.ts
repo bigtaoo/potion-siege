@@ -54,6 +54,16 @@ export class HudButton extends Container {
     this.draw();
   }
 
+  /** Where a pointing hand taps it, in its parent's units: on the coin left of the price, so the
+   *  hand reaches in from the side and the caption stays to read; the face's lower left when it
+   *  has no price. */
+  get tapPoint(): { x: number; y: number } {
+    // the coin's left rim: the finger slopes up and left from it, clear of the caption even on the
+    // wide screen's smaller buttons
+    const at = this.priceRow.visible ? { x: this.coin.x - this.size * 0.3, y: this.priceRow.y } : { x: -this.w * 0.25, y: this.h * 0.2 };
+    return { x: this.x + at.x * this.scale.x, y: this.y + at.y * this.scale.y };
+  }
+
   /** Whether a tap does anything. */
   get enabled(): boolean {
     return this.state === 'ready';
