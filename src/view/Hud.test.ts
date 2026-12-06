@@ -274,6 +274,23 @@ describe('the opening hint', () => {
     h.update(0);
     expect(box.visible).toBe(false);
   });
+
+  it('hangs clear of the wave line and fades while a wave\'s banner covers its place', () => {
+    const { h, b } = hud();
+    const box = h['hintBox'] as Container;
+    h.update(0);
+    expect(box.y).toBeGreaterThanOrEqual(130);
+    h.react([wave(2)]);
+    h.update(0.5);
+    expect(box.alpha).toBe(0);
+    at(b, 5);
+    h.update(2);
+    expect(box.alpha).toBe(1);
+    // a boss wave's banner goes lower down: the hint stays
+    h.react([wave(3, true)]);
+    h.update(0.5);
+    expect(box.alpha).toBe(1);
+  });
 });
 
 describe('the speed and pause buttons', () => {

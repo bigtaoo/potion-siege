@@ -202,8 +202,12 @@ export class Overlay extends Container {
     if (ways) right.push(ways);
     const buttons = endButtons(onContinue, onRevive, more.onNext ?? null, more.adBlocked);
     const wide = this.w > this.h && right.length > 0;
+    // a short second column (a win's damage alone) takes the wave, kills and time off the first,
+    // so the two stand about even and neither leaves half the board empty
+    const sum = (col: Section[]): number => col.reduce((a, c) => a + c.h, 0);
+    if (wide && sum(right) + left[1].h < sum(left) + buttons.h) right.unshift(...left.splice(1, 1));
     const cols = wide ? [[...left, buttons], right] : [[...left, ...right, buttons]];
-    const heights = cols.map((col) => col.reduce((a, c) => a + c.h, 0));
+    const heights = cols.map(sum);
     const H = Math.max(...heights) + 80;
     const BW = W * cols.length;
     // room for the crest over the board: its top star stands about 130 over the board's top edge,

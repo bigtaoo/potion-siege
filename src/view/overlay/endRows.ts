@@ -213,8 +213,10 @@ export function purse(reward: Reward, more: EndExtras, iw: number): Section {
     if (left !== undefined) {
       b.y = -16;
       b.setEnabled(left > 0);
-      const note = fit(label(t('doublesLeft', { n: left, total: DOUBLES_PER_DAY }), 30, { fill: 0xcfe3ff, stroke: { color: P.line, width: 5 } }), 250);
-      note.position.set(b.x, 42);
+      // dark ink on the parchment, not pale blue under an outline: small words read best plain
+      const note = fit(ink(t('doublesLeft', { n: left, total: DOUBLES_PER_DAY }), 32, { fill: P.inkSoft }), 270);
+      note.anchor.set(0.5);
+      note.position.set(b.x, 44);
       c.addChild(note);
     }
   } else if (more.doubled) {

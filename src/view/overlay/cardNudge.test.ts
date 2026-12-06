@@ -183,4 +183,23 @@ describe("the result's way on", () => {
       else expect(nudge.y).toBeGreaterThan(word(t('tip.potions.name')).parent!.parent!.y);
     }
   });
+
+  it("on a wide screen takes the stats over to a win's short damage column, not a loss's tall one", () => {
+    for (const won of [true, false]) {
+      const o = new Overlay();
+      o.layout(1920, 1080);
+      o.showEnd(won, 'stats', { crystals: 10, firstClear: false, unlocked: [] }, () => {}, null, {
+        onDouble: null,
+        doubled: false,
+        dealt: [{ kind: 'fire', damage: 3 }, { kind: 'ice', damage: 1 }],
+        onTip: won ? null : () => {},
+        onNext: null,
+      });
+      const box = o.children[1] as Container;
+      const all = (c: Container): Container[] => [c, ...c.children.flatMap((k) => all(k as Container))];
+      let row = all(box).find((c) => c instanceof Text && c.text === 'stats')!;
+      while (row.parent !== box) row = row.parent!;
+      expect(row.x > 0).toBe(won);
+    }
+  });
 });

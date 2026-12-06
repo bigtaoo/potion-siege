@@ -90,6 +90,13 @@ export class WaveNews extends Container {
     }
   }
 
+  /** How much of the field's top the news covers just now, 0 to 1: the wave banner up there (not
+   *  a boss wave's, lower down) or the line under it, as they fade. The opening hint gives way. */
+  get cover(): number {
+    const banner = this.banner.y === BANNER_Y ? this.banner.alpha : 0;
+    return Math.max(banner, this.newcomer.text ? this.newcomer.alpha : 0);
+  }
+
   /** A line where the new enemy's goes, for `seconds`; '' takes it away. */
   note(text: string, seconds: number): void {
     this.newcomer.text = text;

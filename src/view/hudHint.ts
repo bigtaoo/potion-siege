@@ -8,6 +8,8 @@ import { label } from './ui';
 import { DESIGN_W } from './viewport';
 
 export const HINT_SECONDS = 25;
+/** The banner's top at 1x: a clear gap under the wave line's plates, which end near 110. */
+const TOP = 134;
 
 export class HintBox extends Container {
   readonly words = label(t('hint'), 46, { fill: P.cream, stroke: { color: P.line, width: 6 }, wordWrap: true, wordWrapWidth: 860, breakWords: true, align: 'center', lineHeight: 60 });
@@ -18,14 +20,15 @@ export class HintBox extends Container {
     super();
     // hung from its top, under the wave line, so a bigger hint grows down the field
     this.words.anchor.set(0.5, 0);
-    this.position.set(DESIGN_W / 2, 118);
+    this.position.set(DESIGN_W / 2, TOP);
     this.addChild(this.plate, this.words);
   }
 
   /** Grown by `k` for a small board, wrapped narrower to stay on it; `top`: the top line's growth. */
   legible(k: number, top: number): void {
     this.scale.set(Math.min(k, 1.3));
-    this.y = 118 + (top - 1) * 40;
+    // the top line's plates, centred on y 60, reach about 50 lower for each 1 of `top`
+    this.y = TOP + (top - 1) * 50;
     this.words.style.wordWrapWidth = 940 / Math.min(k, 1.3) - 80;
   }
 

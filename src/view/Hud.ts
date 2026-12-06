@@ -314,6 +314,9 @@ export class Hud extends Container {
     // the opening hint, or a word on what to do while the board points at a pair
     this.hintBox.update(b.seconds, this.hint, this.guide.pointing, full, this.veteran, this.mods.children.length > 0);
     this.news.update(dt, b);
+    // one word at a time: the opening hint fades while a wave's banner covers its place (the full
+    // grid's word stays, the player is stuck without it)
+    if (!this.guide.pointing) this.hintBox.alpha *= 1 - this.news.cover;
   }
 
   /** A tap on the grey summon button: it shakes, and on a full grid the board points at a pair. */
