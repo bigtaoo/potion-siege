@@ -46,7 +46,7 @@ export class Finale extends Graphics {
   private cracks: number[][] = [];
   private chips: Chip[] = [];
 
-  clear(): this {
+  override clear(): this {
     super.clear();
     this.age = 0;
     this.result = null;

@@ -73,6 +73,9 @@ export function battleCues(events: readonly BattleEvent[]): Cue[] {
       case 'end':
         out.push({ id: ev.won ? 'win' : 'lose' });
         break;
+      default:
+        // the rest (beams, chains, shots, pushes...) ride on the hits they end in
+        break;
     }
   }
   return out;

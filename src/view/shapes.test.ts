@@ -1,7 +1,7 @@
 // The shapes that stand in for heroes and enemies while there is no art (shapes.ts).
 import { Graphics } from 'pixi.js';
 import { describe, expect, it } from 'vitest';
-import type { Enemy } from '../sim/types';
+import { HERO_KINDS, type Enemy } from '../sim/types';
 import { artBarTop, barsShown, drawEnemy, drawHero } from './shapes';
 
 describe('a hero drawn as a shape', () => {
@@ -14,6 +14,15 @@ describe('a hero drawn as a shape', () => {
     // 1.6 and 1.9 radii across, plus the outline
     expect(shape('poison').width).toBeCloseTo(167);
     expect(shape('wind').width).toBeCloseTo(197);
+  });
+
+  it('has a shape for every kind, the late potions too', () => {
+    for (const kind of HERO_KINDS) {
+      const g = new Graphics();
+      drawHero(g, kind, 0, 0, 100);
+      // more than the eyes (each 26 across)
+      expect(g.bounds.width, kind).toBeGreaterThan(120);
+    }
   });
 });
 

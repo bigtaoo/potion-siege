@@ -349,6 +349,9 @@ export class BattleView extends Container {
           this.fx.effect(0.35, (g, life) => pushLines(g, e ? e.x / FP : ev.x, e ? e.y / FP : ev.y, r, 1 - life));
           break;
         }
+        default:
+          // the offer and the wall hit are the panels', the sound's and the haptics' (src/game, src/audio)
+          break;
       }
     }
   }

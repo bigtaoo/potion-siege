@@ -80,6 +80,9 @@ export function impact(b: Battle, p: Projectile, target: Enemy | null): void {
       b.events.push({ type: 'gust', x: p.tx / FP, y: p.ty / FP, depth: S.gustDepth });
       return;
     }
+    default:
+      // one target: below
+      break;
   }
   if (!target) {
     b.wasted[by] += p.damage;

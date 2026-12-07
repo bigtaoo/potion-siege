@@ -52,6 +52,9 @@ export class RunTracker {
           // and the collector has no first_boss
           if (ev.reason === 'upgrade' || ev.reason === 'ultimate') this.a.first(`first_${ev.reason}`, { t: this.a.sessionSeconds, wave: this.battle.wave });
           break;
+        default:
+          // the other events are the view's and the sound's, not the funnel's
+          break;
       }
     }
   }
