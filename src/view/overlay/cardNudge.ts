@@ -41,7 +41,7 @@ export function topTag(): Container {
   const tag = new Container();
   const text = label(t('topPick'), 34, { stroke: { color: P.line, width: 6 } });
   const tw = Math.max(150, text.width + 44);
-  tag.addChild(new Graphics().roundRect(-tw / 2, -27, tw, 54, 27).fill(0x4cc35a).stroke({ width: 5, color: P.line }), text);
+  tag.addChild(new Graphics().roundRect(-tw / 2, -27, tw, 54, 27).fill(P.green).stroke({ width: 5, color: P.line }), text);
   tag.eventMode = 'none';
   return tag;
 }

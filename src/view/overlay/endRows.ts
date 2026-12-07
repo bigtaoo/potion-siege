@@ -286,7 +286,7 @@ export function tips(onTip: (tab: TipTab) => void, dealt: EndExtras['dealt'], cw
     row.addChild(lightTile(cw, rh, 22));
     const lit = tab === ready;
     if (lit) shown = row;
-    if (lit) row.addChild(new Graphics().roundRect(-cw / 2, -rh / 2, cw, rh, 22).stroke({ width: 7, color: 0x4cc35a }));
+    if (lit) row.addChild(new Graphics().roundRect(-cw / 2, -rh / 2, cw, rh, 22).stroke({ width: 7, color: P.green }));
     const pic = icon();
     pic.x = -cw / 2 + 64;
     if (key === 'stage') pic.scale.set(0.7);
@@ -305,7 +305,7 @@ export function tips(onTip: (tab: TipTab) => void, dealt: EndExtras['dealt'], cw
       const now = label(t('tip.now'), 30, { stroke: { color: P.line, width: 5 } });
       const pw = now.width + 36;
       const pill = new Container();
-      pill.addChild(new Graphics().roundRect(-pw / 2, -22, pw, 44, 22).fill(0x4cc35a).stroke({ width: 4, color: P.line }), now);
+      pill.addChild(new Graphics().roundRect(-pw / 2, -22, pw, 44, 22).fill(P.green).stroke({ width: 4, color: P.line }), now);
       pill.position.set(cw / 2 - 90 - pw / 2, -rh / 2 + 4);
       row.addChild(pill);
     }

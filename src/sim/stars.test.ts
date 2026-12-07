@@ -191,6 +191,20 @@ describe('stars at the edges', () => {
     expect(hardReward(m, r).crystals).toBeLessThan(hardReward(m, { ...r, won: true }).crystals);
   });
 
+  it('adds the workshop and the rebrew crystal bonus as a normal battle does', () => {
+    const m = save(20, 3);
+    m.stars.hard[4] = 1;
+    m.workshop.crystals = 3;
+    m.alchemy.rebrew.perks.crystals = 2;
+    const later = save(11, 3);
+    later.workshop.crystals = 3;
+    later.alchemy.rebrew.perks.crystals = 2;
+    const r = { stage: 5, won: true, wave: 10, kills: 120 };
+    expect(hardReward(m, r).crystals).toBe(runReward(later, { ...r, stage: 11 }).crystals);
+    m.alchemy.rebrew.perks.crystals = 0;
+    expect(hardReward(m, r).crystals).toBeLessThan(runReward(later, { ...r, stage: 11 }).crystals);
+  });
+
   it('books hard stars on the hard list and never says they opened a chapter', () => {
     const m = save(10, 3);
     m.stars.hard[2] = 1;

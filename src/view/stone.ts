@@ -4,6 +4,7 @@
 // forward as the column grows. Outlines are a warm grey-brown, never black.
 
 import type { Graphics } from 'pixi.js';
+import { hpBand } from './kit/hpBand';
 
 /** Stone, mortar and wood colours, matched to the road and the light workshop UI. */
 export const STONE = {
@@ -159,7 +160,7 @@ export function healthTube(g: Graphics, x: number, y: number, w: number, h: numb
   const r = h / 2;
   g.roundRect(x, y, w, h, r).fill(STONE.track);
   const fw = Math.max(h, w * frac);
-  const [body, light] = frac > 0.3 ? [0x5fcf5a, 0xa6ee8c] : [0xe5484d, 0xff9a8a];
+  const [body, light] = hpBand(frac);
   g.roundRect(x, y, fw, h, r).fill(body);
   g.roundRect(x + r * 0.6, y + 4, Math.max(0, fw - r * 1.2), h * 0.22, 3).fill({ color: light, alpha: 0.9 });
   // the potion's lower half in its own shade, and its surface catching the light where it ends

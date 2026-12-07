@@ -8,6 +8,7 @@
 import { stuckAssist } from './stuck';
 import { CHAPTER_COUNT, CHAPTER_SIZE, chapterOf, chapterProgress, chapterStages } from './chapters';
 import { lossAssist } from './lossStreak';
+import { perkOf } from './rebrew';
 import { battleSetup, stageHp, type BattleSetup } from './battleSetup';
 import { workshopValue, type Reward, type RunResult } from './economy';
 import type { MetaSave } from './metaSchema';
@@ -15,7 +16,7 @@ import { EXTRA_SUMMONS } from './tutorial';
 import { BALANCE } from './types';
 import { bossWavesFor } from './waves';
 
-/** The stars rule and hard mode, picked with the bot (scripts/stars-probe.test.ts). */
+/** The stars rule and hard mode, picked with the bot (scripts/stars.test.ts). */
 export const STARS = {
   /** The share of the wall left at a win for two and for three stars. */
   two: 0.5,
@@ -167,7 +168,8 @@ export function hardSetup(setup: BattleSetup): BattleSetup {
 
 /** What a hard battle pays: a normal battle's crystals as if on stage `stage + hard.shift`, and
  *  on its first win `hard.firstClear` of that stage's first clear bonus. Never a first clear of
- *  the campaign: no stage opens and no potion unlocks. */
+ *  the campaign: no stage opens and no potion unlocks. The workshop's and the rebrew's crystal
+ *  bonus count as on any battle. */
 export function hardReward(m: MetaSave, r: RunResult): Reward {
   const R = BALANCE.meta.reward;
   const at = r.stage + STARS.hard.shift;
@@ -175,7 +177,7 @@ export function hardReward(m: MetaSave, r: RunResult): Reward {
   base *= 1 + R.stageStep * (at - 1);
   const first = r.won && stageStars(m, r.stage, true) === 0;
   if (first) base += STARS.hard.firstClear * R.firstClear * at;
-  return { crystals: Math.round(base * (1 + workshopValue('crystals', m.workshop.crystals))), firstClear: false, unlocked: [] };
+  return { crystals: Math.round(base * (1 + workshopValue('crystals', m.workshop.crystals) + perkOf(m, 'crystals'))), firstClear: false, unlocked: [] };
 }
 
 /** What a battle's stars booked: the stars it earned, the stage's best before it, and the
