@@ -390,7 +390,8 @@ describe("the first battles' pace", () => {
     expect(upgradeHintKind(m)).toBe(null);
     expect(offersNext(m, 1)).toBe(true);
     m.runs = 2;
-    expect(upgradeHintKind(m)).toBe(m.lineup[0]);
+    // the cheapest of the four now, the first one being a level up
+    expect(upgradeHintKind(m)).toBe(m.lineup[1]);
     expect(offersNext(m, 1)).toBe(false);
   });
 

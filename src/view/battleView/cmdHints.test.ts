@@ -8,6 +8,7 @@ import type { Battle } from '../../sim/battle';
 import { FP } from '../../sim/math/fixed';
 import { BALANCE } from '../../sim/types';
 import { SpriteLayer } from '../art';
+import { P } from '../kit/palette';
 import { turnView } from '../landView';
 import { badgeAt, CommanderArt } from './commander';
 import { REST_AFTER_MOVE } from '../moveRest';
@@ -54,6 +55,10 @@ describe('the first-time line', () => {
     // a bubble over the wall's health bar, clear of the bar and the count under it
     const box = h.bubble.getLocalBounds();
     expect(h.bubble.visible).toBe(true);
+    // on the opening hint's walnut plate, not a dark slate
+    const fills = h.bubble.context.instructions.filter((i) => i.action === 'fill').map((i) => (i.data as { style: { color: number } }).style.color);
+    expect(fills).toContain(P.wood);
+    expect(fills).not.toContain(0x14202c);
     expect(box.maxY).toBeLessThanOrEqual(BAR_Y);
     expect(h.tip.y + h.tip.height / 2).toBeLessThan(BAR_Y - BUBBLE.gap);
     expect(h.tip.x).toBe(500);

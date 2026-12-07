@@ -1,5 +1,6 @@
 // What the potions tab points out: the next milestone of a potion, and the one level-up worth
-// buying first among the fielded four.
+// buying first among the fielded four. The tab's "推荐" tag and every hand at a potion's price
+// (the home guide, the one-time upgrade pointer, view/nudges.ts lineupUpgrade) mark this one.
 
 import { heroCost, type MetaSave } from '../../sim/meta';
 import { MILESTONES, type Milestone } from '../../sim/skills';
@@ -10,13 +11,23 @@ export function nextMilestone(m: MetaSave, kind: HeroKind): Milestone | null {
   return MILESTONES[kind].find((s) => s.level > m.heroes[kind]) ?? null;
 }
 
-/** The fielded potion to level next: one a single level short of a milestone (the cheapest of
- *  those), else the cheapest; null when none of the four can be levelled. */
+/** The fielded potion to level next, among those the crystals at hand pay for while there are
+ *  any (else among all four, the one to save up for): one a single level short of a milestone
+ *  (the cheapest of those), else the cheapest, the lineup's order breaking ties; null when none
+ *  of the four can be levelled. */
 export function recommendedHero(m: MetaSave): HeroKind | null {
-  const open = m.lineup.filter((k) => heroCost(m.heroes[k]) !== null);
+  const cost = (k: HeroKind) => heroCost(m.heroes[k]);
+  const open = m.lineup.filter((k) => cost(k) !== null);
   if (open.length === 0) return null;
-  const cost = (k: HeroKind) => heroCost(m.heroes[k])!;
-  const close = open.filter((k) => nextMilestone(m, k)?.level === m.heroes[k] + 1);
-  const pool = close.length > 0 ? close : open;
-  return pool.reduce((a, b) => (cost(b) < cost(a) ? b : a));
+  const paid = open.filter((k) => cost(k)! <= m.crystals);
+  const base = paid.length > 0 ? paid : open;
+  const close = base.filter((k) => nextMilestone(m, k)?.level === m.heroes[k] + 1);
+  const pool = close.length > 0 ? close : base;
+  return pool.reduce((a, b) => (cost(b)! < cost(a)! ? b : a));
+}
+
+/** The recommended potion when the crystals at hand pay for its level, else null. */
+export function affordablePick(m: MetaSave): HeroKind | null {
+  const k = recommendedHero(m);
+  return k !== null && heroCost(m.heroes[k])! <= m.crystals ? k : null;
 }

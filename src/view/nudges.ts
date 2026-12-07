@@ -2,11 +2,12 @@
 // daily challenge starts showing, and the stage the codex quotes an enemy's numbers for.
 
 import { paceHeld } from '../sim/buyPace';
+import { affordablePick } from './home/potionPick';
 import { openWorkshop } from '../sim/workshopOpen';
 import { nextTier, TRACK_IDS, trackReady } from '../sim/achievements';
 import { CHAPTER_COUNT, chestWaiting } from '../sim/chapters';
 import { guideLeft } from '../sim/guide';
-import { chestReady, heroCost, heroUnlocked, maxStage, unlockPrice, workshopCost, type MetaSave, type SeenTab, type WorkshopId } from '../sim/meta';
+import { chestReady, heroUnlocked, maxStage, unlockPrice, workshopCost, type MetaSave, type SeenTab, type WorkshopId } from '../sim/meta';
 import { reach } from '../sim/rebrew';
 import { anyStarChestWaiting } from '../sim/starChest';
 import { HERO_KINDS, LINEUP, type EnemyKind, type HeroKind } from '../sim/types';
@@ -22,13 +23,11 @@ import { ownStage } from '../sim/waves';
 // While the one-time upgrade pointer is up (the first home screens, where every tab has
 // something), the potions tab it points at is the only one lit; the others light once it is done.
 
-/** The first of the four fielded potions, in the lineup's order, that can level up with the
- *  crystals at hand; a benched one never, as its levels do not fight. */
+/** The fielded potion to level up with the crystals at hand: the potions tab's recommended one
+ *  (view/home/potionPick.ts), so its tag and the hands mark the same card; a benched one never,
+ *  as its levels do not fight. */
 export function lineupUpgrade(m: MetaSave): HeroKind | null {
-  return m.lineup.find((k) => {
-    const cost = heroCost(m.heroes[k]);
-    return cost !== null && cost <= m.crystals;
-  }) ?? null;
+  return affordablePick(m);
 }
 
 /** One of the four fielded potions can level up with the crystals at hand, and the first
@@ -139,7 +138,7 @@ export function loginPops(m: MetaSave): boolean {
 
 /** The home screen's one-time pointer at a potion upgrade: after the first battle, won or
  *  lost, with crystals for one and the first battles' pace not holding buys back; the kind it
- *  points at is the first such fielded potion. */
+ *  points at is the recommended one (lineupUpgrade). */
 export function upgradeHintKind(m: MetaSave): HeroKind | null {
   if (m.upgradeHint || m.runs < 1 || paceHeld(m)) return null;
   return lineupUpgrade(m);

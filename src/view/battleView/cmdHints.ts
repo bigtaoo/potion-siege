@@ -4,6 +4,7 @@
 // badge and dragging it onto the crowd, the spell's ring where it lets go.
 import { Container, Graphics } from 'pixi.js';
 import { t } from '../../i18n';
+import { readout, READOUT } from '../kit/materials';
 import { P } from '../kit/palette';
 import { aside, drawUpright, isLand } from '../landView';
 import { pointingHand } from '../Tutorial';
@@ -55,7 +56,7 @@ export function drawFullGlow(g: Graphics, x: number, y: number, r: number, time:
 
 /** The tip and the hand, standing upright among the view's words (landView.ts keepUpright). */
 export class CommanderHints extends Container {
-  readonly tip = label('', 30, { stroke: { color: P.umber, width: 5 } });
+  readonly tip = label('', 30, { fill: P.cream, stroke: { color: P.umber, width: 5 } });
   /** The plate behind the tip on an upright field. */
   readonly bubble = new Graphics();
   readonly hand = new Container();
@@ -109,13 +110,11 @@ export class CommanderHints extends Container {
     const bottom = BAR_Y - BUBBLE.gap;
     this.tip.position.set(x, bottom - h / 2);
     const tx = Math.max(x - w / 2 + 30, Math.min(x + w / 2 - 30, at.x));
-    this.bubble
-      .clear()
-      .roundRect(x - w / 2, bottom - h, w, h, 20)
-      .fill({ color: 0x14202c, alpha: 0.88 })
-      .stroke({ width: 4, color: P.brass })
-      .poly([tx - BUBBLE.tail, bottom - 2, tx + BUBBLE.tail, bottom - 2, tx, bottom + BUBBLE.tail])
-      .fill({ color: 0x14202c, alpha: 0.88 });
+    // the opening hint's walnut plate (hudHint.ts), its tail the same wood over the rim
+    readout(this.bubble.clear(), x - w / 2, bottom - h, w, h)
+      .poly([tx - BUBBLE.tail, bottom - READOUT.rim, tx + BUBBLE.tail, bottom - READOUT.rim, tx, bottom + BUBBLE.tail])
+      .fill({ color: P.wood, alpha: READOUT.alpha })
+      .stroke({ width: READOUT.rim, color: P.brass, alignment: 1 });
   }
 
   /** The hand at a full badge of radius `r` at `at`, `dt` seconds on: pressing it and dragging
