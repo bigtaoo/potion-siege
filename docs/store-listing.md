@@ -74,6 +74,7 @@ Requirements checked against docs.crazygames.com (game covers, preview video) on
 | Summon a potion | Click **Summon** | Tap **Summon** |
 | Merge two potions | Drag one onto a matching one | Drag one onto a matching one |
 | Upgrade (pick a skill) | Click **Upgrade**, then a skill card | Tap **Upgrade**, then a card |
+| Cast a spell (alchemist fully charged) | Drag from the alchemist onto the enemies, or click him to throw at the thickest crowd | Drag, or tap him |
 | Menus | Click the tabs and buttons | Tap |
 
 Portal text: *"Click Summon to brew a potion. Drag two matching potions together to merge them into a
