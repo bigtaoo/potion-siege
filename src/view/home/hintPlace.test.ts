@@ -60,6 +60,20 @@ describe('the guide line', () => {
     expect(cost(box(0, 0, 100, 50), obs, [])).toBeCloseTo(5000 * 0.2 + 90 * 40 * 10);
   });
 
+  it("counts a workshop card's name and lines by what is covered of them, not the card", () => {
+    const root = new Container();
+    const target = button(root, 'go', box(900, 900, 50, 50));
+    const card = new Container();
+    root.addChild(card);
+    for (const [i, l] of ['shopName', 'shopNow', 'shopNext'].entries()) {
+      const g = new Graphics().rect(10, 10 + i * 60, 400, 50).fill(0);
+      g.label = l;
+      card.addChild(g);
+    }
+    const obs = obstacles(root, target, FIT);
+    expect(obs.map((o) => [o.weight, !!o.part])).toEqual([[10, true], [10, true], [10, true]]);
+  });
+
   it("leaves out what a panel's shade covers, and the button that holds the target", () => {
     const root = new Container();
     button(root, 'under', box(0, 0, 200, 200));
