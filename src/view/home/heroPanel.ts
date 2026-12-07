@@ -12,18 +12,23 @@ import { bottle, fit as fitText, ink, inkWrapped, lightTile, lock, P, PillButton
 import { HERO_COLORS, label } from '../ui';
 import type { MenuFit } from '../viewport';
 import { frame } from './frame';
-import { lateTiles } from './lateTiles';
+import { GAP, lateTiles, TILE_H } from './lateTiles';
 import { perkText } from './perkText';
 import { pricedBuy } from './shared';
 import type { HomeActions } from './types';
 
+/** The panel's height at least; a language with long milestone lines makes it taller. */
+const MIN_H = 1700;
+/** From the last tile's foot to the panel's foot: the next level's line and the buy button. */
+const FOOT_ROOM = 186;
+
 /** One hero: its level, the skill cards it starts with and what each milestone unlocks, the
- *  four past Lv 20 as small tiles two by two under the rest. */
+ *  four past Lv 20 as small tiles two by two under the rest. The body is laid out from its top
+ *  first, so the panel grows to hold it and the buy button never sits on the last tiles. */
 export function heroPanel(m: MetaSave, act: HomeActions, kind: HeroKind, fit: MenuFit): Container {
-  const h = 1700;
-  const { panel, box } = frame(act, t(`hero.${kind}`), h, fit);
+  const box = new Container();
   const lv = m.heroes[kind];
-  const top = -h / 2;
+  const top = 0;
   const bt = bottle(kind, 220);
   bt.position.set(-300, top + 250);
   box.addChild(new Graphics().circle(-300, top + 250, 120).fill({ color: HERO_COLORS[kind], alpha: 0.2 }), bt);
@@ -111,6 +116,10 @@ export function heroPanel(m: MetaSave, act: HomeActions, kind: HeroKind, fit: Me
     box.addChild(r);
   });
   box.addChild(lateTiles(kind, lv, y));
+  const h = Math.max(MIN_H, Math.ceil(y + 2 * TILE_H + GAP + FOOT_ROOM));
+  const { panel, box: framed } = frame(act, t(`hero.${kind}`), h, fit);
+  box.y = -h / 2;
+  framed.addChild(box);
 
   // the next level and the button that buys it along the bottom; the panel stays open after
   const foot = h / 2 - 100;
@@ -118,7 +127,7 @@ export function heroPanel(m: MetaSave, act: HomeActions, kind: HeroKind, fit: Me
   if (cost === null) {
     const max = ink(t('maxed'), 50, { fill: P.brassDark });
     max.y = foot;
-    box.addChild(max);
+    framed.addChild(max);
     return panel;
   }
   if (!heroUnlocked(m, kind)) return panel;
@@ -135,6 +144,6 @@ export function heroPanel(m: MetaSave, act: HomeActions, kind: HeroKind, fit: Me
     cost,
   );
   b.position.set(250, foot - 4);
-  box.addChild(next, b);
+  framed.addChild(next, b);
   return panel;
 }

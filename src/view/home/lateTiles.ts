@@ -11,7 +11,7 @@ import { perkText } from './perkText';
 
 export const TILE_W = 421;
 export const TILE_H = 120;
-const GAP = 18;
+export const GAP = 18;
 
 /** The tiles from `top` down, centred on the panel's middle; two rows high. */
 export function lateTiles(kind: HeroKind, lv: number, top: number): Container {

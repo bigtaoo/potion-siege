@@ -58,6 +58,8 @@ export function workshopTab(root: Container, m: MetaSave, act: HomeActions, a: A
     // the name and level, the level pips, then what it gives now and what the next level gives
     const top = -104;
     const n = ink(t(`shop.${id}.name`), 46);
+    // the words the guide's line keeps off (hintPlace.ts)
+    n.label = 'shopName';
     n.anchor.set(0, 0.5);
     n.position.set(x0, top + 20);
     const lvTag = ink(t('levelOf', { n: lv, max }), 32, { fill: P.inkSoft });
@@ -70,6 +72,7 @@ export function workshopTab(root: Container, m: MetaSave, act: HomeActions, a: A
     }
     // nothing bought yet reads as such, not as "+0"
     const now = ink(t('shop.now', { text: lv > 0 ? effect(lv) : t('shop.none') }), 34, { fill: P.inkSoft });
+    now.label = 'shopNow';
     now.anchor.set(0, 0.5);
     now.position.set(x0, top + 124);
     fitText(now, room);
@@ -80,6 +83,7 @@ export function workshopTab(root: Container, m: MetaSave, act: HomeActions, a: A
       r.addChild(done);
     } else {
       const next = ink(t('shop.next', { text: effect(lv + 1) }), 34, { fill: P.greenInk, fontWeight: '900' });
+      next.label = 'shopNext';
       next.anchor.set(0, 0.5);
       next.position.set(x0, top + 170);
       fitText(next, room);

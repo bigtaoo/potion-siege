@@ -1,9 +1,9 @@
 // Where the guide's hand and line go (guideMark.ts): of a few places for each, the one that covers
 // least of the rest of the screen. The pointed button, the hand and the line never cover each
 // other, and the start button, the hard switch, the stage's name, the claim-all on the
-// achievements, a panel's close and a potion card's name, bottle, level and next milestone are
-// kept clear harder than any other button; a potion card itself counts little, and the line keeps
-// off the top bar and the bar of tabs.
+// achievements, a panel's close, a potion card's name, bottle, level and next milestone and a
+// workshop card's name and lines are kept clear harder than any other button; a potion card itself
+// counts little, and the line keeps off the top bar and the bar of tabs.
 
 import type { Container } from 'pixi.js';
 import type { MenuFit } from '../viewport';
@@ -14,15 +14,16 @@ import { NAV, RAIL, TOP } from './nav';
 export interface Obstacle {
   box: Box;
   weight: number;
-  /** Counted by what is covered of it, never whole: a potion card's name, bottle or line still
-   *  reads with an edge under the hand. */
+  /** Counted by what is covered of it, never whole: a card's name, bottle or line still reads
+   *  with an edge under the hand. */
   part?: boolean;
 }
 
 /** Buttons, the stage's name and the potions' names a hint never sits on if there is any other
- *  room (a potion card is too big to count whole, so its name is kept clear on its own). */
-const POTION_FACE = new Set(['potionName', 'potionBottle', 'potionLevel', 'potionNext']);
-const KEEP_CLEAR = new Set(['start', 'hardToggle', 'panel_close', 'stagePlate', 'plateStars', 'claim_all', ...POTION_FACE]);
+ *  room (a potion card is too big to count whole, so its name is kept clear on its own; so are a
+ *  workshop card's words, which the line had sat on whole, only the price left out). */
+const CARD_FACE = new Set(['potionName', 'potionBottle', 'potionLevel', 'potionNext', 'shopName', 'shopNow', 'shopNext']);
+const KEEP_CLEAR = new Set(['start', 'hardToggle', 'panel_close', 'stagePlate', 'plateStars', 'claim_all', ...CARD_FACE]);
 /** What covering a potion card counts, per unit of area, apart from what is on it: a card is
  *  mostly frame and picture, and a locked one an empty slot, so the line sits on one sooner than
  *  on a button, the top bar or the lineup. */
@@ -63,7 +64,7 @@ export function obstacles(root: Container, target: Container, fit: { w: number; 
     }
     if ((c.eventMode === 'static' || KEEP_CLEAR.has(c.label)) && !holds(c, target)) {
       const box = boxIn(root, c);
-      if (box.w * box.h < page * 0.9) out.push({ box, weight: KEEP_CLEAR.has(c.label) ? 10 : c.label?.startsWith('hero_') ? CARD : 1, part: POTION_FACE.has(c.label) || undefined });
+      if (box.w * box.h < page * 0.9) out.push({ box, weight: KEEP_CLEAR.has(c.label) ? 10 : c.label?.startsWith('hero_') ? CARD : 1, part: CARD_FACE.has(c.label) || undefined });
       // a panel's shade: what lies under it is out of play, but for the hands drawn on it
       else out.splice(0, out.length, ...out.filter((o) => o.weight >= HARD));
     }

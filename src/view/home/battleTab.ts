@@ -40,14 +40,16 @@ export function battleTab(root: Container, m: MetaSave, act: HomeActions, a: Are
   const off = sw / 2 + 40 + SIDE_R;
   if (challenge) challengeButton(root, m, act, today, cx - off, by);
   if (endless) endlessButton(root, act, cx + off, by);
-  // the brewing rack over the round button on the right
-  if (rack) rackButton(root, act, rack, cx + off, by - 2 * SIDE_R - 90);
-  // the week's tower rule and tasks over the round button on the left
-  if (endless) weekButton(root, m, act, cx - off, by - 2 * SIDE_R - 90);
+  // the brewing rack over the round button on the right, the week's tower rule and tasks over
+  // the one on the left
+  const upper = [rack && rackButton(root, act, rack, cx + off, by - 2 * SIDE_R - 90), endless && weekButton(root, m, act, cx - off, by - 2 * SIDE_R - 90)];
   // the one goal worth chasing now, over the fight button
   const next = nextThing(m, today);
   const nextRoom = next ? NEXT_H + 24 : 0;
-  if (next) nextCard(root, next, act, cx, by - START_H / 2 - NEXT_H / 2 - 16, a.wide ? a.w * 0.6 : a.w - 60);
+  const nextY = by - START_H / 2 - NEXT_H / 2 - 16;
+  if (next) nextCard(root, next, act, cx, nextY, a.wide ? a.w * 0.6 : a.w - 60);
+  // the upper round buttons' names stand clear of the pill: a long goal ran under both of them
+  if (next) for (const c of upper) if (c) clearAbove(c, nextY - NEXT_H / 2 - 10);
   const toggle = toggleShown(m);
   if (toggle) hardToggle(root, m, act, cx, sy + CARD_BOTTOM + TOGGLE_ROOM / 2 + 4);
   if (a.wide) commander(root, m, act, a.x + a.w * 0.25, a.y + 20, a.y + a.h - 40, 130);
@@ -257,11 +259,11 @@ function endlessButton(root: Container, act: HomeActions, x: number, y: number):
 type RackView = NonNullable<HomeExtras['rack']>;
 
 /** The brewing rack: a flask on a medal, what it holds on a crystal badge, a red dot when full. */
-function rackButton(root: Container, act: HomeActions, rack: RackView, x: number, y: number): void {
+function rackButton(root: Container, act: HomeActions, rack: RackView, x: number, y: number): Container {
   const icon = flask(new Graphics(), 0, 40, 84, 0x8f5ce0);
   const c = sideButton(root, icon, t('alchemy.rack.name'), x, y, () => act.rack(c));
   c.label = 'rack';
-  if (rack.fill <= 0) return;
+  if (rack.fill <= 0) return c;
   const n = label(t('alchemy.rack.claim', { n: rack.fill }), 30, { stroke: { color: P.line, width: 5 } });
   const bw = n.width + 50;
   const badge = new Container();
@@ -271,13 +273,21 @@ function rackButton(root: Container, act: HomeActions, rack: RackView, x: number
   badge.addChild(n);
   c.addChild(badge);
   if (rack.full) redDot(c, -SIDE_R * 0.7, -SIDE_R * 0.7);
+  return c;
 }
 
 /** This week's tower rule and tasks, a red dot while a task waits to be claimed. */
-function weekButton(root: Container, m: MetaSave, act: HomeActions, x: number, y: number): void {
+function weekButton(root: Container, m: MetaSave, act: HomeActions, x: number, y: number): Container {
   const cal = calendarIcon();
   cal.scale.set(0.8);
   const c = sideButton(root, cal, t('alchemy.week.button'), x, y, () => act.panel('week'));
   c.label = 'week';
   if (weekClaimable(m, true)) redDot(c, SIDE_R * 0.7, -SIDE_R * 0.7);
+  return c;
+}
+
+/** Lifts a round button until its name plate's foot is at `y` or above. */
+function clearAbove(c: Container, y: number): void {
+  const foot = c.y + c.getLocalBounds().maxY;
+  if (foot > y) c.y -= foot - y;
 }
