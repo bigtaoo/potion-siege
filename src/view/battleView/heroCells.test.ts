@@ -154,8 +154,8 @@ describe('the cell size and badge', () => {
     expect(cellScale(1)).toBe(1);
   });
 
-  it('draws the potions of a portrait cell bigger than on a field on its side', () => {
-    fakeArt();
+  it('draws the potions of a portrait cell bigger than on a field on its side', async () => {
+    await fakeArt();
     const { put, draw } = cells();
     put({ star: 2 });
     const upright = draw(5)[0].sx;
@@ -175,8 +175,8 @@ describe('the cell size and badge', () => {
     expect(b.width).toBeGreaterThan(a.width + 30);
   });
 
-  it('badges a cell with a hero in it, drawing the badges again only when a level changes', () => {
-    fakeArt();
+  it('badges a cell with a hero in it, drawing the badges again only when a level changes', async () => {
+    await fakeArt();
     const { heroes, put, draw } = cells();
     draw(5);
     const empty = heroes.badges.getLocalBounds().width;

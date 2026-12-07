@@ -1,3 +1,5 @@
+import { sample } from './math/pick';
+
 /** A small seeded generator (mulberry32), so a battle can be replayed and tested. */
 export class Rng {
   private state: number;
@@ -29,10 +31,7 @@ export class Rng {
 
   /** k distinct items, in random order. */
   sample<T>(items: readonly T[], k: number): T[] {
-    const pool = [...items];
-    const out: T[] = [];
-    while (out.length < k && pool.length > 0) out.push(pool.splice(this.int(pool.length), 1)[0]);
-    return out;
+    return sample(this, items, k);
   }
 }
 

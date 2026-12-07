@@ -37,6 +37,15 @@ export function drawHero(g: Graphics, kind: HeroKind, x: number, y: number, r = 
     case 'wind':
       g.ellipse(x, y, r * 0.95, r * 0.7);
       break;
+    case 'light':
+      g.poly(polygon(x, y, r, 5));
+      break;
+    case 'metal':
+      g.rect(x - r * 0.8, y - r * 0.8, r * 1.6, r * 1.6);
+      break;
+    case 'vine':
+      g.ellipse(x, y, r * 0.7, r * 0.95);
+      break;
   }
   g.fill({ color, alpha }).stroke({ width: 7, color: 0x0a1320, alpha });
   // eyes, so the shapes read as characters

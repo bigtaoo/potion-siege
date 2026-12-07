@@ -91,8 +91,10 @@ PixiJS 8 + TypeScript + Vite, in 15 languages, portrait board on phones, the sam
 | `npm run dev:crazygames` | Same game with the CrazyGames SDK, port 5181 (local test ads); `dev:playgama`, `dev:yandex` and `dev:ios` likewise |
 | `npm test` | Unit tests (sim, meta, audio, viewport, analytics) |
 | `npm run typecheck` | `tsc --noEmit` |
-| `npm run check` | Typecheck, the file length check, tests, the quick half of the balance guard and the CrazyGames, Playgama, Yandex and iOS builds |
+| `npm run check` | Typecheck, lint, the file length and line width checks, tests, the quick half of the balance guard and the CrazyGames, Playgama, Yandex and iOS builds |
 | `npm run check:filelength` | Fails on any file under `src/`, `scripts/` or `server/` over 500 lines, tests included (`scripts/checkFileLength.mjs`) |
+| `npm run lint` | ESLint with correctness rules only (`eslint.config.js`): floating and misused promises, switches that miss a case without a `default`, unused names. No style rules, no formatter |
+| `npm run check:linewidth` | Fails on a line over 160 characters under `src/`, `scripts/` or `server/`, except the older ones `scripts/lineWidthBaseline.json` holds per file; a file's count only goes down (`-- --lower` writes it down after breaking some) |
 | `npm run check:balance` | The balance guard (`scripts/guard/`): the main curves of the balance tools below on fewer seeds, each pinned to a band; about 30 s. `:quick` (idle wall, endless; in `check`) and `:slow` (early, chapter and boss curves; a CI step of its own) run its halves |
 | `npm run mutate` | Mutation testing (StrykerJS) of the 14 central `src/sim` files against the sim's own tests; about 1.5 h, so not in `check` or CI. One file: `npx stryker run --mutate src/sim/hits.ts` (2-10 min). Scores and what is left: `ref/mutation-sim.md` |
 | `npm run build` | Typecheck, then the web build in `dist/` |
