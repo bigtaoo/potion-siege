@@ -3,6 +3,11 @@
 目标：重度玩家不要在 ~第 30 天前全满级；每次玩完都有东西可买；广告水晶值得看，但不是必须看。
 50 关（5 章 × 10 关）也要撑得住。
 
+> **2026-12-07 注**：下面是 10 月的调整记录，现行数值以 `src/sim/balance.json` 为准。之后又提过：
+> `daily.login` 现在是 80, 130, 180, 230, 290, 360, 780；全部任务完成 130；任务奖励 80–130，「无尽 1 局」是 100（不是 75）。
+> 战斗收入的 `meta.reward` 仍是 perWave 5 / perKills 10 / winBonus 55 / firstClear 30 / stageStep 0.1。
+> 工坊和重酿的晶石加成对普通战斗、无尽和困难模式都算（困难模式 2026-12-07 补上）。
+
 ## 怎么测的
 
 `npm run economy`（scripts/economy.test.ts + scripts/economy.mjs）用现有 bot 一天一天地模拟三种玩家，

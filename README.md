@@ -1,31 +1,32 @@
 # Potion Siege (药水围城)
 
-A merge tower-defense game for CrazyGames. A wizard alchemist holds a castle wall against a
+A merge tower-defense game for web portals (CrazyGames, Playgama, Yandex) and iOS. A wizard alchemist holds a castle wall against a
 clockwork army. The heroes are living potion bottles standing in the wall's cells: summon them,
 drag two matching ones together to brew a stronger one, and pick a skill each time you upgrade.
-The alchemist has no attack of his own; kills charge him and you tap him to cast.
-PixiJS 8 + TypeScript + Vite, in English and Chinese, portrait board on phones, the same battle turned on its side on wide screens.
+The alchemist has no attack of his own; kills charge him and you drag (or tap) a spell from him.
+PixiJS 8 + TypeScript + Vite, in 15 languages, portrait board on phones, the same battle turned on its side on wide screens.
 
 ## The game
 
-- **Battle**: each stage is 10 waves, with boss waves at 5 and 10. Enemies walk down the road to the wall,
+- **Battle**: a stage is 10 waves, with boss waves at 5 and 10; stages 1-4 are shorter, 6/7/8/9 waves
+  (`waves.ramp`), their boss waves half way and last. A chapter's finale also has one on wave 8. Enemies walk down the road to the wall,
   and the road is never left empty: once two or fewer are left, the wave's next ones (and then the next
   wave) come in at once instead of on their timer; a boss holds the next wave until it falls. Gold
   from kills pays for summons and upgrades. Every upgrade offers three skill cards; one reroll
   is paid with an ad. The ultimate potion grants a bonus skill. The wall starts with a row of cells, and
   the alchemist builds six more as you summon (one every 5 summons).
-- **Commander skills**: the alchemist has no plain attack. Every kill charges him (a boss kill charges
-  him more). Once he is full, tap him to cast. The casts alternate: the flask bomb, then the potion brew.
-  - Flask bomb: a flask lands on the thickest crowd far enough down the road to be seen (below the HUD),
-    aimed where its mark will be when it comes down. With nobody that far down it goes to the enemy
-    nearest the wall and bursts a little below one still coming in. It bursts for 0.6 s of the board's
-    damage (at least 40), and slows what it hits for 2 s. A mark shows where it will land; the burst
-    flashes every enemy caught with what it took, counts them, shakes the screen and has its own boom.
-  - Potion brew: all potions shoot 30% faster for 2 seconds; each one shows +30%.
-  - If he stays full for 8 seconds he casts by himself.
-- **Potions**: Arcane, Fire, Frost and Storm Tonics from the start. Corrosion opens at stage 5 and Gale at
-  stage 10, or earlier for crystals in the shop. Each has its own skills and its own strong matchups.
-  Potions level up with crystals to Lv40.
+- **Commander spells**: the alchemist has no plain attack. Every kill charges him (a boss kill charges
+  him more; full at 50). Once he is full, drag the spell from his badge onto the road, or tap the badge
+  to throw it at the thickest crowd. The spells come in turn: bomb, frost, acid (`docs/spells.md`).
+  - Bomb: 1.5 s of the board's damage (at least 40) to all in reach, knocked back; bosses are not pushed.
+  - Frost: frozen for 4 s; a boss or a flyer only slowed by half.
+  - Acid: a pool for 5 s that eats a quarter of the board's damage a second and slows by 30%.
+  - If he stays full for 15 seconds he casts by himself at the thickest crowd.
+- **Potions**: nine. Arcane, Fire, Frost and Storm Tonics from the start; Corrosion opens at stage 5 and
+  Gale at stage 10, or earlier for crystals in the shop; the Radiant, Quicksilver and Bramble Tonics
+  open at stages 20, 30 and 40. Each has its own skills, its own targets and its own strong matchups,
+  and two potions' elements on one enemy react on their own (`src/sim/reactions.ts`). Potions level
+  up with crystals to Lv40, with a pick of talents at Lv 10, 20 and 30.
 - **Clockwork army**: Tin Soldier, Clock Mouse, Boiler Golem, Ornithopter (flies) and Winder Spider
   (rewinds its neighbours). Each one fears some potions more than others.
 - **Bosses**: one per chapter, each with its own trick.
@@ -51,6 +52,12 @@ PixiJS 8 + TypeScript + Vite, in English and Chinese, portrait board on phones, 
   rail yard, foundry, clock tower, then round again). A boss comes every 5 waves: the Steam Tank on 5 and 10,
   then the Strider, Tripod, Hopper and Gear King in turn, and round again. It pays a little crystal per wave
   (capped per run) and more the first time you reach each milestone wave.
+- **Stars and hard mode**: a win earns one to three stars by the wall left; enough stars on a chapter
+  open its hard mode, the same stages with tougher, faster enemies (`src/sim/stars.ts`).
+- **Later game**: endless mode is also the alchemy tower, with a pick of catalysts after each boss
+  floor and a weekly rule and board (`tower.ts`, `week.ts`); a brewing rack fills with crystals while
+  the game is closed (`rack.ts`); once stage 50 is cleared the campaign can be rebrewed for lasting
+  perks (`rebrew.ts`). Scores also go to the platform's leaderboards and our own (`server/`).
 - **Between battles**: potion levels and workshop upgrades are bought with crystals. The menus also hold
   the codex, the shop (a free chest and ad rewards), the daily reward, daily tasks, and a daily
   challenge with modifiers and a streak. In the welcome gifts and the daily login, a claimed day is a
@@ -59,9 +66,9 @@ PixiJS 8 + TypeScript + Vite, in English and Chinese, portrait board on phones, 
 - **Crystals**: a result screen offers an ad to double the crystals, up to 3 times a day. After a loss
   it first offers a revive, once per battle.
 - **First minute**: a new player lands straight in a live first battle, with no title tap. The tutorial
-  (summon, merge, upgrade, skill pick) never plays for you: while a step points, the battle runs in
-  slow motion (0.2x) and stops a cell short of the wall, so waiting cannot lose it, and 召唤 pulses while
-  the hand points at it. Until the first win, stage 1 plays on a fixed seed, so every new player sees the same opening.
+  (summon, merge, upgrade, skill pick) never plays for you: while a step points, the battle runs on at
+  full speed but stands still once the crowd is a cell short of the wall, so waiting cannot lose it,
+  and 召唤 pulses while the hand points at it (`src/sim/tutorial.ts`, `docs/onboarding-plan.md`). Until the first win, stage 1 plays on a fixed seed, so every new player sees the same opening.
 - **Sound**: effects and two music loops synthesized in code (`src/audio/`). They stay silent during
   ads and while the tab is hidden, and there is a music/sound toggle on the home screen.
 - **Wide screens**: a landscape embed turns the battlefield on its side ("land", `src/view/landView.ts`):
@@ -81,15 +88,15 @@ PixiJS 8 + TypeScript + Vite, in English and Chinese, portrait board on phones, 
 | Command | What it does |
 |---|---|
 | `npm run dev` | Web build at http://localhost:5180 |
-| `npm run dev:crazygames` | Same game with the CrazyGames SDK, port 5181 (local test ads) |
+| `npm run dev:crazygames` | Same game with the CrazyGames SDK, port 5181 (local test ads); `dev:playgama`, `dev:yandex` and `dev:ios` likewise |
 | `npm test` | Unit tests (sim, meta, audio, viewport, analytics) |
 | `npm run typecheck` | `tsc --noEmit` |
-| `npm run check` | Typecheck, the file length check, tests, the quick half of the balance guard and the CrazyGames and iOS builds |
+| `npm run check` | Typecheck, the file length check, tests, the quick half of the balance guard and the CrazyGames, Playgama, Yandex and iOS builds |
 | `npm run check:filelength` | Fails on any file under `src/`, `scripts/` or `server/` over 500 lines, tests included (`scripts/checkFileLength.mjs`) |
 | `npm run check:balance` | The balance guard (`scripts/guard/`): the main curves of the balance tools below on fewer seeds, each pinned to a band; about 30 s. `:quick` (idle wall, endless; in `check`) and `:slow` (early, chapter and boss curves; a CI step of its own) run its halves |
 | `npm run mutate` | Mutation testing (StrykerJS) of the 14 central `src/sim` files against the sim's own tests; about 1.5 h, so not in `check` or CI. One file: `npx stryker run --mutate src/sim/hits.ts` (2-10 min). Scores and what is left: `ref/mutation-sim.md` |
 | `npm run build` | Typecheck, then the web build in `dist/` |
-| `npm run build:crazygames` | Typecheck, then the CrazyGames build in `dist-crazygames/` (relative paths) |
+| `npm run build:crazygames` | Typecheck, then the CrazyGames build in `dist-crazygames/` (relative paths); `build:playgama` and `build:yandex` also pack their zips, `build:ios` is the app's web bundle (`docs/ios.md`) |
 | `npm run preview:crazygames` | Serves the built `dist-crazygames/` on port 4174 |
 | `npm run collector` | The local telemetry collector on port 8787 (see Telemetry) |
 | `npm run report` | Retention and funnel report from collector events (see Telemetry) |
@@ -109,6 +116,11 @@ move was meant, copy the numbers it prints over the pins in `scripts/guard/*.tes
 | `npm run bosses` | Each chapter boss against the Steam Tank on the same stages and seeds: win rate, wall lost, how long the boss lived |
 | `npm run endless` | How far endless runs get at three points of the campaign (stage 10 cleared, mid-game, maxed), and what a run pays |
 | `npm run gaps` | How long the field stands empty in a battle (stages 1-10 and the new player's first one): empty seconds, longest stretch, battle length |
+| `npm run lazy` | The idle player's curve: bot wins on early stages with little or no upgrading |
+| `npm run spells` | What one good cast of each spell saves of the wall, stage by stage (`docs/spells.md`) |
+| `npm run targeting` | What each potion's pick of target comes to: win rate, damage shares and damage wasted per lineup and stage |
+| `npm run stars` | How bot wins spread over one, two and three stars, on normal and hard stages |
+| `npm run onboard` | The first three battles as a new player who only does what the game points at |
 | `npm run economy` | Simulates casual, regular and heavy players day by day, with and without ads, and reports how fast crystals are earned and spent |
 
 ## URL switches (dev builds only)
@@ -117,7 +129,7 @@ A release build (web, CrazyGames, iOS) reads only `?lang`; the rest are dropped 
 
 | Switch | What it does |
 |---|---|
-| `?lang=zh` or `?lang=en` | Language. By default the portal's or browser's language. |
+| `?lang=zh`, `?lang=de`, … | Language, one of the 15 in `src/i18n/index.ts`. By default the portal's or browser's language. |
 | `?autoplay` | The bot plays. |
 | `?speed=N` | Runs the game N times faster. |
 | `?ads=fake` | Web build only: one-second pretend ads, so revive, ×2 and reroll can be tried. |
@@ -133,7 +145,7 @@ In dev, `window.__game` exposes the running game.
 
 - **Events**:
   - sessions: `session_start`, `session_end`, `viewport`
-  - onboarding firsts: `first_input`, `first_summon`, `first_merge`, `first_star3`, `first_upgrade`, `first_win`, and the `tutorial_step` (with `waitS`, the real seconds the player took while the battle was slowed) and `tutorial_end` events; `tutorial_assist` only comes from builds before the tutorial held the battle
+  - onboarding firsts: `first_input`, `first_summon`, `first_merge`, `first_star3`, `first_upgrade`, `first_win`, and the `tutorial_step` (with `waitS`, the real seconds the player took while the step pointed) and `tutorial_end` events; `tutorial_assist` only comes from builds before the tutorial held the battle
   - runs: `run_start`, `wave_start`, `skill_pick`, `run_end`, `run_quit` (given up, or the page went away mid-run on pagehide), `run_hidden` (the page hidden mid-run, once per run, with `result: 'hidden'`; mobile browsers often skip pagehide, and the player may come back), `endless_start`, `endless_end`, `challenge_start`, `challenge_end`
   - menus and economy: `home_view`, `dialog`, `battle_start_tap`, `result_shown`, `result_action`, `crystals`, `meta_buy`, `lineup`, `daily_claim`
   - ads: `ad_offer`, `ad_result`, `ad_midgame`, `ad_paced` (a midgame held back by the 3-minute pacing), `ad_shop`, `ad_challenge`
@@ -170,13 +182,13 @@ In dev, `window.__game` exposes the running game.
 - `src/game/`: what `app.ts` drives: boot, the tutorial flow, a battle's end, the result and home screens and their taps, the modes.
 - `src/audio/`: the synthesized sound effects and music.
 - `src/analytics/`: the events, the run tracker, and the perf meter.
-- `src/platform/`: `WebPlatform` and `CrazyGamesPlatform`, which uses SDK v3 for:
+- `src/platform/`: `WebPlatform`, the Playgama (Bridge), Yandex and iOS platforms, and `CrazyGamesPlatform`, which uses SDK v3 for:
   - loading and gameplay events
   - the data store
   - rewarded revive, ×2 and reroll
   - midgame ads from the second run
   - happytime on wins
-- `src/i18n/`: `en.ts` is the source of truth, and `zh.ts` must match its shape.
+- `src/i18n/`: `en.ts` is the source of truth; every other language matches its shape and loads on demand (`more.ts`). Later words live in their own folders (`potions/`, `alchemy/`, `modes/`, …), one file per language each.
 - `scripts/`: the balance tools, the telemetry collector and report.
 - `server/`: the collector's container and its deploy script.
 - `public/`: the game's images. `art/` holds their sources and prompts, and `tools/` the Python scripts that cut and flatten them.
@@ -187,7 +199,10 @@ The notes are in Chinese.
 
 - `docs/art-plan.md`: the art plan (living potions, the clockwork enemies).
 - `docs/retention-teardown.md`: a teardown of another game's retention and monetization.
-- `docs/store-listing.md`: the CrazyGames texts, tags, controls and covers.
+- `docs/store-listing.md`: the CrazyGames and Playgama texts, tags, controls and covers; the App Store texts in 15 languages are in `store/`.
+- `docs/onboarding-plan.md`: the first battles and the guide's hands; `docs/spells.md`: the commander's spells.
+- `ref/design/long-term-plan.md` (not in git): reactions, talents, the rack, the tower, the week and the rebrew.
+- `ref/design/stars-hard-modes.md`, `ref/design/targeting-prefs.md`, `ref/design/balance-review-2026-10.md`: stars and hard mode, each potion's targets, the October balance pass.
 - `ref/design/crystal-economy.md`: the crystal economy: potions to Lv40, the daily ×2 cap and `npm run economy`.
 - `ref/design/live-data-2026-10.md`: the first live data and the late-game balance.
 - `ref/design/crazygames-launch-check.md`: the pre-launch check against the CrazyGames docs.

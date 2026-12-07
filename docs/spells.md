@@ -5,7 +5,7 @@ aiming in `src/view/battleView/castAim.ts`, numbers in `src/sim/balance.json` (`
 
 ## How it plays
 
-- The badge fills on kills (charge 70). Full, it shows the next spell: bomb, frost, acid, in turn.
+- The badge fills on kills (full at `commander.charge` 50; a boss kill gives 20, a horde enemy 1.8× its heft). Full, it shows the next spell: bomb, frost, acid, in turn.
 - **Drag** from the badge onto the road: a ring of the spell's reach follows the finger and every
   enemy it would catch is outlined white. Let go there to cast. Back on the badge or off the road
   (grey ring), nothing is cast and the charge stays.
@@ -15,7 +15,7 @@ aiming in `src/view/battleView/castAim.ts`, numbers in `src/sim/balance.json` (`
 - Left full for 15 s it still casts itself at the thickest crowd.
 - The cast command carries an FP point (`{type:'cast', x, y}`); a point off the road is pulled onto
   it. An old command with no point (old replays, the bot) goes to the thickest crowd.
-- Telemetry: a `cast` event with `how` (`drag` / `tap` / `self`) and `hits` (collector live since e8299a1).
+- Telemetry: a `cast` event with `how` (`drag` / `tap` / `auto`) and `hits` (collector live since e8299a1).
 - The hint: while full, a hand presses the badge and drags to where a tap would throw (`aimAt`), the
   spell's ring there; it steps aside while the player aims. In the first battles the HUD's next-move
   hand (nextMove.ts) waits for the whole full charge, so a player mid-aim is not sent to 召唤.
@@ -68,11 +68,12 @@ The bot's story win rate is up about 7 points. The endless guard's stage-10 clea
 modeRewards.test.ts caps at 40 min.
 
 Chapters 1-3 are left easier on purpose. Chapters 4-5 are put back on their old curve by
-`meta.stageHpScale` 31-50 (×1.04-1.05 in chapter 4, ×1.01-1.03 in chapter 5, stage 50 ×1.05):
+`meta.stageHpScale` 31-50, each multiplied by ×1.04-1.05 in chapter 4 and ×1.01-1.03 in chapter 5
+(stage 50 ×1.05; later tunes moved them again, balance.json holds today's):
 `npm run chapters` on 60 seeds, chapter 4 51.0% before, 64.7% with the spells, 51.0% after;
 chapter 5 40.3%, 45.0%, 39.7%. Anvil and gear keep their edge against the tank (`npm run bosses`,
 40 seeds). The slow balance guards (early, chapters, bosses) are re-pinned to these numbers.
 
 ## Not done
 
-The cast daily task is left out on purpose (onboarding-plan.md lines 252–253, item 5 at line 313).
+The cast daily task is left out on purpose (onboarding-plan.md, section 3 item 5).

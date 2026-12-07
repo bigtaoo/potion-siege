@@ -1,6 +1,7 @@
 # Store listing text
 
-The text for the App Store and CrazyGames listings in all 15 game languages, one file per field,
+The text for the App Store and CrazyGames listings in all 15 game languages, and for Yandex Games
+in English and Russian, one file per field,
 so each field is pasted (or uploaded) as a whole file. Covers, the trailer, tags and the submission
 checklist are in `docs/store-listing.md`.
 
@@ -12,6 +13,8 @@ store/<lang>/app-store/description.txt       ≤ 4000
 store/<lang>/app-store/keywords.txt          ≤ 100, comma separated, no space after a comma
 store/<lang>/crazygames/short_description.txt  ≤ 160 (our limit), one line
 store/<lang>/crazygames/controls.txt           ≤ 500 (our limit), one action per line
+store/{en,ru}/yandex/                          name, short and SEO description, description,
+                                               how to play, keywords (`ref/design/platforms-2026-12.md`)
 ```
 
 `node scripts/storeListing.mjs` prints every field's length per language and fails on a problem;
@@ -44,7 +47,8 @@ es-MX too.
 
 ## Notes
 
-- The text uses the game's own words from `src/i18n/<lang>.ts`: potion, enemy, boss and chapter
+- The text uses the game's own words from `src/i18n/<lang>.ts` and the later word folders beside it
+  (`src/i18n/potions/`, `modes/`, `alchemy/`, …): potion, enemy, boss and chapter
   names, the Summon and Upgrade buttons. Rename something in the game and grep `store/` for it.
 - Keywords leave out words already in the name or subtitle (App Store search indexes those) and use
   "tower defense" and "td" in every language, since players search the English genre name too.

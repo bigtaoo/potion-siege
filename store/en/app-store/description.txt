@@ -8,7 +8,7 @@ Between battles, level up your potions, upgrade the workshop and push through fi
 
 FEATURES
 • Quick merge-defense battles that last a few minutes
-• 6 potion heroes, 30+ skill cards, ultimate potions with bonus skills
+• 9 potion heroes, 30+ skill cards, ultimate potions with bonus skills
 • 5 clockwork enemy types, each with its own weaknesses
 • 5 bosses, each with its own trick
 • 50 stages in 5 chapters

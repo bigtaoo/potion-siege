@@ -35,7 +35,7 @@ Requirements checked against docs.crazygames.com (game covers, preview video) on
 > outskirts to the clock tower, each with its own boss — and take on the daily challenge with its own twists.
 >
 > - Merge-and-defend battles that last a few minutes
-> - 6 potion heroes, 30+ skills, ultimate potions with bonus skills
+> - 9 potion heroes, 30+ skills, ultimate potions with bonus skills
 > - 5 clockwork enemies with their own weaknesses and 5 bosses, 50 stages in 5 chapters
 > - Endless mode: how many waves can your wall hold?
 > - Daily challenge, daily tasks and rewards
@@ -55,7 +55,7 @@ Requirements checked against docs.crazygames.com (game covers, preview video) on
 > 战斗之外，升级药水、强化工坊、从城郊一路打到钟楼，闯过各有首领的五个章节，再挑战每天规则不同的每日挑战。
 >
 > - 几分钟一局的合成守城
-> - 6 种药水英雄，30 多个技能，终极药水附赠技能
+> - 9 种药水英雄，30 多个技能，终极药水附赠技能
 > - 5 种发条敌人各有弱点，外加 5 个首领，5 章共 50 关
 > - 无尽模式：看你的城墙能守多少波
 > - 每日挑战、每日任务与奖励
@@ -78,7 +78,7 @@ Requirements checked against docs.crazygames.com (game covers, preview video) on
 
 Portal text: *"Click Summon to brew a potion. Drag two matching potions together to merge them into a
 stronger one. Click Upgrade to pick a skill."*
-No keyboard is needed. The game works in landscape embeds (side boards beside the board) and on phones in portrait.
+No keyboard is needed. The game works in landscape embeds (the field turns on its side, with dark side boards for the waves and skills) and on phones in portrait.
 
 ## Covers
 
@@ -177,7 +177,7 @@ resubmission rules. The list stays for the next upload.
 
 ## Playgama
 
-The form is filled by hand at developer.playgama.com, under app `cmvpgdscx066aqz0hdg590l59`. It went into the sandbox on 2026-10-26: https://playgama.ai/play/phz4f742hcbir2. It has been in the catalog since 2026-10-28: https://playgama.com/game/potion-siege. Since 2026-10-31 the catalog runs build 0.0.1+3cfcacd.
+The form is filled by hand at developer.playgama.com, under app `cmvpgdscx066aqz0hdg590l59`. It went into the sandbox on 2026-10-26: https://playgama.ai/play/phz4f742hcbir2. It has been in the catalog since 2026-10-28: https://playgama.com/game/potion-siege. Since 2026-12-03 the catalog runs build da29a68 (before that 3cfcacd from 2026-10-31).
 
 - **Texts**: the description and How to play are in English and say "mouse only, tap on phones". They follow `store/en/crazygames/`. How to play ends with the orientation note: a phone is held upright, and a desktop or wide screen shows the field on its side.
 - **Settings**: Desktop, iOS and Android; Portrait + Landscape, since wide screens turn the field on its side (the setting is one for all devices); no features; all 15 languages.
@@ -186,7 +186,7 @@ The form is filled by hand at developer.playgama.com, under app `cmvpgdscx066aqz
 - **Upload steps**:
   1. Run `npm run build:playgama` from a clean tree. Always zip with Python, because a PowerShell zip fails the Bridge check.
   2. Upload it through the Playgama MCP (in `~/.claude.json` for `D:/fang`): `start_archive_upload` with the exact zip size and the version in the name, `curl -T` the zip to the signed URL, `confirm_archive_upload`, then wait for `get_archive_status` PASSED.
-  3. `publish_sandbox` with that archive (it needs an English update note when the build changes), and follow `get_publications` until PUBLISHED. `get_sandbox_state` names the archive the sandbox serves.
+  3. `publish_for_qualification` with that archive (it needs an English update note when the build changes, and the owner's yes), and follow `get_publications` until PUBLISHED. `get_qualification_state` names the archive the public page serves. (These were `publish_sandbox` and `get_sandbox_state` before the console renamed them.)
   4. For the catalog: check `get_submission_state` with reviewType AUTO, then `send_playgama_catalog_update` with the archive and an English update note. It skips moderation, so it needs the owner's yes for each update. Follow the PLAYGAMA row in `get_publications` until PUBLISHED, which takes a few seconds. Keep the note in `ref/store/playgama_update_note_<sha>.txt`.
   5. By hand instead: Update Game, drop the zip, Save Changes; Continue, pick the build, Publish/Update in Sandbox.
 - **Storage**: Playgama requirement 3.2.1 allows no localStorage, sessionStorage, IndexedDB or cookies. Everything goes through Bridge's store, the `ps.copies` save copies included: they are one more key in `KEYS` in `PlaygamaPlatform.ts`. So the copies follow the portal account, and only the server copy at `/s` crosses accounts.

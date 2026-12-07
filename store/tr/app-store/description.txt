@@ -8,7 +8,7 @@ Savaşlar arasında iksirlerinin seviyesini yükselt, atölyeyi geliştir ve Fab
 
 ÖNE ÇIKANLAR
 • Birkaç dakikalık birleştir-savun savaşları
-• 6 iksir kahramanı, 30'dan fazla yetenek kartı, bonus yetenekli nihai iksirler
+• 9 iksir kahramanı, 30'dan fazla yetenek kartı, bonus yetenekli nihai iksirler
 • Her biri kendi zayıflıklarına sahip 5 kurmalı düşman türü
 • Her biri kendi hilesine sahip 5 patron
 • 5 bölümde 50 aşama

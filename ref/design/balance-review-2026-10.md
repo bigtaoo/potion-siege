@@ -5,6 +5,11 @@
 `late`、`economy`，所有数字都来自机器人（`src/sim/bot.ts`：拿第一张技能卡，合并最高的一对，充能好就放技能）。
 线上目前还没有可用的真实玩家数据，见 `live-data-2026-10.md`。
 
+> **2026-12-07 注**：这是 10 月的快照，之后代码又动过，现行数值以 `src/sim/balance.json` 为准。主要变化：
+> 首领血量现在是时钟 49、三脚架 28、铁砧 34、齿轮 51（三脚架、铁砧在目标偏好那轮改的，见 `targeting-prefs.md`）；
+> `stageHpScale` 之后又调过多轮；`FIRST_SEED` 现在是 1764（`src/sim/firstSeed.ts`，守卫 `scripts/first-seed.test.ts`）；
+> 第 1-4 关缩短为 6/7/8/9 波（`waves.ramp`，2026-11-27）；每日奖励见 `crystal-economy.md` 的注。
+
 ## 结论先说
 
 | 问题 | 结论 |
