@@ -137,15 +137,17 @@ export function pruneLocal(backupDir, today, keep = KEEP_DAYS) {
   return gone;
 }
 
-/** Sends the backups here the bucket lacks (or holds at another size), then deletes there what is
- *  past the window. @param {Store} store @param {string} backupDir @param {string} today @param {number} [keep] */
+/** Sends the backups here the bucket lacks (or holds at another size), and today's snapshot always
+ *  (a second pass the same day rewrites it, maybe at the same size; past days' files never change),
+ *  then deletes there what is past the window.
+ *  @param {Store} store @param {string} backupDir @param {string} today @param {number} [keep] */
 export async function offsite(store, backupDir, today, keep = KEEP_DAYS) {
   const remote = new Map((await store.list(PREFIX)).map((o) => [o.key.slice(PREFIX.length), o.size]));
   const uploaded = [];
   const local = readdirSync(backupDir).filter((n) => BACKUP_NAME.test(n) && !expired([n], today, keep).length).sort();
   for (const n of local) {
     const file = join(backupDir, n);
-    if (remote.get(n) === statSync(file).size) continue;
+    if (n !== `state-${today}.ndjson.gz` && remote.get(n) === statSync(file).size) continue;
     await store.put(PREFIX + n, file);
     uploaded.push(n);
   }
@@ -221,6 +223,13 @@ export function healthy(status, now) {
   return !!status && now - status.at < STALE_MS && status.ok && status.offsite === 'ok';
 }
 
+/** Sleeps until the time `at`, and again when a timer wakes a little early (Node's can, by a
+ *  millisecond), so the pass after it starts at `at`, not just before, and runs once.
+ *  @param {number} at @param {() => number} [now] @param {(ms: number) => Promise<unknown>} [sleep] */
+export async function sleepUntil(at, now = Date.now, sleep = (ms) => new Promise((r) => setTimeout(r, ms))) {
+  for (let left = at - now(); left > 0; left = at - now()) await sleep(left);
+}
+
 /** Whether a pass is due at `now`: none has run since the last 03:00. @param {Status | null} status @param {number} now */
 export function due(status, now) {
   return !status || status.at < slots(now).last;
@@ -239,7 +248,7 @@ async function main() {
   console.log(`backup: every night at 0${AT_HOUR}:00 UTC, kept ${keep} days, off-site ${where}`);
   if (due(readStatus(backupDir), Date.now())) await run();
   for (;;) {
-    await new Promise((r) => setTimeout(r, Math.max(1000, slots(Date.now()).next - Date.now())));
+    await sleepUntil(slots(Date.now()).next);
     await run();
   }
 }

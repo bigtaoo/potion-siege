@@ -10,7 +10,7 @@
 // Exits 1, saying why, when the snapshot is missing, cut off or holds no readable save or board.
 
 import { createReadStream, existsSync, mkdirSync, readdirSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
-import { join, relative, resolve, isAbsolute } from 'node:path';
+import { isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import { createGunzip } from 'node:zlib';
@@ -21,10 +21,11 @@ import { SaveVault } from './saveVault.mjs';
 
 /** @typedef {import('./backup.mjs').Store} Store */
 
-/** Whether `dir` is `live` or inside it. @param {string} dir @param {string} live */
+/** Whether `dir` is `live` or inside it (`live/..x` is: only a `..` step leads out).
+ *  @param {string} dir @param {string} live */
 export function insideOf(dir, live) {
   const rel = relative(resolve(live), resolve(dir));
-  return rel === '' || (!rel.startsWith('..') && !isAbsolute(rel));
+  return rel === '' || (rel !== '..' && !rel.startsWith(`..${sep}`) && !isAbsolute(rel));
 }
 
 /** The snapshot to take from `names` (backup file names): `day`'s, else the latest; null when none.

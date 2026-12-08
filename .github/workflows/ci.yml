@@ -157,7 +157,7 @@ jobs:
           bad=0
           # shellcheck disable=SC2086
           for f in $FILES; do
-            if ! grep -qx "box-sha256 $(sha256sum < "$f" | cut -d' ' -f1) $f" "$RUNNER_TEMP/deploy.out"; then
+            if ! grep -Fqx "box-sha256 $(sha256sum < "$f" | cut -d' ' -f1) $f" "$RUNNER_TEMP/deploy.out"; then
               echo "::error::$f on the box is not this commit's (server/README.md \"Deploy from CI\")"
               bad=1
             fi

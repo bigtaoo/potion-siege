@@ -65,6 +65,9 @@ services:
       PS_R2_ACCESS_KEY_ID: ${PS_R2_ACCESS_KEY_ID:-}
       PS_R2_SECRET_ACCESS_KEY: ${PS_R2_SECRET_ACCESS_KEY:-}
       PS_R2_BUCKET: ${PS_R2_BUCKET:-}
+      # optional: an EU bucket's endpoint is https://<account id>.eu.r2.cloudflarestorage.com
+      PS_R2_ENDPOINT: ${PS_R2_ENDPOINT:-}
+      PS_R2_REGION: ${PS_R2_REGION:-}
     volumes:
       - ./data:/data:ro
       - ./backups:/backups

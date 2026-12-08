@@ -76,7 +76,8 @@ pass is missing, it writes into `/home/deploy/potion-siege/backups`:
   line `{"end":true,"files":<n>}`, so a snapshot cut short is told from a whole one;
 - `status.json`, how the last pass went.
 
-Then it sends every backup file the bucket lacks (or holds at another size) to the Cloudflare R2
+Then it sends every backup file the bucket lacks (or holds at another size), and that day's
+snapshot always (a second pass the same day rewrites it), to the Cloudflare R2
 bucket `PS_R2_*` in `.env` names, under `potion-siege/`, and deletes what is older than
 `PS_BACKUP_DAYS` (30 unless set in `.env`) both here and there. The bucket is what survives the box
 (`server/s3.mjs` signs the requests; no SDK). Replays are not backed up. The container reads
@@ -155,7 +156,8 @@ ssh blightbloom 'cd /home/deploy/potion-siege && docker exec ps-backup node rest
 
 A deletion request (privacy policy §9) must clean the event backups too, or wait out the 30 days
 (privacy policy §8). The command rewrites the local copies; the next pass sends each changed file
-to the bucket again (its size differs), so the bucket follows within a night:
+to the bucket again (its size differs; the bucket's copies compare by size alone, so to be sure,
+delete the bucket's copy of each rewritten file too), so the bucket follows within a night:
 
 ```bash
 ssh blightbloom 'cd /home/deploy/potion-siege/backups && for f in events-*.ndjson.gz; do gzip -dc "$f" | grep -v "\"<id>\"" | gzip > "$f.new" && mv "$f.new" "$f"; done'

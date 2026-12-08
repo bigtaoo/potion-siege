@@ -27,6 +27,10 @@ describe('the pieces', () => {
     expect(insideOf('/data/x', '/data/')).toBe(true);
     expect(insideOf('/data2', '/data')).toBe(false);
     expect(insideOf('/tmp/drill', '/data')).toBe(false);
+    // a name that starts with two dots is still inside; only a `..` step leads out
+    expect(insideOf('/data/..drill', '/data')).toBe(true);
+    expect(insideOf('/data/x/../../drill', '/data')).toBe(false);
+    expect(insideOf('/', '/data')).toBe(false);
   });
 
   it("picks the day's snapshot, else the latest", () => {
