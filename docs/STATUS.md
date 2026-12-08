@@ -71,7 +71,7 @@
 |---|---|
 | `npm run check`：类型、lint、文件 ≤ 500 行、行宽 ≤ 160、单元测试、文档生成核对 | 在 `main` 上，CI 每次推送都跑 |
 | 覆盖率 | 有下限和夜间任务（bf2c391）；数字看 `npm run coverage` |
-| 冒烟测试、画面回归 | 有冒烟；扩充：S04（进行中） |
+| 冒烟测试、画面回归 | 冒烟（`npm run smoke`）在 CI 每次推送跑：网页、CrazyGames、iOS、Playgama、Yandex 五个包，平台 SDK 用假实现；画面回归 `npm run visual` 20 张基准图（`visual/win32/`），连同 contextloss、memruns、framecost、firstframe 在 `nightly-browser.yml` 每晚跑。每晚任务还没在 GitHub 的机器上跑过：第一次若因字体或 Chrome 版本整片变红，手动跑一次勾 `update`，下载产物提交 |
 | 发布标识、包体预算 | S02（进行中） |
 | 变异测试 | 手动，`npm run mutate`，约 1.5 小时 |
 
