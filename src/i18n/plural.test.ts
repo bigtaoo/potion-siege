@@ -9,7 +9,7 @@ function keys(o: object, prefix = ''): string[] {
 
 beforeAll(async () => {
   for (const l of LOCALES) await loadLocale(l);
-});
+}, 60_000); // fourteen lazy chunks: past the 10 s default on a loaded machine
 
 afterEach(() => {
   setLocale('en');

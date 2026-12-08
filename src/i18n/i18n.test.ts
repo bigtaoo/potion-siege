@@ -34,7 +34,7 @@ const tables = new Map<Locale, Map<string, string>>();
 
 beforeAll(async () => {
   for (const l of OTHERS) tables.set(l, flatten(await MORE[l]!()));
-});
+}, 60_000); // fourteen lazy chunks: past the 10 s default on a loaded machine
 
 describe.each(OTHERS)('%s', (l) => {
   const T = () => tables.get(l)!;
