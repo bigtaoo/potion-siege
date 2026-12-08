@@ -51,16 +51,22 @@ export function calm(g: Pick<Game, 'save'>): boolean {
   return calmShow(g.save.sound.shake, reducedMotion());
 }
 
-/** The purse in the top bar, looked up each frame: the home screen is built again under a show. */
-function purseOf(g: Pick<Game, 'menu'>, before: number, after: number): PurseTarget {
+/** The purse in the top bar, looked up each frame: the home screen is built again under a show.
+ *  Its amounts follow the save: crystals spent or paid while the show plays (with no tap to
+ *  land it) move both ends, so the count it writes never goes stale. */
+function purseOf(g: Pick<Game, 'menu' | 'save'>, crystals: number): PurseTarget {
   return {
     purse: () => g.menu.getChildByLabel('purse', true),
     count: () => {
       const c = g.menu.getChildByLabel('purseCount', true);
       return c instanceof Text ? c : null;
     },
-    before,
-    after,
+    get before() {
+      return g.save.crystals - crystals;
+    },
+    get after() {
+      return g.save.crystals;
+    },
   };
 }
 
@@ -70,7 +76,7 @@ function purseOf(g: Pick<Game, 'menu'>, before: number, after: number): PurseTar
  */
 export function showClaim(g: RewardTaps, item: string, crystals: number, from: { x: number; y: number }): void {
   if (!g.menu.visible || crystals <= 0) return;
-  const target = purseOf(g, g.save.crystals - crystals, g.save.crystals);
+  const target = purseOf(g, crystals);
   const kind = chestOf(item);
   fitLayer(g);
   g.reward.play(kind ? new ChestShow(kind, crystals, target, calm(g)) : new GainShow(crystals, from, target, calm(g)));
@@ -91,22 +97,22 @@ export function showUnlock(g: RewardTaps, kind: HeroKind): void {
   g.reward.play(new UnlockShow(kind, calm(g)));
 }
 
-/** Potions a stage unlocked, revealed when the player is next on the home screen. */
-const waiting = new WeakMap<object, HeroKind[]>();
-
-/** Keeps `kinds` (a stage's unlocks) for the home screen's next entry. */
-export function revealLater(g: object, kinds: readonly HeroKind[]): void {
-  if (kinds.length === 0) return;
-  waiting.set(g, [...(waiting.get(g) ?? []), ...kinds]);
+/** Keeps `kinds` (a stage's unlocks) in the save for the home screen's next entry, so a reload
+ *  on the result board or battles in a row (下一关) still reveal them when the player is home.
+ *  The caller stores the save. */
+export function revealLater(g: Pick<Game, 'save'>, kinds: readonly HeroKind[]): void {
+  for (const k of kinds) if (!g.save.reveal.includes(k)) g.save.reveal.push(k);
 }
 
 /** On entering the home screen: the reveal of the first potion waiting (one show, never a
- *  queue; more than one at once is only a save from long ago, and the potions tab lists them). */
-export function revealWaiting(g: RewardTaps): void {
-  const kinds = waiting.get(g);
-  if (!kinds) return;
-  waiting.delete(g);
-  showUnlock(g, kinds[0]);
+ *  queue; more than one at once is only a long run of battles, and the potions tab lists them).
+ *  A potion no longer open (a rebrew since) is not revealed. */
+export function revealWaiting(g: RewardTaps & Pick<Game, 'store'>): void {
+  if (g.save.reveal.length === 0) return;
+  const kind = g.save.reveal.find((k) => g.save.unlocked.includes(k));
+  g.save.reveal = [];
+  g.store();
+  if (kind) showUnlock(g, kind);
 }
 
 /** The middle of the menu's page, where a claim with no button shows from. */
@@ -121,10 +127,11 @@ export function claimFrom(g: Pick<Game, 'homeUi' | 'menu'>, at?: Container): { x
 }
 
 /** Each frame: the shows' layer scaled and laid out as the menu, its show on; a show still up
- *  when the home screen goes (a battle starts) lands at once. */
-export function rewardFrame(g: Pick<Game, 'reward' | 'menu'>, m: { scale: number; w: number; h: number }, dt: number): void {
+ *  when the home screen goes (a battle starts) lands at once, and one under the pause panel
+ *  holds still until the pause closes. */
+export function rewardFrame(g: Pick<Game, 'reward' | 'menu' | 'pause'>, m: { scale: number; w: number; h: number }, dt: number): void {
   g.reward.scale.set(m.scale);
   g.reward.layout(m.w, m.h);
   if (!g.menu.visible) g.reward.skip();
-  g.reward.update(dt);
+  if (!g.pause.open) g.reward.update(dt);
 }

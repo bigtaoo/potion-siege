@@ -8,7 +8,7 @@ import { Container, Rectangle } from 'pixi.js';
 import { type RewardCue, type Show } from './show';
 
 export class RewardLayer extends Container {
-  /** Called with each cue of the show playing (game/rewardSounds.ts plays them). */
+  /** Called with each cue of the show playing (game/rewardFlow.ts plays them). */
   sound: (cue: RewardCue) => void = () => {};
   private current: Show | null = null;
   private w = 1080;
@@ -36,6 +36,8 @@ export class RewardLayer extends Container {
     this.skip();
     show.sound = (cue) => this.sound(cue);
     show.layout(this.w, this.h);
+    // its first frame over the one landed: the purse shows where this show starts from
+    show.update(0);
     this.current = show;
     this.addChild(show);
     this.hold();
