@@ -59,15 +59,16 @@ function handReach(wide: boolean): Box {
 }
 
 /** The room the page leaves for `text` (units): the strip's height over a portrait bar, the
- *  column's width right of a wide page's rail. Laid out for the tightest tab, the middle one,
- *  with the hand between the line and the skip link. */
+ *  column's width right of a wide page's rail. The strip is the tallest card any tab sets: the
+ *  middle one's narrowest line, and an end tab's, whose skip link has no room by the hand and
+ *  sits in the line (under it, or beside it on a card 600 wide, where the line is narrower). */
 export function dockRoom(text: string, fit: MenuFit): number {
   if (fit.wide) return COLUMN + 2 * GAP;
   const hand = handReach(false);
-  const cw = Math.min(MOST, (fit.w - hand.w) / 2 - 2 * GAP - 20);
-  const body = lineBody(text, cw - 80);
-  const ch = Math.max(130, body.height + 60);
-  body.destroy();
+  const mid = Math.min(MOST, (fit.w - hand.w) / 2 - 2 * GAP - 20);
+  // the middle tab has as much room on the hand's other side as on this one: the skip link fits there
+  // unless the line's side is too narrow for it; an end tab's line, at least 600 wide, holds it beside
+  const ch = Math.max(cardHeight(text, mid, mid < SKIP_W), cardHeight(text, Math.max(600, mid), true));
   return Math.max(ch + GAP, -hand.y - TIP) + GAP;
 }
 
@@ -111,7 +112,11 @@ function wideLine(c: Container, hand: Box, text: string, fit: MenuFit, onSkip: (
   const up = over.y1 - over.y0 > under.y1 - under.y0;
   const small = up ? under : over;
   const outside = !!onSkip && small.y1 - small.y0 >= SKIP_H;
-  const { card, ch } = lineCard(text, cw, outside ? null : onSkip);
+  const { card, ch: full } = lineCard(text, cw, outside ? null : onSkip);
+  // a short window whose side has less room than the card: the card shrinks into it, clear of the hand
+  const side = up ? over : under;
+  card.scale.set(Math.max(0.5, Math.min(1, (side.y1 - side.y0) / full)));
+  const ch = full * card.scale.y;
   const y = up ? Math.max(over.y0 + ch / 2, over.y1 - ch / 2) : Math.min(under.y1 - ch / 2, under.y0 + ch / 2);
   card.position.set(x, y);
   c.addChild(card);
@@ -135,12 +140,26 @@ export function lineRoom(text: string): number {
   return ch + GAP;
 }
 
+/** Where a card `cw` wide puts a skip link it holds: beside the line on a wide card, under it on a narrow one. */
+function skipIn(cw: number, skip: boolean): { under: boolean; lineW: number } {
+  const beside = skip && cw >= 600;
+  return { under: skip && !beside, lineW: cw - (beside ? 300 : 80) };
+}
+
+/** A card's height, `cw` wide, for `text`, with or without the skip link in it. Only measured. */
+function cardHeight(text: string, cw: number, skip: boolean): number {
+  const { under, lineW } = skipIn(cw, skip);
+  const body = lineBody(text, lineW);
+  const ch = Math.max(130, body.height + 60 + (under ? SKIP_ROW : 0));
+  body.destroy();
+  return ch;
+}
+
 /** The line on its card, `cw` wide, centred on its position; the skip link in it, beside the line
  *  on a wide card and under it on a narrow one, when it has no room of its own. */
 function lineCard(text: string, cw: number, onSkip: (() => void) | null): { card: Container; ch: number } {
-  const beside = !!onSkip && cw >= 600;
-  const under = !!onSkip && !beside;
-  const body = lineBody(text, cw - (beside ? 300 : 80));
+  const { under, lineW } = skipIn(cw, !!onSkip);
+  const body = lineBody(text, lineW);
   const ch = Math.max(130, body.height + 60 + (under ? SKIP_ROW : 0));
   const c = new Container();
   c.label = 'guideCard';

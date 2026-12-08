@@ -82,3 +82,22 @@ describe('the result board coming up', () => {
     expect(row.children.every((s) => s.alpha === 1)).toBe(true);
   });
 });
+
+describe('the stars’ sounds', () => {
+  it('sounds once as each lit star lands, and not at all when skipped', () => {
+    const { shade, box } = board(2);
+    const show = new EndShow(shade, box, true, false, 1080, 1920);
+    const cues: string[] = [];
+    show.sound = (c) => cues.push(c);
+    show.update(HOLD.won + OPEN + STAR.after + STAR.fall + 0.01);
+    expect(cues).toEqual(['star']);
+    show.update(STAR.gap);
+    expect(cues).toEqual(['star', 'star']);
+    show.update(5);
+    expect(cues).toEqual(['star', 'star']);
+    const skipped = new EndShow(board(3).shade, board(3).box, true, false, 1080, 1920);
+    skipped.sound = (c) => cues.push(c);
+    skipped.finish();
+    expect(cues.length).toBe(2);
+  });
+});
