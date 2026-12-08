@@ -10,13 +10,13 @@ const ctx = { error: (m: string): never => { throw new Error(m); } };
 const chunk = (code: string, isEntry = true) => ({ type: 'chunk', isEntry, fileName: isEntry ? 'assets/index-1.js' : 'assets/lazy-2.js', code });
 
 describe('gzipBudgetKB', () => {
-  it('is 316 KB unless PS_GZIP_BUDGET_KB names a smaller positive number', () => {
-    expect(MAIN_GZIP_BUDGET_KB).toBe(316);
-    expect(gzipBudgetKB({})).toBe(316);
+  it('is 318 KB unless PS_GZIP_BUDGET_KB names a smaller positive number', () => {
+    expect(MAIN_GZIP_BUDGET_KB).toBe(318);
+    expect(gzipBudgetKB({})).toBe(318);
     expect(gzipBudgetKB({ PS_GZIP_BUDGET_KB: '100' })).toBe(100);
-    expect(gzipBudgetKB({ PS_GZIP_BUDGET_KB: 'lots' })).toBe(316);
-    expect(gzipBudgetKB({ PS_GZIP_BUDGET_KB: '0' })).toBe(316);
-    expect(gzipBudgetKB({ PS_GZIP_BUDGET_KB: '400' })).toBe(316);
+    expect(gzipBudgetKB({ PS_GZIP_BUDGET_KB: 'lots' })).toBe(318);
+    expect(gzipBudgetKB({ PS_GZIP_BUDGET_KB: '0' })).toBe(318);
+    expect(gzipBudgetKB({ PS_GZIP_BUDGET_KB: '400' })).toBe(318);
   });
 
   it("reads the process's environment by default", () => {

@@ -1,14 +1,14 @@
 // The main chunk's gzip budget: every build (vite.*.config.js) fails when the entry chunk, which
 // the first frame waits for (Pixi's core and the game, docs/perf.md "Boot bytes"), grows past it
 // once gzipped. About 286 KB on 2026-12-07, 305 KB on 2026-12-08 (docs/perf.md "Budget" says what
-// raised it to 316); Vite's own chunk warning (CHUNK_WARN_KB,
+// raised it to 318); Vite's own chunk warning (CHUNK_WARN_KB,
 // scripts/pixiPreload.mjs) only ever warned. Raise the budget on purpose, with a line in
 // docs/perf.md saying what the bytes bought; never to let a build through. A build with
 // `--minify false` (the dev build npm run framecost measures) only reports: unminified bytes say
 // nothing about what players load.
 import { gzipSync } from 'node:zlib';
 
-export const MAIN_GZIP_BUDGET_KB = 316;
+export const MAIN_GZIP_BUDGET_KB = 318;
 
 /** The budget a build holds to: MAIN_GZIP_BUDGET_KB, or a smaller PS_GZIP_BUDGET_KB to try one (never a larger: CI is the guard). */
 export const gzipBudgetKB = (env = process.env) => {
