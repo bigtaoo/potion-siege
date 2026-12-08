@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { SafeStore } from '../platform/types';
-import { bucketOf } from '../../server/remoteKeys.mjs';
+import { BUCKETS, bucketOf } from '../../server/remoteKeys.mjs';
 import { Battle } from '../sim/battle';
 import { Analytics, type Clock } from './analytics';
 import { RunTracker } from './runTracker';
@@ -71,10 +71,31 @@ describe('RunTracker', () => {
     a.setSharing('send');
     a.cfg = '';
     a.track('run_end');
-    const bucket = bucketOf(a.playerId ?? '');
+    const bucket = a.bucket;
     expect(sink.events[0]).toMatchObject({ name: 'run_start', bucket, cfg: 'ramp5' });
     expect(sink.events[1]).toMatchObject({ name: 'run_end', bucket });
     expect(sink.events[1]).not.toHaveProperty('cfg');
+  });
+
+  it("fixes the player's bucket on the first launch, before any id, and keeps it once the id comes", () => {
+    const store = new SafeStore(null);
+    const sink = new MemorySink();
+    const a = new Analytics(store, [sink], '1', 'web', undefined, undefined, 'hold');
+    const bucket = a.bucket;
+    expect(a.playerId).toBeNull();
+    expect(Number.isInteger(bucket) && bucket >= 0 && bucket < BUCKETS).toBe(true);
+    a.track('session_start');
+    a.setSharing('send');
+    expect(sink.events[0].bucket).toBe(bucket);
+    expect(new Analytics(store, [], '1', 'web').bucket).toBe(bucket);
+  });
+
+  it("gives a record from before buckets were kept its id's bucket, and a consenting new player theirs", () => {
+    const store = new SafeStore(null);
+    store.setItem('mb.player', JSON.stringify({ id: 'old-player', firstDay: 1, sessions: 3, firsts: [], src: 'direct', bucket: 99 }));
+    expect(new Analytics(store, [], '1', 'web').bucket).toBe(bucketOf('old-player'));
+    const fresh = new Analytics(new SafeStore(null), [], '1', 'web');
+    expect(fresh.bucket).toBe(bucketOf(fresh.playerId ?? ''));
   });
 
   it('summarises a run and reports a quit only when the run is unfinished', () => {

@@ -1,7 +1,8 @@
 // `npm run report -- <file> --buckets`: new players by the remote config they started on
 // (server/remoteKeys.mjs). Each new player is placed by their first session_start: its `cfg`
-// (the table id, `id:arm` with a bucket arm, `-` for the built-in numbers) and its `bucket` (the
-// player-id hash, 0-9; `-` for a player whose first session had no id yet). Rows per cfg x bucket
+// (the table id, `id:arm` with a bucket arm, `-` for the built-in numbers) and its `bucket` (0-9,
+// fixed on the first launch, so a player who answers the privacy question later is in their arm
+// from that launch on; `-` only for events from before buckets were kept). Rows per cfg x bucket
 // and a total per cfg, so an arm can be read beside the rest of the same table:
 //
 //   new        players whose first session_start is in the file

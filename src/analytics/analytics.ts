@@ -4,7 +4,7 @@
 // the player's privacy answer lets them (privacy.ts): until then they wait in memory, and no id
 // is stored.
 
-import { bucketOf } from '../../server/remoteKeys.mjs';
+import { BUCKETS, bucketOf } from '../../server/remoteKeys.mjs';
 import type { KeyValueStore } from '../platform/types';
 import type { Sharing } from './privacy';
 import type { ReplayUpload } from './replayUpload';
@@ -34,7 +34,7 @@ export interface TrackedEvent {
   /** Where the player first came from (source.ts): a `?src=` tag, a referrer host, `direct`,
    *  or `unknown` for a player from before sources were recorded. */
   src: string;
-  /** The remote config bucket of the player id (server/remoteKeys.mjs bucketOf); absent without an id. */
+  /** The player's remote config bucket, 0-9 (PlayerRecord.bucket); absent without an id. */
   bucket?: number;
   /** The remote config table in effect and its bucket range, `id` or `id:arm` (src/remote/). */
   cfg?: string;
@@ -60,6 +60,10 @@ interface PlayerRecord {
   firsts: string[];
   /** Acquisition source, set on the first visit. */
   src: string;
+  /** Remote config bucket, 0-9, fixed on the first launch so the arm a player gets does not change
+   *  when the id comes later (consent): bucketOf(id) when there is one then, else a random draw.
+   *  Kept on the device; it goes out only on events, so only once the id does. */
+  bucket: number;
 }
 
 export interface Clock {
@@ -76,6 +80,8 @@ const systemClock: Clock = {
 function localDay(clock: Clock): number {
   return Math.floor((clock.now() + clock.offsetMinutes() * 60_000) / DAY_MS);
 }
+
+const validBucket = (b: unknown): b is number => Number.isInteger(b) && (b as number) >= 0 && (b as number) < BUCKETS;
 
 function randomId(): string {
   const bytes = new Uint8Array(12);
@@ -104,6 +110,7 @@ export class Analytics {
   ) {
     this.player = this.loadPlayer();
     if (sharing === 'send' && !this.player.id) this.player.id = randomId();
+    if (this.player.bucket < 0) this.player.bucket = bucketOf(this.player.id || randomId());
     this.player.sessions++;
     this.savePlayer();
     this.startedAt = clock.now();
@@ -124,6 +131,11 @@ export class Analytics {
   /** The install id a request to see or delete data names; null while none is stored. */
   get playerId(): string | null {
     return this.player.id || null;
+  }
+
+  /** The player's remote config bucket, 0-9: there from the first launch, consent or not. */
+  get bucket(): number {
+    return this.player.bucket;
   }
 
   /** The remote config in effect this launch, put on every event: `id` or `id:arm`, '' for none. */
@@ -152,7 +164,7 @@ export class Analytics {
     for (const ev of held) {
       if (ev.uid) continue;
       ev.uid = this.player.id;
-      ev.bucket = bucketOf(ev.uid);
+      ev.bucket = this.player.bucket;
     }
     // a sink that took them before the answer already has them
     if (held.length) this.deliver(held, (s) => !s.beforeConsent);
@@ -174,7 +186,7 @@ export class Analytics {
       build: this.build,
       platform: this.platform,
       src: this.player.src,
-      ...(this.player.id && { bucket: bucketOf(this.player.id) }),
+      ...(this.player.id && { bucket: this.player.bucket }),
       ...(this.cfg && { cfg: this.cfg }),
       props,
     };
@@ -226,6 +238,8 @@ export class Analytics {
           sessions: Number(raw.sessions) || 0,
           firsts: Array.isArray(raw.firsts) ? raw.firsts.filter((f) => typeof f === 'string') : [],
           src: typeof raw.src === 'string' && raw.src ? raw.src : UNKNOWN_SOURCE,
+          // a record from before buckets were kept: the id's bucket, as those launches had
+          bucket: validBucket(raw.bucket) ? raw.bucket : raw.id ? bucketOf(raw.id) : -1,
         };
       }
     } catch {
@@ -238,7 +252,7 @@ export class Analytics {
       // no location or referrer to read
     }
     // the id comes with the first send (constructor, setSharing)
-    return { id: '', firstDay: localDay(this.clock), sessions: 0, firsts: [], src };
+    return { id: '', firstDay: localDay(this.clock), sessions: 0, firsts: [], src, bucket: -1 };
   }
 
   private savePlayer(): void {

@@ -2,7 +2,7 @@
 // player's bucket and set, and an envelope signed with a dev key made here (never a real one).
 
 import { describe, expect, it } from 'vitest';
-import { BUCKETS, bucketOf, checkFor, cleanSet, cleanTable, openEnvelope, setFor, verifyEnvelope } from '../remoteKeys.mjs';
+import { BUCKETS, bucketOf, checkFor, cleanSet, cleanTable, openEnvelope, RAMP_MAX, RAMP_MIN, setFor, utf8Bytes, verifyEnvelope } from '../remoteKeys.mjs';
 import { checkEnvelope, generateKeys, insideRepo, signTable } from '../../scripts/remoteConfig.mjs';
 
 describe('the allow-list', () => {
@@ -37,6 +37,13 @@ describe('the allow-list', () => {
     expect(errors).toHaveLength(9);
     expect(checkFor('constructor')).toBeNull();
     expect(checkFor('toString')).toBeNull();
+  });
+
+  it('takes stage lengths from RAMP_MIN to RAMP_MAX waves, no shorter: a shorter first stage is lost', () => {
+    expect([RAMP_MIN, RAMP_MAX]).toEqual([5, 12]);
+    expect(cleanSet({ 'waves.ramp': [5, 12] }).errors).toEqual([]);
+    expect(cleanSet({ 'waves.ramp': [4] }).errors).toHaveLength(1);
+    expect(cleanSet({ 'waves.ramp': [6, 13] }).errors).toHaveLength(1);
   });
 
   it('copies arrays, so a table cannot reach into the balance through them', () => {
@@ -109,6 +116,13 @@ describe('signing', () => {
     expect(openEnvelope(JSON.stringify({ body: '{}', sig: 'abc' })).errors).toHaveLength(1);
     expect(openEnvelope(JSON.stringify({ body: '{', sig: `${'A'.repeat(86)}==` })).errors).toEqual(['the body is not JSON']);
     expect(openEnvelope('x'.repeat(20000)).errors[0]).toMatch(/over/);
+    // the cap is on bytes: 6000 three-byte characters are 18000 of them
+    expect(openEnvelope('€'.repeat(6000)).errors[0]).toMatch(/over/);
+  });
+
+  it('counts UTF-8 bytes', () => {
+    expect(['', 'a', 'é', '€', '😀', 'a€😀'].map(utf8Bytes)).toEqual([0, 1, 2, 3, 4, 8]);
+    for (const s of ['plain', 'é€😀 mixed']) expect(utf8Bytes(s)).toBe(new TextEncoder().encode(s).length);
   });
 
   it('a bad key makes verify false, never a throw', async () => {

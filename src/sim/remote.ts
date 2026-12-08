@@ -51,7 +51,8 @@ function restore(b: Base): void {
 
 /** Puts one allowed key's value on the balance (flags stay in the set: flag()). */
 function put(key: string, v: RemoteSet[string]): void {
-  if (key === 'waves.ramp' && Array.isArray(v)) BALANCE.waves.ramp = [...v];
+  // index by index over the built-in ramp, so [5] changes stage 1 and leaves stages 2-4 as they are
+  if (key === 'waves.ramp' && Array.isArray(v)) BALANCE.waves.ramp = Object.assign([...BALANCE.waves.ramp], v);
   else if (key === 'endless.hpScale' && typeof v === 'number') BALANCE.endless.hpScale = v;
   else if (key.startsWith('meta.reward.') && typeof v === 'number') rewards()[key.slice('meta.reward.'.length)] = v;
   else if (key.startsWith('meta.stageHpScale.') && typeof v === 'number') scaleMap()[key.slice('meta.stageHpScale.'.length)] = v;

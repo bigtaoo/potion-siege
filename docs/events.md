@@ -19,7 +19,7 @@
 | `build` | 构建号 |
 | `platform` | 宿主平台 |
 | `src` | 玩家最初从哪来（`src/analytics/source.ts`）：`?src=` 标签、来源站点、`direct`，或记录来源之前的老玩家 `unknown` |
-| `bucket` | 远程配置分组，0～9，由 `uid` 哈希（`server/remoteKeys.mjs` 的 `bucketOf`）；还没有 `uid` 时不带 |
+| `bucket` | 远程配置分组，0～9，第一次启动时定下并存在本机（`mb.player`）：那时已有 `uid` 就用它的哈希（`server/remoteKeys.mjs` 的 `bucketOf`），否则随机抽一个，所以还没回答隐私问题的玩家从第一次启动就在自己的分组里；还没有 `uid` 的事件不带，同意后补上 |
 | `cfg` | 这次启动生效的远程配置：表的 `id`，命中分组覆盖时是 `id:分组段`（如 `ramp5:0-4`）；没有表时不带。`npm run report -- --buckets` 按它和 `bucket` 出对比表（`scripts/bucketReport.mjs`） |
 | `props` | 各事件自己的参数，见下表 |
 

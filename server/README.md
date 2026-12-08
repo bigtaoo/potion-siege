@@ -208,7 +208,7 @@ Each battle's setup and replay carry the table in effect, so a replay re-runs wi
 
 Only these keys can change; anything else refuses the whole table:
 
-- `waves.ramp`: waves per stage for stages 1-4 and on (`[6,7,8,9]` built in), 1-10 whole numbers 2-12
+- `waves.ramp`: waves per stage for stages 1-4 and on (`[6,7,8,9]` built in), 1-10 whole numbers 5-12, laid over the built-in ones index by index (`[5]` changes stage 1 only); under 5 the first battle is lost
 - `meta.stageHpScale.<stage>`: that stage's enemy HP scale, 0.25-4; `endless.hpScale` likewise
 - `meta.reward.perWave` / `perKills` / `winBonus` / `firstClear` / `stageStep`: crystal rewards
 - `flags.chapterCards`, `flags.storyIntro`: feature flags (on when not set)

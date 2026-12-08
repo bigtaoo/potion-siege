@@ -39,7 +39,8 @@ describe('applyRemote', () => {
       },
     });
     expect(waveCount(1)).toBe(5);
-    expect(waveCount(2)).toBe(BALANCE.waves.count);
+    // a short ramp changes only the stages it names: stage 2 keeps its built-in 7
+    expect(waveCount(2)).toBe(7);
     expect(BALANCE.meta.stageHpScale[1]).toBe(0.8);
     expect(BALANCE.meta.reward.winBonus).toBe(70);
     expect(BALANCE.endless.hpScale).toBe(0.9);
@@ -50,6 +51,13 @@ describe('applyRemote', () => {
     applyRemote(null);
     expect(JSON.stringify([BALANCE.waves, BALANCE.meta.stageHpScale, BALANCE.meta.reward, BALANCE.endless.hpScale])).toBe(before);
     expect(activeRemote()).toBeNull();
+  });
+
+  it('lays a ramp over the built-in one index by index, and a longer one goes on past it', () => {
+    applyRemote({ id: 'long', set: { 'waves.ramp': [5, 7, 8, 9, 10, 11] } });
+    expect([1, 2, 5, 6, 7].map(waveCount)).toEqual([5, 7, 10, 11, BALANCE.waves.count]);
+    applyRemote({ id: 'mid', set: { 'waves.ramp': [6, 9] } });
+    expect(BALANCE.waves.ramp).toEqual([6, 9, 8, 9]);
   });
 
   it('takes nothing the rules refuse, even from a replay', () => {

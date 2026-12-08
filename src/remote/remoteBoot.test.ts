@@ -32,7 +32,7 @@ describe('remote config at boot', () => {
     const fetch = answer(200, text);
     const b = new RemoteBoot({ storage: s, key: keys.publicJwk, url: URL, fetch });
     await settled(b);
-    expect(b.inEffect(null)).toEqual({ id: 'ramp5', set: { 'waves.ramp': [5, 7, 8, 9] } });
+    expect(b.inEffect()).toEqual({ id: 'ramp5', set: { 'waves.ramp': [5, 7, 8, 9] } });
     expect(s.data[REMOTE_KEY]).toBe(text);
     expect(fetch).toHaveBeenCalledWith(URL, expect.objectContaining({ credentials: 'omit' }));
   });
@@ -46,7 +46,7 @@ describe('remote config at boot', () => {
     expect(kept.table()?.id).toBe('ramp5');
     const none = new RemoteBoot({ storage: store(), key: keys.publicJwk, url: URL, fetch: offline });
     await settled(none);
-    expect(none.inEffect('u1')).toBeNull();
+    expect(none.inEffect(1)).toBeNull();
   });
 
   it('gives up on a slow answer after the timeout', async () => {
@@ -125,16 +125,15 @@ describe('remote config at boot', () => {
     expect(b.table()?.id).toBe('ramp5');
   });
 
-  it('gives a player the arm of their bucket, and no arm without an id', async () => {
-    const uid = 'player-7';
-    const mine = bucketOf(uid);
+  it('gives a player the arm of their bucket, and no arm without one', async () => {
+    const mine = bucketOf('player-7');
     const raw = { id: 'ab1', set: { 'flags.chapterCards': true }, buckets: { [String(mine)]: { 'flags.chapterCards': false } } };
     const b = new RemoteBoot({ storage: store(), key: keys.publicJwk, url: URL, fetch: answer(200, await signed(raw)) });
     await settled(b);
-    const r = b.inEffect(uid);
+    const r = b.inEffect(mine);
     expect(r).toEqual({ id: 'ab1', set: { 'flags.chapterCards': false }, arm: String(mine) });
     expect(cfgOf(r)).toBe(`ab1:${mine}`);
-    const plain = b.inEffect('');
+    const plain = b.inEffect();
     expect(plain).toEqual({ id: 'ab1', set: { 'flags.chapterCards': true } });
     expect(cfgOf(plain)).toBe('ab1');
     expect(cfgOf(null)).toBe('');

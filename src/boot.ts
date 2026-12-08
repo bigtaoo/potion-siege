@@ -64,7 +64,8 @@ export async function boot(platform: Platform): Promise<GameHandle> {
   // players in the EEA, the UK and Switzerland are asked before play statistics go out
   const privacy = privacyFor(platform);
   const analytics = createAnalytics(platform, params, privacy);
-  // the numbers for this whole launch, set before the first battle is built
+  // the numbers for this whole launch, set before the first battle is built and before the first
+  // event (session_start), so every event of the launch carries its cfg: track nothing above here
   await applyAtBoot(remote, analytics);
   const game = new Game(app, platform, params, analytics, privacy);
   tapToSummon(game);
