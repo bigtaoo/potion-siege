@@ -2,7 +2,7 @@
 // scripts/economy.test.ts side by side (casual / regular / heavy, without and with ads, one
 // process per player), then turns their JSON into markdown: ref/balance/economy/<TAG>.md.
 // `npm run economy -- report TAG...` only rewrites the report of shards already played.
-// Env passes through to the shards (BAL, STAGES, ENDLESS, ENDLESS_FROM, CHAPTER_CHEST); PLAYERS
+// Env passes through to the shards (BAL, STAGES, ENDLESS, ENDLESS_FROM, CHAPTER_CHEST, CARDS); PLAYERS
 // (default 3) per profile, DAYS_CASUAL / DAYS_REGULAR / DAYS_HEAVY (180 / 120 / 60), TAG,
 // PROFILES=heavy,regular to play only some, OUT_DIR.
 import { spawn } from 'node:child_process';
@@ -99,6 +99,9 @@ function stats(days) {
     at,
     spentBy: (n) => days.filter((d) => d.day <= n).reduce((s, d) => s + d.spent, 0),
     battles: days.length ? days.reduce((s, d) => s + d.battles, 0) / days.length : 0,
+    // cards (an older run has none of these fields)
+    blocked: before.length ? before.filter((d) => d.blocked).length / before.length : 0,
+    cardsBy: (n) => days.filter((d) => d.day <= n).reduce((s, d) => s + (d.cards ?? 0), 0),
   };
 }
 
@@ -145,6 +148,15 @@ function section(tag, stageCount) {
     const ss = all[g];
     lines.push(`| ${g} | ${SOURCES.map((x) => pct(ss.reduce((a, s) => a + s.shares[x], 0) / ss.length)).join(' | ')} |`);
   }
+  lines.push('', '卡牌（中位玩家）：开箱数、抽到的卡、存着的碎片，满级前因缺卡买不了等级的天:', '');
+  lines.push('| 档位 | 开箱 D7 | 开箱 D30 | 卡 D30 | 碎片 D30 | 缺卡的天 |', '|---|---|---|---|---|---|');
+  for (const g of order) {
+    const ss = all[g];
+    const at = (n, f) => k(median(ss.map((s) => f(s.at(n)) ?? 0)));
+    const cards = k(median(ss.map((s) => s.cardsBy(30))));
+    const blocked = pct(median(ss.map((s) => s.blocked)));
+    lines.push(`| ${g} | ${at(7, (d) => d.chests)} | ${at(30, (d) => d.chests)} | ${cards} | ${at(30, (d) => d.shards)} | ${blocked} |`);
+  }
   lines.push('', 'D7 / D30 存档（中位玩家：已通关，四瓶等级，工坊 墙/金/晶）:', '');
   lines.push('| 档位 | D7 | D30 |', '|---|---|---|');
   for (const g of order) {
@@ -166,7 +178,7 @@ if (args[0] === 'report') {
 } else {
   const tag = process.env.TAG ?? 'base';
   await play(tag);
-  const text = `# 水晶经济 (${tag})${process.env.BAL ? ` BAL=${process.env.BAL}` : ''}${process.env.STAGES ? ` STAGES=${process.env.STAGES}` : ''}${process.env.ENDLESS ? ` ENDLESS=${process.env.ENDLESS}` : ''}\n\n${section(tag, stageCount)}`;
+  const text = `# 水晶经济 (${tag})${process.env.BAL ? ` BAL=${process.env.BAL}` : ''}${process.env.STAGES ? ` STAGES=${process.env.STAGES}` : ''}${process.env.ENDLESS ? ` ENDLESS=${process.env.ENDLESS}` : ''}${process.env.CARDS === '0' ? ' CARDS=0' : ''}\n\n${section(tag, stageCount)}`;
   writeFileSync(`${DIR}/${tag}.md`, text + '\n');
   console.log(text);
 }
