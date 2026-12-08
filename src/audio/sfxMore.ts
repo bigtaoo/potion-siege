@@ -20,7 +20,10 @@ export const MORE_SFX: Record<(typeof MORE_SFX_IDS)[number], SfxSpec> = {
   hitMetal: {
     len: 0.34, gain: 0.24, limit: 3, gap: 0.045, vary: 0.1,
     draw(o, sr) {
-      tone(o, sr, { at: 0, dur: 0.3, freq: 660, to: 520, gain: 0.35, attack: 0.001, decay: 0.06, vib: [22, 0.03], partials: [[2.4, 0.45, 3], [3.9, 0.25, 5], [5.6, 0.12, 7]] });
+      tone(o, sr, {
+        at: 0, dur: 0.3, freq: 660, to: 520, gain: 0.35, attack: 0.001, decay: 0.06, vib: [22, 0.03],
+        partials: [[2.4, 0.45, 3], [3.9, 0.25, 5], [5.6, 0.12, 7]],
+      });
       bubble(o, sr, 0.015, 240, 0.3, 0.09);
       noise(o, sr, { at: 0, dur: 0.03, gain: 0.3, decay: 0.006, band: [2800], q: 1.4, seed: 102 });
     },

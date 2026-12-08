@@ -51,17 +51,32 @@ export interface Song {
 /** The chord of bar `i`. */
 export const chordAt = (song: Song, i: number): number[] => CHORDS[song.chords[i % song.chords.length]];
 
+/** A pad's sound: its level, wave, filter sweep, attack and octave (-12 if left out). */
+export interface PadVoice {
+  gain: number;
+  wave?: 'tri' | 'saw';
+  cutoff: [number, number];
+  attack?: number;
+  octave?: number;
+}
+
 /** A soft pad: each chord note doubled and a hair apart, breathing in over the bar. */
-export function pad(out: Float32Array, sr: number, t0: number, len: number, ch: number[], o: { gain: number; wave?: 'tri' | 'saw'; cutoff: [number, number]; attack?: number; octave?: number }): void {
+export function pad(out: Float32Array, sr: number, t0: number, len: number, ch: number[], o: PadVoice): void {
   for (const n of ch) {
     for (const det of [-0.004, 0.004]) {
-      tone(out, sr, { at: t0, dur: len, freq: midi(n + (o.octave ?? -12)) * (1 + det), wave: o.wave ?? 'tri', gain: o.gain, attack: o.attack ?? 0.6, decay: 3, cutoff: o.cutoff }, true);
+      tone(out, sr, {
+        at: t0, dur: len, freq: midi(n + (o.octave ?? -12)) * (1 + det), wave: o.wave ?? 'tri', gain: o.gain, attack: o.attack ?? 0.6, decay: 3,
+        cutoff: o.cutoff,
+      }, true);
     }
   }
 }
 
+/** How a line's voice sounds each note: at `at` seconds, `freq` Hz, `dur` seconds long. */
+export type Voice = (at: number, freq: number, dur: number) => Parameters<typeof tone>[2];
+
 /** A line of notes on one voice: the lead, a counter-line or a cello. */
-export function line(out: Float32Array, sr: number, beat: number, notes: [number, number, number][], voice: (at: number, freq: number, dur: number) => Parameters<typeof tone>[2]): void {
+export function line(out: Float32Array, sr: number, beat: number, notes: [number, number, number][], voice: Voice): void {
   for (const [b, n, len] of notes) tone(out, sr, voice(b * beat, midi(n), len * beat), true);
 }
 
@@ -77,7 +92,9 @@ export function snare(out: Float32Array, sr: number, at: number, gain: number, s
 
 /** A timpani: a low tuned drum with a slow fall. */
 export const timpani = (out: Float32Array, sr: number, at: number, note: number, gain: number): void =>
-  tone(out, sr, { at, dur: 1.2, freq: midi(note), to: midi(note) * 0.97, gain, attack: 0.003, decay: 0.35, partials: [[1.5, 0.35, 1.5], [1.98, 0.2, 2]] }, true);
+  tone(out, sr, {
+    at, dur: 1.2, freq: midi(note), to: midi(note) * 0.97, gain, attack: 0.003, decay: 0.35, partials: [[1.5, 0.35, 1.5], [1.98, 0.2, 2]],
+  }, true);
 
 /** A clockwork tick: a short, pitched click. */
 export const tick = (out: Float32Array, sr: number, at: number, freq: number, gain: number, seed: number): void =>

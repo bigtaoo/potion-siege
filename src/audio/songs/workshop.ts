@@ -32,9 +32,14 @@ export const WORKSHOP: Song = {
     });
     // the music box tune
     for (const [b, n, len] of tune) {
-      tone(out, sr, { at: b * beat, dur: Math.max(0.8, len * beat + 0.5), freq: midi(n), gain: 0.1, attack: 0.003, decay: 0.45, partials: [[2, 0.25, 2], [4.2, 0.12, 4], [6.8, 0.05, 6]] }, true);
+      tone(out, sr, {
+        at: b * beat, dur: Math.max(0.8, len * beat + 0.5), freq: midi(n), gain: 0.1, attack: 0.003, decay: 0.45,
+        partials: [[2, 0.25, 2], [4.2, 0.12, 4], [6.8, 0.05, 6]],
+      }, true);
     }
-    line(out, sr, beat, cello, (at, freq, dur) => ({ at, dur: dur + 0.2, freq, wave: 'saw', gain: 0.045, attack: 0.25, decay: 3, cutoff: [900, 600], vib: [4.8, 0.005] }));
+    line(out, sr, beat, cello, (at, freq, dur) => ({
+      at, dur: dur + 0.2, freq, wave: 'saw', gain: 0.045, attack: 0.25, decay: 3, cutoff: [900, 600], vib: [4.8, 0.005],
+    }));
     // the workshop clock, quietly, on every beat
     const beats = this.chords.length * 4;
     for (let k = 0; k < beats; k++) tick(out, sr, k * beat, k % 2 ? 1900 : 2600, k % 2 ? 0.04 : 0.055, 300 + (k % 2));
@@ -63,11 +68,17 @@ export const WORKSHOP_2: Song = {
       const arp = [ch[0] - 12, ch[1] - 12, ch[2] - 12, ch[0], ch[2] - 12, ch[1] - 12];
       for (let k = 0; k < 12; k++) pluck(out, sr, t0 + (k * beat) / 3, midi(arp[k % arp.length]), 1.4, k % 3 ? 0.07 : 0.1, 0.4, 700 + i * 12 + k, true);
       // a celesta on the bar's first beat, from the second half on
-      if (i >= 8) tone(out, sr, { at: t0, dur: 1.6, freq: midi(ch[0] + 12), gain: 0.05, attack: 0.002, decay: 0.5, partials: [[2, 0.3, 2], [3.9, 0.1, 4]] }, true);
+      if (i >= 8) tone(out, sr, {
+        at: t0, dur: 1.6, freq: midi(ch[0] + 12), gain: 0.05, attack: 0.002, decay: 0.5, partials: [[2, 0.3, 2], [3.9, 0.1, 4]],
+      }, true);
     });
     // the flute: a soft breathy sine with a slow vibrato
-    line(out, sr, beat, flute, (at, freq, dur) => ({ at, dur: dur * 0.96, freq, wave: 'tri', gain: 0.075, attack: 0.06, decay: 2.5, cutoff: [3000, 2200], vib: [5, 0.007] }));
-    for (const [b, , len] of flute) noise(out, sr, { at: b * beat, dur: Math.min(0.25, len * beat), gain: 0.012, attack: 0.02, decay: 0.08, band: [3500], q: 1, seed: 800 + Math.round(b * 2) }, true);
+    line(out, sr, beat, flute, (at, freq, dur) => ({
+      at, dur: dur * 0.96, freq, wave: 'tri', gain: 0.075, attack: 0.06, decay: 2.5, cutoff: [3000, 2200], vib: [5, 0.007],
+    }));
+    for (const [b, , len] of flute) noise(out, sr, {
+      at: b * beat, dur: Math.min(0.25, len * beat), gain: 0.012, attack: 0.02, decay: 0.08, band: [3500], q: 1, seed: 800 + Math.round(b * 2),
+    }, true);
     // the clock on one and three, a wood block on two and four
     const beats = this.chords.length * 4;
     for (let k = 0; k < beats; k++) tick(out, sr, k * beat, k % 2 ? 1200 : 2400, k % 2 ? 0.035 : 0.05, 310 + (k % 2));

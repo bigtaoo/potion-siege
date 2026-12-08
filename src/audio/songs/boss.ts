@@ -28,14 +28,20 @@ export const BOSS: Song = {
       const t0 = i * bar;
       // the choir: soft triangles an octave up, slow vibrato, swelling over the bar
       for (const n of ch) {
-        tone(out, sr, { at: t0, dur: bar + 0.4, freq: midi(n), wave: 'tri', gain: 0.022, attack: 0.7, decay: 5, cutoff: [1600, 1100], vib: [4.4, 0.008] }, true);
+        tone(out, sr, {
+          at: t0, dur: bar + 0.4, freq: midi(n), wave: 'tri', gain: 0.022, attack: 0.7, decay: 5, cutoff: [1600, 1100], vib: [4.4, 0.008],
+        }, true);
       }
       // the low brass ostinato: root, root, root, the half step above, in eighths
       const steps = [0, 0, 12, 0, 1, 0, 12, 0];
       steps.forEach((s, k) => {
         const n = ch[0] - 24 + s;
-        tone(out, sr, { at: t0 + k * beat * 0.5, dur: beat * 0.42, freq: midi(n), wave: 'saw', gain: 0.15, attack: 0.006, decay: 0.15, cutoff: [1100, 280] }, true);
-        tone(out, sr, { at: t0 + k * beat * 0.5, dur: beat * 0.42, freq: midi(n - 12), wave: 'square', gain: 0.06, attack: 0.006, decay: 0.15, cutoff: [500, 200] }, true);
+        tone(out, sr, {
+          at: t0 + k * beat * 0.5, dur: beat * 0.42, freq: midi(n), wave: 'saw', gain: 0.15, attack: 0.006, decay: 0.15, cutoff: [1100, 280],
+        }, true);
+        tone(out, sr, {
+          at: t0 + k * beat * 0.5, dur: beat * 0.42, freq: midi(n - 12), wave: 'square', gain: 0.06, attack: 0.006, decay: 0.15, cutoff: [500, 200],
+        }, true);
       });
       // four on the floor; the snare on two and four, doubled on the last bar of a phrase
       for (let b = 0; b < 4; b++) kick(out, sr, t0 + b * beat, 0.6);
@@ -52,7 +58,11 @@ export const BOSS: Song = {
       }
     });
     // the brass lead, doubled an octave down for weight
-    line(out, sr, beat, lead, (at, freq, dur) => ({ at, dur: dur * 0.94, freq, wave: 'saw', gain: 0.07, attack: 0.03, decay: 1.3, cutoff: [2800, 1400], vib: [5.6, 0.007] }));
-    line(out, sr, beat, lead, (at, freq, dur) => ({ at, dur: dur * 0.94, freq: freq / 2, wave: 'saw', gain: 0.035, attack: 0.03, decay: 1.3, cutoff: [1400, 700] }));
+    line(out, sr, beat, lead, (at, freq, dur) => ({
+      at, dur: dur * 0.94, freq, wave: 'saw', gain: 0.07, attack: 0.03, decay: 1.3, cutoff: [2800, 1400], vib: [5.6, 0.007],
+    }));
+    line(out, sr, beat, lead, (at, freq, dur) => ({
+      at, dur: dur * 0.94, freq: freq / 2, wave: 'saw', gain: 0.035, attack: 0.03, decay: 1.3, cutoff: [1400, 700],
+    }));
   },
 };

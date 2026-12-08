@@ -115,7 +115,8 @@ export class GameAudio {
 
   /** For the audition page and checks: what is loaded and running. */
   status(): { state: string; sfx: number; clips: number; tracks: TrackId[]; playing: TrackId | null } {
-    return { state: this.ctx?.state ?? 'none', sfx: this.sfx.size, clips: this.clips.size, tracks: [...this.tracks.keys()], playing: this.deck?.playing ?? null };
+    const playing = this.deck?.playing ?? null;
+    return { state: this.ctx?.state ?? 'none', sfx: this.sfx.size, clips: this.clips.size, tracks: [...this.tracks.keys()], playing };
   }
 
   /** A user gesture: make the context (it may only start now) or wake it. */

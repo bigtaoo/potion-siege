@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseMeta } from '../sim/meta';
-import { battleCues } from './cues';
+import { battleCues, CHEST_OPEN, starCue, UNLOCK, UPGRADE } from './cues';
 import { Mix, Throttle } from './mix';
 import { MUSIC_RATE, renderMusic, songLength, TRACK_IDS } from './music';
 import { renderSfx, SFX, SFX_IDS } from './sfx';
@@ -86,7 +86,7 @@ describe('mix', () => {
 
 describe('the toggles in the save', () => {
   it('default on, shake following the system, and an old save without them gets the same', () => {
-    const on = { music: true, sfx: true, shake: null, haptics: true, hints: true };
+    const on = { music: true, sfx: true, musicVol: 1, sfxVol: 1, shake: null, haptics: true, hints: true };
     expect(parseMeta(null).sound).toEqual(on);
     expect(parseMeta(JSON.stringify({ runs: 3 })).sound).toEqual(on);
   });
@@ -134,10 +134,10 @@ describe('cues', () => {
       { id: 'summon' },
       { id: 'merge', rate: 0.94 + 3 * 0.04 },
       { id: 'tap' },
-      { id: 'merge', rate: 0.75 },
-      { id: 'blast', pan: 0.6 },
-      { id: 'hitIce', pan: 0, rate: 0.7, gain: 1 },
-      { id: 'hitPoison', pan: 0, rate: 0.7, gain: 1 },
+      { id: 'merge', rate: 0.75, duck: true },
+      { id: 'blast', pan: 0.6, duck: true },
+      { id: 'hitIce', pan: 0, rate: 0.7, gain: 1, duck: true },
+      { id: 'hitPoison', pan: 0, rate: 0.7, gain: 1, duck: true },
       { id: 'crystal' },
       { id: 'horde' },
       { id: 'wave' },
@@ -152,6 +152,33 @@ describe('cues', () => {
     ]);
     expect(l.pan).toBeLessThan(0);
     expect(r.pan).toBeGreaterThan(0);
+  });
+
+  it('gives the light, metal and vine potions hits of their own', () => {
+    const hit = (kind: string) => battleCues([{ type: 'hit', kind: kind as never, x: 540, y: 0, radius: 10 }])[0].id;
+    expect(['light', 'metal', 'vine'].map(hit)).toEqual(['hitLight', 'hitMetal', 'hitVine']);
+    const [a, b, c] = (['hitLight', 'hitMetal', 'hitVine'] as const).map((id) => renderSfx(id, 22050));
+    expect(a).not.toEqual(b);
+    expect(b).not.toEqual(c);
+  });
+});
+
+describe('the reward cues (S07)', () => {
+  it('name sounds of their own, none ducking the music', () => {
+    for (const c of [CHEST_OPEN, UPGRADE, UNLOCK, starCue(0)]) {
+      expect(SFX_IDS).toContain(c.id);
+      expect(c.duck).toBeUndefined();
+    }
+    expect(new Set([CHEST_OPEN.id, UPGRADE.id, UNLOCK.id, starCue(0).id]).size).toBe(4);
+  });
+
+  it('play each star a step higher, a count outside 0-2 held to the nearest', () => {
+    const rates = [-1, 0, 1, 2, 3].map((n) => starCue(n).rate!);
+    expect(rates[1]).toBe(1);
+    expect(rates[2]).toBeGreaterThan(rates[1]);
+    expect(rates[3]).toBeGreaterThan(rates[2]);
+    expect(rates[0]).toBe(rates[1]);
+    expect(rates[4]).toBe(rates[3]);
   });
 });
 
@@ -173,10 +200,11 @@ describe('synth', () => {
     }
   });
 
-  it('the loops last 30-60 s and their seam is smooth', () => {
+  it('the loops last 25-60 s (the result tunes 15-30 s) and their seam is smooth', () => {
     for (const id of TRACK_IDS) {
-      expect(songLength(id)).toBeGreaterThanOrEqual(30);
-      expect(songLength(id)).toBeLessThanOrEqual(60);
+      const short = id === 'victory' || id === 'defeat';
+      expect(songLength(id)).toBeGreaterThanOrEqual(short ? 15 : 25);
+      expect(songLength(id)).toBeLessThanOrEqual(short ? 30 : 60);
       const b = renderMusic(id, MUSIC_RATE);
       // the jump from the last sample back to the first is no bigger than a typical step
       let steps = 0;

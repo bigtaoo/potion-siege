@@ -31,8 +31,12 @@ export const VICTORY: Song = {
     // the opening snare roll into the fanfare, and the cymbal on it
     for (let k = 0; k < 8; k++) snare(out, sr, (32 - 1 + k / 8) * beat, 0.04 + k * 0.012, 2200 + k);
     noise(out, sr, { at: 0, dur: 2, gain: 0.09, decay: 0.6, band: [6500], mode: 'hp', seed: 2300 }, true);
-    line(out, sr, beat, trumpet, (at, freq, dur) => ({ at, dur: dur * 0.93, freq, wave: 'saw', gain: 0.08, attack: 0.02, decay: 1.4, cutoff: [3600, 1800], vib: [5.8, 0.006] }));
-    line(out, sr, beat, trumpet, (at, freq, dur) => ({ at, dur: dur * 0.93, freq: freq * 0.75, wave: 'saw', gain: 0.03, attack: 0.02, decay: 1.4, cutoff: [2400, 1200] }));
+    line(out, sr, beat, trumpet, (at, freq, dur) => ({
+      at, dur: dur * 0.93, freq, wave: 'saw', gain: 0.08, attack: 0.02, decay: 1.4, cutoff: [3600, 1800], vib: [5.8, 0.006],
+    }));
+    line(out, sr, beat, trumpet, (at, freq, dur) => ({
+      at, dur: dur * 0.93, freq: freq * 0.75, wave: 'saw', gain: 0.03, attack: 0.02, decay: 1.4, cutoff: [2400, 1200],
+    }));
   },
 };
 
@@ -50,13 +54,18 @@ export const DEFEAT: Song = {
       const t0 = i * bar;
       pad(out, sr, t0, bar + 1, ch, { gain: 0.028, cutoff: [900, 600], attack: 1.4 });
       // a cello holding the root
-      tone(out, sr, { at: t0, dur: bar + 0.2, freq: midi(ch[0] - 24), wave: 'saw', gain: 0.05, attack: 0.5, decay: 5, cutoff: [700, 450], vib: [4.5, 0.004] }, true);
+      tone(out, sr, {
+        at: t0, dur: bar + 0.2, freq: midi(ch[0] - 24), wave: 'saw', gain: 0.05, attack: 0.5, decay: 5, cutoff: [700, 450], vib: [4.5, 0.004],
+      }, true);
       // a slow harp, one note a beat
       [ch[0] - 12, ch[1] - 12, ch[2] - 12, ch[1] - 12].forEach((n, k) => pluck(out, sr, t0 + k * beat, midi(n), 2.2, 0.06, 0.3, 2400 + i * 4 + k, true));
     });
     // the tune on a soft celesta, and a far bell where the loop turns
     for (const [b, n, len] of tune) {
-      tone(out, sr, { at: b * beat, dur: Math.max(1, len * beat + 0.6), freq: midi(n), gain: 0.08, attack: 0.004, decay: 0.6, partials: [[2, 0.2, 2], [3.9, 0.08, 4]] }, true);
+      tone(out, sr, {
+        at: b * beat, dur: Math.max(1, len * beat + 0.6), freq: midi(n), gain: 0.08, attack: 0.004, decay: 0.6,
+        partials: [[2, 0.2, 2], [3.9, 0.08, 4]],
+      }, true);
     }
     chime(out, sr, 0, 57, 0.05, 3);
   },

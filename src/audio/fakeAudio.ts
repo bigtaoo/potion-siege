@@ -155,6 +155,8 @@ export class FakeContext {
 export class FakeWorker {
   static made: FakeWorker[] = [];
   readonly posted: unknown[] = [];
+  /** How many of the posted jobs a test has answered. */
+  answered = 0;
   terminated = false;
   onmessage: ((e: { data: unknown }) => void) | null = null;
   onerror: (() => void) | null = null;
@@ -200,19 +202,28 @@ export function setupAudio(win: object = { AudioContext: FakeContext }, worker: 
   return { audio, doc, tap };
 }
 
-/** The context's two buses, made in this order after the compressor: effects, wet, music. */
-export function buses(ctx: FakeContext): { sfx: FakeGain; music: FakeGain } {
-  const [sfx, , music] = ctx.of('gain') as FakeGain[];
-  return { sfx, music };
+/** The context's buses, made in this order after the compressor: effects, wet, music, and the
+ *  music's duck after it. */
+export function buses(ctx: FakeContext): { sfx: FakeGain; music: FakeGain; duck: FakeGain } {
+  const [sfx, , music, duck] = ctx.of('gain') as FakeGain[];
+  return { sfx, music, duck };
 }
 
 /** Answers the worker's jobs (those `pick` keeps) as a real one would. */
-export function answer(w: FakeWorker, pick: (j: RenderJob) => boolean = () => true): void {
-  for (const j of w.posted as RenderJob[]) if (pick(j)) w.onmessage?.({ data: { ...j, data: samplesFor(j) } });
+export function answer(w: FakeWorker | undefined = lastOf(FakeWorker.made), pick: (j: RenderJob) => boolean = () => true): void {
+  // the queue posts one job at a time, the next once this one is back
+  while (w && w.answered < w.posted.length) {
+    const j = w.posted[w.answered] as RenderJob;
+    if (!pick(j)) return;
+    w.answered++;
+    w.onmessage?.({ data: { ...j, data: samplesFor(j) } });
+  }
 }
 
 /** The latest value scheduled on a param. */
 export const last = (p: FakeParam): number | undefined => p.calls[p.calls.length - 1]?.[1];
+/** The last of `a` (the build targets no Array.prototype.at). */
+export const lastOf = <T>(a: readonly T[]): T | undefined => a[a.length - 1];
 
 /** Lets the context's resume/suspend promises settle. */
 export const settle = (): Promise<void> => new Promise((r) => queueMicrotask(r));
