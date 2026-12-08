@@ -9,7 +9,9 @@ import { modes } from './modes/pt';
 import { collection } from './collection/pt';
 import { skills } from './skills/pt';
 import { settings } from './settings/pt';
+import { reveal } from './reveal/pt';
 import { story } from './story/pt';
 
 // Portuguese (Brazilian).
-export const pt: Table = { ...home, ...battle, ...onboarding, ...result, ...daily, ...modes, ...collection, ...skills, ...settings, ...story, alchemy };
+export const pt: Table = { ...home, ...battle, ...onboarding, ...result, ...daily, ...modes, ...collection,
+  ...skills, ...settings, ...story, ...reveal, alchemy };

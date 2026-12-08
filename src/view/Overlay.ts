@@ -1,7 +1,7 @@
 // Full-screen panels over the battle: the title, the skill pick and the end of a battle.
 // The skill cards are in overlay/skillCard.ts, the result board's rows in overlay/endRows.ts.
 
-import { Container, Graphics } from 'pixi.js';
+import { Container, Graphics, Text } from 'pixi.js';
 import { t } from '../i18n';
 import { ENDLESS_MILESTONES } from '../sim/endless';
 import type { Reward } from '../sim/meta';
@@ -32,7 +32,9 @@ import { skillCard } from './overlay/skillCard';
 import { catalystCard } from './overlay/catalystCard';
 import { catalystCount, type CatalystId } from '../sim/tower';
 import { cardLook } from './overlay/cardFit';
-import { EndShow } from './overlay/endShow';
+import { EndShow, HOLD, OPEN } from './overlay/endShow';
+import { CountRoll } from './reward/countRoll';
+import type { RewardCue } from './reward/show';
 import { introNote } from './overlay/endIntro';
 
 /** The skill pick's box, centred on the page (shrunk to fit), which the tutorial keeps clear of. */
@@ -51,6 +53,12 @@ export class Overlay extends Container {
   private shade: Graphics | null = null;
   /** The result board coming up (overlay/endShow.ts), until it stands at rest. */
   private show: EndShow | null = null;
+  /** The crystals earned rolling up on the board (view/reward/countRoll.ts), and how many the
+   *  board last showed, so the ×2's rebuild rolls from there. */
+  private roll: CountRoll | null = null;
+  private earned = 0;
+  /** Called with the board's cues: each star landing, the crystals rolling (game/rewardFlow.ts). */
+  sound: (cue: RewardCue) => void = () => {};
   /** Whether the panel up is the result board, so a rebuild of it comes up at rest. */
   private ending = false;
   /** A card up for a few seconds (showCard): the seconds it has left and what its close does. */
@@ -81,6 +89,7 @@ export class Overlay extends Container {
     this.redo = null;
     this.nudge = null;
     this.show = null;
+    this.roll = null;
     this.ending = false;
     this.card = null;
     this.removeChildren().forEach((c) => c.destroy({ children: true }));
@@ -92,6 +101,8 @@ export class Overlay extends Container {
     this.redo = redo;
     const shade = new Graphics().rect(0, 0, this.w, this.h).fill({ color: COLORS.dim, alpha: dim });
     shade.eventMode = 'static'; // swallow taps meant for the board
+    // a tap beside the board (or on its face) lands the board's show at once
+    shade.on('pointerdown', () => this.land());
     this.addChild(shade);
     this.shade = shade;
   }
@@ -114,6 +125,18 @@ export class Overlay extends Container {
       this.show.update(dt);
       if (this.show.done) this.show = null;
     }
+    if (this.roll) {
+      this.roll.update(dt);
+      if (this.roll.done) this.roll = null;
+    }
+  }
+
+  /** The result board's show and its count put at rest: a tap skips them. */
+  land(): void {
+    this.show?.finish();
+    this.show = null;
+    this.roll?.finish();
+    this.roll = null;
   }
 
   /** A card over the page (a chapter's, overlay/chapterCard.ts) that a tap anywhere or `secs`
@@ -253,10 +276,20 @@ export class Overlay extends Container {
       }
     });
     // the first time up, the board comes in after the field's last beat; built again, at rest
+    const cheer = ch ? ch.result.tier > 0 : en ? en.result.record : won;
     if (!again && this.shade) {
-      const cheer = ch ? ch.result.tier > 0 : en ? en.result.record : won;
       this.show = new EndShow(this.shade, box, won || !!cheer, cheer, this.w, this.h);
+      this.show.sound = (cue) => this.sound(cue);
       this.addChild(this.show);
+    }
+    // the crystals roll up from 0 as the board opens; after the ×2, from what it showed
+    const count = box.getChildByLabel('earnedCount', true);
+    const before = this.earned;
+    this.earned = reward.crystals;
+    if (count instanceof Text && (!again || reward.crystals > before)) {
+      const opens = (won || cheer ? HOLD.won : HOLD.lost) + OPEN;
+      this.roll = again ? new CountRoll(count, before, reward.crystals) : new CountRoll(count, 0, reward.crystals, opens);
+      this.roll.sound = (cue) => this.sound(cue);
     }
     const lit = tipRows?.lit;
     const wait = more.pointWait;

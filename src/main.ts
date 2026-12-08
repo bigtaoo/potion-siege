@@ -6,8 +6,11 @@ import { GUEST } from './save/saveCopies';
 import { keepSaves, vaultFor } from './save/saveKeeper';
 import { serverBoard } from './board/serverBoard';
 
+/** The platform once made: a start that fails after it reads the language pick from its store. */
+let platform: WebPlatform | undefined;
+
 async function start(): Promise<void> {
-  const platform = new WebPlatform();
+  platform = new WebPlatform();
   // the browser is the one owner here: our mirror and server copies beside its storage
   const url = vaultFor(false);
   const keeper = await keepSaves(platform.storage, GUEST, { url, doc: document, win: window });
@@ -18,5 +21,5 @@ async function start(): Promise<void> {
 
 start().catch((err) => {
   console.error(err);
-  bootFailed();
+  bootFailed(platform);
 });

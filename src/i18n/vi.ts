@@ -9,7 +9,9 @@ import { modes } from './modes/vi';
 import { collection } from './collection/vi';
 import { skills } from './skills/vi';
 import { settings } from './settings/vi';
+import { reveal } from './reveal/vi';
 import { story } from './story/vi';
 
 // Vietnamese.
-export const vi: Table = { ...home, ...battle, ...onboarding, ...result, ...daily, ...modes, ...collection, ...skills, ...settings, ...story, alchemy };
+export const vi: Table = { ...home, ...battle, ...onboarding, ...result, ...daily, ...modes, ...collection,
+  ...skills, ...settings, ...story, ...reveal, alchemy };

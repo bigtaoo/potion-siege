@@ -5,11 +5,12 @@
 //
 // <build id> is an event's `build` (1.0.0+abc1234); <position> an `anomaly` event's `src`
 // (index-abc.js:1:2345), a stack frame's tail, or a bare 1:2345 (the target's entry chunk).
-// The maps come from maps/<build id>/ on this machine; when that folder is missing, from CI's
-// artifacts maps-<build id>[-web|-ios] through `gh run download`. Without --target every target the build
-// has maps for is tried; a named file picks the one whose map carries that name.
+// The maps come from maps/<build id>/ on this machine; CI's artifacts maps-<build id>, -web and
+// -ios-<bundle version> (through `gh run download`) add the targets that folder lacks, when it is
+// missing or has no map for a chunk asked about. Without --target every target the build has maps
+// for is tried; a named file picks the one whose map carries that name.
 import { execFileSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildFolder, MAPS_ROOT } from './sourceMaps.mjs';
@@ -55,67 +56,118 @@ export function lookup(targets, text) {
   return out;
 }
 
+/** Whether CI artifact `name` holds maps of the build in folder `folder`: maps-<build>, its -web, or an -ios-<bundle>. */
+export const artifactOf = (name, folder) =>
+  name === `maps-${folder}` || name === `maps-${folder}-web` || name.startsWith(`maps-${folder}-ios-`);
+
 /**
- * CI's artifacts for `build`, fetched into `buildDir` (each holds target folders): maps-<build>
- * from `check` (the portal builds), maps-<build>-web from the Cloudflare deploy, maps-<build>-ios
- * from the iOS release and hot-update workflows. True when any of them came.
+ * Moves each target folder of each of `build`'s artifacts under `fromDir` (one folder per artifact,
+ * as `gh run download --pattern` lays them out) into `buildDir`, never over a target already there.
+ * Returns the targets moved.
  */
-function download(build, buildDir) {
-  let got = 0;
-  const why = [];
-  for (const name of [`maps-${build}`, `maps-${build}-web`, `maps-${build}-ios`]) {
-    try {
-      execFileSync('gh', ['run', 'download', '--name', name, '--dir', buildDir], { stdio: ['ignore', 'ignore', 'pipe'] });
-      got++;
-    } catch (e) {
-      why.push(`${name}: ${String(e.stderr ?? e.message).trim()}`);
+export function mergeArtifacts(fromDir, build, buildDir) {
+  const moved = [];
+  if (!existsSync(fromDir)) return moved;
+  for (const a of readdirSync(fromDir, { withFileTypes: true })) {
+    if (!a.isDirectory() || !artifactOf(a.name, buildFolder(build))) continue;
+    for (const t of targetsOf(join(fromDir, a.name))) {
+      const to = join(buildDir, t.name);
+      if (existsSync(to)) continue;
+      mkdirSync(buildDir, { recursive: true });
+      renameSync(t.dir, to);
+      moved.push(t.name);
     }
   }
-  if (!got) console.error(`no maps/${buildFolder(build)} here and no CI artifact for it:
-  ${why.join('\n  ')}`);
-  return got > 0;
+  return moved;
 }
 
 /**
- * The command: prints each position's source line, returns the exit code (1 when one was not
- * found, 2 on bad arguments). `root` holds maps/; `fetch` gets CI's copy when the folder is missing.
+ * CI's artifacts for `build` (maps-<build> from `check`, the portal builds; -web from the Cloudflare
+ * deploy; -ios-<bundle> from each TestFlight build and hot update), each fetched into a folder of its
+ * own beside `buildDir`, then the targets `buildDir` lacks moved in. True when any came.
  */
-export function main(argv, { root = '.', fetch = download } = {}) {
-  const args = [...argv];
-  const t = args.indexOf('--target');
-  const only = t >= 0 ? args.splice(t, 2)[1] : '';
-  const [build, ...positions] = args;
-  if (!build || !positions.length) {
-    console.error('usage: node scripts/symbolicate.mjs <build id> <file:line:col | line:col>... [--target <name>]');
-    return 2;
+function download(build, buildDir) {
+  const tmp = `${buildDir}.download`;
+  rmSync(tmp, { recursive: true, force: true });
+  try {
+    execFileSync('gh', ['run', 'download', '--pattern', `maps-${buildFolder(build)}*`, '--dir', tmp], { stdio: ['ignore', 'ignore', 'pipe'] });
+  } catch (e) {
+    console.error(`no CI artifact maps-${buildFolder(build)}*: ${String(e.stderr ?? e.message).trim()}`);
   }
-  const buildDir = join(root, MAPS_ROOT, buildFolder(build));
-  if (!existsSync(buildDir) && !fetch(build, buildDir)) return 1;
+  const moved = mergeArtifacts(tmp, build, buildDir);
+  rmSync(tmp, { recursive: true, force: true });
+  if (moved.length) console.log(`from CI: ${moved.join(', ')}`);
+  return moved.length > 0;
+}
+
+const USAGE = 'usage: node scripts/symbolicate.mjs <build id> <file:line:col | line:col>... [--target <name>]';
+
+/** Each position's answer from the maps under `buildDir`; `unknown` when a chunk had no map there. */
+function answer(buildDir, only, positions) {
   const targets = targetsOf(buildDir).filter((x) => !only || x.name === only);
-  if (!targets.length) {
-    console.error(`no maps under ${buildDir}${only ? ` for target ${only}` : ''}`);
-    return 1;
-  }
+  if (!targets.length) return { lines: [], missed: 0, unknown: true, error: `no maps under ${buildDir}${only ? ` for target ${only}` : ''}` };
+  const lines = [];
   let missed = 0;
+  let unknown = false;
   for (const p of positions) {
     const hits = lookup(targets, p);
     if (!hits.length) {
-      console.log(`${p}  →  no map in ${buildDir} carries this chunk (${targets.map((x) => x.name).join(', ')}): another build?`);
+      lines.push(`${p}  →  no map in ${buildDir} carries this chunk (${targets.map((x) => x.name).join(', ')}): another build?`);
       missed++;
+      unknown = true;
       continue;
     }
     for (const h of hits) {
       if (!h.at) {
-        console.log(`${p}  [${h.target}]  →  nothing mapped at this position`);
+        lines.push(`${p}  [${h.target}]  →  nothing mapped at this position`);
         missed++;
         continue;
       }
       const name = h.at.name ? `  (${h.at.name})` : '';
-      console.log(`${p}  [${h.target}]  →  ${h.at.source}:${h.at.line}:${h.at.col}${name}`);
-      if (h.at.code !== null) console.log(`    ${h.at.code.trim()}`);
+      lines.push(`${p}  [${h.target}]  →  ${h.at.source}:${h.at.line}:${h.at.col}${name}`);
+      if (h.at.code !== null) lines.push(`    ${h.at.code.trim()}`);
     }
   }
-  return missed ? 1 : 0;
+  return { lines, missed, unknown, error: '' };
+}
+
+/**
+ * The command: prints each position's source line, returns the exit code (1 when one was not
+ * found, 2 on bad arguments). `root` holds maps/; `fetch` adds CI's targets the folder lacks: at
+ * once when there is no folder, else when a chunk was not in it (a local portal build of the same
+ * commit leaves the web's and iOS's maps out).
+ */
+export function main(argv, { root = '.', fetch = download } = {}) {
+  const args = [...argv];
+  const t = args.indexOf('--target');
+  let only = '';
+  if (t >= 0) {
+    only = args[t + 1] ?? '';
+    if (!only || only.startsWith('--') || parsePosition(only)) {
+      console.error(`--target wants a target name (playgama, web, ios-1.0.18, ...)\n${USAGE}`);
+      return 2;
+    }
+    args.splice(t, 2);
+  }
+  const [build, ...positions] = args;
+  if (!build || !positions.length) {
+    console.error(USAGE);
+    return 2;
+  }
+  const buildDir = join(root, MAPS_ROOT, buildFolder(build));
+  const fetched = !existsSync(buildDir);
+  if (fetched) fetch(build, buildDir);
+  let res = answer(buildDir, only, positions);
+  if (res.unknown && !fetched) {
+    console.log(`not all of it in ${buildDir}: asking CI for the targets it lacks`);
+    if (fetch(build, buildDir)) res = answer(buildDir, only, positions);
+  }
+  if (res.error) {
+    console.error(res.error);
+    return 1;
+  }
+  for (const l of res.lines) console.log(l);
+  return res.missed ? 1 : 0;
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) process.exitCode = main(process.argv.slice(2));

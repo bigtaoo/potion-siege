@@ -9,7 +9,9 @@ import { modes } from './modes/es';
 import { collection } from './collection/es';
 import { skills } from './skills/es';
 import { settings } from './settings/es';
+import { reveal } from './reveal/es';
 import { story } from './story/es';
 
 // Spanish (neutral, informal "tú").
-export const es: Table = { ...home, ...battle, ...onboarding, ...result, ...daily, ...modes, ...collection, ...skills, ...settings, ...story, alchemy };
+export const es: Table = { ...home, ...battle, ...onboarding, ...result, ...daily, ...modes, ...collection,
+  ...skills, ...settings, ...story, ...reveal, alchemy };

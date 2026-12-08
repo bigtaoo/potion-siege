@@ -9,7 +9,9 @@ import { modes } from './modes/fr';
 import { collection } from './collection/fr';
 import { skills } from './skills/fr';
 import { settings } from './settings/fr';
+import { reveal } from './reveal/fr';
 import { story } from './story/fr';
 
 // French.
-export const fr: Table = { ...home, ...battle, ...onboarding, ...result, ...daily, ...modes, ...collection, ...skills, ...settings, ...story, alchemy };
+export const fr: Table = { ...home, ...battle, ...onboarding, ...result, ...daily, ...modes, ...collection,
+  ...skills, ...settings, ...story, ...reveal, alchemy };

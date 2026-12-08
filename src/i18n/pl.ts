@@ -9,7 +9,9 @@ import { modes } from './modes/pl';
 import { collection } from './collection/pl';
 import { skills } from './skills/pl';
 import { settings } from './settings/pl';
+import { reveal } from './reveal/pl';
 import { story } from './story/pl';
 
 // Polish.
-export const pl: Table = { ...home, ...battle, ...onboarding, ...result, ...daily, ...modes, ...collection, ...skills, ...settings, ...story, alchemy };
+export const pl: Table = { ...home, ...battle, ...onboarding, ...result, ...daily, ...modes, ...collection,
+  ...skills, ...settings, ...story, ...reveal, alchemy };
