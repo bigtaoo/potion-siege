@@ -100,6 +100,8 @@ PixiJS 8 + TypeScript + Vite, in 15 languages, portrait board on phones, the sam
 | `npm run mutate` | Mutation testing (StrykerJS) of the 14 central `src/sim` files against the sim's own tests; about 1.5 h, so not in `check` or CI. One file: `npx stryker run --mutate src/sim/hits.ts` (2-10 min). Scores and what is left: `ref/mutation-sim.md` |
 | `npm run build` | Typecheck, then the web build in `dist/` |
 | `npm run build:crazygames` | Typecheck, then the CrazyGames build in `dist-crazygames/` (relative paths); `build:playgama` and `build:yandex` also pack their zips, `build:ios` is the app's web bundle (`docs/ios.md`) |
+| `npm run smoke` | Plays each built dist (web, CrazyGames, iOS, Playgama, Yandex; the portals' SDKs faked) for 30 s in headless Chrome: a page or console error, a failed request or no fight fails it (`scripts/smoke.mjs`, a CI job) |
+| `npm run visual` | Screenshot regression: 20 scenes of the dev server (home tabs, battle, skill pick, win, loss; en/de/th; portrait and landscape) with a fixed seed and clock against the baselines in `visual/<platform>/`; failures leave picture and diff in `reports/visual/`. `-- --update` writes the baselines, `-- --keep` keeps every picture, names filter the scenes. Nightly in `.github/workflows/nightly-browser.yml` with contextloss, memruns, framecost and firstframe |
 | `npm run preview:crazygames` | Serves the built `dist-crazygames/` on port 4174 |
 | `npm run collector` | The local telemetry collector on port 8787 (see Telemetry) |
 | `npm run report` | Retention and funnel report from collector events (see Telemetry) |
