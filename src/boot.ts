@@ -16,6 +16,7 @@ import { listenKeys } from './game/keys';
 import { tapToSummon } from './game/tutorialTap';
 import { detectLocale, loadLocale, setLocale } from './i18n';
 import type { Platform } from './platform/types';
+import { applyAtBoot, startRemote } from './remote/remoteStart';
 import { loadArt, restOfArt } from './view/art';
 import { readFxTier } from './view/battleView/impactTier';
 import { patchGraphicsDestroy } from './view/graphicsDestroy';
@@ -35,6 +36,9 @@ export async function boot(platform: Platform): Promise<GameHandle> {
   const art = loadArt();
   // a returning player's game opens on the home screen, whose code is a chunk of its own
   const homeCode = platform.storage.getItem(SAVE_KEY) ? loadHome().catch(() => false) : null;
+  // the signed remote config table (remote/remoteBoot.ts): offline or slow, the launch runs on the
+  // table kept from before or the built-in numbers
+  const remote = startRemote(platform, params);
 
   patchGraphicsDestroy();
   const app = new Application();
@@ -60,6 +64,8 @@ export async function boot(platform: Platform): Promise<GameHandle> {
   // players in the EEA, the UK and Switzerland are asked before play statistics go out
   const privacy = privacyFor(platform);
   const analytics = createAnalytics(platform, params, privacy);
+  // the numbers for this whole launch, set before the first battle is built
+  await applyAtBoot(remote, analytics);
   const game = new Game(app, platform, params, analytics, privacy);
   tapToSummon(game);
   listenKeys(game);

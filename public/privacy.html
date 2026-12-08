@@ -6,7 +6,7 @@
   <title>Privacy Policy · Potion Siege</title>
   <!-- Served at https://p.gamestao.com/privacy (Cloudflare serves privacy.html at /privacy).
        Linked from the App Store listing (docs/ios.md "Privacy and the listing"). Keep it in step
-       with what the game sends: src/analytics/, server/collector.mjs, scripts/openBeacon.mjs. -->
+       with what the game sends: src/analytics/, src/remote/, server/collector.mjs, scripts/openBeacon.mjs. -->
   <style>
     :root { color-scheme: light dark; --fg: #222; --muted: #666; --bg: #fff; --line: #ddd; --head: #f5f5f5; --link: #1a73e8; --note: #f0f7f0; --noteLine: #4a8; }
     @media (prefers-color-scheme: dark) { :root { --fg: #e8e8e8; --muted: #a0a0a0; --bg: #16191d; --line: #3a3f46; --head: #23272d; --link: #8ab4f8; --note: #1d2a22; --noteLine: #4a8; } }
@@ -53,7 +53,7 @@
     <tr><th>What</th><th>Exactly</th><th>Why</th><th>Legal basis</th></tr>
     <tr>
       <td>Play statistics</td>
-      <td data-h="Exactly">A fixed list of game events, sent to our server at <code>ps.gamestao.com</code>: the game starting (how long it took to load, your language and the list of languages your browser and the portal or phone report, the screen size, whether the screen is a touch screen, and a rough description of the device: memory size class, number of processor cores, the graphics chip as one of "software", "weak", "other" or "hidden", pixel density and the renderer); a battle starting and ending (stage, mode, the potions you took and their levels, the wave reached, won or lost, time played); the tutorial's steps; your first summon, merge and win; skills picked, upgrades and crystals spent, daily rewards and tasks claimed; which menu screens you open; an optional ad offered and whether it was watched; in the iPhone app, buying or restoring the Ad-free card (only whether it went through, never any payment details); the frame rate and memory use when the game runs slowly; a check-in once a minute while the game is on screen (how long it has been on screen, and where you are in the game: the screen, stage and wave); the game closing (how long it was open and how long on screen); and error messages from the game's own code. Each event comes with the random install ID (§4), a random ID for that launch, the time, how many days since you first played and how many times you have played, the platform (web, CrazyGames, Playgama or iPhone), the game version, and where you first came from: a short tag in the link you followed (such as <code>?src=…</code>) or the name of the site that linked to the game, never the full address. <strong>The list and its fields are fixed in the game's code.</strong></td>
+      <td data-h="Exactly">A fixed list of game events, sent to our server at <code>ps.gamestao.com</code>: the game starting (how long it took to load, your language and the list of languages your browser and the portal or phone report, the screen size, whether the screen is a touch screen, and a rough description of the device: memory size class, number of processor cores, the graphics chip as one of "software", "weak", "other" or "hidden", pixel density and the renderer); a battle starting and ending (stage, mode, the potions you took and their levels, the wave reached, won or lost, time played); the tutorial's steps; your first summon, merge and win; skills picked, upgrades and crystals spent, daily rewards and tasks claimed; which menu screens you open; an optional ad offered and whether it was watched; in the iPhone app, buying or restoring the Ad-free card (only whether it went through, never any payment details); the frame rate and memory use when the game runs slowly; a check-in once a minute while the game is on screen (how long it has been on screen, and where you are in the game: the screen, stage and wave); the game closing (how long it was open and how long on screen); and error messages from the game's own code. Each event comes with the random install ID (§4), a random ID for that launch, the time, how many days since you first played and how many times you have played, the platform (web, CrazyGames, Playgama or iPhone), the game version, and where you first came from: a short tag in the link you followed (such as <code>?src=…</code>) or the name of the site that linked to the game, never the full address. While a change to the game's settings is being tried (§2, game settings), each event also names the settings in effect, a short label such as <code>ramp5</code>, and a group number from 0 to 9 worked out from the install ID. <strong>The list and its fields are fixed in the game's code.</strong></td>
       <td data-h="Why">Seeing which parts of the game are played, where new players get stuck and whether they come back, to balance and improve the game and fix crashes</td>
       <td data-h="Legal basis">In the EEA, the UK and Switzerland: your consent (Art. 6(1)(a) GDPR). The game asks on the home screen after your first battle; until you tap <em>Allow</em>, nothing is sent and no install ID is stored, and if you never answer, nothing is ever sent. Everywhere else: our legitimate interest in improving the game (Art. 6(1)(f) GDPR). In both cases the <em>Share stats</em> switch in Settings turns it off.</td>
     </tr>
@@ -73,6 +73,12 @@
       <td>Load counts</td>
       <td data-h="Exactly">Two requests with no ID at all: one when the page starts loading and one when the first battle is on screen, each with whether the device is touch or desktop, the game version, the load time, whether this is a new player and the same short source tag as above.</td>
       <td data-h="Why">Counting how many launches give up while the game is still loading</td>
+      <td data-h="Legal basis">Legitimate interest (Art. 6(1)(f))</td>
+    </tr>
+    <tr>
+      <td>Game settings</td>
+      <td data-h="Exactly">One request with no ID at all when the game starts, for a short signed list of game settings from our server (such as how many waves the first stage has, or whether a story card is shown); the game keeps the list on your device (<code>mb.remote</code>, §4) for the next launch. Some settings can differ between the groups of §2. Not sent where the game sends no play statistics to our server.</td>
+      <td data-h="Why">Tuning the game without a new version, and trying a change on part of the players before all of them</td>
       <td data-h="Legal basis">Legitimate interest (Art. 6(1)(f))</td>
     </tr>
     <tr>
@@ -105,6 +111,7 @@
     <li><code>mb.save</code>: your progress and settings. On CrazyGames and Playgama it lives in the portal's save, which follows a signed-in player to other devices.</li>
     <li><code>mb.player</code>: the random install ID (created only once play statistics may be sent), the day you first played, how many times you have played, which first steps you have reached, and where you first came from.</li>
     <li><code>mb.privacy</code>: your answer about play statistics.</li>
+    <li><code>mb.remote</code>: the last list of game settings our server sent (§2). Nothing about you.</li>
     <li><code>ps.copies</code>: the game's own copy of your progress, one for each of the last few players on the device (a guest and the Playgama, CrazyGames or Game Center accounts signed in there, each by the short code of §2), with the random ID and secret of its save backup. It brings progress back when the site's save is lost, and keeps one account's progress from going to another.</li>
     <li><code>ps.adFree</code> (iPhone app only): whether you own the Ad-free card, as the App Store last told the app.</li>
   </ul>
@@ -173,7 +180,7 @@
     <tr><th>类别</th><th>具体内容</th><th>用途</th><th>法律依据</th></tr>
     <tr>
       <td>游戏统计</td>
-      <td data-h="具体内容">一份固定的游戏事件清单，发送到我们的服务器 <code>ps.gamestao.com</code>：游戏启动（加载用时、语言、浏览器和门户网站或手机报告的语言列表、屏幕尺寸、是否触屏，以及对设备的粗略描述：内存大小档位、处理器核数、显卡只分“软件渲染”“较弱”“其他”“不可见”四类、像素密度和渲染方式）；一场战斗的开始和结束（关卡、模式、带上的药剂及其等级、到达的波次、胜负、时长）；新手引导的各步；第一次召唤、合成和胜利；选择的技能、升级和花费的水晶、领取的每日奖励和任务；打开了哪些菜单界面；可选广告的弹出以及是否看完；在 iPhone 应用里购买或恢复“免广告”卡（只记是否成功，绝不含任何支付信息）；游戏卡顿时的帧率和内存占用；游戏显示在屏幕上时每分钟一次的在线报到（已在屏幕上显示多久，以及你在游戏里的位置：界面、关卡和波次）；游戏关闭（开了多久、在屏幕上显示了多久）；以及游戏自身代码的报错信息。每条附带随机安装 ID（见第 4 节）、本次启动的随机 ID、时间、距第一次游玩的天数和游玩次数、平台（网页、CrazyGames、Playgama 或 iPhone）、游戏版本，以及你最初从哪里来：你点开的链接里的简短标记（例如 <code>?src=…</code>）或链接到游戏的网站名称，绝不含完整网址。<strong>事件清单和字段都写死在游戏代码里。</strong></td>
+      <td data-h="具体内容">一份固定的游戏事件清单，发送到我们的服务器 <code>ps.gamestao.com</code>：游戏启动（加载用时、语言、浏览器和门户网站或手机报告的语言列表、屏幕尺寸、是否触屏，以及对设备的粗略描述：内存大小档位、处理器核数、显卡只分“软件渲染”“较弱”“其他”“不可见”四类、像素密度和渲染方式）；一场战斗的开始和结束（关卡、模式、带上的药剂及其等级、到达的波次、胜负、时长）；新手引导的各步；第一次召唤、合成和胜利；选择的技能、升级和花费的水晶、领取的每日奖励和任务；打开了哪些菜单界面；可选广告的弹出以及是否看完；在 iPhone 应用里购买或恢复“免广告”卡（只记是否成功，绝不含任何支付信息）；游戏卡顿时的帧率和内存占用；游戏显示在屏幕上时每分钟一次的在线报到（已在屏幕上显示多久，以及你在游戏里的位置：界面、关卡和波次）；游戏关闭（开了多久、在屏幕上显示了多久）；以及游戏自身代码的报错信息。每条附带随机安装 ID（见第 4 节）、本次启动的随机 ID、时间、距第一次游玩的天数和游玩次数、平台（网页、CrazyGames、Playgama 或 iPhone）、游戏版本，以及你最初从哪里来：你点开的链接里的简短标记（例如 <code>?src=…</code>）或链接到游戏的网站名称，绝不含完整网址。在试用某项游戏设置的改动期间（见第 2 节“游戏设置”），每条事件还会附带当前生效的设置的简短标签（例如 <code>ramp5</code>），以及由安装 ID 算出的 0 到 9 的分组号。<strong>事件清单和字段都写死在游戏代码里。</strong></td>
       <td data-h="用途">了解游戏的哪些部分有人玩、新玩家卡在哪里、是否回来再玩，以便平衡和改进游戏、修复崩溃</td>
       <td data-h="法律依据">在欧洲经济区、英国和瑞士：你的同意（GDPR 第 6 条第 1 款 a 项）。游戏会在你打完第一场战斗后的主界面上询问；在你点“允许”之前，不发送任何数据，也不保存安装 ID，如果你一直不回答，就永远不会发送。其他地区：我们改进游戏的正当利益（GDPR 第 6 条第 1 款 f 项）。无论哪种情况，都可以用“设置”里的“分享统计”开关关闭。</td>
     </tr>
@@ -193,6 +200,12 @@
       <td>加载计数</td>
       <td data-h="具体内容">两次不带任何 ID 的请求：页面开始加载时一次，第一场战斗出现在屏幕上时一次，各自附带设备是触屏还是电脑、游戏版本、加载用时、是否新玩家，以及与上面相同的简短来源标记。</td>
       <td data-h="用途">统计有多少次启动在游戏还没加载完时就放弃了</td>
+      <td data-h="法律依据">正当利益（第 6 条第 1 款 f 项）</td>
+    </tr>
+    <tr>
+      <td>游戏设置</td>
+      <td data-h="具体内容">游戏启动时一次不带任何 ID 的请求，从我们的服务器取一份经过签名的简短游戏设置清单（例如第一关有几波、是否显示剧情卡片）；游戏把它保存在你的设备上（<code>mb.remote</code>，见第 4 节），供下次启动使用。部分设置在第 2 节所说的分组之间可能不同。在游戏不向我们的服务器发送游戏统计的地方不会发送。</td>
+      <td data-h="用途">无需发布新版本就能调整游戏，并先在部分玩家身上试用改动，再推给所有人</td>
       <td data-h="法律依据">正当利益（第 6 条第 1 款 f 项）</td>
     </tr>
     <tr>
@@ -225,6 +238,7 @@
     <li><code>mb.save</code>：你的进度和设置。在 CrazyGames 和 Playgama 上它保存在平台的存档里，已登录的玩家换设备也能继续。</li>
     <li><code>mb.player</code>：随机安装 ID（只有在允许发送游戏统计后才会生成）、你第一次游玩的日期、游玩次数、已经完成的新手步骤，以及你最初从哪里来。</li>
     <li><code>mb.privacy</code>：你对游戏统计的选择。</li>
+    <li><code>mb.remote</code>：我们的服务器最近一次发来的游戏设置清单（见第 2 节），不含任何关于你的信息。</li>
     <li><code>ps.copies</code>：游戏自己保存的进度副本，设备上最近几位玩家各一份（游客，以及在这里登录过的 Playgama、CrazyGames 或 Game Center 账号，各以第 2 节所说的短代码区分），附带其存档备份的随机 ID 和密钥。网站的存档丢失时用它找回进度，并保证一个账号的进度不会给到另一个账号。</li>
     <li><code>ps.adFree</code>（仅 iPhone 应用）：你是否拥有“免广告”卡，以 App Store 最近一次告诉应用的为准。</li>
   </ul>

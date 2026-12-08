@@ -7,6 +7,7 @@ import { workshopValue } from './economy';
 import { newMeta, type MetaSave } from './metaSchema';
 import { masteryOf } from './reactionPower';
 import { perkOf } from './rebrew';
+import { activeRemote, type RemoteInEffect } from './remote';
 import type { SkillId } from './skills';
 import { battleTalents, type TalentPicks } from './talents';
 import { BALANCE, type HeroKind, type ReactionId } from './types';
@@ -42,6 +43,9 @@ export interface BattleSetup {
   reactionScale?: number;
   /** The reaction the week's rule favours, and what its power is multiplied by on top. */
   focus?: { id: ReactionId; power: number };
+  /** The remote config's overrides this battle ran with (remote.ts); absent on the built-in numbers.
+   *  A replay plays with them again. */
+  remote?: RemoteInEffect;
 }
 
 /** What a daily challenge or a stage's chapter changes inside the battle (the wall, enemy hit
@@ -87,6 +91,7 @@ export function battleSetup(m: MetaSave, stage = m.stage): BattleSetup {
   const mastery = masteryOf(m);
   const talents = battleTalents(m.alchemy.talents, m.lineup, m.heroes);
   const reactionScale = 1 + perkOf(m, 'reaction');
+  const remote = activeRemote();
   return {
     stage,
     enemyHp: stageHp(stage),
@@ -99,6 +104,7 @@ export function battleSetup(m: MetaSave, stage = m.stage): BattleSetup {
     ...(mastery && { mastery }),
     ...(talents && { talents }),
     ...(reactionScale > 1 && { reactionScale }),
+    ...(remote && { remote }),
   };
 }
 

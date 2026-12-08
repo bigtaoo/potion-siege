@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { SafeStore } from '../platform/types';
+import { bucketOf } from '../../server/remoteKeys.mjs';
 import { Battle } from '../sim/battle';
 import { Analytics, type Clock } from './analytics';
 import { RunTracker } from './runTracker';
@@ -62,6 +63,20 @@ describe('Analytics', () => {
 });
 
 describe('RunTracker', () => {
+  it('puts the remote config bucket and cfg on events, and the bucket on held ones once an id exists', () => {
+    const sink = new MemorySink();
+    const a = new Analytics(new SafeStore(null), [sink], '1', 'web', undefined, undefined, 'hold');
+    a.cfg = 'ramp5';
+    a.track('run_start');
+    a.setSharing('send');
+    a.cfg = '';
+    a.track('run_end');
+    const bucket = bucketOf(a.playerId ?? '');
+    expect(sink.events[0]).toMatchObject({ name: 'run_start', bucket, cfg: 'ramp5' });
+    expect(sink.events[1]).toMatchObject({ name: 'run_end', bucket });
+    expect(sink.events[1]).not.toHaveProperty('cfg');
+  });
+
   it('summarises a run and reports a quit only when the run is unfinished', () => {
     const sink = new MemorySink();
     const a = new Analytics(new SafeStore(null), [sink], '1', 'web');

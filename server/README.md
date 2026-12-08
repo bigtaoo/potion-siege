@@ -193,6 +193,58 @@ could have played. `GET /l?board=endless&n=10&me=<id>` hands back the top rows, 
 hashed from the id and the score, and the asking player's own row. One `<board>.json` per board in
 `data/boards`; an entry not posted for 14 months goes. The nightly backup keeps them 30 days.
 
+## Remote config
+
+`GET /c` hands out a signed table of overrides (`server/remoteConfig.mjs`; the rules in
+`server/remoteKeys.mjs`, shared with the game): `data/remote.json`, as `scripts/remoteConfig.mjs
+sign` wrote it, or 204 while there is none. The server only checks the table against the rules
+and logs a refused one; the game checks the signature against the public key built into it
+(`src/remote/publicKey.ts`), so a table only the owner's private key signed ever applies, and a
+changed file is served within a few seconds with no restart (cached 5 minutes on the way). The
+game asks at boot with no ID (not on Yandex, nor where it sends no statistics), keeps the table
+for later launches, and applies the freshest one in hand before the first battle, for the whole
+launch; offline it runs on the kept table or its built-in numbers (`src/remote/remoteBoot.ts`).
+Each battle's setup and replay carry the table in effect, so a replay re-runs with its own values.
+
+Only these keys can change; anything else refuses the whole table:
+
+- `waves.ramp`: waves per stage for stages 1-4 and on (`[6,7,8,9]` built in), 1-10 whole numbers 2-12
+- `meta.stageHpScale.<stage>`: that stage's enemy HP scale, 0.25-4; `endless.hpScale` likewise
+- `meta.reward.perWave` / `perKills` / `winBonus` / `firstClear` / `stageStep`: crystal rewards
+- `flags.chapterCards`, `flags.storyIntro`: feature flags (on when not set)
+
+A table is `{"id": "<label>", "set": {…}, "buckets": {"0-4": {…}}}`: `set` for everyone, and a
+bucket range's set over it for the players whose install-ID hash (0-9, `bucketOf`) falls in it.
+Events carry `bucket` and `cfg` (`id`, or `id:<range>` for a bucket arm); `npm run report --
+--buckets` puts new players' conversion, play, run 2, first win and D1 side by side per arm.
+
+### The owner's key (once)
+
+The repo holds no key: `REMOTE_PUBLIC_KEY` is `null`, and the game asks for no table until it
+is set. The tests make a throwaway key each run.
+
+1. `node scripts/remoteConfig.mjs keygen <folder outside the repo>`: writes
+   `remote-private.jwk` (keep it in the password manager, never in the repo; the script refuses a
+   folder inside it) and `remote-public.jwk`, and prints the public key.
+2. Paste the printed key into `src/remote/publicKey.ts` as `REMOTE_PUBLIC_KEY`, commit, and ship
+   the builds once. From then on tables change without a build.
+
+### Changing a number
+
+```sh
+# e.g. table.json: {"id":"ramp5","set":{"waves.ramp":[5,7,8,9]}}
+node scripts/remoteConfig.mjs sign table.json <folder>/remote-private.jwk remote.json
+node scripts/remoteConfig.mjs verify remote.json        # against the key built into the game
+scp remote.json blightbloom:/home/deploy/potion-siege/data/remote.json
+curl -s https://ps.gamestao.com/c | head -c 200          # served within 5 minutes
+```
+
+New launches take it (a player already in the game keeps their numbers until the next launch).
+To go back, put a table with the old values, or remove the file (`ssh blightbloom 'rm
+/home/deploy/potion-siege/data/remote.json'`): the server then answers 204 and the games drop
+their kept table at their next launch. `remote.json` is not in the nightly backup; keep
+`table.json` with the private key.
+
 ## Deploy from CI
 
 Every green push to `main` that touches more than docs deploys it (`.github/workflows/ci.yml`,
