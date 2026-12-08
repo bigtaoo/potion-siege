@@ -166,6 +166,8 @@ In dev, `window.__game` exposes the running game.
   - the wave where runs end
   - skill pick rates and ad opt-in
   - client performance
+  - with `--buckets`: new players by remote config table and bucket (players, converted, play minutes, run 2, first win, D1)
+- **Remote config**: a signed table of allowed number overrides and feature flags, fetched at boot from `/c` beside `/e` (`src/remote/`, rules in `server/remoteKeys.mjs`); every event carries the player's `bucket` (0-9) and the table in effect as `cfg`. Keys and signing steps: `server/README.md`, "Remote config".
 
 ## Layout
 
@@ -183,6 +185,7 @@ In dev, `window.__game` exposes the running game.
 - `src/game/`: what `app.ts` drives: boot, the tutorial flow, a battle's end, the result and home screens and their taps, the modes.
 - `src/audio/`: the synthesized sound effects and music.
 - `src/analytics/`: the events, the run tracker, and the perf meter.
+- `src/remote/`: fetching, checking and keeping the signed remote config table at boot; the overrides themselves go on in `src/sim/remote.ts`.
 - `src/platform/`: `WebPlatform`, the Playgama (Bridge), Yandex and iOS platforms, and `CrazyGamesPlatform`, which uses SDK v3 for:
   - loading and gameplay events
   - the data store
