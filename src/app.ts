@@ -25,7 +25,6 @@ import { chapterOf } from './sim/chapters';
 import { firstSeed, parseMeta, type MetaSave } from './sim/meta';
 import { stageSetup } from './sim/stars';
 import { botAct } from './sim/bot';
-import { Tutorial, type TutorialStep } from './sim/tutorial';
 import type { BattleEvent } from './sim/types';
 import { applyAccess, restyle } from './view/access';
 import { BattleView } from './view/BattleView';
@@ -54,6 +53,7 @@ import { RunSession, type RunCause } from './game/runSession';
 import { SideWall } from './game/sideWall';
 import { SAVE_KEY } from './core/keys';
 import { openPause, pauseFrame, PauseLayer } from './game/pause';
+import { ScreenFlow } from './game/screen';
 import { showCatalysts, showSkills } from './game/skillOffer';
 import type { TabLock } from './game/tabLock';
 import { beginTutorial, endTutorial, lesson, pace } from './game/tutorialFlow';
@@ -75,14 +75,13 @@ export class Game {
   readonly banners = new BannerStage();
   /** The doors that slide open on the cut between the home screen and the battle. */
   private readonly wipe = new Wipe();
+  /** The screen the game is on (game/screen.ts): the layers' visibility follows it. */
+  readonly flow = new ScreenFlow(() => this.shown());
   /** The pause panel and the upright cover, over everything (game/pause.ts). */
-  readonly pause = new PauseLayer();
+  readonly pause = new PauseLayer(() => this.flow.is('paused'));
   private readonly haptics: Haptics;
   /** The first battle's tutorial, over everything in the battle. */
   readonly lessons = new TutorialLayer(() => endTutorial(this, true));
-  /** The tutorial of the battle on and its step on screen for `tutorial_step` (game/tutorialFlow.ts). */
-  tutorial: Tutorial | null = null;
-  tutLog: { step: TutorialStep; shownT: number | null; shownS: number | null } | null = null;
   /** The workshop wall beside the board when the screen is wider than it. */
   private readonly sides = new SideWall();
   private readonly board = new BoardPlacer();
@@ -92,7 +91,7 @@ export class Game {
   readonly reward = new RewardLayer();
   readonly homeUi = new HomeUi();
   readonly session = new RunSession();
-  save: MetaSave;
+  readonly save: MetaSave;
   /** Set at boot: once a newer tab has taken over, this one keeps its save off the storage. */
   tabs: TabLock | null = null;
   /** Battle play since the last ad, which paces the interstitials (platform/adPacing.ts). */
@@ -219,8 +218,7 @@ export class Game {
       this.perf.start(ch || cause === 'endless' ? 0 : chapterOf(b.setup.stage), cause === 'first' || cause === 'autoplay' ? null : performance.now());
       queueMicrotask(() => TexturePool.clear());
     }
-    this.tutorial = null;
-    this.tutLog = null;
+    if (cause) this.flow.go('battle');
     // the merge hint, until the player has merged once
     this.hud.hint = this.save.achievements.stats.merges === 0;
     this.hud.nudge = true;
@@ -244,16 +242,16 @@ export class Game {
    *  motion still moves (the crowd creeps, the hand bobs): at 30 fps it read as a stutter. */
   calm(): boolean {
     const b = this.battle;
-    return !(this.session.tracker && b && !b.paused && !this.pause.open && !this.menu.visible && !this.overlay.visible && !this.session.ended && document.visibilityState === 'visible');
+    return !(this.flow.is('battle') && this.session.tracker && b && !b.paused && document.visibilityState === 'visible');
   }
 
   /** For `session_end`: `home:` and the open panel, else the tab, on the home screen; else `place`. */
-  screen = (): string => (this.menu.visible ? `home:${this.homeUi.panel ?? this.homeUi.tab}` : this.place().place);
+  screen = (): string => (this.flow.home ? `home:${this.homeUi.panel ?? this.homeUi.tab}` : this.place().place);
   /** Where the player is, for an `anomaly`; anything but `run` is drawn at full density. */
   place(): { place: string; wave?: number } {
-    if (this.menu.visible) return { place: 'home' };
+    if (this.flow.home) return { place: 'home' };
     if (!this.session.tracker || !this.battle) return { place: 'title' };
-    return { place: this.session.ended ? 'results' : 'run', wave: this.battle.wave };
+    return { place: this.flow.is('result') ? 'results' : 'run', wave: this.battle.wave };
   }
 
   private tick(dt: number): void {
@@ -263,12 +261,13 @@ export class Game {
     this.overlay.layout(m.w, m.h);
     rewardFrame(this, m, dt);
     pauseFrame(this, dt, m);
-    this.sides.update(this.battle, fit.x, m, this.root.visible, this.menu.visible, dt);
+    const atHome = this.flow.home;
+    this.sides.update(this.battle, fit.x, m, this.root.visible, atHome, dt);
     // the workshop tune on the menus and the title, then battle, boss, victory or defeat (musicScene.ts)
-    this.audio.music(sceneTrack({ home: this.menu.visible || !this.session.tracker, battle: this.battle, ended: this.session.ended, runs: this.save.runs }));
-    this.wipe.update(dt, this.menu.visible, this.app.screen.width, this.app.screen.height);
+    this.audio.music(sceneTrack({ home: atHome || !this.session.tracker, battle: this.battle, ended: this.session.ended, runs: this.save.runs }));
+    this.wipe.update(dt, atHome, this.app.screen.width, this.app.screen.height);
 
-    if (this.menu.visible) {
+    if (atHome) {
       this.lessons.visible = false;
       this.menu.scale.set(m.scale);
       homeFrame(this, dt);
@@ -280,7 +279,7 @@ export class Game {
 
     const b = this.battle;
     let events: BattleEvent[] = [];
-    if (b && !this.overlay.visible && !this.session.ended && !this.pause.open) {
+    if (b && this.flow.is('battle')) {
       // the bot picks its cards at once, so autoplay never stops for an offer
       if (this.autoplay && (b.choices || b.catalystChoices)) botAct(b);
       // a tutorial step slows the battle (the same ticks, fewer a second) or, short of the wall,
@@ -351,7 +350,7 @@ export class Game {
 
   /** The home screen again with what the host now says (a purchase, a refund, an ad loaded). */
   refresh(): void {
-    if (this.menu.visible) home(this, this.homeUi.panel);
+    if (this.flow.home) home(this, this.homeUi.panel);
   }
 
   /** The rest of the art is in (view/art.ts): the screens that show it as pictures rather than
@@ -359,6 +358,16 @@ export class Game {
   artIn(): void {
     this.refresh();
     this.overlay.rebuild();
+  }
+
+  /** The layers as the screen now stands: the menu on the home screen, the battle under
+   *  everything else. Leaving home tears the menu down (its texts' textures go back to Pixi). */
+  private shown(): void {
+    const home = this.flow.home;
+    if (home === this.menu.visible) return;
+    this.root.visible = !home;
+    this.menu.visible = home;
+    if (!home) this.menu.removeChildren().forEach((c) => c.destroy({ children: true }));
   }
 
   /** Ads silence the game while they play; one on screen starts the interstitials' clock over. */

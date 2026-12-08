@@ -19,7 +19,7 @@ function secondVisit() {
   g.homeUi.loginShown = '';
   g.homeUi.consentShown = false;
   const enter = () => {
-    g['menu'].visible = false;
+    g.flow.go('battle');
     home(g);
   };
   return { w, g, enter };

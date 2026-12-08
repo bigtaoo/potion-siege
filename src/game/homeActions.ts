@@ -16,7 +16,7 @@ import { claimFrom, showClaim, showUnlock } from './rewardFlow';
 /** What the home screen's taps use of the game. */
 export type HomeTaps = Pick<
   Game,
-  'save' | 'store' | 'analytics' | 'platform' | 'menu' | 'audio' | 'mute' | 'refresh' | 'homeUi' | 'today' | 'showHome' | 'reward'
+  'save' | 'store' | 'analytics' | 'platform' | 'menu' | 'flow' | 'audio' | 'mute' | 'refresh' | 'homeUi' | 'today' | 'showHome' | 'reward'
 >;
 
 /** Switches the language for good: fetched first (nothing changes if that fails, offline),
@@ -28,7 +28,7 @@ export async function language(g: HomeTaps, l: Locale): Promise<void> {
     g.platform.storage.setItem(LANG_KEY, l);
     g.analytics.track('language', { lang: l, from });
   }
-  if (g.menu.visible) g.showHome('settings');
+  if (g.flow.home) g.showHome('settings');
 }
 
 /** Apple's purchase sheet for the ad-free card. The menu takes no taps while it is up. */
@@ -94,7 +94,7 @@ export async function shopAd(g: HomeTaps): Promise<void> {
   g.analytics.track('ad_shop', { ok });
   const n = ok ? claimAd(g.save, g.today()) : 0;
   if (n > 0) claimed(g, 'shop_ad', n, null);
-  else if (g.menu.visible) g.showHome();
+  else if (g.flow.home) g.showHome();
 }
 
 /** A tap on the potions tab's lineup strip: a potion in the lineup swaps out for the reserve (the one picked,

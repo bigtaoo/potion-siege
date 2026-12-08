@@ -104,7 +104,6 @@ export async function nextStage(g: Game, b: Battle): Promise<void> {
   g.analytics.track('battle_start_tap', { stage: g.save.stage, from: 'result', run: g.save.runs + 1 });
   await breakAd(g);
   g.newBattle('next');
-  g.root.visible = true;
   g.platform.gameplayStart();
 }
 
@@ -155,6 +154,7 @@ export async function revive(g: Game, b: Battle): Promise<void> {
   if (ok) {
     g.session.revived = true;
     g.session.ended = false;
+    g.flow.go('battle');
     b.revive();
     g.platform.gameplayStart();
   } else {

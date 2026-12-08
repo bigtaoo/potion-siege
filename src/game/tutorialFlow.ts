@@ -17,8 +17,8 @@ import { idlePulse } from './idlePulse';
 /** The tutorial starts with the first battle of stage 1 on a save that has not seen it. */
 export function beginTutorial(g: Game): void {
   if (g.autoplay || g.save.tutorial || g.battle?.setup.stage !== 1) return;
-  g.tutorial = new Tutorial();
-  g.tutLog = { step: 'summon', shownT: null, shownS: null };
+  g.session.tutorial = new Tutorial();
+  g.session.tutLog = { step: 'summon', shownT: null, shownS: null };
   g.hud.hint = false;
   g.hud.nudge = false;
 }
@@ -27,15 +27,15 @@ export function beginTutorial(g: Game): void {
  *  Tutorial.pace), else 1. While the next step's hand waits out REST_AFTER_MOVE the crowd walks on
  *  to the wall's edge: with nothing pointed at, a standing crowd read as the game hanging (owner 11-02). */
 export function pace(g: Game, b: Battle): number {
-  return g.autoplay || !g.tutorial ? 1 : g.tutorial.pace(b, g.hud.guide.lessonRest.resting(b));
+  return g.autoplay || !g.session.tutorial ? 1 : g.session.tutorial.pace(b, g.hud.guide.lessonRest.resting(b));
 }
 
 /** Done or skipped: never again on this save. */
 export function endTutorial(g: Game, skipped: boolean): void {
-  const tut = g.tutorial;
+  const tut = g.session.tutorial;
   if (!tut) return;
   g.analytics.track('tutorial_end', { step: skipped ? (tut.step ?? 'done') : 'done', skipped });
-  g.tutorial = null;
+  g.session.tutorial = null;
   g.hud.hint = g.save.achievements.stats.merges === 0;
   g.hud.nudge = true;
   g.save.tutorial = true;
@@ -44,7 +44,7 @@ export function endTutorial(g: Game, skipped: boolean): void {
 
 /** Moves the tutorial on and points at what its step needs, in page units. */
 export function lesson(g: Game, b: Battle | null, events: BattleEvent[], m: MenuFit, dt: number): void {
-  const tut = g.tutorial;
+  const tut = g.session.tutorial;
   if (tut && b) {
     tut.update(b, events);
     logStep(g, tut, b);
@@ -53,26 +53,26 @@ export function lesson(g: Game, b: Battle | null, events: BattleEvent[], m: Menu
   battleTips(g, b, events);
   // the player's last move, which the next step waits out
   const rested = b !== null && g.hud.guide.lessonRest.rested(b, dt);
-  const step = g.tutorial && b && rested && g.root.visible ? g.tutorial.showing(b) : null;
+  const step = g.session.tutorial && b && rested && g.root.visible ? g.session.tutorial.showing(b) : null;
   // the pick shows over the skill cards, every other step over the battle itself
   const up = step === 'pick' ? g.overlay.visible : !g.overlay.visible;
   g.hud.pulse = up && (step === 'summon' || step === 'more' || step === 'again');
   // not while 强化 waits for its gold: a paid summon then spends it (a quick player met 强化 at 59 s)
-  if (idlePulse(b, g.root.visible ? dt : 0) && g.tutorial?.step !== 'upgrade') g.hud.pulse = true;
+  if (idlePulse(b, g.root.visible ? dt : 0) && g.session.tutorial?.step !== 'upgrade') g.hud.pulse = true;
   g.lessons.scale.set(m.scale);
   const shown = step && up && b ? lessonFor(g, step, b, m) : null;
   const hands = g.hud.guide.handOff;
   hands.lesson = shown !== null;
   // one hand at a time: the commander's waits while the board's or a step's is up
   g.view.handHeld(hands.board || hands.lesson);
-  g.lessons.show(shown && g.tutorial?.step ? { ...shown, of: g.tutorial.step } : shown, m.w, m.h, m.wide, dt);
+  g.lessons.show(shown && g.session.tutorial?.step ? { ...shown, of: g.session.tutorial.step } : shown, m.w, m.h, m.wide, dt);
 }
 
 /** `tutorial_step` once a step is done: when it first showed and was done (battle seconds, the
  *  same while the battle stood still for it) and how long the player took over it (`waitS`, session
  *  seconds). */
 export function logStep(g: Game, tut: Tutorial, b: Battle): void {
-  const log = g.tutLog;
+  const log = g.session.tutLog;
   if (!log) return;
   if (log.shownT === null && tut.showing(b) === log.step) {
     log.shownT = Math.round(b.seconds);
@@ -81,7 +81,7 @@ export function logStep(g: Game, tut: Tutorial, b: Battle): void {
   if (tut.step === log.step) return;
   const waitS = log.shownS === null ? null : Math.round(g.analytics.sessionSeconds - log.shownS);
   g.analytics.track('tutorial_step', { step: log.step, shownT: log.shownT, doneT: Math.round(b.seconds), waitS });
-  g.tutLog = tut.step ? { step: tut.step, shownT: null, shownS: null } : null;
+  g.session.tutLog = tut.step ? { step: tut.step, shownT: null, shownS: null } : null;
 }
 
 export function lessonFor(g: Game, step: NonNullable<ReturnType<Tutorial['showing']>>, b: Battle, m: MenuFit): Lesson {

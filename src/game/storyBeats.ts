@@ -28,5 +28,9 @@ export function chapterIntro(g: Game, cause: RunCause | null, b: Battle): void {
   const chapter = chapterOf(b.setup.stage);
   const id = CHAPTER_CARDS[chapter - 1];
   if (!id || g.save.guide.includes(id)) return;
-  g.overlay.showCard(() => chapterCard(chapter), CARD_SECS, (tapped) => guideMarked(g, id, tapped ? 'skipped' : 'done'));
+  g.flow.go('card');
+  g.overlay.showCard(() => chapterCard(chapter), CARD_SECS, (tapped) => {
+    if (g.flow.is('card')) g.flow.go('battle');
+    guideMarked(g, id, tapped ? 'skipped' : 'done');
+  });
 }
