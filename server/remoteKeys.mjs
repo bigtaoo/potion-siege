@@ -5,7 +5,9 @@
 //
 // A table is { id, set, buckets? }: `set` is a flat map of allowed dotted keys to values, applied
 // to every player; `buckets` maps a bucket range ("0-4", "7") to a set that applies on top for the
-// players in it. A player's bucket is a hash of the install ID (bucketOf), 0 to BUCKETS - 1.
+// players in it. A player's bucket, 0 to BUCKETS - 1, is fixed on their first launch
+// (src/analytics/analytics.ts PlayerRecord.bucket): the install ID's hash (bucketOf) when there
+// is one then, else a random draw.
 //
 // Only the keys in ALLOWED can change remotely: the first stages' wave counts, the enemy hit point
 // scales, the battle rewards and the feature flags. Anything else, or a value out of its range,
@@ -20,8 +22,28 @@
 export const BUCKETS = 10;
 /** The longest table id. */
 export const MAX_ID = 40;
-/** The largest envelope the collector serves and the game reads. */
+/** The largest envelope the collector serves and the game reads, in UTF-8 bytes (utf8Bytes). */
 export const MAX_ENVELOPE = 16 * 1024;
+/** Waves a stage may run (waves.ramp). Under 5 the boss comes before the potions are up to it:
+ *  on 2-4 a new player's first battle (FIRST_SEED) is lost at every pace
+ *  (src/remote/firstSeedRemote.test.ts holds every allowed count to a win). */
+export const RAMP_MIN = 5;
+export const RAMP_MAX = 12;
+
+/** How many bytes `text` takes as UTF-8, without encoding it (no TextEncoder needed).
+ *  @param {string} text @returns {number} */
+export function utf8Bytes(text) {
+  let n = 0;
+  for (let i = 0; i < text.length; i++) {
+    const c = text.charCodeAt(i);
+    if (c < 0x80) n += 1;
+    else if (c < 0x800) n += 2;
+    // a surrogate pair is one 4-byte character: 2 for each half
+    else if (c >= 0xd800 && c <= 0xdfff) n += 2;
+    else n += 3;
+  }
+  return n;
+}
 
 /** @typedef {number | number[] | boolean} RemoteValue */
 /** @typedef {Record<string, RemoteValue>} RemoteSet */
@@ -42,7 +64,7 @@ const num = (lo, hi, int = false) => (/** @type {unknown} */ v) =>
 /** @param {unknown} v */
 const bool = (v) => typeof v === 'boolean';
 /** @param {unknown} v */
-const ramp = (v) => Array.isArray(v) && v.length >= 1 && v.length <= 10 && v.every(num(2, 12, true));
+const ramp = (v) => Array.isArray(v) && v.length >= 1 && v.length <= 10 && v.every(num(RAMP_MIN, RAMP_MAX, true));
 
 /** The fixed keys and the check a value must pass (balance.json paths). @type {Record<string, (v: unknown) => boolean>} */
 const FIXED = {
@@ -179,7 +201,7 @@ export function bucketOf(uid) {
  */
 export function openEnvelope(text) {
   const empty = { body: '', sig: '', table: { id: '', set: {} } };
-  if (text.length > MAX_ENVELOPE) return { ...empty, errors: [`the envelope is over ${MAX_ENVELOPE} bytes`] };
+  if (utf8Bytes(text) > MAX_ENVELOPE) return { ...empty, errors: [`the envelope is over ${MAX_ENVELOPE} bytes`] };
   let env = null;
   try {
     env = JSON.parse(text);

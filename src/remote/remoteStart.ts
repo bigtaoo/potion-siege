@@ -11,16 +11,17 @@ import { cfgOf, RemoteBoot } from './remoteBoot';
  *  run, or a host that blocks our collector such as Yandex): the same rule as the events'. */
 export function remoteUrl(platform: Platform, params: URLSearchParams, url = import.meta.env.VITE_ANALYTICS_URL as string | undefined): string | null {
   if (!url || params.has('autoplay') || platform.collectorBlocked) return null;
-  return `${url.replace(/\/e$/, '')}/c`;
+  return `${url.replace(/\/+$/, '').replace(/\/e$/, '')}/c`;
 }
 
 export function startRemote(platform: Platform, params: URLSearchParams, key = REMOTE_PUBLIC_KEY): RemoteBoot {
   return new RemoteBoot({ storage: platform.storage, key, url: remoteUrl(platform, params) });
 }
 
-/** Puts the freshest table in hand into the numbers for this launch, with the player's bucket arm
- *  once they have an id, and names it on every event. Waits only for the kept table's check. */
+/** Puts the freshest table in hand into the numbers for this launch, with the arm of the player's
+ *  bucket (there from the first launch, before any consent), and names it on every event. Waits
+ *  only for the kept table's check. */
 export async function applyAtBoot(remote: RemoteBoot, analytics: Analytics): Promise<void> {
   await remote.keptChecked;
-  analytics.cfg = cfgOf(applyRemote(remote.inEffect(analytics.playerId)));
+  analytics.cfg = cfgOf(applyRemote(remote.inEffect(analytics.bucket)));
 }

@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { generateKeys, signTable } from '../../scripts/remoteConfig.mjs';
-import type { Analytics } from '../analytics/analytics';
+import { Analytics } from '../analytics/analytics';
+import { SafeStore } from '../platform/types';
 import type { Platform } from '../platform/types';
 import { applyRemote, activeRemote } from '../sim/remote';
 import { BALANCE } from '../sim/types';
@@ -20,6 +21,8 @@ describe('remote config in the launch', () => {
   it('asks the collector next to /e, and nowhere statistics do not go', () => {
     expect(remoteUrl(page(), none, 'https://c.example/e')).toBe('https://c.example/c');
     expect(remoteUrl(page(), none, 'https://c.example')).toBe('https://c.example/c');
+    expect(remoteUrl(page(), none, 'https://c.example/e/')).toBe('https://c.example/c');
+    expect(remoteUrl(page(), none, 'https://c.example/')).toBe('https://c.example/c');
     expect(remoteUrl(page(), none, undefined)).toBeNull();
     expect(remoteUrl(page({ collectorBlocked: true }), none, 'https://c.example/e')).toBeNull();
     expect(remoteUrl(page(), new URLSearchParams('autoplay'), 'https://c.example/e')).toBeNull();
@@ -28,7 +31,7 @@ describe('remote config in the launch', () => {
   it('boots on the built-in numbers without a public key, asking nothing', async () => {
     const fetch = vi.fn();
     vi.stubGlobal('fetch', fetch);
-    const analytics = { playerId: 'u1', cfg: '' } as Analytics;
+    const analytics = { bucket: 3, cfg: '' } as Analytics;
     const before = [...BALANCE.waves.ramp];
     await applyAtBoot(startRemote(page(), none, null), analytics);
     expect(analytics.cfg).toBe('');
@@ -40,11 +43,21 @@ describe('remote config in the launch', () => {
   it('puts the kept table into this launch and names it on events', async () => {
     const { privateJwk, publicJwk } = await generateKeys();
     const env = await signTable({ id: 'ramp5', set: { 'waves.ramp': [5, 7, 8, 9] } }, privateJwk);
-    const analytics = { playerId: null, cfg: '' } as Analytics;
+    const analytics = { bucket: 3, cfg: '' } as Analytics;
     await applyAtBoot(startRemote(page({}, { [REMOTE_KEY]: JSON.stringify(env) }), none, publicJwk), analytics);
     expect(analytics.cfg).toBe('ramp5');
     expect(BALANCE.waves.ramp).toEqual([5, 7, 8, 9]);
     applyRemote(null);
     expect(BALANCE.waves.ramp).toEqual([6, 7, 8, 9]);
+  });
+
+  it("gives a player who has not answered the privacy question yet their bucket's arm from the first launch", async () => {
+    const { privateJwk, publicJwk } = await generateKeys();
+    const raw = { id: 'ab', set: {}, buckets: { '0-4': { 'flags.chapterCards': false } } };
+    const env = await signTable(raw, privateJwk);
+    const analytics = new Analytics(new SafeStore(null), [], '1', 'web', undefined, undefined, 'hold');
+    expect(analytics.playerId).toBeNull();
+    await applyAtBoot(startRemote(page({}, { [REMOTE_KEY]: JSON.stringify(env) }), none, publicJwk), analytics);
+    expect(analytics.cfg).toBe(analytics.bucket <= 4 ? 'ab:0-4' : 'ab');
   });
 });

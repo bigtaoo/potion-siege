@@ -10,7 +10,7 @@
 // no ID; it goes where play statistics may go (startup.ts remoteUrl), so not on Yandex while
 // collection is off there.
 
-import { bucketOf, MAX_ENVELOPE, openEnvelope, setFor, verifyEnvelope, type RemoteTable } from '../../server/remoteKeys.mjs';
+import { MAX_ENVELOPE, utf8Bytes, openEnvelope, setFor, verifyEnvelope, type RemoteTable } from '../../server/remoteKeys.mjs';
 import type { KeyValueStore } from '../platform/types';
 import type { RemoteInEffect } from '../sim/remote';
 
@@ -70,7 +70,7 @@ export class RemoteBoot {
       }
       if (!res.ok) return;
       const text = await res.text();
-      if (text.length > MAX_ENVELOPE) return;
+      if (utf8Bytes(text) > MAX_ENVELOPE) return;
       const table = await this.check(text);
       // a table that does not verify leaves the kept one as it was
       if (!table) return;
@@ -96,12 +96,12 @@ export class RemoteBoot {
     return this.fetched ?? (this.cleared ? null : this.kept);
   }
 
-  /** What the launch runs with for the player with install ID `uid` ('' or null: no bucket yet,
-   *  so only the table's own set), or null for the built-in numbers. */
-  inEffect(uid: string | null): RemoteInEffect | null {
+  /** What the launch runs with for the player in `bucket` (Analytics.bucket; undefined: only the
+   *  table's own set), or null for the built-in numbers. */
+  inEffect(bucket?: number): RemoteInEffect | null {
     const t = this.table();
     if (!t) return null;
-    const { set, arm } = setFor(t, uid ? bucketOf(uid) : undefined);
+    const { set, arm } = setFor(t, bucket);
     return { id: t.id, set, ...(arm !== undefined && { arm }) };
   }
 }
