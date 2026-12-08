@@ -2,10 +2,10 @@
 // a cream card beside the hand, with a skip link. Nothing of it takes taps but the skip link, so
 // the button under the hand is still the one tapped. Both go where they cover least (hintPlace.ts).
 
-import { Container, Graphics, type Text } from 'pixi.js';
-import { t } from '../../i18n';
-import { balanced, fit as fitText, ink, LIGHT, lightPanel, lightTile, P, tappable } from '../kit';
+import { Container, Graphics } from 'pixi.js';
+import { lightPanel, P } from '../kit';
 import type { MenuFit } from '../viewport';
+import { dockCard, lineBody, NARROW, SKIP_ROW, skipLink } from './guideDock';
 import { boxIn, cheapest, cost, obstacles, overlap, placeCard, type Obstacle } from './hintPlace';
 import { RAIL } from './nav';
 import { pointer } from './pointer';
@@ -64,11 +64,22 @@ export function cardAt(r: Box, side: Side, cw: number, ch: number, fit: MenuFit)
 /** Puts the mark for `target` on `root`: the hand (unless the screen draws its own) and, when
  *  there is one, the line with the skip link (none when `onSkip` is null). A button in a panel
  *  (`inPanel`) has both from below, so the line sits past the panel's foot, not over what the
- *  panel shows. */
-export function guideMark(root: Container, target: Container, text: string | null, hand: boolean, fit: MenuFit, onSkip: (() => void) | null, inPanel = false): void {
+ *  panel shows. A tab of the bar with `dock` room left by the page (guideDock.ts) has its hand
+ *  from the usual side and the line in that room. */
+export function guideMark(
+  root: Container,
+  target: Container,
+  text: string | null,
+  hand: boolean,
+  fit: MenuFit,
+  onSkip: (() => void) | null,
+  inPanel = false,
+  dock = 0,
+): void {
   const r = boxIn(root, target);
   const obs = obstacles(root, target, fit);
-  const side = handPick(r, fit, inPanel, obs);
+  const docked = dock > 0 && !!text;
+  const side = docked ? handSide(r, fit) : handPick(r, fit, inPanel, obs);
   const mark = new Container();
   mark.label = 'guideMark';
   const hands = obs.filter((o) => o.weight >= 1000).map((o) => o.box);
@@ -79,8 +90,15 @@ export function guideMark(root: Container, target: Container, text: string | nul
     hands.push({ x: pb.x, y: pb.y, w: pb.width, h: pb.height });
     mark.addChild(glow(r), p);
   }
-  if (text) mark.addChildAt(card(r, side, text, fit, onSkip, obs, hands), 0);
+  if (text && docked) mark.addChildAt(dockCard(r, near(r, hands), text, fit, onSkip, dock), 0);
+  else if (text) mark.addChildAt(card(r, side, text, fit, onSkip, obs, hands), 0);
   root.addChild(mark);
+}
+
+/** The hand on the button `r` (the last drawn, or the screen's own that touches it). */
+function near(r: Box, hands: Box[]): Box {
+  const pad: Box = { x: r.x - 20, y: r.y - 20, w: r.w + 40, h: r.h + 40 };
+  return [...hands].reverse().find((h) => overlap(h, pad) > 0) ?? r;
 }
 
 /** The side the hand comes from: the usual one (below in a panel), unless another covers less
@@ -132,27 +150,19 @@ function card(r: Box, side: Side, text: string, fit: MenuFit, onSkip: (() => voi
   body.position.set(-cw / 2 + 40, stacked && onSkip ? -SKIP_ROW / 2 : 0);
   c.addChild(panel, body);
   if (onSkip) {
-    const skip = new Container();
-    const word = fitText(ink(`${t('guide.skip')} ›`, 32, { fill: P.inkSoft }), 170);
-    skip.addChild(lightTile(190, 64), word);
-    skip.label = 'guideSkip';
+    const skip = skipLink(onSkip);
     if (stacked) skip.position.set(cw / 2 - 30 - 95, ch / 2 - 30 - 32);
     else skip.position.set(cw / 2 - 30 - 95, 0);
-    c.addChild(tappable(skip, onSkip));
+    c.addChild(skip);
   }
   return c;
 
   function lay(cw: number, stacked: boolean) {
-    // left aligned like where it stands: label() centres lines, which set a short second line in
-    const body: Text = balanced(text, 44, cw - (onSkip && !stacked ? 300 : 80), { fill: LIGHT.edge, lineHeight: 58, align: 'left' });
+    const body = lineBody(text, cw - (onSkip && !stacked ? 300 : 80));
     const ch = Math.max(130, body.height + 60 + (stacked && onSkip ? SKIP_ROW : 0));
     return { cw, ch, body, stacked };
   }
 }
-
-/** The narrow card's width, and the row its skip link takes under the line. */
-const NARROW = 520;
-const SKIP_ROW = 80;
 
 /** A thin glow round the pointed button, so the hand reads as "this one". */
 export function glow(r: Box): Graphics {

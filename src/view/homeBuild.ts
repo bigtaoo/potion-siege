@@ -59,10 +59,14 @@ export function buildHome(
   root.addChild(workshopRoom(w, h, left));
   // under the wide page's bigger top bar
   const top = wide ? TOP + 20 : TOP;
-  const area: Area = { x: left, y: top, w: w - left, h: (wide ? h : h - NAV) - top, wide };
+  // the room the guide's line at a tab waits in, by the bar (home/guideDock.ts)
+  const dock = extras.dock ?? 0;
+  const area: Area = wide
+    ? { x: left + dock, y: top, w: w - left - dock, h: h - top, wide }
+    : { x: left, y: top, w: w - left, h: h - NAV - dock - top, wide };
   // the red-dot rules are in nudges.ts and homeDots.ts; never on the tab already open
   const dots = homeDots(m, today, tab, hint !== null || !!extras.guiding);
-  if (tab === 'battle') battleTab(root, m, act, area, today, dots.battle, extras.rack);
+  if (tab === 'battle') battleTab(root, m, act, area, today, dots.battle, extras.rack, extras.lineRoom);
   else if (tab === 'potions') potionsTab(root, m, act, area, picked, hint);
   else if (tab === 'workshop') workshopTab(root, m, act, area);
   else if (tab === 'codex') root.addChild(buildCodex(m, { ...area, bar: left + barEnd(m, wide, !!extras.board) }, act.claimTier, act.panel));

@@ -14,6 +14,7 @@ import { openStarChests } from '../sim/starChest';
 import { setHardMode, stageOpen, stepStage } from '../sim/stars';
 import { claimRack, rackFill, rackFull, rackOpen, startRack } from '../sim/rack';
 import { buildHome, type HomeExtras, type HomePanel } from '../view/Home';
+import { dockRoom, docks, lineRoom } from '../view/home/guideDock';
 import { loginPops, markSeen, upgradeHintKind } from '../view/nudges';
 import { flipSwitch } from '../view/soundSwitches';
 import { fitMenu } from '../view/viewport';
@@ -79,6 +80,10 @@ export function home(g: Game, panel: HomePanel = null): void {
   const hint = g.autoplay || panel ? null : aim ? aim.hint : upgradeHintKind(g.save);
   if (hint) g.analytics.first(g.homeUi.tab === 'potions' ? 'hint_upgrade_button' : 'hint_upgrade_tab', { run: g.save.runs });
   g.homeUi.hintOnButton = !!hint && g.homeUi.tab === 'potions';
+  // a line at a tab of the bar waits in room the page leaves by the bar (view/home/guideDock.ts)
+  const dock = aim?.text && docks(aim.target, aim.text, panel) ? dockRoom(aim.text, fit) : 0;
+  const lined = fit.wide && !dock && !panel && g.homeUi.tab === 'battle' && aim?.text;
+  const lineSpace = lined ? lineRoom(lined) : 0;
   const root = g.menu.addChild(buildHome(g.save, idleActs(g, guideActs(g, {
     tab: (tab) => {
       if (g.homeUi.hintOnButton && tab !== 'potions') hintDone(g, false);
@@ -218,11 +223,12 @@ export function home(g: Game, panel: HomePanel = null): void {
       g.root.visible = true;
       g.platform.gameplayStart();
     },
-  }, aim)), g.homeUi.tab, panel, today, fit, g.homeUi.picked, !g.autoplay && g.platform.rewardedAvailable(), hint, { ...extras(g), guiding: !!aim?.target }));
+  }, aim)), g.homeUi.tab, panel, today, fit, g.homeUi.picked, !g.autoplay && g.platform.rewardedAvailable(), hint,
+  { ...extras(g), guiding: !!aim?.target, dock, lineRoom: lineSpace }));
   drawGuide(g, root, aim, () => {
     guideSkip(g, aim?.step);
     home(g, g.homeUi.panel);
-  });
+  }, dock);
   g.homeUi.hintHand = g.menu.getChildByLabel('hintHand', true);
   // past the guide, a hand once the player sits still (homeIdle.ts)
   idleHome(g, root, !!aim?.target || !!hint);

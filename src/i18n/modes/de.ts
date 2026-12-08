@@ -83,6 +83,8 @@ export const modes: Widen<typeof en> = {
     stars: 'Sterne',
     loading: 'Lädt…',
     offline: 'Rangliste nicht erreichbar',
+    offlineWhy: 'Die Rangliste braucht Internet: Prüfe deine Verbindung und versuche es erneut.',
+    retry: 'Erneut versuchen',
     empty: 'Noch niemand hier. Sei der Erste!',
     wave: 'Welle {n}',
     starCount: '{n} Sterne',

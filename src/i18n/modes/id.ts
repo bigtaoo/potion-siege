@@ -83,6 +83,8 @@ export const modes: Widen<typeof en> = {
     stars: 'Bintang',
     loading: 'Memuat…',
     offline: 'Papan peringkat tak terjangkau',
+    offlineWhy: 'Papan peringkat butuh internet: periksa koneksimu, lalu coba lagi.',
+    retry: 'Coba lagi',
     empty: 'Belum ada siapa pun. Jadilah yang pertama!',
     wave: 'Gelombang {n}',
     starCount: '{n} bintang',
