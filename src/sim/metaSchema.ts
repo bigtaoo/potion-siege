@@ -14,6 +14,7 @@ import { chapterOf } from './chapters';
 import { parseGuide } from './guide';
 import { newAlchemy, parseAlchemy, type AlchemySave } from './alchemySave';
 import { reach } from './rebrew';
+import { newSound, parseSound, type SoundSave } from './soundSave';
 import { heroUnlocked, stageUnlocks } from './roster';
 import { BALANCE, HERO_KINDS, LINEUP, type HeroKind } from './types';
 
@@ -54,10 +55,9 @@ export interface MetaSave {
   welcome: WelcomeSave;
   /** Endless mode's best wave and the milestones it has paid. */
   endless: EndlessSave;
-  /** The settings' music and sound effects toggles, the screen shake (null: as the system's
-   *  reduced motion says, view/media.ts), the vibration where the device has it, and the hints
-   *  that come up when the player stands still past the first battles (game/homeIdle.ts). */
-  sound: { music: boolean; sfx: boolean; shake: boolean | null; haptics: boolean; hints: boolean };
+  /** The settings' music and sound effects switches and volumes, screen shake, vibration and
+   *  idle hints (soundSave.ts). */
+  sound: SoundSave;
   achievements: AchievementSave;
   /** The chapters whose one-time crystal chest has been opened. */
   chapterChests: number[];
@@ -108,7 +108,7 @@ export function newMeta(): MetaSave {
     challenge: newChallenge(),
     welcome: newWelcome(),
     endless: newEndless(),
-    sound: { music: true, sfx: true, shake: null, haptics: true, hints: true },
+    sound: newSound(),
     achievements: newAchievements(),
     chapterChests: [],
     starChests: newStarChests(),
@@ -166,8 +166,7 @@ export function parseMeta(raw: string | null): MetaSave {
   out.challenge = parseChallenge(data.challenge);
   out.welcome = parseWelcome(data.welcome, out.runs);
   out.endless = parseEndless(data.endless);
-  const sound = (data.sound ?? {}) as Record<string, unknown>;
-  out.sound = { music: sound.music !== false, sfx: sound.sfx !== false, shake: typeof sound.shake === 'boolean' ? sound.shake : null, haptics: sound.haptics !== false, hints: sound.hints !== false };
+  out.sound = parseSound(data.sound);
   out.alchemy = parseAlchemy(data.alchemy);
   out.achievements = parseAchievements(data.achievements, reach(out));
   // a save from before chapters keeps the chests of the chapters it finished for the home

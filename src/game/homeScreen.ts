@@ -3,6 +3,7 @@
 // buttons does.
 
 import type { Game } from '../app';
+import { moveVolume } from './volumeActions';
 import { CONSENT_AFTER_RUNS } from '../analytics/privacy';
 import { t } from '../i18n';
 import { claimAllTiers, claimTier } from '../sim/achievements';
@@ -191,6 +192,7 @@ export function home(g: Game, panel: HomePanel = null): void {
       g.store();
       home(g, 'settings');
     },
+    volume: (which, v, done) => moveVolume(g, which, v, done, () => home(g, 'settings')),
     language: (l) => void language(g, l),
     buyAdFree: () => void buyAdFree(g),
     restoreAdFree: () => void restoreAdFree(g),

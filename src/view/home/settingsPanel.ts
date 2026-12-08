@@ -6,6 +6,7 @@ import { getLocale, localeName, t } from '../../i18n';
 import type { MetaSave } from '../../sim/meta';
 import { fit as fitText, ink, inkWrapped, lightTile, medal, P, PillButton, tappable, toggle } from '../kit';
 import { earlyNote, soundSwitches, switchIcon, switchOn } from '../soundSwitches';
+import { addVolume } from '../volumeRow';
 import type { MenuFit } from '../viewport';
 import { policyAddress } from './consentPanel';
 import { frame } from './frame';
@@ -59,6 +60,7 @@ export function settingsPanel(m: MetaSave, act: HomeActions, fit: MenuFit, priva
     const note = earlyNote(m, which, name, sw, 440);
     if (note) r.addChild(note);
     box.addChild(r);
+    addVolume(box, r, name, m, which, -245, 360, act.volume);
   });
   // the language: its own name on a button that opens the picker
   const r = tappable(new Container(), () => act.panel('language'));

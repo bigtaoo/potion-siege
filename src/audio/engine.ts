@@ -1,22 +1,22 @@
 // The game's sound: Web Audio buses for music and effects, the synthesized buffers (rendered in
-// a worker), the loop crossfade, and everything that silences it — the player's toggles, ads,
-// the portal's mute and a hidden tab. Nothing starts before the first tap or key (autoplay).
+// a worker, renderQueue.ts), the loops (musicDeck.ts), and everything that silences it — the
+// player's volumes and mutes, ads, the portal's mute and a hidden tab. Nothing starts before the
+// first tap or key (autoplay).
 
 import type { BattleEvent } from '../sim/types';
 import { battleCues, type Cue } from './cues';
 import { Mix, Throttle, type SoundPrefs } from './mix';
-import { MUSIC_RATE, renderMusic, TRACK_IDS, type TrackId } from './music';
+import { MUSIC_RATE, type TrackId } from './music';
+import { MusicDeck } from './musicDeck';
+import { FOLLOWS, keepNow, spare } from './musicPlan';
 import type { RenderDone, RenderJob } from './render.worker';
+import { RenderQueue } from './renderQueue';
 import { isSample, loadSamples, SAMPLES, type SampleId } from './samples';
-import { renderSfx, SFX, SFX_IDS, type SfxId } from './sfx';
+import { SFX, SFX_IDS, type SfxId } from './sfx';
 
 const SFX_RATE = 44100;
 /** The music sits under the effects. */
 const MUSIC_LEVEL = 0.5;
-/** Seconds the two loops overlap when one hands over to the other. */
-const FADE = 1.6;
-
-type Voice = { id: TrackId; src: AudioBufferSourceNode; gain: GainNode };
 
 export class GameAudio {
   readonly mix = new Mix();
@@ -28,7 +28,11 @@ export class GameAudio {
   private readonly tracks = new Map<TrackId, AudioBuffer>();
   private readonly throttle = new Throttle();
   private want: TrackId | null = null;
-  private voice: Voice | null = null;
+  private deck: MusicDeck | null = null;
+  private readonly queue = new RenderQueue(
+    () => this.nextJob(),
+    (d) => this.store(d),
+  );
 
   /** Listens for the first gesture (which creates the context) and for the tab hiding. */
   attach(doc: Document = document): void {
@@ -43,6 +47,8 @@ export class GameAudio {
   prefs(p: SoundPrefs): void {
     this.mix.music = p.music;
     this.mix.sfx = p.sfx;
+    this.mix.musicVol = p.musicVol ?? 1;
+    this.mix.sfxVol = p.sfxVol ?? 1;
     this.sync();
   }
 
@@ -58,11 +64,17 @@ export class GameAudio {
     this.sync();
   }
 
-  /** The loop to play now (null: none); a change crossfades. */
+  /** The loop to play now (null: none); a change hands over (musicPlan.ts). */
   music(id: TrackId | null): void {
     if (id === this.want) return;
     this.want = id;
     this.handOver();
+    this.queue.kick();
+  }
+
+  /** A named cue (cues.ts): its sound with its rate, level, side and duck. */
+  cue(c: Cue): void {
+    this.play(c.id, c);
   }
 
   /** A synthesized effect, or a recorded clip (samples.ts). */
@@ -92,17 +104,18 @@ export class GameAudio {
     }
     node.connect(this.sfxBus);
     src.start();
+    if (cue.duck) this.deck?.dip(buf.duration / rate);
   }
 
   /** The sounds of one frame of battle. */
   battle(events: readonly BattleEvent[]): void {
     if (!events.length) return;
-    for (const c of battleCues(events)) this.play(c.id, c);
+    for (const c of battleCues(events)) this.cue(c);
   }
 
   /** For the audition page and checks: what is loaded and running. */
   status(): { state: string; sfx: number; clips: number; tracks: TrackId[]; playing: TrackId | null } {
-    return { state: this.ctx?.state ?? 'none', sfx: this.sfx.size, clips: this.clips.size, tracks: [...this.tracks.keys()], playing: this.voice?.id ?? null };
+    return { state: this.ctx?.state ?? 'none', sfx: this.sfx.size, clips: this.clips.size, tracks: [...this.tracks.keys()], playing: this.deck?.playing ?? null };
   }
 
   /** A user gesture: make the context (it may only start now) or wake it. */
@@ -138,58 +151,25 @@ export class GameAudio {
     wet.gain.value = 0.16;
     this.sfxBus.connect(room).connect(wet).connect(comp);
     this.musicBus = ctx.createGain();
-    this.musicBus.connect(comp);
+    this.deck = new MusicDeck(ctx, this.musicBus);
+    this.deck.duck.connect(comp);
     this.musicBus.gain.value = 0;
     this.sfxBus.gain.value = 0;
     ctx.addEventListener('statechange', () => this.sync());
     this.sync();
-    this.render();
+    this.queue.kick();
     loadSamples(ctx, (id, buf) => this.clips.set(id, buf));
   }
 
-  /** The short sounds first, then the loop wanted now, then the other one. */
-  private render(): void {
-    const tracks = [...TRACK_IDS].sort((a, b) => Number(b === this.want) - Number(a === this.want));
-    const jobs: RenderJob[] = [
-      ...SFX_IDS.map((id): RenderJob => ({ kind: 'sfx', id, sr: SFX_RATE })),
-      ...tracks.map((id): RenderJob => ({ kind: 'music', id, sr: MUSIC_RATE })),
-    ];
-    let worker: Worker | null = null;
-    try {
-      worker = new Worker(new URL('./render.worker.ts', import.meta.url), { type: 'module' });
-    } catch {
-      worker = null;
-    }
-    if (worker) {
-      const w = worker;
-      let left = jobs.length;
-      w.onmessage = (e: MessageEvent<RenderDone>) => {
-        this.store(e.data);
-        if (--left === 0) w.terminate();
-      };
-      w.onerror = () => {
-        w.terminate();
-        this.renderHere(jobs.filter((j) => !this.has(j)));
-      };
-      for (const j of jobs) w.postMessage(j);
-      return;
-    }
-    this.renderHere(jobs);
-  }
-
-  /** No worker: one job per task on this thread. */
-  private renderHere(jobs: RenderJob[]): void {
-    const next = () => {
-      const j = jobs.shift();
-      if (!j) return;
-      this.store({ ...j, data: j.kind === 'sfx' ? renderSfx(j.id, j.sr) : renderMusic(j.id, j.sr) } as RenderDone);
-      setTimeout(next, 0);
-    };
-    setTimeout(next, 0);
-  }
-
-  private has(j: RenderJob): boolean {
-    return j.kind === 'sfx' ? this.sfx.has(j.id) : this.tracks.has(j.id);
+  /** The short sounds first, then the loop wanted now, then those that may follow it. */
+  private nextJob(): RenderJob | null {
+    if (!this.ctx) return null;
+    const sfx = SFX_IDS.find((id) => !this.sfx.has(id));
+    if (sfx) return { kind: 'sfx', id: sfx, sr: SFX_RATE };
+    const lead = this.want ?? this.deck?.playing ?? null;
+    if (!lead) return null;
+    const id = [lead, ...FOLLOWS[lead]].find((t) => !this.tracks.has(t));
+    return id ? { kind: 'music', id, sr: MUSIC_RATE } : null;
   }
 
   private store(done: RenderDone): void {
@@ -200,6 +180,7 @@ export class GameAudio {
     if (done.kind === 'sfx') this.sfx.set(done.id, buf);
     else {
       this.tracks.set(done.id, buf);
+      for (const id of spare([...this.tracks.keys()], keepNow(this.want, this.deck?.playing ?? null))) this.tracks.delete(id);
       if (done.id === this.want) this.handOver();
     }
   }
@@ -207,28 +188,9 @@ export class GameAudio {
   /** Fades the playing loop out and the wanted one in. A loop not rendered yet comes in when
    *  it is ready. */
   private handOver(): void {
-    const ctx = this.ctx;
-    if (!ctx || this.voice?.id === this.want) return;
-    const t = ctx.currentTime;
-    const old = this.voice;
-    if (old) {
-      old.gain.gain.cancelScheduledValues(t);
-      old.gain.gain.setValueAtTime(old.gain.gain.value, t);
-      old.gain.gain.linearRampToValueAtTime(0, t + FADE);
-      old.src.stop(t + FADE + 0.05);
-      this.voice = null;
-    }
-    const buf = this.want ? this.tracks.get(this.want) : undefined;
-    if (!this.want || !buf) return;
-    const src = ctx.createBufferSource();
-    src.buffer = buf;
-    src.loop = true;
-    const gain = ctx.createGain();
-    gain.gain.setValueAtTime(0, t);
-    gain.gain.linearRampToValueAtTime(1, t + (old ? FADE : FADE / 2));
-    src.connect(gain).connect(this.musicBus);
-    src.start(t);
-    this.voice = { id: this.want, src, gain };
+    const deck = this.deck;
+    if (!deck || deck.playing === this.want) return;
+    deck.play(this.want, this.want ? this.tracks.get(this.want) : undefined);
   }
 
   /** Applies the mix: bus levels, and the context suspended whenever nothing can be heard. */

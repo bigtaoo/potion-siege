@@ -94,9 +94,9 @@ describe('the toggles in the save', () => {
   it('round-trips', () => {
     const m = parseMeta(null);
     m.sound.music = false;
-    expect(parseMeta(JSON.stringify(m)).sound).toEqual({ music: false, sfx: true, shake: null, haptics: true, hints: true });
-    m.sound = { music: true, sfx: false, shake: false, haptics: false, hints: true };
-    expect(parseMeta(JSON.stringify(m)).sound).toEqual({ music: true, sfx: false, shake: false, haptics: false, hints: true });
+    expect(parseMeta(JSON.stringify(m)).sound).toEqual({ music: false, sfx: true, musicVol: 1, sfxVol: 1, shake: null, haptics: true, hints: true });
+    m.sound = { music: true, sfx: false, musicVol: 0.4, sfxVol: 0.7, shake: false, haptics: false, hints: true };
+    expect(parseMeta(JSON.stringify(m)).sound).toEqual({ music: true, sfx: false, musicVol: 0.4, sfxVol: 0.7, shake: false, haptics: false, hints: true });
   });
 });
 
