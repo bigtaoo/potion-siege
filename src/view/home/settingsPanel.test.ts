@@ -10,7 +10,7 @@ import { home } from '../../game/homeScreen';
 import { buttons, englishPage, flush, tap, texts, veteran, world, type Host, type World } from '../../game/testWorld';
 import type { Notifier } from '../../platform/types';
 import { TOP_PICK_UNTIL } from '../nudges';
-import { flipSwitch, switchOn, type SoundSwitch } from '../soundSwitches';
+import { flipSwitch, switchName, switchOn, type SoundSwitch } from '../soundSwitches';
 import { shakeOn } from '../media';
 
 beforeAll(englishPage);
@@ -69,7 +69,7 @@ describe('the settings panel', () => {
   it.each(['music', 'sfx', 'shake'] as const)('flips %s in the save, keeps the panel open and redraws the switch', (which: SoundSwitch) => {
     const w = settings();
     const was = switchOn(w.game.save, which);
-    const caption = t(`sound.${which}`);
+    const caption = switchName(which);
     expect(reads(w, caption)).toBe(t(was ? 'sound.on' : 'sound.off'));
     tap(w.stage, caption);
     expect(switchOn(w.save(), which)).toBe(!was);

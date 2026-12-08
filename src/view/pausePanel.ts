@@ -2,12 +2,13 @@
 // screen like the menus, over the battle.
 
 import { Container, Graphics } from 'pixi.js';
+import { autoMergeOpen } from '../game/autoMerge';
 import { t } from '../i18n';
 import type { ModifierId } from '../sim/challenge';
 import type { MetaSave } from '../sim/meta';
 import type { HeroKind } from '../sim/types';
 import { fit as fitText, ink, LIGHT, lightPanel, lightTile, medal, modifierIcon, P, PillButton, plate, tappable, toggle } from './kit';
-import { earlyNote, soundSwitches, switchIcon, switchOn, type SoundSwitch } from './soundSwitches';
+import { earlyNote, soundSwitches, switchIcon, switchOn, switchName, type SoundSwitch } from './soundSwitches';
 import { label } from './ui';
 import type { MenuFit } from './viewport';
 import { addVolume, type VolumeSet } from './volumeRow';
@@ -39,7 +40,8 @@ export function pausePanel(m: MetaSave, act: PauseActions, fit: MenuFit, vibrate
   const p = new Container();
   const shade = new Graphics().rect(0, 0, fit.w, fit.h).fill({ color: P.shade, alpha: 0.6 });
   shade.eventMode = 'static'; // the battle under it takes no taps
-  const switches = soundSwitches(vibrate);
+  // auto-merge too, once it is open: the one play switch worth reaching mid-battle
+  const switches = [...soundSwitches(vibrate), ...(autoMergeOpen(m) ? (['autoMerge'] as const) : [])];
   const [info, infoH] = about ? aboutRows(about) : [null, 0];
   const extra = info ? infoH + 20 : 0;
   const h = 330 + extra + switches.length * ROW + (canGiveUp ? 150 : 0);
@@ -68,7 +70,7 @@ export function pausePanel(m: MetaSave, act: PauseActions, fit: MenuFit, vibrate
     const icon = new Container();
     icon.position.set(-345, 0);
     icon.addChild(medal(52, on ? P.greenOn : P.wood), switchIcon(which, on));
-    const name = ink(t(`sound.${which}`), 46);
+    const name = ink(switchName(which), 46);
     name.anchor.set(0, 0.5);
     // the long names (Bildschirmwackeln) keep their size: the switch sits at the tile's end
     name.position.set(-268, -4);
