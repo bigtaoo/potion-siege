@@ -16,7 +16,7 @@ const illegal = pairs.filter(([from, to]) => !MOVES[from].includes(to));
 describe('the screen flow', () => {
   it('starts on boot', () => {
     const flow = new ScreenFlow(() => undefined);
-    expect(flow.now).toBe('boot');
+    expect(flow.is('boot')).toBe(true);
     expect(flow.home).toBe(false);
   });
 
@@ -27,16 +27,16 @@ describe('the screen flow', () => {
 
   it.each(legal)('goes from %s to %s', (from, to) => {
     const { flow, enter } = flowAt(from);
-    enter.mockImplementation(() => expect(flow.now, 'the new screen is set when enter runs').toBe(to));
+    enter.mockImplementation(() => expect(flow.is(to), 'the new screen is set when enter runs').toBe(true));
     flow.go(to);
-    expect(flow.now).toBe(to);
+    expect(flow.is(to)).toBe(true);
     expect(enter).toHaveBeenCalledTimes(1);
   });
 
   it.each(illegal)('refuses to go from %s to %s', (from, to) => {
     const { flow, enter } = flowAt(from);
     expect(() => flow.go(to)).toThrow(`screen: ${from} -> ${to}`);
-    expect(flow.now).toBe(from);
+    expect(flow.is(from)).toBe(true);
     expect(enter).not.toHaveBeenCalled();
   });
 

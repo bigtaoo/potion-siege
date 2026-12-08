@@ -44,7 +44,8 @@ export function endTutorial(g: Game, skipped: boolean): void {
 
 /** Moves the tutorial on and points at what its step needs, in page units. */
 export function lesson(g: Game, b: Battle | null, events: BattleEvent[], m: MenuFit, dt: number): void {
-  const tut = g.session.tutorial;
+  const run = g.session;
+  const tut = run.tutorial;
   if (tut && b) {
     tut.update(b, events);
     logStep(g, tut, b);
@@ -53,19 +54,19 @@ export function lesson(g: Game, b: Battle | null, events: BattleEvent[], m: Menu
   battleTips(g, b, events);
   // the player's last move, which the next step waits out
   const rested = b !== null && g.hud.guide.lessonRest.rested(b, dt);
-  const step = g.session.tutorial && b && rested && g.root.visible ? g.session.tutorial.showing(b) : null;
+  const step = run.tutorial && b && rested && g.root.visible ? run.tutorial.showing(b) : null;
   // the pick shows over the skill cards, every other step over the battle itself
   const up = step === 'pick' ? g.overlay.visible : !g.overlay.visible;
   g.hud.pulse = up && (step === 'summon' || step === 'more' || step === 'again');
   // not while 强化 waits for its gold: a paid summon then spends it (a quick player met 强化 at 59 s)
-  if (idlePulse(b, g.root.visible ? dt : 0) && g.session.tutorial?.step !== 'upgrade') g.hud.pulse = true;
+  if (idlePulse(b, g.root.visible ? dt : 0) && run.tutorial?.step !== 'upgrade') g.hud.pulse = true;
   g.lessons.scale.set(m.scale);
   const shown = step && up && b ? lessonFor(g, step, b, m) : null;
   const hands = g.hud.guide.handOff;
   hands.lesson = shown !== null;
   // one hand at a time: the commander's waits while the board's or a step's is up
   g.view.handHeld(hands.board || hands.lesson);
-  g.lessons.show(shown && g.session.tutorial?.step ? { ...shown, of: g.session.tutorial.step } : shown, m.w, m.h, m.wide, dt);
+  g.lessons.show(shown && run.tutorial?.step ? { ...shown, of: run.tutorial.step } : shown, m.w, m.h, m.wide, dt);
 }
 
 /** `tutorial_step` once a step is done: when it first showed and was done (battle seconds, the

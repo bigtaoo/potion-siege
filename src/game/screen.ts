@@ -42,10 +42,6 @@ export class ScreenFlow {
   /** `enter` runs on every move, once the new screen is set. */
   constructor(private readonly enter: () => void) {}
 
-  get now(): Screen {
-    return this.at;
-  }
-
   is(...screens: Screen[]): boolean {
     return screens.includes(this.at);
   }
@@ -58,8 +54,7 @@ export class ScreenFlow {
   /** Moves to `to`. A move the table does not have throws in development and the tests; a
    *  release build makes it all the same, as the game did before it had the table. */
   go(to: Screen): void {
-    const from = this.at;
-    if (import.meta.env.DEV && !MOVES[from].includes(to)) throw new Error(`screen: ${from} -> ${to}`);
+    if (import.meta.env.DEV && !MOVES[this.at].includes(to)) throw new Error(`screen: ${this.at} -> ${to}`);
     this.at = to;
     this.enter();
   }
