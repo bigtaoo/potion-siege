@@ -28,6 +28,7 @@ import { claimWelcomeGift, enterHome, remindAnswer, welcomePops, welcomeVisit } 
 import { beginTutorial } from './tutorialFlow';
 import { setTalent } from '../sim/talents';
 import { doClaimWeek, doPerk, doRebrew } from './alchemyActions';
+import { revealWaiting } from './rewardFlow';
 
 /** The home screen over an idle battle of the chosen stage; the login reward opens by itself
  *  the first time each day it can be claimed. */
@@ -71,6 +72,8 @@ export function home(g: Game, panel: HomePanel = null): void {
   g.homeUi.menuFit = fit;
   g.menu.scale.set(fit.scale);
   g.menu.visible = true;
+  // a potion a stage unlocked: its reveal over the page, coming home
+  if (entering) revealWaiting(g);
   g.menu.removeChildren().forEach((c) => c.destroy({ children: true }));
   // what the open tab offers puts its red dot out (view/nudges.ts)
   if (g.homeUi.tab !== 'battle' && markSeen(g.save, g.homeUi.tab, today)) g.store();

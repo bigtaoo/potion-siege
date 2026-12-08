@@ -8,6 +8,7 @@ import { canClaimWelcome, claimWelcome } from '../sim/welcome';
 import { claimed } from './homeActions';
 import { home } from './homeScreen';
 import { reminderBook } from './reminderBook';
+import { showUnlock } from './rewardFlow';
 
 interface WelcomeState {
   /** The day the panel last opened by itself. */
@@ -54,10 +55,10 @@ export function claimWelcomeGift(g: Game, today: string, at: Container): void {
     claimed(g, 'welcome', gift.crystals, null, at);
     return;
   }
-  g.audio.play('levelup');
   g.store();
   g.analytics.track('daily_claim', { item: `welcome_${gift.potion}`, crystals: 0, total: g.save.crystals });
   home(g, gift.potion);
+  showUnlock(g, gift.potion);
 }
 
 /** The reminders' card answered (`card`) or their settings switch flipped: the card closes at
