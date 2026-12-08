@@ -9,6 +9,7 @@ import { modes } from './modes/tr';
 import { collection } from './collection/tr';
 import { skills } from './skills/tr';
 import { settings } from './settings/tr';
+import { tempers } from './temper/tr';
 
 // Turkish.
-export const tr: Table = { ...home, ...battle, ...onboarding, ...result, ...daily, ...modes, ...collection, ...skills, ...settings, alchemy };
+export const tr: Table = { ...home, ...battle, ...onboarding, ...result, ...daily, ...modes, ...collection, ...skills, ...settings, ...tempers, alchemy };

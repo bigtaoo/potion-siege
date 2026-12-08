@@ -9,6 +9,7 @@ import { modes } from './modes/it';
 import { collection } from './collection/it';
 import { skills } from './skills/it';
 import { settings } from './settings/it';
+import { tempers } from './temper/it';
 
 // Italian.
-export const it: Table = { ...home, ...battle, ...onboarding, ...result, ...daily, ...modes, ...collection, ...skills, ...settings, alchemy };
+export const it: Table = { ...home, ...battle, ...onboarding, ...result, ...daily, ...modes, ...collection, ...skills, ...settings, ...tempers, alchemy };

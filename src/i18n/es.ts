@@ -9,6 +9,7 @@ import { modes } from './modes/es';
 import { collection } from './collection/es';
 import { skills } from './skills/es';
 import { settings } from './settings/es';
+import { tempers } from './temper/es';
 
 // Spanish (neutral, informal "tú").
-export const es: Table = { ...home, ...battle, ...onboarding, ...result, ...daily, ...modes, ...collection, ...skills, ...settings, alchemy };
+export const es: Table = { ...home, ...battle, ...onboarding, ...result, ...daily, ...modes, ...collection, ...skills, ...settings, ...tempers, alchemy };

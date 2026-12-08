@@ -1,13 +1,15 @@
 // The potions page: each potion a row, its name and level, then its four star forms from one star
-// to the ultimate (the ones not in the game yet greyed out and locked) under one row of stars.
+// to the ultimate (the ones not in the game yet greyed out and locked) under one row of stars, and
+// its temperament in a line under them.
 
 import { Container, Graphics, type Text } from 'pixi.js';
 import { t } from '../../i18n';
 import { heroUnlocked, unlockStage, type MetaSave } from '../../sim/meta';
 import { BALANCE, HERO_KINDS, type HeroKind } from '../../sim/types';
 import { potionLook } from '../art';
-import { bottle, fit, flask, LIGHT, lightTile, lock, P } from '../kit';
+import { bottle, fit, flask, ink, LIGHT, lightTile, lock, P } from '../kit';
 import { INK, star, stillPotion } from '../potion';
+import { starGlow, starGrow } from '../starForm';
 import { COLORS, HERO_COLORS, label } from '../ui';
 import { board, FOOT, GAP, GREY, HEAD, type CodexArea } from './common';
 
@@ -71,26 +73,37 @@ function heroRow(m: MetaSave, kind: HeroKind, rw: number, rh: number, name: Text
   sub.position.set(open ? sx : sx + 20, ph * 0.23);
   r.addChild(name, sub);
 
+  // the temperament along the bottom, under the forms
+  const lh = Math.min(26, rh * 0.12);
+  const formsW = rw / 2 - 10 - x0;
+  const temper = fit(ink(t(`temper.${kind}`), lh), formsW - 16);
+  temper.anchor.set(0.5);
+  temper.position.set(x0 + formsW / 2, ph / 2 - lh * 0.55);
+  r.addChild(temper);
   // the forms go by the slot's size, its narrow side on a portrait page
-  const u = Math.min(ph, slotW * 1.1);
-  const feet = u * 0.38;
+  const slotH = ph - lh - 8;
+  const mid = -ph / 2 + slotH / 2;
+  const u = Math.min(slotH, slotW * 1.1);
+  const feet = mid + u * 0.38;
+  // the slots, then the glow behind each bottle
+  const back = new Graphics();
+  const glow = new Graphics();
   const potions = new Container();
   const over = new Container();
+  r.addChild(back, glow);
   for (let s = 1; s <= BALANCE.maxStar; s++) {
     const cx = x0 + slotW * (s - 0.5);
-    r.addChild(new Graphics().roundRect(cx - slotW / 2 + 6, -ph / 2, slotW - 12, ph, 14).fill({ color: P.paperDark, alpha: 0.55 }));
+    back.roundRect(cx - slotW / 2 + 6, -ph / 2, slotW - 12, slotH, 14).fill({ color: P.paperDark, alpha: 0.55 });
     if (!open || (!look && s < BALANCE.maxStar)) {
       // a potion still waiting for its art stands in coloured flasks
       flasks(r, cx, feet, s, u, open ? HERO_COLORS[kind] : undefined);
     } else if (look && s < BALANCE.maxStar) {
-      const fh = u * 0.46;
-      const step = fh * 0.58;
-      for (let i = 0; i < s; i++) {
-        // the middle one of three stands a little behind the others
-        const back = s === 3 && i === 1;
-        r.addChild(new Graphics().ellipse(cx + (i - (s - 1) / 2) * step, feet - 2, fh * 0.32, fh * 0.08).fill({ color: P.shade, alpha: 0.32 }));
-        potions.addChild(stillPotion(look, { x: cx + (i - (s - 1) / 2) * step, feet: feet - (back ? 6 : 0), height: fh, alpha: 1, dim: false, phase: i + 1, time: 0, wind: 0, since: 9, pop: 1 }));
-      }
+      // one bottle, bigger, crowned and glowing more with each star, as on the field
+      const fh = u * 0.5 * starGrow(s);
+      const bh = fh * 1.05 * (look.size ?? 1);
+      starGlow(glow, s, cx, feet - bh * 0.45, bh, look.glow[1], 1, 0, 0);
+      r.addChild(new Graphics().ellipse(cx, feet - 2, fh * 0.32, fh * 0.08).fill({ color: P.shade, alpha: 0.32 }));
+      potions.addChild(stillPotion(look, { x: cx, feet, height: fh, alpha: 1, dim: false, phase: s, time: 0, wind: 0, since: 9, pop: 1, star: s }));
     } else {
       // the ultimate, big, in its golden aura
       const cy = feet - u * 0.3;
