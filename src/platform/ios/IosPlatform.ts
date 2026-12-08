@@ -3,6 +3,7 @@ import { accountOwner, GUEST } from '../../save/saveCopies';
 import { serverBoard } from '../../board/serverBoard';
 import { keepSaves, vaultFor } from '../../save/saveKeeper';
 import { devNotifier } from '../fakeNotifier';
+import { nativeHaptics } from '../nativeHaptics';
 import { updatesSwitch } from '../fakeUpdates';
 import { SafeStore, type AdPrivacy, type AppUpdates, type Notifier, type Platform } from '../types';
 import { WebPlatform, browserStorage } from '../web';
@@ -26,14 +27,14 @@ import { StoreKit } from './storeKit';
 // refund takes effect at the next offer.
 export class IosPlatform extends WebPlatform implements Platform {
   override readonly name: string = 'ios';
-  /** No buzz yet: WKWebView has no navigator.vibrate and the app ships no haptics plugin
-   *  (@capacitor/haptics would be the way, a native change for a later build). */
-  override readonly vibrate = undefined;
+  /** The Taptic Engine through Capacitor's Haptics plugin (WKWebView has no navigator.vibrate);
+   *  undefined on a shell built before the plugin, which keeps the vibration switch away. */
+  override readonly vibrate = nativeHaptics();
   override storage: SafeStore;
   readonly mount: HTMLElement;
   readonly store: StoreKit | null;
   readonly adPrivacy: AdPrivacy;
-  /** main.ios.ts redraws the home screen on its and the store's `onChange`. */
+  /** shellMain.ts redraws the home screen on its and the store's `onChange`. */
   readonly admob: AdMob;
   readonly storeKit: StoreKit;
   /** Hot updates, offered on the home screen (ota.ts); ?ota=fake stands in during development. */

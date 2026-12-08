@@ -21,7 +21,7 @@
 | 改声音 | [audio.md](audio.md) |
 | 加文字、翻译 | [i18n.md](i18n.md) |
 | 加事件、读数据 | [events.md](events.md)，然后 data-check 技能 |
-| 发版本 | [release.md](release.md)、[store-listing.md](store-listing.md)、[ios.md](ios.md) |
+| 发版本 | [release.md](release.md)、[store-listing.md](store-listing.md)、[ios.md](ios.md)、[android.md](android.md) |
 | 接下来做什么 | [plan-2026-12.md](plan-2026-12.md)、[STATUS.md](STATUS.md) |
 | 为什么现在是这样 | `ref/design/` 里按日期的报告（第 3 节） |
 
@@ -52,7 +52,7 @@
 | [STATUS.md](STATUS.md) | 常青 | 平台和系统的「已做 / 已上线 / 未做」 |
 | [design.md](design.md) | 常青（数字生成） | 药水、敌人、首领、反应、天赋、模式、经济 |
 | [events.md](events.md) | 常青（事件表生成） | 事件字典、信标、收集器接口、爬虫规则、指标定义 |
-| [release.md](release.md) | 常青 | 四个平台的发布清单，外加网页和压缩包 |
+| [release.md](release.md) | 常青 | 各平台的发布清单（含 Android），外加网页和压缩包 |
 | [style.md](style.md) | 常青（色板生成） | 美术和 UI 规范：光影、角色、材质、字和对比度、动效、性能、色板 |
 | [i18n.md](i18n.md) | 常青（术语表生成） | 15 种语言、写新文字的规则、术语表 |
 | [audio.md](audio.md) | 常青 | 现有的声音、设置、缺口 |
@@ -63,6 +63,7 @@
 | [world.md](world.md) | 常青 | 世界观、墨里克、开场白、章节卡、首领台词、敌人特性 |
 | [store-listing.md](store-listing.md) | 常青 | 商店文字、封面、视频；Playgama 上传步骤和当前构建 |
 | [ios.md](ios.md) | 常青 | iOS 壳、广告、内购、热更新、上架步骤 |
+| [android.md](android.md) | 常青 | Android 壳：调试包、桥、广告和同意、提醒、页面来源 |
 | [plan-2026-12.md](plan-2026-12.md) | 常青，直到 S23 做完 | 2026-12-07 检查后的 24 个会话 |
 | [perf.md](perf.md) | 快照（2026-10-22 起的几轮测量） | 加载和每帧开销的前后对比；测法仍可用 |
 | [crazygames-retro.md](crazygames-retro.md) | 快照（2026-12-08） | CrazyGames 被拒复盘；重新提交后在末尾补结果 |

@@ -1,8 +1,9 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
-// The iOS shell (docs/ios.md): the web build in Capacitor's WKWebView. `npm run build:ios` writes
-// dist-ios/, `npx cap sync ios` copies it into ios/App/App/public and runs pod install (macOS
-// only; CI does both, .github/workflows/release-ios.yml). Adapted from D:\standing\client.
+// The native shells: iOS (docs/ios.md) and Android (docs/android.md, below). The iOS shell: the
+// web build in Capacitor's WKWebView. `npm run build:ios` writes dist-ios/, `npx cap sync ios`
+// copies it into ios/App/App/public and runs pod install (macOS only; CI does both,
+// .github/workflows/release-ios.yml). Adapted from D:\standing\client.
 //
 // Everything native is ours (PSBridgeViewController injects window.PSNative, src/platform/ios/
 // bridge.ts) bar two Capacitor plugins: SystemBars, built into the core, and Capgo's updater for
@@ -15,10 +16,25 @@ import type { CapacitorConfig } from '@capacitor/cli';
 // key (scripts/otaSign.mjs); empty, it takes any zip whose sha256 the manifest names.
 const OTA_PUBLIC_KEY = ``;
 
+// Android (docs/android.md) gets its own web build and its own page origin. The CLI reads this file
+// per command, so the platform comes from the command line (`npx cap sync android`); always name
+// the platform, since a bare `npx cap sync` would give Android the iOS build. The hostname is
+// permanent once the app is out (the save lives in that origin's storage): with Capacitor's
+// default https://localhost, the game would take the app for a local preview and send no play
+// statistics and keep no save copies (src/game/startup.ts, src/save/saveKeeper.ts).
+const ANDROID = process.argv.slice(2).includes('android');
+export const ANDROID_HOSTNAME = 'android.gamestao.com';
+
 const config: CapacitorConfig = {
   appId: 'com.gamestao.potionsiege',
   appName: 'Potion Siege',
-  webDir: 'dist-ios',
+  webDir: ANDROID ? 'dist-android' : 'dist-ios',
+  ...(ANDROID ? { server: { hostname: ANDROID_HOSTNAME, androidScheme: 'https' } } : {}),
+  android: {
+    // as on iOS: the game's own background before the first frame (chrome://inspect reaches the
+    // page in debug builds only, Capacitor's default)
+    backgroundColor: '#0e1a2b',
+  },
   ios: {
     // 'never': the page keeps the whole screen and env(safe-area-inset-*) reports the real notch
     // and home-indicator bands, which IosPlatform's mount keeps the canvas out of. 'always'

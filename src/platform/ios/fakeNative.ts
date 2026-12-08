@@ -4,7 +4,7 @@ import type { AdState, GameCenterState, NotifyState, PSNative, StoreState } from
 // ads that load after a second and play for one, a store that sells the card at once, EEA
 // privacy options and a notification sheet that says yes, so the shop strip and the settings button can be laid out without a Mac.
 // `?native=owned` starts with the card owned; `?native=gc` signs a Game Center player in after
-// half a second (any other mode: signed out, its sheet waiting). Development builds only (main.ios.ts).
+// half a second (any other mode: signed out, its sheet waiting). Development builds only (src/shellMain.ts).
 export function installFakeNative(mode: string, scope: Record<string, unknown> = window as unknown as Record<string, unknown>): void {
   if (scope.PSNative) return;
   const adCbs: ((s: AdState) => void)[] = [];

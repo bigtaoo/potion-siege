@@ -31,6 +31,9 @@ Potion Siege on the App Store: the web game in a Capacitor shell, built the way 
   - ads through `admob.ts`, the card through `storeKit.ts`, `adPrivacy` for the settings button;
   - `openUrl` through the bridge, so the settings link to the privacy policy opens in Safari;
   - audio session `ambient`: the silent switch mutes the game and the player's music keeps playing.
+  - the buzz through `@capacitor/haptics` (`src/platform/nativeHaptics.ts`, light and medium);
+    a shell built before the plugin (1.0 (18) and older) has none, so the vibration switch stays
+    hidden there. The plugin is a native change: the next shell needs a new `MARKETING_VERSION`.
 - Without the bridge (the page opened in Safari) it behaves like the web host, reporting as ios.
 - Sharpness: WebKit says "Apple GPU", hides the memory and admits to only a few cores, so the
   quality levels (`src/view/quality.ts`) ignore the cores on an Apple GPU, and a 3x iPhone

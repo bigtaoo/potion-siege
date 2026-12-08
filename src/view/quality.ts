@@ -35,7 +35,8 @@ export const MAX_RESOLUTION = 3;
 /** The iOS app's canvas cap: 2x, as standing's after its 3x bundle never booted on an iPhone 15. */
 export const IOS_RESOLUTION = 2;
 
-/** The most pixels per logical pixel the canvas gets on host `host`. */
+/** The most pixels per logical pixel the canvas gets on host `host`. The Android app follows the
+ *  web: 3x only on calm screens, while a battle holds at its level's 2 (docs/android.md). */
 export function densityCap(host: string): number {
   return host === 'ios' ? IOS_RESOLUTION : MAX_RESOLUTION;
 }

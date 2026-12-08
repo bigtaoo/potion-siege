@@ -50,9 +50,11 @@ describe('levelRange', () => {
 });
 
 describe('densityCap', () => {
-  it('lets the web reach a 3x phone and holds the iOS app at 2', () => {
+  it('lets the web and Android reach a 3x phone and holds the iOS app at 2', () => {
     expect(densityCap('web')).toBe(3);
     expect(densityCap('playgama')).toBe(3);
+    // Android follows the web: 3x on calm screens; a battle still holds at its level's 2
+    expect(densityCap('android')).toBe(3);
     expect(densityCap('ios')).toBe(2);
   });
 });

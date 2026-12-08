@@ -19,7 +19,7 @@
 | Yandex Games | 构建已做（`npm run build:yandex`，2026-12-04）；提交和上线：未知 | 仓库里没有提交记录；负责人的步骤在 `ref/design/platforms-2026-12.md` |
 | iOS | TestFlight 1.0 (18)，来自 828c7ed（2026-10-22），`live` 关；App Store：未知 | [ios.md](ios.md) Release 一节。测试广告、同意弹窗、沙盒购买和恢复还没核对；第 3 步写着「In review」，没有结果记录 |
 | itch.io / Newgrounds | 打包脚本有；上线：未知 | — |
-| Android 原生 | 未做 | S15 |
+| Android 原生 | 调试包（S15，2026-12-08）：AdMob 演示单元、UMP、提醒、存档镜像、震动；没有 Play 账号、正式签名、Play Games、商店、热更新 | [android.md](android.md)；上架步骤 [release.md](release.md) 第 6 节 |
 
 ## 2. 系统
 

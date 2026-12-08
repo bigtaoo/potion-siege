@@ -7,7 +7,7 @@ import tseslint from 'typescript-eslint';
 const unused = ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_', caughtErrors: 'none', ignoreRestSiblings: true }];
 
 export default defineConfig(
-  { ignores: ['**/node_modules/**', 'dist*/**', 'ios/**', 'coverage/**', 'reports/**', '.stryker-tmp/**', 'public/**', 'ref/**', '.claude/**', 'maps/**'] },
+  { ignores: ['**/node_modules/**', 'dist*/**', 'ios/**', 'android/**', 'coverage/**', 'reports/**', '.stryker-tmp/**', 'public/**', 'ref/**', '.claude/**', 'maps/**'] },
   { linterOptions: { reportUnusedDisableDirectives: 'error' } },
   {
     // type-aware: the files tsconfig.json covers
