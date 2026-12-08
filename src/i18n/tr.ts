@@ -14,7 +14,8 @@ import { story } from './story/tr';
 import { tempers } from './temper/tr';
 import { comfort } from './comfort/tr';
 import { sweep } from './sweep/tr';
+import { cards } from './cards/tr';
 
 // Turkish.
 export const tr: Table = { ...home, ...battle, ...onboarding, ...result, ...daily, ...modes, ...collection,
-  ...skills, ...settings, ...story, ...reveal, ...tempers, ...comfort, ...sweep, alchemy };
+  ...skills, ...settings, ...story, ...reveal, ...tempers, ...comfort, ...sweep, ...cards, alchemy };

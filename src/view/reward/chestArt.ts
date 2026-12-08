@@ -1,18 +1,24 @@
 // The chests of the reward show, drawn in parts so the lid can open: the shop's free chest in
 // plain wood, the chapter chest in dark wood and much brass, the star chest in midnight blue
-// with a gold star. The same show plays all three. Also the light rays behind an opening chest
-// and a new potion.
+// with a gold star. The same show plays all three. The card chests (cardShow.ts) add a silver
+// chest, a gold one and the small leather pouch a won battle gives. Also the light rays behind an
+// opening chest and a new potion.
 
 import { Container, Graphics } from 'pixi.js';
 import { starShape } from '../kit/stageStars';
 import { P } from '../kit/palette';
 
 export type ChestKind = 'free' | 'chapter' | 'star';
+/** Every chest's look: the three above and the card chests'. */
+export type ChestLook = ChestKind | 'silver' | 'gold' | 'pouch';
 
-const LOOK: Record<ChestKind, { body: number; lid: number; band: number; lock: number }> = {
+const LOOK: Record<ChestLook, { body: number; lid: number; band: number; lock: number }> = {
   free: { body: P.woodLight, lid: 0x9a6a3e, band: P.brass, lock: P.brassLight },
   chapter: { body: P.woodDark, lid: P.wood, band: P.brassLight, lock: 0xfff1a8 },
   star: { body: 0x23306b, lid: 0x34479a, band: P.brass, lock: P.brassLight },
+  silver: { body: 0x7d8a99, lid: 0xa9b6c4, band: 0xe4ebf2, lock: 0xffffff },
+  gold: { body: 0xc4862a, lid: 0xe8b640, band: 0xfff1a8, lock: 0xffffff },
+  pouch: { body: 0x7a4a2a, lid: 0x925c36, band: 0x5a3018, lock: P.brassLight },
 };
 
 /** The chest's half width, its body's height and its lid's: in units of the show (scaled up). */
@@ -28,7 +34,7 @@ export interface ChestParts {
   glow: Graphics;
 }
 
-export function chestParts(kind: ChestKind): ChestParts {
+export function chestParts(kind: ChestLook): ChestParts {
   const k = LOOK[kind];
   const { w, body: bh, lid: lh } = CHEST;
   const root = new Container();

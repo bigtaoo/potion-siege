@@ -18,6 +18,12 @@ import {
 } from './nudges';
 
 const today = '2026-10-17';
+/** A new save with the cards for any level in hand, so only crystals and the pace hold a buy back. */
+function stocked(): ReturnType<typeof newMeta> {
+  const m = newMeta();
+  for (const k of HERO_KINDS) m.cards.pile[k] = 999;
+  return m;
+}
 /** A new save's potions are all at level 1. */
 const cheapestHero = (): number => heroCost(1)!;
 const cheapestWorkshop = (): number => Math.min(...WORKSHOP_IDS.map((id) => workshopCost(id, 0) ?? Infinity));
@@ -26,7 +32,7 @@ const reserveKind = HERO_KINDS.find((k) => !LINEUP.includes(k))!;
 
 describe('potion dot', () => {
   it('stays lit while a fielded potion can level up, not a crystal before', () => {
-    const m = newMeta();
+    const m = stocked();
     m.crystals = cheapestHero() - 1;
     expect(canUpgradeLineup(m)).toBe(false);
     expect(navDots(m, today).potions).toBe(false);
@@ -38,7 +44,7 @@ describe('potion dot', () => {
   });
 
   it('ignores the reserve and maxed potions for levels', () => {
-    const m = newMeta();
+    const m = stocked();
     m.crystals = 1e9;
     for (const k of m.lineup) m.heroes[k] = BALANCE.meta.heroMax;
     expect(canUpgradeLineup(m)).toBe(false);
@@ -48,7 +54,7 @@ describe('potion dot', () => {
   });
 
   it('lights once for a potion that joined the reserve, until the tab is open', () => {
-    const m = newMeta();
+    const m = stocked();
     m.crystals = 0;
     expect(newOnTab(m, 'potions', today)).toBe(false);
     unlockHero(m, reserveKind);
@@ -64,7 +70,7 @@ describe('potion dot', () => {
 
 describe('workshop dot', () => {
   it('lights once an upgrade level becomes affordable, and once more for the next level', () => {
-    const m = newMeta();
+    const m = stocked();
     m.crystals = cheapestWorkshop() - 1;
     expect(navDots(m, today).workshop).toBe(false);
     m.crystals = cheapestWorkshop();
@@ -79,7 +85,7 @@ describe('workshop dot', () => {
   });
 
   it('stays off when all are maxed and drops the keys that can no longer come up', () => {
-    const m = newMeta();
+    const m = stocked();
     m.crystals = 1e9;
     markSeen(m, 'workshop', today);
     expect(m.seen.workshop!.length).toBeGreaterThan(0);
@@ -92,7 +98,7 @@ describe('workshop dot', () => {
 
 describe('codex dot', () => {
   it('lights for a reached achievement tier until the codex is open, and for the next tier again', () => {
-    const m = newMeta();
+    const m = stocked();
     expect(navDots(m, today).codex).toBe(achievementsClaimable(m));
     m.cleared = 200;
     m.stage = 1;
@@ -110,7 +116,7 @@ describe('codex dot', () => {
 
 describe('shop dot', () => {
   it("lights for today's chest until the shop is open or the chest is, and again the next day", () => {
-    const m = newMeta();
+    const m = stocked();
     m.crystals = 0;
     expect(navDots(m, today).shop).toBe(true);
     markSeen(m, 'shop', today);
@@ -122,7 +128,7 @@ describe('shop dot', () => {
   });
 
   it('lights for a locked potion the crystals can buy, not a crystal before, and not once it is owned', () => {
-    const m = newMeta();
+    const m = stocked();
     claimChest(m, today);
     m.crystals = cheapestUnlock() - 1;
     expect(navDots(m, today).shop).toBe(false);
@@ -136,7 +142,7 @@ describe('shop dot', () => {
 
 describe('battle dot', () => {
   it('lights while a finished chapter keeps its chest', () => {
-    const m = newMeta();
+    const m = stocked();
     expect(navDots(m, today).battle).toBe(false);
     m.cleared = chapterStages(1)[1];
     expect(anyChestWaiting(m)).toBe(true);
@@ -146,7 +152,7 @@ describe('battle dot', () => {
 
 describe('dots under the upgrade pointer', () => {
   it('light only the potions tab while the pointer is up, the rest once it is done', () => {
-    const m = newMeta();
+    const m = stocked();
     m.crystals = 1e5;
     m.cleared = chapterStages(1)[1];
     const all = navDots(m, today);
@@ -157,7 +163,7 @@ describe('dots under the upgrade pointer', () => {
 
 describe('seen keys in the save', () => {
   it('survive a round trip and drop what is not a list of strings', () => {
-    const m = newMeta();
+    const m = stocked();
     m.seen = { shop: [`chest:${today}`], codex: ['stages:0'] };
     expect(parseMeta(JSON.stringify(m)).seen).toEqual(m.seen);
     const raw = JSON.parse(JSON.stringify(m));
@@ -170,7 +176,7 @@ describe('seen keys in the save', () => {
 
 describe('challenge gate', () => {
   it('stays shut after the first battles and opens at the gate stage', () => {
-    const m = newMeta();
+    const m = stocked();
     m.daily.tasks = [];
     for (let c = 0; c < CHALLENGE_AFTER; c++) {
       m.cleared = c;
@@ -182,21 +188,21 @@ describe('challenge gate', () => {
   });
 
   it('stays open after a rebrew, by the furthest stage ever cleared', () => {
-    const m = newMeta();
+    const m = stocked();
     m.alchemy.rebrew.peak = BALANCE.meta.stageCount;
     expect(m.cleared).toBe(0);
     expect(challengeOpen(m)).toBe(true);
   });
 
   it('stays open on a save that played a challenge already', () => {
-    const m = newMeta();
+    const m = stocked();
     m.cleared = 1;
     m.challenge.date = '2026-10-01';
     expect(challengeOpen(m)).toBe(true);
   });
 
   it('shows the banner, without opening the dot, while a task asks for the challenge past the first stages', () => {
-    const m = newMeta();
+    const m = stocked();
     m.cleared = CHALLENGE_TASK_AFTER - 1;
     m.daily.tasks = [{ id: 'challenge', progress: 0, claimed: false }];
     expect(challengeShown(m)).toBe(false);
@@ -210,7 +216,7 @@ describe('challenge gate', () => {
 
 describe('first battles', () => {
   it("goes home first while the guide's chapter for the run has steps left", () => {
-    const m = newMeta();
+    const m = stocked();
     [m.runs, m.cleared] = [2, 2];
     expect(offersNext(m, 2)).toBe(false);
     m.guide = [...GUIDE_CHAPTERS[1]];
@@ -218,7 +224,7 @@ describe('first battles', () => {
   });
 
   it('offers the next stage after the first wins, then goes home first', () => {
-    const m = newMeta();
+    const m = stocked();
     m.guide = GUIDE_CHAPTERS.flat();
     m.runs = 1;
     m.cleared = 1;
@@ -236,7 +242,7 @@ describe('first battles', () => {
   });
 
   it('sends the first win home while the upgrade pointer waits', () => {
-    const m = newMeta();
+    const m = stocked();
     m.guide = GUIDE_CHAPTERS.flat();
     m.runs = 1;
     m.cleared = 1;
@@ -251,14 +257,14 @@ describe('first battles', () => {
   });
 
   it('never offers a stage past the last one', () => {
-    const m = newMeta();
+    const m = stocked();
     m.runs = 1;
     m.cleared = maxStage({ ...m, cleared: 999 });
     expect(offersNext(m, maxStage(m))).toBe(false);
   });
 
   it('keeps the login from opening by itself in the first runs', () => {
-    const m = newMeta();
+    const m = stocked();
     m.runs = LOGIN_AFTER_RUNS - 1;
     expect(loginPops(m)).toBe(false);
     m.runs = LOGIN_AFTER_RUNS;
@@ -266,7 +272,7 @@ describe('first battles', () => {
   });
 
   it('points at the first affordable potion once, after the first battle won or lost', () => {
-    const m = newMeta();
+    const m = stocked();
     m.crystals = 10_000;
     expect(upgradeHintKind(m)).toBe(null);
     m.runs = 1;
@@ -279,7 +285,7 @@ describe('first battles', () => {
   });
 
   it('points upgrades at the fielded potions in lineup order, never a benched one', () => {
-    const m = newMeta();
+    const m = stocked();
     unlockHero(m, 'poison');
     unlockHero(m, 'wind');
     swapLineup(m, LINEUP[0], 'poison');
@@ -293,7 +299,7 @@ describe('first battles', () => {
   });
 
   it('tags the suggested skill card in the first battles only', () => {
-    const m = newMeta();
+    const m = stocked();
     expect(topPick(m)).toBe(true);
     m.runs = TOP_PICK_UNTIL - 1;
     expect(topPick(m)).toBe(true);
@@ -302,7 +308,7 @@ describe('first battles', () => {
   });
 
   it("taps the way on at once in the same battles' results, the run just played counted", () => {
-    const m = newMeta();
+    const m = stocked();
     m.crystals = 0;
     m.runs = 1;
     expect(pointWait(m, false, true)).toBe(0);
@@ -315,7 +321,7 @@ describe('first battles', () => {
   });
 
   it('waits less on a lost result whose crystals pay for its step, and not at all with hints off', () => {
-    const m = newMeta();
+    const m = stocked();
     m.runs = 10;
     m.crystals = 0;
     m.stage = 2;
@@ -330,7 +336,7 @@ describe('first battles', () => {
   });
 
   it('singles out a potion level after a loss, else the workshop, else an easier stage', () => {
-    const m = newMeta();
+    const m = stocked();
     m.crystals = 0;
     expect(lossStep(m)).toBe(null);
     m.stage = 2;
@@ -342,7 +348,7 @@ describe('first battles', () => {
   });
 
   it('lists the easier stage after a loss only past stage 1, the one to do now first', () => {
-    const m = newMeta();
+    const m = stocked();
     m.crystals = 0;
     expect(lossTips(m)).toEqual(['potions', 'workshop']);
     m.stage = 3;
@@ -366,7 +372,7 @@ describe('codex stage', () => {
 describe("the first battles' pace", () => {
   /** After battle 1 with both of its buys made and crystals for plenty more. */
   function held() {
-    const m = newMeta();
+    const m = stocked();
     m.runs = 1;
     m.stage = 2;
     m.heroes[m.lineup[0]] = 2;

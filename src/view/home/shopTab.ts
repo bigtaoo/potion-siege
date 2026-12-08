@@ -4,10 +4,21 @@
 
 import { Container, Graphics, type Text } from 'pixi.js';
 import { t } from '../../i18n';
-import { AD_CRYSTALS, adsLeft, ADS_PER_DAY, CHEST_CRYSTALS, chestReady, heroUnlocked, unlockPrice, unlockStage, type MetaSave } from '../../sim/meta';
+import {
+  AD_CRYSTALS,
+  adChestReady,
+  adsLeft,
+  ADS_PER_DAY,
+  CHEST_CRYSTALS,
+  chestReady,
+  heroUnlocked,
+  unlockPrice,
+  unlockStage,
+  type MetaSave,
+} from '../../sim/meta';
 import { HERO_KINDS, type HeroKind } from '../../sim/types';
 import type { HomeActions, HomeExtras } from './types';
-import { bottle, chestIcon, fit as fitText, ink, inkWrapped, LIGHT, lightPanel, lightTile, lock, P, PillButton, plate, tappable } from '../kit';
+import { bottle, chestIcon, fit as fitText, ink, inkWrapped, LIGHT, lightPanel, lightTile, lock, P, PillButton, plate, redDot, tappable } from '../kit';
 import { gem, HERO_COLORS } from '../ui';
 import { adButton } from '../overlay/adButton';
 import { adIcon, priced, tick, type Area } from './shared';
@@ -135,7 +146,7 @@ function noAdsIcon(): Container {
 }
 
 /** Today's free chest and the ad for crystals as two cards side by side; without the ad the
- *  chest alone across the panel. */
+ *  chest alone across the panel. The button into the chests panel sits on its top right. */
 function dailyPanel(root: Container, m: MetaSave, act: HomeActions, today: string, ads: boolean, showAd: boolean, x: number, y: number, w: number, h: number): void {
   const c = titledPanel(root, t('store.daily'), x, y, w, h);
   const n = showAd ? 2 : 1;
@@ -148,7 +159,7 @@ function dailyPanel(root: Container, m: MetaSave, act: HomeActions, today: strin
     return open.setEnabled(ready);
   });
   chest.position.set(n === 2 ? -(cw + 30) / 2 : 0, 30);
-  c.addChild(chest);
+  c.addChild(chest, chestsButton(m, act, today, showAd, w, h));
   if (!showAd) return;
   const left = adsLeft(m, today);
   const ad = offerCard(cw, ch, adIcon(), t('store.ad.name'), t('store.ad.desc', { n: left, total: ADS_PER_DAY }), AD_CRYSTALS, left === 0, (bw) => {
@@ -164,6 +175,16 @@ function dailyPanel(root: Container, m: MetaSave, act: HomeActions, today: strin
   });
   ad.position.set((cw + 30) / 2, 30);
   c.addChild(ad);
+}
+
+/** The button into the chests panel (its odds and the ad chest) at the daily board's top right;
+ *  a red dot on it while the day's ad chest waits. */
+function chestsButton(m: MetaSave, act: HomeActions, today: string, showAd: boolean, w: number, h: number): PillButton {
+  const b = new PillButton(t('cards.panel'), 220, 72, 'brass', () => act.panel('chests'), 32);
+  b.label = 'chestsOpen';
+  b.position.set(w / 2 - 140, -h / 2 + 4);
+  if (showAd && act.adChest && adChestReady(m, today)) redDot(b, 100, -28);
+  return b;
 }
 
 /** A ring with a gap, turning while it is on screen. */

@@ -60,8 +60,10 @@ export function priced(b: PillButton, affordable: boolean): PillButton {
 
 /** A level's buy button priced `cost`: off while the crystals fall short, and while the first
  *  battles' pace has no buy left (sim/buyPace.ts); a tap on it then says which. */
-export function pricedBuy(b: PillButton, m: MetaSave, cost: number): PillButton {
+export function pricedBuy(b: PillButton, m: MetaSave, cost: number, short = 0): PillButton {
   if (m.crystals < cost) return priced(b, false);
+  // a potion's level also needs its cards (sim/cards.ts): `short` of them still missing
+  if (short > 0) return b.setEnabled(false).whenOff(() => refuseOver(b, t('cards.short')));
   const held = paceHeld(m);
   return b.setPoor(held).whenOff(() => refuseOver(b, t(held ? 'paceHeld' : 'noCrystals')));
 }

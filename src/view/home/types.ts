@@ -15,7 +15,7 @@ import type { VolumeSet } from '../volumeRow';
 
 export type HomeTab = 'potions' | 'workshop' | 'battle' | 'codex' | 'shop';
 export const HOME_TABS: readonly HomeTab[] = ['potions', 'workshop', 'battle', 'codex', 'shop'];
-export type HomePanel = 'login' | 'welcome' | 'remind' | 'tasks' | 'settings' | 'comfort' | 'language' | 'challenge' | 'chapters' | 'privacy' | 'board' | 'rebrew' | 'rebrewSure' | 'week' | HeroKind | EnemyKind | `talents_${HeroKind}` | null;
+export type HomePanel = 'login' | 'welcome' | 'remind' | 'tasks' | 'settings' | 'comfort' | 'language' | 'challenge' | 'chapters' | 'privacy' | 'board' | 'rebrew' | 'rebrewSure' | 'week' | 'chests' | HeroKind | EnemyKind | `talents_${HeroKind}` | null;
 
 export interface HomeActions {
   tab(tab: HomeTab): void;
@@ -39,6 +39,10 @@ export interface HomeActions {
   /** The star chests a chapter's stars have reached (starChest.ts). */
   claimStarChest(chapter: number, at: Container): void;
   hero(kind: HeroKind): void;
+  /** Buys the cards `kind` is missing for its next level with shards (sim/chests.ts). */
+  fillCards?(kind: HeroKind): void;
+  /** The shop's daily rewarded ad for a silver chest. */
+  adChest?(): void;
   /** A talent card tapped (sim/talents.ts): -1 takes the tier's pick back. */
   talent(kind: HeroKind, tier: number, pick: TalentPick): void;
   /** A potion on the potions tab's lineup strip was tapped. */
