@@ -8,7 +8,7 @@
 - [ ] 从干净的工作树出包：`git status` 为空，在 `main` 上
 - [ ] `npm run check` 绿（类型、lint、文件长度、行宽、单元测试、文档生成核对）
 - [ ] 新事件、新存储键、新 SDK 已写进 [events.md](events.md)（`EVENT_NOTES`）和隐私政策 `public/privacy.html`
-- [ ] 改了 `server/` 或 `scripts/collector.mjs`：先确认服务器上的文件和仓库一致，再推送（CI 只在变量打开时部署）
+- [ ] 改了 `server/` 的 Dockerfile、docker-compose.yml 或 ci-deploy.sh：先按 `server/README.md`「Installing the hand files」手装到服务器并核对哈希，再推送。CI 部署会核对每个发出文件的哈希，不符就失败（CI 只在变量打开时部署）
 - [ ] 商店文字（`store/<lang>/`）和游戏里的实际玩法一致：法术、药水数、关卡数
 - [ ] 记下这次的构建提交号
 

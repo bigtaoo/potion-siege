@@ -48,12 +48,13 @@
 | 新手引导（手势、提示、引导步骤） | 是 | 在（12-05 ～ 07 的打磨不在） | `src/game/tutorialFlow.ts`、`homeGuide.ts` | 气泡遮挡已修（S01，本地 `main`，未推） |
 | 回访提醒、主页「下一件事」 | 是 | 在 | `src/game/returnHooks.ts`、`src/view/home/nextCard.ts` | 限时活动、通行证：S20 |
 | 存档 + 服务器副本 | 是 | 在（12-04 的设备绑定 f97b427 不在） | `src/save/`、`server/` | 存档版本 2 → 3：S17 |
-| 排行榜（平台榜 + 自己的 /l） | 是 | 在 | `src/board/`、`scripts/leaderboard.mjs` | 防伪：S13 |
+| 排行榜（平台榜 + 自己的 /l） | 是 | 在 | `src/board/`、`server/leaderboard.mjs` | 防伪：S13 |
+| 服务器备份、恢复、部署核对 | 是（S03，本地 `main`，未推） | 不在（服务器端） | `server/backup.mjs`、`restore.mjs`、`ci-deploy.sh` | 负责人：建 R2 桶（欧盟）和密钥、手装三个文件后再推、用 R2 跑一次恢复演练；隐私政策改动待审。见 `server/README.md` |
 | 广告（看广告换水晶、复活、插屏） | 是 | 在 | `src/platform/adPacing.ts` | — |
 | 内购 | 只有 iOS | — | `src/platform/ios/` | 网页内购和商店：S21 |
 | 15 种语言 | 是 | 在 | `src/i18n/` | 术语表：[i18n.md](i18n.md) |
 | 隐私同意 | 是 | 在 | `src/view/home/consentPanel.ts` | Yandex 上不显示（bbb4a87，不在 da29a68） |
-| 遥测 | 是 | 在（`session_end` 带界面 e2518f7 不在） | `src/analytics/`、`scripts/collector.mjs` | 字典：[events.md](events.md)；服务器加固：S03（进行中） |
+| 遥测 | 是 | 在（`session_end` 带界面 e2518f7 不在） | `src/analytics/`、`server/collector.mjs` | 字典：[events.md](events.md) |
 | 美术：切图骨骼、药水性格、视觉打磨 A～E | 是 | 在 | `src/view/` | 12-05 ～ 07 的对比度和德语排版不在；战场可读性：S09 |
 | 宽屏横置战场 | 是 | 在 | `src/game/battleLayout.ts` | — |
 | 音频（合成音 + 反应音效） | 部分 | 在 | `src/audio/` | 首领、胜负音乐，新药水音效：S06。见 [audio.md](audio.md) |

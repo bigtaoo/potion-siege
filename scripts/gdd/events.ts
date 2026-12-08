@@ -1,5 +1,5 @@
 // The generated blocks of docs/events.md (`npm run gdd`): the collector's whitelist read from
-// scripts/collector.mjs as text (importing it would start the server), each name with what it
+// server/collector.mjs as text (importing it would start the server), each name with what it
 // means. A name on the whitelist without a line here, or a line for a name the whitelist lacks,
 // fails `npm run check:gdd`.
 
@@ -70,7 +70,7 @@ export const EVENT_NOTES: Record<string, string> = {
 /** The collector's whitelist as its source spells it, and the families its `knownName` also takes. */
 export function whitelist(source: string): string[] {
   const m = /const EVENTS = new Set\(\[([\s\S]*?)\]\);/.exec(source);
-  if (!m) throw new Error('scripts/collector.mjs: no `const EVENTS = new Set([...])`');
+  if (!m) throw new Error('server/collector.mjs: no `const EVENTS = new Set([...])`');
   const names = [...m[1].matchAll(/'([a-z0-9_]+)'/g)].map((x) => x[1]);
   if (/first_star\\d/.test(source)) names.push('first_star<n>');
   return names.sort();
@@ -87,7 +87,7 @@ export function eventGaps(names: string[]): { undescribed: string[]; unknown: st
 /** The strings of the array `const NAME = [...]` in the collector's source. */
 function listOf(source: string, name: string): string[] {
   const m = new RegExp(`const ${name} = \\[([^\\]]*)\\]`).exec(source);
-  if (!m) throw new Error(`scripts/collector.mjs: no \`const ${name} = [...]\``);
+  if (!m) throw new Error(`server/collector.mjs: no \`const ${name} = [...]\``);
   return [...m[1].matchAll(/'([\w-]+)'/g)].map((x) => x[1]);
 }
 

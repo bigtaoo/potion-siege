@@ -2,7 +2,7 @@
 
 常青文档。玩家遥测的唯一说明：发什么、存什么、指标怎么算、哪些行算爬虫。指标口径和爬虫规则只写在这里，别的文档引用本页。
 
-表格由 `npm run gdd` 从 `scripts/collector.mjs` 的白名单（`EVENTS`、`BEACONS`、`HOSTS`）生成，不要手改；`npm run check` 里的 `check:gdd` 在白名单变了而本页没重生成时失败。白名单加了事件，要先在 `scripts/gdd/events.ts` 的 `EVENT_NOTES` 里写一句说明，否则生成会报错。
+表格由 `npm run gdd` 从 `server/collector.mjs` 的白名单（`EVENTS`、`BEACONS`、`HOSTS`）生成，不要手改；`npm run check` 里的 `check:gdd` 在白名单变了而本页没重生成时失败。白名单加了事件，要先在 `scripts/gdd/events.ts` 的 `EVENT_NOTES` 里写一句说明，否则生成会报错。
 
 ## 1 一条事件长什么样
 
@@ -97,20 +97,20 @@
 
 ## 4 收集器的路由
 
-收集器是 `scripts/collector.mjs`，无依赖，在 VPS 上的容器里跑，经 Cloudflare Tunnel 挂在 `https://ps.gamestao.com`。限流和路由分类在 `scripts/collectorLimits.mjs` 的 `rateOf`。
+收集器是 `server/collector.mjs`，无依赖，在 VPS 上的容器里跑，经 Cloudflare Tunnel 挂在 `https://ps.gamestao.com`。限流和路由分类在 `server/collectorLimits.mjs` 的 `rateOf`。
 
 | 路由 | 做什么 |
 | --- | --- |
 | `POST /e` | 一批玩家事件，按上面的白名单清洗后追加 |
 | `GET /b?…` | 加载信标，见第 3 节 |
-| `POST /r` | 一局的回放（`scripts/replayShelf.mjs`），过期按天删 |
-| `POST /s`、`POST /s/get` | 存档副本（`scripts/saveVault.mjs`）。旧的 `GET /s?acct=` 只回 204，不再给出任何存档 |
-| `POST /l`、`GET /l?board=…` | 我们自己的排行榜（`scripts/leaderboard.mjs`），每个分数都带平台 |
+| `POST /r` | 一局的回放（`server/replayShelf.mjs`），过期按天删 |
+| `POST /s`、`POST /s/get` | 存档副本（`server/saveVault.mjs`）。旧的 `GET /s?acct=` 只回 204，不再给出任何存档 |
+| `POST /l`、`GET /l?board=…` | 我们自己的排行榜（`server/leaderboard.mjs`），每个分数都带平台 |
 | `GET /health` | 目录可写且磁盘剩余足够时 200，否则 503，给容器健康检查用 |
 
-设了 `COLLECTOR_DIR`（容器里设了）时每个 UTC 日一个文件 `events-YYYY-MM-DD.ndjson`，超过 14 个月的日文件在每个 UTC 日的第一个请求时删掉，这是隐私政策 §8 承诺的保留期。单日文件和总量另有上限（`scripts/eventFiles.mjs`，`COLLECTOR_EVENT_BYTES`）。
+设了 `COLLECTOR_DIR`（容器里设了）时每个 UTC 日一个文件 `events-YYYY-MM-DD.ndjson`，超过 14 个月的日文件在每个 UTC 日的第一个请求时删掉，这是隐私政策 §8 承诺的保留期。单日文件和总量另有上限（`server/eventFiles.mjs`，`COLLECTOR_EVENT_BYTES`）。
 
-本地跑：`node scripts/collector.mjs [端口] [文件]`（默认 8787、`telemetry/events.ndjson`），构建时设 `VITE_ANALYTICS_URL=http://host:8787/e`。
+本地跑：`node server/collector.mjs [端口] [文件]`（默认 8787、`telemetry/events.ndjson`），构建时设 `VITE_ANALYTICS_URL=http://host:8787/e`。
 
 ## 5 爬虫过滤
 

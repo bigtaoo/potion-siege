@@ -17,7 +17,7 @@ const WRITE = env.GDD_WRITE === '1';
 
 const DOCS: [string, () => Record<string, string>][] = [
   ['docs/design.md', designBlocks],
-  ['docs/events.md', () => eventBlocks('scripts/collector.mjs')],
+  ['docs/events.md', () => eventBlocks('server/collector.mjs')],
   ['docs/style.md', () => styleBlocks('src/view/kit/palette.ts')],
   ['docs/i18n.md', glossaryBlocks],
 ];
