@@ -15,6 +15,7 @@ import { lossStep, lossTips, offersNext, pointWait } from '../view/nudges';
 import { starsTip } from './battleTips';
 import { home } from './homeScreen';
 import { exitsFor, takeExit } from './stuckExits';
+import { storyOnResult } from './storyBeats';
 
 export function showEnd(g: Game, b: Battle): void {
   const secs = Math.round(b.seconds);
@@ -74,6 +75,7 @@ export function showEnd(g: Game, b: Battle): void {
     exits: g.session.endless ? undefined : exitsFor(g, b.setup.stage, b.result === 'lost', b.setup.hard === true),
     onExit: (kind) => takeExit(g, kind),
     replayCut: !g.session.endless && replayCut(g.save, b.setup.stage, b.setup.hard === true),
+    intro: storyOnResult(g),
   });
 }
 

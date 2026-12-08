@@ -33,6 +33,7 @@ import { catalystCard } from './overlay/catalystCard';
 import { catalystCount, type CatalystId } from '../sim/tower';
 import { cardLook } from './overlay/cardFit';
 import { EndShow } from './overlay/endShow';
+import { introNote } from './overlay/endIntro';
 
 /** The skill pick's box, centred on the page (shrunk to fit), which the tutorial keeps clear of. */
 export const SKILL_BOX = { w: 1060, h: 1080 };
@@ -52,6 +53,8 @@ export class Overlay extends Container {
   private show: EndShow | null = null;
   /** Whether the panel up is the result board, so a rebuild of it comes up at rest. */
   private ending = false;
+  /** A card up for a few seconds (showCard): the seconds it has left and what its close does. */
+  private card: { left: number; close: (tapped: boolean) => void } | null = null;
   /** The line under the cards on battle 3's first pick, once (game/battleTips.ts). */
   pickTip: (() => string) | null = null;
 
@@ -79,6 +82,7 @@ export class Overlay extends Container {
     this.nudge = null;
     this.show = null;
     this.ending = false;
+    this.card = null;
     this.removeChildren().forEach((c) => c.destroy({ children: true }));
   }
 
@@ -104,11 +108,32 @@ export class Overlay extends Container {
 
   /** The hand over the suggested card, or the result's way on, taps on. */
   tick(dt: number): void {
+    if (this.card && (this.card.left -= dt) <= 0) this.closeCard(false);
     if (this.nudge && !this.nudge.destroyed) this.nudge.update(dt);
     if (this.show) {
       this.show.update(dt);
       if (this.show.done) this.show = null;
     }
+  }
+
+  /** A card over the page (a chapter's, overlay/chapterCard.ts) that a tap anywhere or `secs`
+   *  seconds take down, then `onClose` says which did. */
+  showCard(build: () => { c: Container; w: number; h: number }, secs: number, onClose: (tapped: boolean) => void): void {
+    this.open(0.6, () => this.showCard(build, this.card?.left ?? secs, onClose));
+    const { c, w, h } = build();
+    // room for a plate over the top edge
+    const box = this.box(w + 40, h + 120);
+    box.y += 30;
+    box.eventMode = 'none'; // a tap goes through to the shade
+    box.addChild(c);
+    this.card = { left: secs, close: onClose };
+    this.shade?.on('pointertap', () => this.closeCard(true));
+  }
+
+  private closeCard(tapped: boolean): void {
+    const close = this.card?.close;
+    this.hide();
+    close?.(tapped);
   }
 
   /** The tower's pick of three catalysts (sim/tower.ts); `held` the climb's so far. */
@@ -180,6 +205,7 @@ export class Overlay extends Container {
     const ch = more.challenge;
     const en = more.endless;
     const left: Section[] = [en ? endlessHeader(en) : header(won, ch, more.stars?.stars, more.stars?.hard), statTiles(stats, cw)];
+    if (more.intro) left.push(introNote(cw));
     if (ch) left.push(challengeTrack(ch, cw));
     if (en) left.push(endlessTrack(en, cw));
     left.push(purse(reward, more, cw));

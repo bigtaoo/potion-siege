@@ -38,6 +38,7 @@ import { wideMode, type WideMode } from './view/wideLayout';
 import { BoardPlacer } from './game/battleLayout';
 import { shakeOn } from './view/media';
 import { countDaily } from './game/countDaily';
+import { chapterIntro } from './game/storyBeats';
 import { announceReactions } from './game/reactionNews';
 import { finish } from './game/ending';
 import { faultHandler } from './game/faultRecover';
@@ -216,6 +217,7 @@ export class Game {
     this.banners.clear();
     // today's tasks exist before the first battle counts toward them (a fresh save has none)
     rollDay(this.save, this.today());
+    chapterIntro(this, cause, b);
   }
 
   /** A battle frame worth measuring: a run on screen and moving, no menu, overlay or skill pick up, the tab visible. */

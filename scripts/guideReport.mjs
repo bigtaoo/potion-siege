@@ -6,9 +6,10 @@
 /** The steps in the order a player meets them (src/sim/guide.ts). */
 export const GUIDE_ORDER = [
   'gift', 'upgrade', 'upgradeMore', 'upgradeLast', 'bossCard', 'toBattle1',
-  'upgrade2', 'castTip', 'stars', 'login', 'tasks', 'heroes2', 'workshop', 'toBattle2',
+  'chapter1', 'upgrade2', 'castTip', 'stars', 'login', 'tasks', 'heroes2', 'workshop', 'toBattle2',
   'pickTip', 'flyerTip', 'codex', 'shop', 'heroes3', 'challenge', 'toBattle3',
   'speedTip', 'lineup', 'sieve', 'starChest', 'chapterChest', 'hard', 'endless',
+  'chapter2', 'chapter3', 'chapter4', 'chapter5',
 ];
 const RESULTS = ['done', 'skipped', 'other', 'none'];
 

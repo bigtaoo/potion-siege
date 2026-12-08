@@ -9,6 +9,7 @@ import { modes } from './modes/de';
 import { collection } from './collection/de';
 import { skills } from './skills/de';
 import { settings } from './settings/de';
+import { story } from './story/de';
 
 // German.
-export const de: Table = { ...home, ...battle, ...onboarding, ...result, ...daily, ...modes, ...collection, ...skills, ...settings, alchemy };
+export const de: Table = { ...home, ...battle, ...onboarding, ...result, ...daily, ...modes, ...collection, ...skills, ...settings, ...story, alchemy };

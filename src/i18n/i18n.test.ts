@@ -21,7 +21,9 @@ const placeholders = (s: string) => [...new Set([...s.matchAll(/\{(\w+)(?=[}|])/
 const bare = (s: string) => s.replace(/\{\w+\|[^{}]+\}/g, '').replace(/\{\w+\}/g, '');
 
 /** Strings any language may leave as in English: names, links and game words everyone uses. */
-const SAME = new Set(['title', 'mvp', 'sound.policyPage', 'codex.hp', 'maxed', 'side.fresh', 'level', 'levelOf', 'bossTag']);
+const SAME = new Set(['title', 'mvp', 'sound.policyPage', 'codex.hp', 'maxed', 'side.fresh', 'level', 'levelOf', 'bossTag',
+  // a name signs the same in every Latin script
+  'story.intro.sign']);
 
 /** The languages not written in Latin letters. */
 const OWN_SCRIPT = new Set<Locale>(['zh', 'ru', 'ja', 'ko', 'th']);
