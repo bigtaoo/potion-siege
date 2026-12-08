@@ -11,6 +11,7 @@ telemetry/
 *.local
 ref/
 dist-ota/
+maps/
 .stryker-tmp/
 reports/
 coverage/

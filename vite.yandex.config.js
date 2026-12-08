@@ -1,6 +1,8 @@
 import { rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { defineConfig } from 'vite';
+import { bundleBudget } from './scripts/bundleBudget.mjs';
+import { keepMaps } from './scripts/sourceMaps.mjs';
 import { buildDefine } from './scripts/buildId.mjs';
 import { WATCH_IGNORED } from './scripts/devWatch.mjs';
 import { CHUNK_WARN_KB, preloadPixi } from './scripts/pixiPreload.mjs';
@@ -62,7 +64,7 @@ process.env.PS_DEFAULT_SRC ??= 'yandex';
 export default defineConfig({
   base: './',
   define: buildDefine(),
-  plugins: [yandex(), preloadPixi()],
+  plugins: [yandex(), preloadPixi(), keepMaps('yandex'), bundleBudget()],
   server: { port: 5185, host: true, watch: { ignored: WATCH_IGNORED } },
-  build: { target: 'es2020', outDir: 'dist-yandex', emptyOutDir: true, chunkSizeWarningLimit: CHUNK_WARN_KB },
+  build: { target: 'es2020', outDir: 'dist-yandex', emptyOutDir: true, sourcemap: 'hidden', chunkSizeWarningLimit: CHUNK_WARN_KB },
 });

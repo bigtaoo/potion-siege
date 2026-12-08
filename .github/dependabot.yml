@@ -1,0 +1,18 @@
+# Weekly update pull requests for the npm dependencies and the pinned GitHub Actions (ci.yml and
+# the iOS workflows pin each action by commit; Dependabot moves the pin and its # vN comment).
+# CI's `npm audit --audit-level=high` catches an advisory between two of these runs.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      dev-dependencies:
+        dependency-type: development
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

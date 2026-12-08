@@ -53,6 +53,11 @@ other approaches were tried and dropped:
 - **Preload links for images.** Pixi fetches textures in a worker, so it cannot reuse the
   page's preloaded images.
 
+**Budget.** Every `vite*.config.js` build fails when the main chunk is over 310 KB gzipped
+(level 9, KB of 1000 bytes; `MAIN_GZIP_BUDGET_KB` in scripts/bundleBudget.mjs, 288 KB on
+2026-12-08). `PS_GZIP_BUDGET_KB` overrides it for one build. Raise the budget in that file, in a
+commit that says why.
+
 ## Battle frame cost
 
 `npm run framecost -- <dev dist> horde|endless 10` on a dev build of each commit. Autoplay

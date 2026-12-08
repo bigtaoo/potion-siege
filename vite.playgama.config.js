@@ -1,6 +1,8 @@
 import { rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { defineConfig } from 'vite';
+import { bundleBudget } from './scripts/bundleBudget.mjs';
+import { keepMaps } from './scripts/sourceMaps.mjs';
 import { buildDefine } from './scripts/buildId.mjs';
 import { WATCH_IGNORED } from './scripts/devWatch.mjs';
 import { CHUNK_WARN_KB, preloadPixi } from './scripts/pixiPreload.mjs';
@@ -79,7 +81,7 @@ process.env.PS_DEFAULT_SRC ??= 'playgama';
 export default defineConfig({
   base: './',
   define: buildDefine(),
-  plugins: [playgama(), preloadPixi()],
+  plugins: [playgama(), preloadPixi(), keepMaps('playgama'), bundleBudget()],
   server: { port: 5183, host: true, watch: { ignored: WATCH_IGNORED } },
-  build: { target: 'es2020', outDir: 'dist-playgama', emptyOutDir: true, chunkSizeWarningLimit: CHUNK_WARN_KB },
+  build: { target: 'es2020', outDir: 'dist-playgama', emptyOutDir: true, sourcemap: 'hidden', chunkSizeWarningLimit: CHUNK_WARN_KB },
 });
