@@ -261,7 +261,8 @@ export class Overlay extends Container {
     const before = this.earned;
     this.earned = reward.crystals;
     if (count instanceof Text && (!again || reward.crystals > before)) {
-      this.roll = again ? new CountRoll(count, before, reward.crystals) : new CountRoll(count, 0, reward.crystals, (won || cheer ? HOLD.won : HOLD.lost) + OPEN);
+      const opens = (won || cheer ? HOLD.won : HOLD.lost) + OPEN;
+      this.roll = again ? new CountRoll(count, before, reward.crystals) : new CountRoll(count, 0, reward.crystals, opens);
       this.roll.sound = (cue) => this.sound(cue);
     }
     const lit = tipRows?.lit;

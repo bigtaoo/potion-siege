@@ -13,7 +13,10 @@ import { showLocale } from './startup';
 import { claimFrom, showClaim, showUnlock } from './rewardFlow';
 
 /** What the home screen's taps use of the game. */
-export type HomeTaps = Pick<Game, 'save' | 'store' | 'analytics' | 'platform' | 'menu' | 'audio' | 'mute' | 'refresh' | 'homeUi' | 'today' | 'showHome' | 'reward'>;
+export type HomeTaps = Pick<
+  Game,
+  'save' | 'store' | 'analytics' | 'platform' | 'menu' | 'audio' | 'mute' | 'refresh' | 'homeUi' | 'today' | 'showHome' | 'reward'
+>;
 
 /** Switches the language for good: fetched first (nothing changes if that fails, offline),
  *  then the home screen drawn again in it. */

@@ -73,7 +73,8 @@ export class ChestShow extends Show {
     this.stage.scale.set(Math.min(1.5, (w * 0.8) / (CHEST.w * 2)));
     this.title.position.set(0, -CHEST.lid - 230);
     this.gainText.position.set(0, -CHEST.lid - 90);
-    this.hint.position.set(w / 2, h - 120);
+    // under the chest, clear of the tab bar and the guide's hand
+    this.hint.position.set(w / 2, h * 0.5 + this.stage.scale.y * (CHEST.body + 80));
   }
 
   protected draw(time: number): void {

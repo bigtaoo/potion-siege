@@ -57,7 +57,8 @@ export class UnlockShow extends Show {
     this.head.position.set(0, -360);
     this.heroName.position.set(0, 320);
     this.role.position.set(0, 420);
-    this.hint.position.set(w / 2, h - 120);
+    // under the potion's role, clear of the tab bar and the guide's hand
+    this.hint.position.set(w / 2, h * 0.46 + this.spot.scale.y * 520);
   }
 
   protected draw(time: number): void {
