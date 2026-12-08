@@ -427,3 +427,5 @@ Main chunk, gzip KB, measured on main 7d43ccc and on S08 merged with it:
 | ios | 313.5 | 314.4 | +0.9 |
 
 The icon art and the other languages' temper lines are already in lazy chunks; the ~0.9 KB is the star-form and codex code plus the English lines. Under the 316 KB budget.
+
+After S06 took the audio recipes out of the main chunk (main 5d317f5), S08 merged measures 299.6 / 301.3 / 300.4 / 306.3 KB (crazygames / playgama / yandex / ios): under the 310 KB budget without raising it.
