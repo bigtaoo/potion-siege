@@ -48,7 +48,7 @@
 | 新手引导（手势、提示、引导步骤） | 是 | 在（12-05 ～ 07 的打磨不在） | `src/game/tutorialFlow.ts`、`homeGuide.ts` | 气泡遮挡已修（S01，本地 `main`，未推） |
 | 回访提醒、主页「下一件事」 | 是 | 在 | `src/game/returnHooks.ts`、`src/view/home/nextCard.ts` | 限时活动、通行证：S20 |
 | 存档 + 服务器副本 | 是 | 在（12-04 的设备绑定 f97b427 不在） | `src/save/`、`server/` | 存档版本 2 → 3：S17 |
-| 排行榜（平台榜 + 自己的 /l） | 是 | 在 | `src/board/`、`server/leaderboard.mjs` | 防伪：S13 |
+| 排行榜（平台榜 + 自己的 /l） | 是 | 在 | `src/board/`、`server/leaderboard.mjs` | 防伪（S13，本地 `main`，未推，服务器未部署）：无尽和周榜前 50 名要回放证明（`POST /p`、`server/proofDesk.mjs`、`src/board/proofSend.ts`），星星榜跳变扣住；旧版本客户端不发证明，新的无尽和周榜成绩不再进 `/l`。见 `server/README.md`「Proofs」 |
 | 服务器备份、恢复、部署核对 | 是（S03，本地 `main`，未推） | 不在（服务器端） | `server/backup.mjs`、`restore.mjs`、`ci-deploy.sh` | 负责人：建 R2 桶（欧盟）和密钥、手装三个文件后再推、用 R2 跑一次恢复演练；隐私政策改动待审。见 `server/README.md` |
 | 广告（看广告换水晶、复活、插屏） | 是 | 在 | `src/platform/adPacing.ts` | — |
 | 内购 | 只有 iOS | — | `src/platform/ios/` | 网页内购和商店：S21 |

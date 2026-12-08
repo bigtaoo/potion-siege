@@ -7,6 +7,8 @@ import { fileURLToPath } from 'node:url';
 export const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const DIRS = ['src', 'scripts', 'server'];
 const EXTS = ['.ts', '.mts', '.mjs', '.js', '.py', '.sh', '.css', '.html'];
+/** Built, not written: the sim bundle the collector proves scores with (scripts/buildRunCheck.mjs). */
+const BUILT = ['server/runCheck.mjs'];
 
 function* walk(dir) {
   for (const name of readdirSync(dir)) {
@@ -19,6 +21,9 @@ function* walk(dir) {
 
 export function* sourceFiles() {
   for (const d of DIRS) {
-    for (const file of walk(join(ROOT, d))) yield [relative(ROOT, file).split(sep).join('/'), readFileSync(file, 'utf8')];
+    for (const file of walk(join(ROOT, d))) {
+      const path = relative(ROOT, file).split(sep).join('/');
+      if (!BUILT.includes(path)) yield [path, readFileSync(file, 'utf8')];
+    }
   }
 }

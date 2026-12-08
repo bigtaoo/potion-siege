@@ -3,10 +3,14 @@
 // server ranks the scores of the copy it holds, so the copy goes out first (flush) and the post
 // follows POST_MS later. The numbers handed to submit() and daily() only decide whether anything
 // changed. A post names the platform it came from, so the server keeps every host's scores (Playgama's
-// too, beside Bridge's boards) and reads a board per platform or across all.
+// too, beside Bridge's boards) and reads a board per platform or across all. A record endless run
+// also sends its replay (prove(), proofSend.ts, loaded only then), which the server plays again
+// before the score ranks among the top.
 
+import type { Battle } from '../sim/battle';
 import { dayOf } from '../sim/daily';
 import { weekOf } from '../sim/week';
+import type { Send } from './proofSend';
 import type { BoardId, BoardPage, BoardRow, Leaderboard, Scores } from './types';
 
 /** How long after sending the save copy the post goes, so the server ranks the new copy. */
@@ -18,6 +22,18 @@ export const FETCH_MS = 6000;
 
 export type Get = (url: string, signal: AbortSignal) => Promise<unknown>;
 export type Post = (url: string, body: string) => void;
+export type Shelf = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
+
+/** Where proofs of record runs wait until the server has them (proofSend.ts). */
+export const PROOF_KEY = 'mb.proof';
+
+const localShelf = (): Shelf | null => {
+  try {
+    return globalThis.localStorage ?? null;
+  } catch {
+    return null;
+  }
+};
 
 export interface CopyKey {
   id: string;
@@ -55,14 +71,60 @@ export class ServerBoard implements Leaderboard {
   private scores: Scores = { endless: 0, stars: 0 };
   private wave = 0;
   private floor = 0;
+  private proving = false;
 
   constructor(
     private readonly url: string,
     private readonly copies: CopySource,
-    private readonly io: { get?: Get; post?: Post; later?: (fn: () => void, ms: number) => unknown } = {},
+    private readonly io: { get?: Get; post?: Post; later?: (fn: () => void, ms: number) => unknown; shelf?: Shelf | null; send?: Send } = {},
     private readonly platform = '',
     private readonly now: () => Date = () => new Date(),
-  ) {}
+  ) {
+    // proofs left from an earlier visit (offline, or the page closed first)
+    try {
+      if (this.shelf()?.getItem(PROOF_KEY)) this.later(() => void this.sendProofs(), POST_MS);
+    } catch {
+      // no storage: nothing waits
+    }
+  }
+
+  private shelf(): Shelf | null {
+    return this.io.shelf === undefined ? localShelf() : this.io.shelf;
+  }
+
+  private later(fn: () => void, ms: number): unknown {
+    return (this.io.later ?? ((f, t) => setTimeout(f, t)))(fn, ms);
+  }
+
+  /** A record endless run `b` under `week`, with the save after it: its replay goes to the server,
+   *  after the copy the post names. Not when the run went on (a revive) before the proof was taken;
+   *  its next end proves it. Never throws. */
+  prove(b: Battle, week: string, save: string): void {
+    const shelf = this.shelf();
+    if (!shelf) return;
+    const time = b.time;
+    void import('./proofSend')
+      .then((m) => {
+        if (b.time === time) m.keepProof(shelf, m.proofOf(b, week, save));
+        this.later(() => void this.sendProofs(), POST_MS);
+      })
+      .catch(() => {});
+  }
+
+  private async sendProofs(): Promise<void> {
+    const shelf = this.shelf();
+    const copy = this.copies.copyKey();
+    if (this.proving || !shelf || !copy) return;
+    this.proving = true;
+    try {
+      const m = await import('./proofSend');
+      await m.sendProofs(shelf, m.proofUrl(this.url), copy, this.platform, this.io.send);
+    } catch {
+      // they wait for the next record or visit
+    } finally {
+      this.proving = false;
+    }
+  }
 
   submit(scores: Scores): void {
     this.scores = { endless: scores.endless, stars: scores.stars };
@@ -92,8 +154,7 @@ export class ServerBoard implements Leaderboard {
     } catch {
       // the copy goes on the next change; the post then finds the older one
     }
-    const later = this.io.later ?? ((fn, ms) => setTimeout(fn, ms));
-    this.timer = later(() => {
+    this.timer = this.later(() => {
       this.timer = null;
       const copy = this.copies.copyKey();
       if (!copy) return;
