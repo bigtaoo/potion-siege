@@ -3,7 +3,7 @@
 
 import { Assets, Container, Sprite, Texture } from 'pixi.js';
 import { HERO_KINDS, LINEUP, type EnemyKind, type HeroKind } from '../sim/types';
-import type { SkillId } from '../sim/skills';
+import { SKILL_IDS, skillHeroes, type SkillId } from '../sim/skills';
 import { isLand } from './landView';
 import type { PotionLook } from './potion';
 import { artLook } from './artLook';
@@ -12,6 +12,13 @@ import { loadLaterCuts } from './rig/later';
 /** What the first battle shows from its first frame: the field, the commander, the tutorial's
  *  glove, the starting four potions and the first wave's grunts. The first frame waits for these
  *  only (about a sixth of the art). */
+/** The hero cards' icons: a lineup hero's (and a recipe of two lineup heroes) can be picked in the
+ *  first battle, the rest only once the other potions join. */
+const heroIcons = (early: boolean) =>
+  SKILL_IDS.filter((id) => {
+    const { hero, with: other } = skillHeroes(id);
+    return !!hero && (LINEUP.includes(hero) && (!other || LINEUP.includes(other))) === early;
+  }).map((id) => `icon_${id}`);
 const FIRST = ['bg_field', 'commander', 'tutorial_hand', 'enemy_grunt', ...LINEUP.map((k) => `potion_${k}_body`)];
 /** Fetched right after: what the first battle comes to next (the skill cards show the
  *  ultimates and icons, runners and brutes walk in from waves 2 and 4), the grunt walking on a
@@ -23,6 +30,7 @@ const SOON = [
   'icon_gold',
   'icon_wallRepair',
   'icon_crit',
+  ...heroIcons(true),
   'enemy_runner',
   'enemy_brute',
   'enemy_grunt_side',
@@ -34,6 +42,7 @@ const SOON = [
  *  three-quarter facing left, and the gear king, a cog rolling left face-on) and the other ultimates. */
 const LATER = [
   ...HERO_KINDS.filter((k) => !LINEUP.includes(k)).map((k) => `potion_${k}_ult`),
+  ...heroIcons(false),
   'enemy_flyer',
   'enemy_winder',
   'enemy_flyer_side',

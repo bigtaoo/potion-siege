@@ -1,11 +1,11 @@
-// A skill card's picture (skillCard.ts cardIcon): the drawn medal until the art is in, then the
-// painted icon or the potions it belongs to; and its rarity frame.
+// A skill card's picture (skillCard.ts cardIcon): the drawn medal or the potions it belongs to
+// until the art is in, then its painted icon; and its rarity frame.
 import '../layout/measure';
 import { Sprite } from 'pixi.js';
 import { afterAll, describe, expect, it, vi } from 'vitest';
 import { englishPage } from '../../game/testWorld';
 import { fakeArt } from '../fakeArt';
-import { cardIcon } from './skillCard';
+import { cardIcon, ICON_SIZE } from './skillCard';
 
 afterAll(() => vi.unstubAllGlobals());
 
@@ -21,14 +21,13 @@ describe('a skill card picture', () => {
     expect(cardIcon('arcanePower', 'arcane')!.children).toHaveLength(0);
   });
 
-  it('shows the painted icon, the potion, or both of a recipe once the art is in', async () => {
+  it('shows the painted icon once the art is in, for every card, the hero ones and recipes too', async () => {
     await fakeArt();
-    const [icon] = sprites('crit');
-    expect(icon.scale.x).toBe(150);
-    const [one] = sprites('arcanePower', 'arcane');
-    expect([one.scale.x, one.x, one.y]).toEqual([190, 0, 0]);
-    const both = sprites('arcanePower', 'arcane', 'fire');
-    expect(both.map((s) => [s.scale.x, s.x, s.y])).toEqual([[140, -40, -14], [150, 38, 14]]);
+    for (const [id, hero, other] of [['crit'], ['arcanePower', 'arcane'], ['fireArcane', 'fire', 'arcane']] as const) {
+      const [icon, ...rest] = sprites(id, hero, other);
+      expect(rest).toHaveLength(0);
+      expect([icon.scale.x, icon.x, icon.y]).toEqual([ICON_SIZE, 0, 0]);
+    }
   });
 });
 
