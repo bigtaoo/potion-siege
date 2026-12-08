@@ -2,7 +2,9 @@
 // the first frame waits for (Pixi's core and the game, docs/perf.md "Boot bytes"), grows past it
 // once gzipped. About 286 KB on 2026-12-07; Vite's own chunk warning (CHUNK_WARN_KB,
 // scripts/pixiPreload.mjs) only ever warned. Raise the budget on purpose, with a line in
-// docs/perf.md saying what the bytes bought; never to let a build through.
+// docs/perf.md saying what the bytes bought; never to let a build through. A build with
+// `--minify false` (the dev build npm run framecost measures) only reports: unminified bytes say
+// nothing about what players load.
 import { gzipSync } from 'node:zlib';
 
 export const MAIN_GZIP_BUDGET_KB = 310;
@@ -28,19 +30,25 @@ export function overBudget(main, budget) {
   return `${main.file} is ${main.kb.toFixed(1)} KB gzipped, over the ${budget} KB budget (scripts/bundleBudget.mjs)`;
 }
 
-/** The plugin: checks the entry chunk once its final (minified) code is in the bundle. */
+/** The plugin: checks the entry chunk once its final (minified) code is in the bundle; an
+ *  unminified build only gets a warning. */
 export function bundleBudget(budget = gzipBudgetKB()) {
   let log = (_msg) => {};
+  let warn = (_msg) => {};
+  let minified = true;
   return {
     name: 'bundle-budget',
     apply: 'build',
     configResolved(config) {
       log = (msg) => config.logger.info(msg);
+      warn = (msg) => config.logger.warn(msg);
+      minified = config.build?.minify !== false;
     },
     generateBundle(_options, bundle) {
       const main = mainChunk(bundle);
       const err = overBudget(main, budget);
-      if (err) this.error(err);
+      if (err && minified) this.error(err);
+      if (err) return warn(`${err}; not held to it, the build is unminified`);
       if (main) log(`${main.file}: ${main.kb.toFixed(1)} KB gzipped of a ${budget} KB budget`);
     },
   };

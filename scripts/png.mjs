@@ -125,10 +125,13 @@ export const BLOCK_LIMIT = 10;
 export const FAIL_SHARE = 0.002;
 
 /** How far `now` is from `base`: the share of BLOCK blocks whose mean colour moved by more than
- *  BLOCK_LIMIT, the largest such move, and a diff image (the base in grey, the moved blocks red). */
+ *  BLOCK_LIMIT, the largest such move, and a diff image (the base in grey, the moved blocks red).
+ *  Colour only: the canvas is opaque, so alpha never moves. Images of another size count every
+ *  block of the new one as moved. */
 export function compareImages(base, now) {
   if (base.width !== now.width || base.height !== now.height) {
-    return { share: 1, worst: 255, blocks: 0, sizeMismatch: `${base.width}x${base.height} → ${now.width}x${now.height}`, diff: null };
+    const blocks = Math.ceil(now.width / BLOCK) * Math.ceil(now.height / BLOCK);
+    return { share: 1, worst: 255, blocks, sizeMismatch: `${base.width}x${base.height} → ${now.width}x${now.height}`, diff: null };
   }
   const { width, height } = base;
   const diff = Buffer.alloc(width * height * 4);
