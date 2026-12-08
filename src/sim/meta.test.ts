@@ -51,6 +51,7 @@ describe('meta', () => {
     const m = newMeta();
     expect(buyHero(m, 'fire')).toBe(false);
     m.crystals = 10_000_000;
+    m.cards.pile.fire = 1e6;
     while (buyHero(m, 'fire'));
     expect(m.heroes.fire).toBe(BALANCE.meta.heroMax);
     expect(heroCost(m.heroes.fire)).toBeNull();
@@ -273,6 +274,7 @@ describe('corrosion unlock and lineup', () => {
   it('unlocks once through unlockHero, and only then levels up', () => {
     const m = newMeta();
     m.crystals = 1e6;
+    m.cards.pile.poison = 100;
     expect(buyHero(m, 'poison')).toBe(false);
     expect(unlockHero(m, 'poison')).toBe(true);
     expect(unlockHero(m, 'poison')).toBe(false);

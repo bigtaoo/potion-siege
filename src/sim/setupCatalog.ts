@@ -7,7 +7,7 @@ import { openWorkshop } from './workshopOpen';
 import { challengeSetup, challengeStage, MODIFIER_IDS, type Challenge, type ModifierId } from './challenge';
 import { endlessSetup } from './endless';
 import { battleSetup, type BattleSetup } from './battleSetup';
-import { buyHero, heroCost } from './roster';
+import { raiseHero, heroCost } from './roster';
 import { buyWorkshop, workshopCost } from './economy';
 import { newMeta, WORKSHOP_IDS, type MetaSave } from './metaSchema';
 import { parseStars } from './stars';
@@ -37,7 +37,7 @@ export function spentSave(cleared: number, budget: number, lineup: readonly Hero
     let best: { cost: number; buy: () => boolean } | null = null;
     for (const k of m.lineup) {
       const c = heroCost(m.heroes[k]);
-      if (c !== null && (!best || c < best.cost)) best = { cost: c, buy: () => buyHero(m, k) };
+      if (c !== null && (!best || c < best.cost)) best = { cost: c, buy: () => raiseHero(m, k) };
     }
     for (const id of openWorkshop(m)) {
       const c = workshopCost(id, m.workshop[id]);

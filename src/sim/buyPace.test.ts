@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buysLeft, buysMade, paceHeld } from './buyPace';
-import { buyHero, buyWorkshop, newMeta } from './meta';
+import { raiseHero, buyWorkshop, newMeta } from './meta';
 import { BALANCE } from './types';
 
 const PACE = BALANCE.meta.pace;
@@ -28,7 +28,7 @@ describe('the first battles\' buying pace', () => {
     m.crystals = 5000;
     m.runs = 1;
     expect(buysLeft(m)).toBe(PACE.perBattle);
-    for (let i = 0; i < PACE.perBattle; i++) expect(buyHero(m, 'fire')).toBe(true);
+    for (let i = 0; i < PACE.perBattle; i++) expect(raiseHero(m, 'fire')).toBe(true);
     expect(paceHeld(m)).toBe(true);
     m.runs = 2;
     expect(buysLeft(m)).toBe(PACE.perBattle);

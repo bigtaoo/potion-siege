@@ -6,6 +6,7 @@
 // like the shop's ads: a stored day behind today reads as nothing used yet.
 
 import { runReward, earnCrystals, type RunResult } from './economy';
+import { chestCards, queueChest } from './cardSave';
 import type { MetaSave } from './metaSchema';
 import type { SweepSave } from './sweepSave';
 import { stageModifiers } from './chapters';
@@ -70,6 +71,8 @@ export function sweep(m: MetaSave, stage: number, today: string): number {
   m.sweep = { ...todays(m, today), used: todays(m, today).used + 1 };
   const n = sweepPay(m, stage);
   earnCrystals(m, n);
+  // a sweep is a won battle: its pouch of cards
+  queueChest(m, 'pouch', chestCards('pouch', stage));
   return n;
 }
 
