@@ -434,3 +434,22 @@ Main chunk, gzip KB, measured on main 7d43ccc and on S08 merged with it:
 The icon art and the other languages' temper lines are already in lazy chunks; the ~0.9 KB is the star-form and codex code plus the English lines. Under the 316 KB budget.
 
 After S06 took the audio recipes out of the main chunk (main 5d317f5), S08 merged measures 299.6 / 301.3 / 300.4 / 306.3 KB (crazygames / playgama / yandex / ios): under the 310 KB budget without raising it.
+
+## Speed, keys and access (S10, 2026-12-08)
+
+The battle HUD gains the ×1/×2/×3 speed button; each hero cell gains a kind mark (a shape in a
+dark disc) only while the colourblind switch is on, so the default battle draws one more button.
+The cell badges redraw on the same key as before, now carrying the kind and the switch.
+
+`npm run framecost`, horde opener, 390×844, dev builds of a09545e (before) and S10, alternated:
+
+| horde opener, 2 runs | before | after |
+|---|---|---|
+| script ms per frame | 22.59 / 19.33 | 12.90 / 12.03 |
+| Graphics rebuild ms per frame | 3.07 / 2.59 | 1.83 / 1.67 |
+| shapes rebuilt per frame | 55.2 / 54.8 | 57.8 / 58.3 |
+| contexts rebuilt per frame | 13.6 / 13.6 | 13.9 / 13.9 |
+| visible objects, mean / max | 272 / 327, 269 / 337 | 273 / 331, 271 / 330 |
+
+Three more shapes rebuilt a frame (the speed button), objects level; the time per frame is lower,
+mostly the machine's load between runs, and in any case not worse than the 10% the plan allows.

@@ -68,8 +68,13 @@ function titleSize(title: string): number {
       return pw;
     }),
   );
-  const size = Math.min(TITLE_MAX, Math.floor((TITLE_MAX * (INNER - 30)) / longest));
-  const probe = titleText(title, size);
+  let size = Math.min(TITLE_MAX, Math.floor((TITLE_MAX * (INNER - 30)) / longest));
+  // Large text (access.ts) draws small sizes bigger than asked: step down until the words fit.
+  let probe = titleText(title, size);
+  while (size > 20 && probe.width > INNER - 30) {
+    probe.destroy();
+    probe = titleText(title, --size);
+  }
   const h = probe.height;
   probe.destroy();
   return h > BAND - 16 ? Math.floor((size * (BAND - 16)) / h) : size;

@@ -25,7 +25,7 @@ export const onboarding = {
     sieve: 'Crystal Sieve: more crystals from every battle',
     castTip: 'Drag the commander onto the crowd to aim the spell yourself',
     flyerTip: 'Fire and lightning hit flyers hardest, and wind from stage 10',
-    speedTip: 'Won here before: tap ×1 for 1.5× speed',
+    speedTip: 'Tap ×1 to speed up: ×2, then ×3',
   },
   tutorial: {
     step: 'Tutorial {n}/{total}',

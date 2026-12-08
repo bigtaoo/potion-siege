@@ -1,5 +1,6 @@
 // The sound part of the save: music and sound effects each with a mute (the one-tap switch) and
-// a volume from 0 to 1 (the slider), the screen shake, the vibration and the idle hints. Saves
+// a volume from 0 to 1 (the slider), the screen shake, the vibration and the idle hints, and the
+// play and access switches beside them (auto-merge, colorblind marks, big text), all off at first. Saves
 // from before the sliders only had the switches: they read at full volume with their switch kept,
 // so a player who had turned music off still hears none and one who had it on hears it as before.
 
@@ -19,6 +20,12 @@ export interface SoundSave {
   haptics: boolean;
   /** The hints that come up when the player stands still past the first battles (game/homeIdle.ts). */
   hints: boolean;
+  /** A full grid merges its lowest pair on its own (autoMerge.ts), once stage 5 is cleared. */
+  autoMerge: boolean;
+  /** Each potion wears its element's shape on a badge, not just its colour (view/kindBadge.ts). */
+  colorblind: boolean;
+  /** The small words a size up (view/ui.ts textScale). */
+  bigText: boolean;
 }
 
 /** Which volume a slider sets. */
@@ -29,7 +36,7 @@ export const VOLUME_FIELD = { music: 'musicVol', sfx: 'sfxVol' } as const satisf
 
 /** A new player's sound: everything on, full volume, shake as the system says. */
 export function newSound(): SoundSave {
-  return { music: true, sfx: true, musicVol: 1, sfxVol: 1, shake: null, haptics: true, hints: true };
+  return { music: true, sfx: true, musicVol: 1, sfxVol: 1, shake: null, haptics: true, hints: true, autoMerge: false, colorblind: false, bigText: false };
 }
 
 /** A volume kept to 0..1 and to two places, so a stored slider reads back where it stood. */
@@ -49,6 +56,9 @@ export function parseSound(data: unknown): SoundSave {
     shake: typeof s.shake === 'boolean' ? s.shake : null,
     haptics: s.haptics !== false,
     hints: s.hints !== false,
+    autoMerge: s.autoMerge === true,
+    colorblind: s.colorblind === true,
+    bigText: s.bigText === true,
   };
 }
 

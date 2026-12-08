@@ -17,6 +17,7 @@ import { battleTab } from './home/battleTab';
 import { boardPanel } from './home/boardPanel';
 import { challengePanel } from './home/challengePanel';
 import { chaptersPanel, scrollChapters } from './home/chaptersPanel';
+import { comfortPanel } from './home/comfortPanel';
 import { consentPanel } from './home/consentPanel';
 import { frame } from './home/frame';
 import { heroPanel } from './home/heroPanel';
@@ -81,6 +82,7 @@ export function buildHome(
   else if (panel === 'remind') root.addChild(remindPanel(act, fit));
   else if (panel === 'tasks') root.addChild(tasksPanel(m, act, fit));
   else if (panel === 'settings') root.addChild(settingsPanel(m, act, fit, !!extras.privacy, !!extras.policy, extras.data ?? null, !!extras.vibrate, extras.remind ?? null));
+  else if (panel === 'comfort') root.addChild(comfortPanel(m, act, fit, !!extras.keys));
   else if (panel === 'privacy') root.addChild(consentPanel(act, fit, !!extras.policy));
   else if (panel === 'language') root.addChild(languagePanel(act, fit));
   else if (panel === 'challenge') root.addChild(challengePanel(m, act, today, ads, fit));

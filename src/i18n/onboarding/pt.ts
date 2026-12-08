@@ -27,7 +27,7 @@ export const onboarding: Widen<typeof en> = {
     sieve: 'Peneira Mágica: mais cristais em cada batalha',
     castTip: 'Arraste o comandante até a multidão para mirar você mesmo',
     flyerTip: 'Fogo e raio acertam mais forte os voadores, e o vento a partir da fase 10',
-    speedTip: 'Já venceu aqui: toque em ×1 para ir a 1,5×',
+    speedTip: 'Toque em ×1 para acelerar: ×2, depois ×3',
   },
   tutorial: {
     step: 'Tutorial {n}/{total}',

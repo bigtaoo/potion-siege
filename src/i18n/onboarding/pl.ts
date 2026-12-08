@@ -27,7 +27,7 @@ export const onboarding: Widen<typeof en> = {
     sieve: 'Sito kryształów: więcej kryształów z każdej bitwy',
     castTip: 'Przeciągnij dowódcę na tłum, by celować samemu',
     flyerTip: 'Ogień i błyskawica najmocniej ranią latających, a od etapu 10 też wiatr',
-    speedTip: 'Już tu wygrana: dotknij ×1, by grać 1,5× szybciej',
+    speedTip: 'Dotknij ×1, by przyspieszyć: ×2, potem ×3',
   },
   tutorial: {
     step: 'Samouczek {n}/{total}',

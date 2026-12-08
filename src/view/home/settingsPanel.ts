@@ -5,12 +5,14 @@ import { Container, Graphics } from 'pixi.js';
 import { getLocale, localeName, t } from '../../i18n';
 import type { MetaSave } from '../../sim/meta';
 import { fit as fitText, ink, inkWrapped, lightTile, medal, P, PillButton, tappable, toggle } from '../kit';
-import { earlyNote, soundSwitches, switchIcon, switchOn } from '../soundSwitches';
+import { comfortIcon } from '../comfortIcons';
+import { soundSwitches } from '../soundSwitches';
 import { addVolume } from '../volumeRow';
 import type { MenuFit } from '../viewport';
 import { policyAddress } from './consentPanel';
 import { frame } from './frame';
 import { remindRow } from './remindPanel';
+import { switchRow } from './switchRow';
 import type { HomeActions, PlayData, RemindState } from './types';
 
 /** The player ID tile's height under the play data switch. */
@@ -30,7 +32,7 @@ export function settingsPanel(m: MetaSave, act: HomeActions, fit: MenuFit, priva
   const note = policy ? 0 : 80;
   const extra = (buttons.length ? 30 + buttons.length * 130 : 0) + note;
   const rows = (data ? 190 + ID_H + 20 : 0) + (remind ? 190 : 0);
-  const h = 750 + (switches.length - 2) * 190 + extra + rows;
+  const h = 940 + (switches.length - 2) * 190 + extra + rows;
   const { panel, box } = frame(act, t('sound.settings'), h, fit);
   const top = -h / 2 + 200 - (extra ? 10 : 0);
   buttons.forEach(([text, tap], i) => {
@@ -44,23 +46,8 @@ export function settingsPanel(m: MetaSave, act: HomeActions, fit: MenuFit, priva
     box.addChild(address);
   }
   switches.forEach((which, i) => {
-    const on = switchOn(m, which);
-    const r = tappable(new Container(), () => act.sound(which));
-    r.position.set(0, top + i * 190);
-    const icon = new Container();
-    icon.position.set(-330, 0);
-    icon.addChild(medal(56, on ? P.greenOn : P.wood), switchIcon(which, on));
-    const name = ink(t(`sound.${which}`), 50);
-    name.anchor.set(0, 0.5);
-    name.position.set(-245, -4);
-    fitText(name, 300);
-    const sw = toggle(on);
-    sw.position.set(255, -4);
-    r.addChild(lightTile(860, 160), icon, name, sw);
-    const note = earlyNote(m, which, name, sw, 440);
-    if (note) r.addChild(note);
-    box.addChild(r);
-    addVolume(box, r, name, m, which, -245, 360, act.volume);
+    const { row, name } = switchRow(box, m, which, top + i * 190, () => act.sound(which));
+    addVolume(box, row, name, m, which, -245, 360, act.volume);
   });
   // the language: its own name on a button that opens the picker
   const r = tappable(new Container(), () => act.panel('language'));
@@ -76,8 +63,10 @@ export function settingsPanel(m: MetaSave, act: HomeActions, fit: MenuFit, priva
   pick.position.set(255, -4);
   r.addChild(lightTile(860, 160), icon, name, pick);
   box.addChild(r);
-  if (remind) remindRow(box, act, remind, top + (switches.length + 1) * 190, toggle);
-  if (data) playDataRows(box, act, data, top + (switches.length + (remind ? 2 : 1)) * 190);
+  // the play and access switches and the keys, in their own panel (comfortPanel.ts)
+  box.addChild(comfortRow(act, top + (switches.length + 1) * 190));
+  if (remind) remindRow(box, act, remind, top + (switches.length + 2) * 190, toggle);
+  if (data) playDataRows(box, act, data, top + (switches.length + (remind ? 3 : 2)) * 190);
   return panel;
 }
 
@@ -128,6 +117,24 @@ function playDataRows(box: Container, act: HomeActions, data: PlayData, y: numbe
   }
   box.addChild(tile);
 }
+/** The row that opens the play and access panel. */
+function comfortRow(act: HomeActions, y: number): Container {
+  const r = tappable(new Container(), () => act.panel('comfort'));
+  r.position.set(0, y);
+  const icon = new Container();
+  icon.position.set(-330, 0);
+  icon.addChild(medal(56, P.wood), comfortIcon('colorblind'));
+  const name = ink(t('comfort.title'), 50);
+  name.anchor.set(0, 0.5);
+  name.position.set(-245, -4);
+  fitText(name, 520);
+  const more = ink('›', 70);
+  more.anchor.set(0.5);
+  more.position.set(370, -6);
+  r.addChild(lightTile(860, 160), icon, name, more);
+  return r;
+}
+
 /** Three rising bars: play statistics. */
 function chartIcon(): Graphics {
   return new Graphics()

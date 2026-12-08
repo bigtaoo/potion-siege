@@ -27,7 +27,7 @@ export const onboarding: Widen<typeof en> = {
     sieve: 'Criba de cristales: más cristales en cada batalla',
     castTip: 'Arrastra al comandante sobre la multitud para apuntar tú mismo',
     flyerTip: 'Fuego y rayo dañan más a los voladores, y viento desde el nivel 10',
-    speedTip: 'Ya ganaste aquí: toca ×1 para ir a 1,5×',
+    speedTip: 'Toca ×1 para acelerar: ×2 y luego ×3',
   },
   tutorial: {
     step: 'Paso {n}/{total}',

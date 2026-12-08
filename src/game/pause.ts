@@ -10,6 +10,7 @@ import { isPhone, wantsUpright } from '../view/media';
 import { t } from '../i18n';
 import { pausePanel, uprightCover, type PauseAbout } from '../view/pausePanel';
 import { flipSwitch } from '../view/soundSwitches';
+import { applyAccess } from '../view/access';
 import { fitMenu, type MenuFit } from '../view/viewport';
 import { home } from './homeScreen';
 
@@ -50,7 +51,8 @@ export function openPause(g: Game): void {
   draw(g);
 }
 
-function resume(g: Game): void {
+/** Closes the pause panel and plays on (its Resume, or the P and Esc keys). */
+export function resume(g: Game): void {
   if (!g.pause.open) return;
   close(g);
   g.platform.gameplayStart();
@@ -113,6 +115,7 @@ function draw(g: Game): void {
     flip: (which: Parameters<typeof flipSwitch>[1]) => {
       flipSwitch(g.save, which);
       g.audio.prefs(g.save.sound);
+      applyAccess(g.save.sound);
       g.hud.hints = g.save.sound.hints;
       g.store();
       draw(g);

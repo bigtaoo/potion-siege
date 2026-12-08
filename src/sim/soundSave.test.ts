@@ -3,12 +3,14 @@ import { newSound, parseSound, setVolume, volume } from './soundSave';
 
 describe('the sound save', () => {
   it('a new player has everything on at full volume', () => {
-    expect(newSound()).toEqual({ music: true, sfx: true, musicVol: 1, sfxVol: 1, shake: null, haptics: true, hints: true });
+    expect(newSound()).toEqual({
+      music: true, sfx: true, musicVol: 1, sfxVol: 1, shake: null, haptics: true, hints: true, autoMerge: false, colorblind: false, bigText: false,
+    });
   });
 
   it('an old save with only the switches keeps them and plays at full volume: as loud as before', () => {
     expect(parseSound({ music: false, sfx: true, shake: true, haptics: false, hints: true })).toEqual({
-      music: false, sfx: true, musicVol: 1, sfxVol: 1, shake: true, haptics: false, hints: true,
+      music: false, sfx: true, musicVol: 1, sfxVol: 1, shake: true, haptics: false, hints: true, autoMerge: false, colorblind: false, bigText: false,
     });
     expect(parseSound({ music: true, sfx: false })).toMatchObject({ music: true, sfx: false, musicVol: 1, sfxVol: 1 });
   });
@@ -19,6 +21,11 @@ describe('the sound save', () => {
     expect(parseSound({ musicVol: 7, sfxVol: -2 })).toMatchObject({ musicVol: 1, sfxVol: 0 });
     expect(parseSound(null)).toEqual(newSound());
     expect(parseSound('x')).toEqual(newSound());
+  });
+
+  it('reads the play and access switches, anything but true as off', () => {
+    expect(parseSound({ autoMerge: true, colorblind: true, bigText: true })).toMatchObject({ autoMerge: true, colorblind: true, bigText: true });
+    expect(parseSound({ autoMerge: 1, colorblind: 'yes' })).toMatchObject({ autoMerge: false, colorblind: false, bigText: false });
   });
 
   it('a volume is kept to two places', () => {

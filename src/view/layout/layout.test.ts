@@ -66,6 +66,7 @@ function homeScreens(): Screen[] {
           privacy: true,
           policy: true,
           vibrate: true,
+          keys: true,
         });
       const at = `${fitName}/${saveName}`;
       for (const tab of HOME_TABS) if (tab !== 'codex') out.push({ name: `${at}/${tab}`, w: fit.w, h: fit.h, build: home(tab, null) });
@@ -76,7 +77,7 @@ function homeScreens(): Screen[] {
       // the achievements list scrolled to its far end
       const feats = home('codex', null);
       out.push({ name: `${at}/codex feats end`, w: fit.w, h: fit.h, build: () => (setCodexPage('feats'), scrollFeats(1e6), feats()) });
-      for (const panel of ['settings', 'language', 'tasks', 'login', 'challenge', 'chapters', ...HERO_KINDS, ...ENEMY_KINDS] as HomePanel[]) {
+      for (const panel of ['settings', 'comfort', 'language', 'tasks', 'login', 'challenge', 'chapters', ...HERO_KINDS, ...ENEMY_KINDS] as HomePanel[]) {
         out.push({ name: `${at}/${panel}`, w: fit.w, h: fit.h, build: home('potions', panel) });
       }
     }

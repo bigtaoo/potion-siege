@@ -27,7 +27,7 @@ export const onboarding: Widen<typeof en> = {
     sieve: 'Ayakan Kristal: lebih banyak kristal tiap pertempuran',
     castTip: 'Seret komandan ke kerumunan untuk membidik sendiri',
     flyerTip: 'Api dan petir paling kuat melawan musuh terbang, dan angin mulai level 10',
-    speedTip: 'Pernah menang di sini: ketuk ×1 untuk kecepatan 1,5×',
+    speedTip: 'Ketuk ×1 untuk mempercepat: ×2, lalu ×3',
   },
   tutorial: {
     step: 'Panduan {n}/{total}',

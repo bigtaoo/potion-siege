@@ -294,22 +294,28 @@ describe('the opening hint', () => {
 });
 
 describe('the speed and pause buttons', () => {
-  it('offers 1.5x on a stage won before, off at the start, and drops the hint for it', () => {
+  it('offers the speeds past the first battle, at ×1 at the start, and drops the hint for it', () => {
     const { h, b } = hud();
     const speed = h['speedButton'] as Container;
-    h.fast = true;
+    h.speed = 3;
     h.offerSpeed(true);
     h.update(0);
-    expect([speed.visible, h.fast, h.hint]).toEqual([true, false, false]);
+    expect([speed.visible, h.speed, h.hint]).toEqual([true, 1, false]);
+    h.faster();
+    expect(h.speed).toBe(2);
     b.result = 'won' as never;
     h.update(0);
     expect([speed.visible, (h['pauseButton'] as Container).visible]).toEqual([false, false]);
+    h.faster();
+    expect(h.speed).toBe(2);
   });
 
-  it('keeps it hidden on a stage not won yet', () => {
+  it('keeps it hidden in the first battle, where the keyboard cannot speed it up either', () => {
     const { h } = hud();
     h.offerSpeed(false);
     h.update(0);
+    h.faster();
+    expect(h.speed).toBe(1);
     expect((h['speedButton'] as Container).visible).toBe(false);
     expect(h.hint).toBe(true);
   });

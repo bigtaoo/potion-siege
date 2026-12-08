@@ -12,7 +12,8 @@ import { settings } from './settings/it';
 import { reveal } from './reveal/it';
 import { story } from './story/it';
 import { tempers } from './temper/it';
+import { comfort } from './comfort/it';
 
 // Italian.
 export const it: Table = { ...home, ...battle, ...onboarding, ...result, ...daily, ...modes, ...collection,
-  ...skills, ...settings, ...story, ...reveal, ...tempers, alchemy };
+  ...skills, ...settings, ...story, ...reveal, ...tempers, ...comfort, alchemy };

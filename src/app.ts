@@ -16,7 +16,8 @@ import { GameAudio } from './audio/engine';
 import { AdPacing } from './platform/adPacing';
 import type { Platform } from './platform/types';
 import { Battle } from './sim/battle';
-import { canHurry, FAST } from './game/battleSpeed';
+import { autoMerge } from './sim/autoMerge';
+import { canHurry } from './sim/battleSpeed';
 import { challengeSetup, type Challenge } from './sim/challenge';
 import { towerSetup } from './sim/weekTower';
 import { gameDay, rollDay } from './sim/daily';
@@ -26,6 +27,7 @@ import { stageSetup } from './sim/stars';
 import { botAct } from './sim/bot';
 import { Tutorial, type TutorialStep } from './sim/tutorial';
 import type { BattleEvent } from './sim/types';
+import { applyAccess } from './view/access';
 import { BattleView } from './view/BattleView';
 import { Hud, VETERAN_MERGES } from './view/Hud';
 import type { HomePanel } from './view/Home';
@@ -125,6 +127,7 @@ export class Game {
     this.beat = new Heartbeat(analytics, () => ({ ...this.place(), ...(this.session.tracker && this.battle ? { stage: this.battle.setup.stage } : {}) }), undefined, document.visibilityState !== 'hidden');
     this.audio.attach();
     this.audio.prefs(this.save.sound);
+    applyAccess(this.save.sound);
     platform.onHostMute((muted) => this.audio.host(muted));
     platform.onHostPause?.(() => openPause(this));
     // a tap lands the crystals still flying from the last claim
@@ -220,7 +223,7 @@ export class Game {
     this.hud.hint = this.save.achievements.stats.merges === 0;
     this.hud.nudge = true;
     this.hud.veteran = this.save.achievements.stats.merges >= VETERAN_MERGES;
-    this.hud.offerSpeed(!!s.tracker && !ch && canHurry(this.save, b.setup), !this.autoplay && topPick(this.save));
+    this.hud.offerSpeed(!!s.tracker && canHurry(this.save), !this.autoplay && topPick(this.save));
     this.view.attach(b);
     this.view.starMark = () => !ch && cause !== 'endless' && !s.revived;
     this.hud.attach(b);
@@ -283,9 +286,10 @@ export class Game {
       // and the view holds it a moment on a big hit or slows it after a boss falls (view.warp)
       const p = b.paused ? 0 : pace(this, b) * this.view.warp;
       if (p > 0) {
-        const steps = this.session.loop.advance(dt * 1000, this.speed * p * (this.hud.fast ? FAST : 1));
+        const steps = this.session.loop.advance(dt * 1000, this.speed * p * this.hud.speed);
         for (let i = 0; i < steps; i++) {
           if (this.autoplay) botAct(b);
+          else autoMerge(this.save, b, this.view.dragFrom !== null);
           if (b.paused || pace(this, b) < p) break;
           b.step();
         }

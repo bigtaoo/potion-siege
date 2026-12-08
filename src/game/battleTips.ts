@@ -13,7 +13,7 @@ import { t } from '../i18n';
 import type { Battle } from '../sim/battle';
 import type { BattleEvent } from '../sim/types';
 import { debutsIn } from '../sim/debuts';
-import { canHurry } from './battleSpeed';
+import { canHurry, wonBefore } from '../sim/battleSpeed';
 import { guideMarked } from './homeGuide';
 
 /** Seconds the 强化 line stays up, unless the player taps 强化 first. */
@@ -73,7 +73,7 @@ function laterTips(g: Game, b: Battle, events: BattleEvent[], seen: (id: string)
   };
   if (early && !seen('castTip') && castAlone.has(b)) say('castTip');
   else if (!seen('flyerTip') && b.enemies.some((e) => e.kind === 'flyer' && e.hp > 0)) say('flyerTip');
-  else if (!seen('speedTip') && g.session.tracker && canHurry(g.save, b.setup)) say('speedTip');
+  else if (!seen('speedTip') && g.session.tracker && canHurry(g.save) && wonBefore(g.save, b.setup)) say('speedTip');
 }
 
 function pickTip(g: Game): string {
