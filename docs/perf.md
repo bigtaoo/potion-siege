@@ -53,12 +53,16 @@ other approaches were tried and dropped:
 - **Preload links for images.** Pixi fetches textures in a worker, so it cannot reuse the
   page's preloaded images.
 
-**Budget.** Every `vite*.config.js` build fails when the main chunk is over 316 KB gzipped
+**Budget.** Every `vite*.config.js` build fails when the main chunk is over 318 KB gzipped
 (level 9, KB of 1000 bytes; `MAIN_GZIP_BUDGET_KB` in scripts/bundleBudget.mjs, 305.4 KB on the
 iOS build on 2026-12-08). `PS_GZIP_BUDGET_KB` lowers it for one build (a larger value is ignored). A
 `--minify false` build (the dev build `npm run framecost` measures, about 467 KB) only gets a
 warning. Raise the budget in that file, in a commit that says why.
 
+- 2026-12-08, 316 → 318 KB (owner's call): S10's sweep hooks and S15's Android fixes put the
+  Android chunk at 315.9 KB; S13's leaderboard proofs, with all their logic in the lazy `proofSend`
+  chunk, left about 190 B of hooks in main (the proof call at the end of a run, board forwarding,
+  the startup send of proofs a closed tab left), which made it 316.1 KB.
 - 2026-12-08, 310 → 316 KB (owner's call): S09's `ParticleContainer` with the particle atlas and
   ground detail took about 7.4 KB, S11's story about 1.5 KB, S06/S07's audio and reward shows the
   rest, which put the iOS chunk at 313.5 KB. S06 then moved the song and sfx recipes out (back to
