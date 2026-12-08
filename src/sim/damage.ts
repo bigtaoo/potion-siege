@@ -27,8 +27,8 @@ export function splash(e: Enemy): number {
 /** Every bit of damage goes through here, for the enemy's resistance to the potion it came
  *  from (`by`; the commander's flask has none), the arcane mark, the corrosion's rust and the
  *  brittleness a freeze leaves (all multiply), and for crediting that potion with what the
- *  enemy had left of it. `dot`: a poison or burn tick or the acid pool, which a tortoise's
- *  plate does not stop. */
+ *  enemy had left of it. `dot`: a poison or burn tick, which goes round a tortoise's plate, or
+ *  the acid pool, which eats at it. */
 export function harm(b: Battle, e: Enemy, damage: number, by: HeroKind | undefined, dot = false): void {
   if (e.guardTime) return;
   if (e.plate) {
