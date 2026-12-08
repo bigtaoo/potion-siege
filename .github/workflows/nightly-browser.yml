@@ -1,0 +1,138 @@
+name: nightly-browser
+
+# The browser runs of the night, on main's tip (and by hand: Actions -> nightly-browser -> Run
+# workflow). Beside nightly.yml, which holds the node-only reports.
+#
+# `visual` (scripts/visual.mjs): 20 scenes of the dev server (home tabs, battle, the skill pick, win
+# and loss; en/de/th; portrait and landscape) with a fixed seed and clock, each compared with its
+# baseline in visual/win32/. A scene whose 8 px blocks moved over the threshold fails the job, and
+# its picture and diff (the baseline in grey, moved blocks in red) are kept as an artifact. It runs
+# on Windows because the baselines were made there: fonts and the GPU stand-in draw differently on
+# Linux. Run it by hand with `update` ticked to write fresh baselines on the runner and download
+# them (artifact visual-baselines) when a change to the look is meant, or when the runner's Chrome
+# has moved on; commit them into visual/win32/.
+#
+# `measure`: contextloss, memruns, framecost (on a dev build) and firstframe (on a web build with
+# the collector off), docs/perf.md. They fail only when a run throws; their printed numbers and
+# contextloss's screenshots are kept as artifacts for 14 days and the last lines go to the summary.
+# Runner numbers are not a phone's and not the desktop's in docs/perf.md: compare night to night.
+
+on:
+  schedule:
+    - cron: '47 3 * * *'
+  workflow_dispatch:
+    inputs:
+      update:
+        description: 'write new visual baselines and upload them instead of comparing'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly-browser
+  cancel-in-progress: true
+
+jobs:
+  visual:
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # the runner's own Google Chrome (playwright-core downloads none)
+      - name: npm run visual
+        env:
+          UPDATE: ${{ inputs.update && '--update' || '' }}
+        run: |
+          set -eu
+          status=0
+          npm run visual -- $UPDATE || status=$?
+          cat reports/visual/report.md >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: ${{ !cancelled() }}
+        with:
+          name: visual-report
+          path: reports/visual/
+          retention-days: 14
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: ${{ inputs.update }}
+        with:
+          name: visual-baselines
+          path: visual/win32/
+          retention-days: 14
+
+  measure:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - script: contextloss
+            args: ''
+          - script: memruns
+            args: ''
+          - script: framecost
+            args: 'dist-dev horde 20'
+          - script: firstframe
+            args: 'dist 5'
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: build for framecost (dev build) or firstframe (web, collector off)
+        if: matrix.script == 'framecost' || matrix.script == 'firstframe'
+        env:
+          SCRIPT: ${{ matrix.script }}
+        run: |
+          set -eu
+          if [ "$SCRIPT" = framecost ]; then
+            NODE_ENV=development npx vite build --mode development --minify false --outDir dist-dev --logLevel warn
+          else
+            VITE_ANALYTICS_URL= npx vite build --logLevel warn
+          fi
+      # the scripts start Chrome themselves from $CHROME: no sandbox on the runner (as Playwright starts it),
+      # and WebGL in software, which Linux Chrome draws only when told
+      - name: Chrome with software WebGL
+        run: |
+          set -eu
+          printf '#!/bin/sh\nexec /usr/bin/google-chrome --no-sandbox --use-angle=swiftshader --enable-unsafe-swiftshader "$@"\n' > "$RUNNER_TEMP/chrome"
+          chmod +x "$RUNNER_TEMP/chrome"
+          echo "CHROME=$RUNNER_TEMP/chrome" >> "$GITHUB_ENV"
+      - name: npm run ${{ matrix.script }} ${{ matrix.args }}
+        env:
+          SCRIPT: ${{ matrix.script }}
+          ARGS: ${{ matrix.args }}
+        run: |
+          set -eu
+          mkdir -p reports
+          out="reports/$SCRIPT.txt"
+          status=0
+          # shellcheck disable=SC2086
+          npm run "$SCRIPT" -- $ARGS > "$out" 2>&1 || status=$?
+          { echo "### npm run $SCRIPT $ARGS: exit $status"; echo '```'; tail -n 60 "$out"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: ${{ !cancelled() }}
+        with:
+          name: measure-${{ matrix.script }}
+          path: |
+            reports/
+            ref/ctxloss/
+          if-no-files-found: warn
+          retention-days: 14

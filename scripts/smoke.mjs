@@ -6,8 +6,9 @@
 // boot() sets once the first battle is on screen never comes, or the canvas then holds still.
 // It also fails a dist without THIRD-PARTY-NOTICES.txt.
 // Adapted from D:\standing\build\smoke.mjs.
-// The CrazyGames SDK is a fake served in place of its CDN script, and every other outside request
-// (the collector, the open beacon) is answered empty, so the test needs no network and sends nothing.
+// Each portal SDK is a fake served in place of its script (CrazyGames' and Playgama's CDN, Yandex's
+// same-origin /sdk.js), and every other outside request (the collector, the open beacon) is answered
+// empty, so the test needs no network and sends nothing.
 //   npm run smoke                       every dist below (build them first)
 //   npm run smoke -- web ios            just those
 //   SMOKE_SECONDS=10 npm run smoke
@@ -22,8 +23,8 @@ const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const SECONDS = Number(process.env.SMOKE_SECONDS) || 30;
 
 /** Each build: the folder served as the site's root (vite.config.js, vite.crazygames.config.js,
- *  vite.ios.config.js). */
-const TARGETS = { web: 'dist', crazygames: 'dist-crazygames', ios: 'dist-ios' };
+ *  vite.ios.config.js, vite.playgama.config.js, vite.yandex.config.js). */
+const TARGETS = { web: 'dist', crazygames: 'dist-crazygames', ios: 'dist-ios', playgama: 'dist-playgama', yandex: 'dist-yandex' };
 
 const MIME = {
   '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
@@ -64,7 +65,53 @@ const FAKE_CRAZYGAMES = `(() => {
   } };
 })();`;
 
-const FAKES = [[/^https:\/\/sdk\.crazygames\.com\//, FAKE_CRAZYGAMES]];
+// Playgama's Bridge v2 as the game uses it (src/platform/playgama/bridge.ts, testBridge.ts): a guest
+// with no ads to fill; its storage keeps to localStorage under pg:.
+const FAKE_PLAYGAMA = `(() => {
+  const on = () => {};
+  window.bridge = {
+    initialize: () => Promise.resolve(),
+    version: '2.9.0',
+    platform: { id: 'playgama', language: 'en', isAudioEnabled: true, on, sendMessage() {} },
+    storage: {
+      get: (keys) => Promise.resolve(keys.map((k) => { const v = localStorage.getItem('pg:' + k); return v === null ? null : JSON.parse(v); })),
+      set: (keys, values) => Promise.resolve(keys.forEach((k, i) => localStorage.setItem('pg:' + k, JSON.stringify(values[i])))),
+    },
+    advertisement: { isRewardedSupported: false, isInterstitialSupported: false, checkAdBlock: () => Promise.resolve(false),
+      showRewarded() {}, showInterstitial() {}, on },
+    device: { type: 'desktop' },
+    player: { id: null, isAuthorized: false },
+    analytics: { send() {} },
+    leaderboards: { type: 'in_game', setScore: () => Promise.resolve(), getEntries: () => Promise.resolve([]) },
+  };
+})();`;
+
+// Yandex Games' SDK as the game uses it (src/platform/yandex/ysdk.ts, testYsdk.ts): a guest on .com
+// whose ads always fail; its player data keeps to localStorage under ya:.
+const FAKE_YANDEX = `(() => {
+  const fail = ({ callbacks }) => setTimeout(() => { callbacks?.onError?.(new Error('no ads')); callbacks?.onClose?.(false); }, 0);
+  const sdk = {
+    environment: { i18n: { lang: 'en', tld: 'com' }, app: { id: '123' } },
+    deviceInfo: { type: 'desktop' },
+    features: { LoadingAPI: { ready() {} }, GameplayAPI: { start() {}, stop() {} } },
+    adv: { showFullscreenAdv: fail, showRewardedVideo: fail },
+    getPlayer: () => Promise.resolve({
+      getData: () => Promise.resolve(JSON.parse(localStorage.getItem('ya:data') || '{}')),
+      setData: (data) => Promise.resolve(localStorage.setItem('ya:data', JSON.stringify(data))),
+      isAuthorized: () => false, getUniqueID: () => 'u-guest', getMode: () => 'lite',
+    }),
+    leaderboards: { setScore: () => Promise.resolve(), getEntries: () => Promise.resolve({ entries: [] }) },
+    on() {},
+  };
+  window.YaGames = { init: () => Promise.resolve(sdk) };
+})();`;
+
+/** Outside scripts answered with a fake. */
+const FAKES = [[/^https:\/\/sdk\.crazygames\.com\//, FAKE_CRAZYGAMES], [/^https:\/\/bridge\.playgama\.com\//, FAKE_PLAYGAMA]];
+/** Same-origin paths answered with a fake: Yandex serves its SDK from the game's own host. */
+const LOCAL_FAKES = { yandex: { '/sdk.js': FAKE_YANDEX } };
+/** The line a portal build logs once its SDK is up, so a pass shows the fake was the one in use. */
+const SDK_UP = { playgama: /Playgama Bridge: playgama,/, yandex: /Yandex SDK: up,/ };
 
 /** When the first battle frame was on screen (ms after navigation), or null. */
 const firstFrame = () => performance.getEntriesByName('first_frame')[0]?.startTime ?? null;
@@ -83,14 +130,19 @@ async function smoke(browser, name, root) {
   const outside = new Set();
   await context.route('**/*', (route) => {
     const url = route.request().url();
-    if (url.startsWith(origin)) return route.continue();
+    if (url.startsWith(origin)) {
+      const local = LOCAL_FAKES[name]?.[new URL(url).pathname];
+      return local ? route.fulfill({ status: 200, contentType: 'text/javascript', body: local }) : route.continue();
+    }
     const fake = FAKES.find(([re]) => re.test(url));
     if (fake) return route.fulfill({ status: 200, contentType: 'text/javascript', body: fake[1] });
     outside.add(new URL(url).host);
     return route.fulfill({ status: 204, body: '' });
   });
   page.on('pageerror', (err) => problems.push(`page error: ${err.stack ?? err.message}`));
+  let sdkUp = !SDK_UP[name];
   page.on('console', (msg) => {
+    if (SDK_UP[name]?.test(msg.text())) sdkUp = true;
     if (msg.type() === 'error') problems.push(`console error: ${msg.text()} ${msg.location().url ?? ''}:${msg.location().lineNumber ?? ''}`);
   });
   page.on('requestfailed', (req) => {
@@ -121,6 +173,7 @@ async function smoke(browser, name, root) {
   }
   if (fought === null) problems.push(`no fight within ${SECONDS} s: the first battle frame never came`);
   else if (!moving) problems.push('the fight never moved on the canvas');
+  if (!sdkUp) problems.push(`the ${name} SDK never came up (no ${SDK_UP[name]} on the console)`);
   // the page stays open: closing Chrome's contexts can take longer than the test (main exits instead)
   server.closeAllConnections();
   return { name, problems, outside: [...outside], fought, ms: Date.now() - start };

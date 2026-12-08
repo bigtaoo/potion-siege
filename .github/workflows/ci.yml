@@ -24,7 +24,7 @@ name: ci
 #
 # Both builds send telemetry to https://ps.gamestao.com/e (.env.production).
 #
-# Beside `check`, `smoke` builds the web, CrazyGames and iOS dists and plays each for 30 s in
+# Beside `check`, `smoke` builds the web, CrazyGames, iOS, Playgama and Yandex dists and plays each for 30 s in
 # headless Chrome (scripts/smoke.mjs, the runner's own Chrome): a page error, a console error, a
 # failed request or no fight fails it, and no deploy runs without it.
 
@@ -78,7 +78,7 @@ jobs:
         run: |
           set -eu
           pids=""
-          for c in vite.config.js vite.crazygames.config.js vite.ios.config.js; do
+          for c in vite.config.js vite.crazygames.config.js vite.ios.config.js vite.playgama.config.js vite.yandex.config.js; do
             npx vite build --config "$c" --logLevel warn > "/tmp/$c.log" 2>&1 & pids="$pids $!"
           done
           for p in $pids; do wait "$p" || { cat /tmp/*.log; exit 1; }; done
