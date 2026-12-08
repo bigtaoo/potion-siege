@@ -6,7 +6,7 @@
 
 import type { Battle } from '../sim/battle';
 import { takeReplay, type Replay } from '../sim/replay';
-import { PROOF_KEY, type CopyKey, type Shelf } from './serverBoard';
+import { POST_MS, PROOF_KEY, type CopyKey, type CopySource, type Shelf } from './serverBoard';
 
 /** The proofs kept: the highest waves. */
 export const KEEP = 3;
@@ -22,6 +22,30 @@ export interface Proof {
 
 /** Sends a body and answers the status, 0 when it never got there. */
 export type Send = (url: string, body: string) => Promise<number>;
+
+/** Where a board keeps and sends its proofs: the page's storage and fetch unless given (null: none). */
+export interface ProofIo {
+  shelf?: Shelf | null;
+  send?: Send;
+}
+
+/** A record run as it ended: `time` is `b.time` then, so a run that went on (a revive) before
+ *  this chunk came is not kept; its next end proves it. */
+export interface ProofRun {
+  b: Battle;
+  time: number;
+  week: string;
+  save: string;
+}
+
+/** The board the proofs go out from (serverBoard.ts). */
+export interface ProofBoard {
+  readonly url: string;
+  readonly copies: CopySource;
+  readonly io: ProofIo;
+  readonly platform: string;
+  later(fn: () => void, ms: number): unknown;
+}
 
 /** The proof route beside the board route (`…/l` → `…/p`). */
 export const proofUrl = (boardUrl: string): string => boardUrl.replace(/\/l$/, '/p');
@@ -86,5 +110,37 @@ export async function sendProofs(shelf: Shelf, url: string, copy: CopyKey, platf
     // re-read: a proof kept while this one was on its way stays
     if (settled(status)) writeProofs(shelf, readProofs(shelf).filter((q) => keyOf(q) !== keyOf(p)));
     else if (status === 0 || status === 429 || status >= 500) return;
+  }
+}
+
+const localShelf = (): Shelf | null => {
+  try {
+    return globalThis.localStorage ?? null;
+  } catch {
+    return null;
+  }
+};
+
+const busy = new WeakSet<ProofBoard>();
+
+/** Keeps `run`'s proof, if any, and sends the waiting ones POST_MS later (after the copy the post
+ *  names); with no run, sends them now, one round per board at a time. Never throws. */
+export async function proveFor(board: ProofBoard, run?: ProofRun): Promise<void> {
+  const shelf = board.io.shelf === undefined ? localShelf() : board.io.shelf;
+  if (!shelf) return;
+  if (run) {
+    if (run.b.time === run.time) keepProof(shelf, proofOf(run.b, run.week, run.save));
+    board.later(() => void proveFor(board), POST_MS);
+    return;
+  }
+  const copy = board.copies.copyKey();
+  if (busy.has(board) || !copy) return;
+  busy.add(board);
+  try {
+    await sendProofs(shelf, proofUrl(board.url), copy, board.platform, board.io.send);
+  } catch {
+    // they wait for the next record or visit
+  } finally {
+    busy.delete(board);
   }
 }

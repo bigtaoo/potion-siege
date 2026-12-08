@@ -10,7 +10,7 @@
 import type { Battle } from '../sim/battle';
 import { dayOf } from '../sim/daily';
 import { weekOf } from '../sim/week';
-import type { Send } from './proofSend';
+import type { ProofIo, ProofRun } from './proofSend';
 import type { BoardId, BoardPage, BoardRow, Leaderboard, Scores } from './types';
 
 /** How long after sending the save copy the post goes, so the server ranks the new copy. */
@@ -26,14 +26,6 @@ export type Shelf = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 
 /** Where proofs of record runs wait until the server has them (proofSend.ts). */
 export const PROOF_KEY = 'mb.proof';
-
-const localShelf = (): Shelf | null => {
-  try {
-    return globalThis.localStorage ?? null;
-  } catch {
-    return null;
-  }
-};
 
 export interface CopyKey {
   id: string;
@@ -71,59 +63,34 @@ export class ServerBoard implements Leaderboard {
   private scores: Scores = { endless: 0, stars: 0 };
   private wave = 0;
   private floor = 0;
-  private proving = false;
 
   constructor(
-    private readonly url: string,
-    private readonly copies: CopySource,
-    private readonly io: { get?: Get; post?: Post; later?: (fn: () => void, ms: number) => unknown; shelf?: Shelf | null; send?: Send } = {},
-    private readonly platform = '',
+    readonly url: string,
+    readonly copies: CopySource,
+    readonly io: { get?: Get; post?: Post; later?: (fn: () => void, ms: number) => unknown } & ProofIo = {},
+    readonly platform = '',
     private readonly now: () => Date = () => new Date(),
   ) {
     // proofs left from an earlier visit (offline, or the page closed first)
     try {
-      if (this.shelf()?.getItem(PROOF_KEY)) this.later(() => void this.sendProofs(), POST_MS);
+      if ((io.shelf === undefined ? globalThis.localStorage : io.shelf)?.getItem(PROOF_KEY)) this.later(() => this.proofs(), POST_MS);
     } catch {
       // no storage: nothing waits
     }
   }
 
-  private shelf(): Shelf | null {
-    return this.io.shelf === undefined ? localShelf() : this.io.shelf;
-  }
-
-  private later(fn: () => void, ms: number): unknown {
+  later(fn: () => void, ms: number): unknown {
     return (this.io.later ?? ((f, t) => setTimeout(f, t)))(fn, ms);
   }
 
   /** A record endless run `b` under `week`, with the save after it: its replay goes to the server,
-   *  after the copy the post names. Not when the run went on (a revive) before the proof was taken;
-   *  its next end proves it. Never throws. */
+   *  after the copy the post names (proofSend.ts). Never throws. */
   prove(b: Battle, week: string, save: string): void {
-    const shelf = this.shelf();
-    if (!shelf) return;
-    const time = b.time;
-    void import('./proofSend')
-      .then((m) => {
-        if (b.time === time) m.keepProof(shelf, m.proofOf(b, week, save));
-        this.later(() => void this.sendProofs(), POST_MS);
-      })
-      .catch(() => {});
+    this.proofs({ b, time: b.time, week, save });
   }
 
-  private async sendProofs(): Promise<void> {
-    const shelf = this.shelf();
-    const copy = this.copies.copyKey();
-    if (this.proving || !shelf || !copy) return;
-    this.proving = true;
-    try {
-      const m = await import('./proofSend');
-      await m.sendProofs(shelf, m.proofUrl(this.url), copy, this.platform, this.io.send);
-    } catch {
-      // they wait for the next record or visit
-    } finally {
-      this.proving = false;
-    }
+  private proofs(run?: ProofRun): void {
+    void import('./proofSend').then((m) => m.proveFor(this, run)).catch(() => {});
   }
 
   submit(scores: Scores): void {
