@@ -26,9 +26,10 @@
     "test": "vitest run",
     "coverage": "vitest run --coverage",
     "balance": "vitest run --config scripts/vitest.balance.config.js",
-    "check": "npm run typecheck && npm run lint && npm run check:filelength && npm run check:linewidth && npm run test && npm run check:balance:quick && npm run build:crazygames && npm run build:playgama && npm run build:yandex && npm run build:ios",
+    "check": "npm run typecheck && npm run lint && npm run check:filelength && npm run check:linewidth && npm run check:gdd && npm run test && npm run check:balance:quick && npm run build:crazygames && npm run build:playgama && npm run build:yandex && npm run build:ios",
     "check:filelength": "node scripts/checkFileLength.mjs",
     "check:linewidth": "node scripts/checkLineWidth.mjs",
+    "check:gdd": "vitest run --config scripts/vitest.gdd.config.js",
     "lint": "eslint .",
     "mutate": "stryker run",
     "check:balance": "vitest run --config scripts/vitest.guard.config.js",
@@ -54,7 +55,8 @@
     "smoke": "node scripts/smoke.mjs",
     "replays": "vitest run --config scripts/vitest.replays.config.js",
     "gaps": "vitest run --config scripts/vitest.gaps.config.js",
-    "onboard": "vitest run --config scripts/vitest.onboard.config.js"
+    "onboard": "vitest run --config scripts/vitest.onboard.config.js",
+    "gdd": "vitest run --config scripts/vitest.gddWrite.config.js"
   },
   "dependencies": {
     "@capacitor/core": "^8.5.3",

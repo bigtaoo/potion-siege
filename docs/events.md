@@ -1,0 +1,162 @@
+# 事件字典
+
+常青文档。玩家遥测的唯一说明：发什么、存什么、指标怎么算、哪些行算爬虫。指标口径和爬虫规则只写在这里，别的文档引用本页。
+
+表格由 `npm run gdd` 从 `scripts/collector.mjs` 的白名单（`EVENTS`、`BEACONS`、`HOSTS`）生成，不要手改；`npm run check` 里的 `check:gdd` 在白名单变了而本页没重生成时失败。白名单加了事件，要先在 `scripts/gdd/events.ts` 的 `EVENT_NOTES` 里写一句说明，否则生成会报错。
+
+## 1 一条事件长什么样
+
+游戏端（`src/analytics/analytics.ts` 的 `TrackedEvent`）每条事件都带这些字段，收集器只留这些，类型不对或多出来的键都丢掉：
+
+| 字段 | 含义 |
+| --- | --- |
+| `name` | 事件名，必须在下表白名单里 |
+| `uid` | 匿名玩家 id，同一设备或账号跨会话不变 |
+| `sid` | 会话 id，每次加载页面新起一个 |
+| `ts` | 设备时钟毫秒。按天统计都用它，不用收集器的接收时间（一批事件共用一个接收时间） |
+| `day` | 距这个玩家第一次会话的自然日数，0 = 安装当天。D1/D7 由它算 |
+| `session` | 第几次会话，1 = 第一次 |
+| `build` | 构建号 |
+| `platform` | 宿主平台 |
+| `src` | 玩家最初从哪来（`src/analytics/source.ts`）：`?src=` 标签、来源站点、`direct`，或记录来源之前的老玩家 `unknown` |
+| `props` | 各事件自己的参数，见下表 |
+
+收集器还会给每行补上国家（Cloudflare 的 `CF-IPCountry`，两位字母），从不存 IP 地址。字符串去掉控制字符、最长 200 字，单条超过 4 KB 丢弃。玩家在隐私询问里说「不」之后，什么都不发（隐私政策 `public/privacy.html` §2）。
+
+## 2 事件白名单
+
+<!-- gdd:begin events -->
+| 事件 | 何时发、带什么 |
+| --- | --- |
+| `ad_challenge` | 看广告换挑战次数：`ok` |
+| `ad_midgame` | 两局之间插屏广告播了 |
+| `ad_offer` | 战中广告按钮出现：`placement`（revive/reroll/double）、`run`、`wave` |
+| `ad_paced` | 插屏因间隔未到被跳过：`secs` |
+| `ad_result` | 战中激励广告结果：`placement`、`ok` |
+| `ad_shop` | 商店看广告领水晶：`ok` |
+| `alive` | 心跳，页面可见时每隔一段发一次：`vis` 与所在界面 |
+| `anomaly` | 帧率或内存异常时的快照 |
+| `battle_start_tap` | 点开战：`stage`、`from`、`run` |
+| `cast` | 指挥官法术施放：`skill`（bomb/frost/acid）、`how`（拖/点/自动）、命中数 `hits` |
+| `challenge_end` | 每日挑战结束：`day`、`wave`、`tier`、`gain`、`attempt` |
+| `challenge_start` | 每日挑战开始：`day`、`stage`、`mods`、`ad`、`streak` |
+| `crystals` | 一局结算拿到水晶：`gain`、`total`、`stage`、`first`、`share`；×2 广告时 `double` |
+| `daily_claim` | 领每日登录、任务或欢迎礼：`item`、`crystals`、`total` |
+| `dialog` | 弹窗：`id`（login/welcome/remind…）、`action`（open/claim/yes/no）、`auto` |
+| `endless_end` | 无尽结束：`wave`、`best`、`record`、`gain`、`milestones`、`revived` |
+| `endless_start` | 无尽开始：`best`、`runs` |
+| `feedback` | 评分提交：`rating`、`text` |
+| `feedback_shown` | 网页版第 3 局后的一次性评分问题出现 |
+| `feedback_skip` | 评分被关掉：`how` |
+| `first_input` | 每个存档第一次点按或按键：`t`（会话秒）。机器人过滤的另一半依据 |
+| `first_merge` | 第一次合成：`t`、`wave` |
+| `first_star<n>` | 第一次合出 n 星（n ≥ 3）药水：`t`、`run` |
+| `first_summon` | 每个存档第一次召唤：`t` |
+| `first_ultimate` | 第一次出现终极卡（offer 的 reason=ultimate）：`t`、`wave` |
+| `first_upgrade` | 第一次出现升级卡（战中 offer 的 reason=upgrade）：`t`、`wave` |
+| `first_win` | 第一次胜利：`run` |
+| `guide_step` | 主页引导手每一步：`id`、`chapter`、`waitS`、`result`、`run` |
+| `hint_upgrade_button` | 第一次在药水页看到升级提示 |
+| `hint_upgrade_done` | 按提示升级了：`bought` |
+| `hint_upgrade_tab` | 第一次在别的页看到指向药水页的升级提示 |
+| `home_view` | 进主页或切页：`tab`、`from`（enter/tab） |
+| `iap` | 内购（iOS 去广告）：`op`（buy/restore）、`outcome` |
+| `idle_hint` | 闲置提示：`where`（home/battle）、`target`、`result`（shown/followed…） |
+| `language` | 玩家换语言：`lang`、`from` |
+| `lineup` | 换上阵药水：`out`、`in` |
+| `meta_buy` | 工坊或药水升级花水晶：`item`、`level`、`crystals` |
+| `perf` | 帧率采样，离开、结束、退出战斗时：帧时长分位、长任务等 |
+| `privacy` | 同意面板或设置里切换数据收集：`on`、`from`（ask/settings） |
+| `rebrew` | 重酿：`essence`、`peak`、`count` |
+| `result_action` | 结算页上的选择：`action`、`tab`、停留 `secs` |
+| `result_shown` | 结算页出现：`stage`、`won`、`next`、`challenge` |
+| `run_end` | 战斗结束（胜或负）：整局摘要（stage、wave、result、wall、kills、秒数等） |
+| `run_hidden` | 战斗中页面被隐藏：整局摘要，`result: hidden` |
+| `run_quit` | 战斗中途离开：整局摘要加 `giveUp` |
+| `run_start` | 开战：`run`、`cause`、`stage`、`seed`、`lineup`、`levels` |
+| `session_end` | 页面隐藏或关闭：`secs`、可见秒数 `vis`、`runs`、`best`、当时所在界面 `screen` |
+| `session_start` | 页面启动：`loadMs`、`lang`、视口 `w`/`h`、`touch`、`device`（desktop/touch）、`gpu`（`software` 为机器人过滤依据）、平台附加字段 |
+| `skill_pick` | 战中选技能卡：`id`、`offered`、`reason`、`upgrades`、`wave` |
+| `stars` | 关卡星级结算：`stage`、`hard`、`stars`、`before` |
+| `stuck_exit` | 卡关出口被点：`kind`、`stage`、`run` |
+| `talent` | 选天赋：`kind`、`tier`、`pick` |
+| `tutorial_assist` | 只有 2026-10-25 之前的版本发（教学还不暂停战斗时）；留着让缓存的旧页面还能落库 |
+| `tutorial_end` | 教学结束：`step`（跳过时停在哪步，否则 done）、`skipped` |
+| `tutorial_step` | 教学每一步完成：`step`、出现时刻 `shownT`、完成时刻 `doneT`、等了多久 `waitS` |
+| `viewport` | 启动时视口为 0（门户 iframe 还没尺寸），等到有尺寸后补报 `w`/`h`/`t` |
+| `wave_start` | 每波开始：`run`、`wave`、`boss`、城墙余量 `wall` |
+<!-- gdd:end events -->
+
+## 3 加载信标
+
+信标是匿名的加载检查点，没有玩家 id：`open_*` 由页面内联脚本在任何资源下载之前发（`scripts/openBeacon.mjs`），`loaded_*` 在第一帧战斗画面出来时发（`app.ts`）。请求是 `GET /b?h=<宿主>&s=<步骤>&b=<构建>[&ms=<毫秒>][&n=0|1][&r=<来源>]`，`n` 表示是否新玩家，`r` 是来源标签或来源站点。落盘成 `{name: 'beacon', step, host, build, ms, new, src, country}`。
+
+<!-- gdd:begin beacons -->
+信标步骤：`open_desktop`、`open_touch`、`loaded_desktop`、`loaded_touch`；宿主：`crazygames`、`web`、`ios`、`playgama`。
+<!-- gdd:end beacons -->
+
+## 4 收集器的路由
+
+收集器是 `scripts/collector.mjs`，无依赖，在 VPS 上的容器里跑，经 Cloudflare Tunnel 挂在 `https://ps.gamestao.com`。限流和路由分类在 `scripts/collectorLimits.mjs` 的 `rateOf`。
+
+| 路由 | 做什么 |
+| --- | --- |
+| `POST /e` | 一批玩家事件，按上面的白名单清洗后追加 |
+| `GET /b?…` | 加载信标，见第 3 节 |
+| `POST /r` | 一局的回放（`scripts/replayShelf.mjs`），过期按天删 |
+| `POST /s`、`POST /s/get` | 存档副本（`scripts/saveVault.mjs`）。旧的 `GET /s?acct=` 只回 204，不再给出任何存档 |
+| `POST /l`、`GET /l?board=…` | 我们自己的排行榜（`scripts/leaderboard.mjs`），每个分数都带平台 |
+| `GET /health` | 目录可写且磁盘剩余足够时 200，否则 503，给容器健康检查用 |
+
+设了 `COLLECTOR_DIR`（容器里设了）时每个 UTC 日一个文件 `events-YYYY-MM-DD.ndjson`，超过 14 个月的日文件在每个 UTC 日的第一个请求时删掉，这是隐私政策 §8 承诺的保留期。单日文件和总量另有上限（`scripts/eventFiles.mjs`，`COLLECTOR_EVENT_BYTES`）。
+
+本地跑：`node scripts/collector.mjs [端口] [文件]`（默认 8787、`telemetry/events.ndjson`），构建时设 `VITE_ANALYTICS_URL=http://host:8787/e`。
+
+## 5 爬虫过滤
+
+开放目录上的页面被爬虫打开的次数远多于玩家：2026-10-16 到 11-27 之间 129 个 id 里有 93 个是爬虫。它们都用软件渲染、会开一局（所以 `run_start` 不能说明有人在玩），然后一次都不碰屏幕就走。
+
+**规则：某个 `uid` 的 `session_start` 带 `props.gpu === 'software'`，且整个数据文件里这个 id 一次 `first_input` 都没有，就算爬虫，它的所有行在计数前去掉。** 用软件渲染但点了屏幕的真人会保留。实现在 `scripts/botFilter.mjs`，所有报告默认用它；`--bots` 参数保留爬虫行。信标没有 id，不经过这条规则。
+
+另外，读线上数据时还要手动去掉自己和测试机的 id：22 核 + 32 GB 的开发机（含 `32b1d6f0`、`2a45c7f7`）和几台测试机（如 iOS 的 `33d1d522`），2026-11 的清洗共去掉 14 个，名单和判据见 `ref/design/live-data-2026-11.md` 第一节。脚本里没有这条，报告不会替你减。样本很小时只看「几个人」，不看平均数：一个挂机玩家就能把平均时长翻几倍。
+
+## 6 指标口径
+
+`npm run report -- <事件文件或目录>` 打印下面这些表。日期一律按 UTC，事件按设备的 `ts` 归日，信标只有收集器时间。
+
+### 6.1 每日记分卡（`scripts/dailyScorecard.mjs`）
+
+按 UTC 日 × 设备（桌面 / 触屏）一行，另加最近 7 个完整日一行（CrazyGames 评 Basic Launch 用的窗口），并按 `scripts/cgBenchmarks.mjs` 换算成 CG 的 0–5 分，总分对照 9/15 的门槛。
+
+| 列 | 口径 |
+| --- | --- |
+| opens | `open_*` 信标数，即启动次数，新老都算。CG 上每个信标都读作新玩家（存档在 SDK 里，内联脚本看不到） |
+| new | 当天开始第一次会话的玩家 |
+| conv | 当天开始的会话里战斗满 60 秒的 ÷ opens。按会话算，因为 opens 也按启动算 |
+| play | 当天新玩家在安装当天（`day` 0）各会话的平均分钟数；会话分钟数是在屏时间（见 6.2 的 playtime） |
+| D1 | 当天的新玩家里，在自然日第 1 天又回来的比例；等所有人都比最新数据早 2 天以上才显示，之前显示 `wait` |
+| plays | 当天开始的会话，新老玩家都算 |
+| build | 当天多数会话跑的构建，`+n` 表示当天还有 n 个别的构建 |
+
+某设备某天 opens 不到 30 时标 `~`：这时转化率上下差 15 个百分点，不值得据此改东西。
+
+### 6.2 试玩表（`scripts/playtestMetrics.mjs`）
+
+新玩家按首个构建，再按来源 `src` 和设备分组。
+
+| 列 | 口径 |
+| --- | --- |
+| conversion | 第一次会话里战斗满 60 秒的新玩家 ÷ 同构建、同来源、同设备的新玩家 `open_*` 信标数（`CONVERT_SECS = 60`） |
+| playtime | 每个新玩家所有会话的平均分钟数。每个会话取页面在屏时间，和 CrazyGames 的算法一致（`src/analytics/heartbeat.ts`）：`session_end` 的 `vis` 与最后一次 `alive` 的 `vis` 取大，再加上从那次心跳到会话最后一条事件之间至多一分钟。有心跳之前的老构建：`session_end` 的 `secs` 与首末事件间隔取大 |
+| D1 | 安装日比最新事件早 2 天以上的玩家里，在自然日第 1 天回来的比例 |
+| tutorial | 完成第一局教学且没跳过 |
+| run 1 end .. run 3 end | 第 1–3 局的漏斗 |
+| stage | 开过的主线关卡中位数 / 最高 |
+| quits | 战斗中途离开的局（`run_quit`，或没收到结束的局）和位置 `s<关>w<波>` |
+| feedback | 第 3 局结算页一次性评分的均值（n），以及关掉或没答的人数 |
+
+CG 的参照线：桌面转化 0.63、触屏 0.2857、时长 12 分钟（`CG` 常量）。
+
+### 6.3 留存（`scripts/report.mjs`）
+
+D1 / D7 = 在安装后自然日第 1 / 第 7 天出现 `session_start` 的玩家比例，自然日由事件的 `day` 字段给出。

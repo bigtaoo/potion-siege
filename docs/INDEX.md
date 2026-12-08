@@ -1,0 +1,98 @@
+# 文档索引
+
+**常青。** 加、删、改名一份文档时同步改这里。最后核对：2026-12-08。
+
+## 1. 阅读顺序
+
+新人按这个顺序读，读完前四份就能说清游戏现状：
+
+1. **本页**：有哪些文档，哪些还算数。
+2. **[README.md](../README.md)**：游戏是什么、在哪些平台、怎么跑、命令表、代码目录。
+3. **[design.md](design.md)**：游戏设计总表，规则和全部数字（数字由脚本生成）。
+4. **[STATUS.md](STATUS.md)**：每个系统做没做、上没上线、还缺什么。
+
+然后按要做的事读：
+
+| 要做的事 | 读 |
+|---|---|
+| 改玩法、数值 | [design.md](design.md)、[onboarding-plan.md](onboarding-plan.md)、[spells.md](spells.md)，再看 `ref/design/` 里对应的平衡报告 |
+| 改画面 | [style.md](style.md)、[art-plan.md](art-plan.md)、[devices.md](devices.md) |
+| 改声音 | [audio.md](audio.md) |
+| 加文字、翻译 | [i18n.md](i18n.md) |
+| 加事件、读数据 | [events.md](events.md)，然后 data-check 技能 |
+| 发版本 | [release.md](release.md)、[store-listing.md](store-listing.md)、[ios.md](ios.md) |
+| 接下来做什么 | [plan-2026-12.md](plan-2026-12.md)、[STATUS.md](STATUS.md) |
+| 为什么现在是这样 | `ref/design/` 里按日期的报告（第 3 节） |
+
+## 2. `docs/` 和 `ref/design/` 的分工
+
+| | `docs/` | `ref/design/` |
+|---|---|---|
+| 放什么 | 现在为真的规范：规则、数字、清单、现状 | 按日期的报告：数据分析、平衡复查、审查、调研、方案 |
+| 什么时候改 | 改代码时同步改；过时了就改正文 | 写完正文不再改。过时了在顶部加一行「快照」或「已被取代」说明，正文里只加「（日期 补：…）」 |
+| 文件名 | 按主题：`events.md`、`style.md` | 主题加年月：`live-data-2026-11.md` |
+| 结论去哪 | — | 报告的结论成了规则，就写进 `docs/` 的对应文档，报告里留链接 |
+
+另外：
+
+- `<!-- gdd:begin 名字 -->` 和 `<!-- gdd:end 名字 -->` 之间是生成的内容，别手改。改了源头（`balance.json`、收集器白名单、调色板、语言表）后跑 `npm run gdd`；`npm run check` 里的 `check:gdd` 会在没重新生成时失败。生成脚本在 `scripts/gdd/`。
+- `ref/` 被 `.gitignore` 忽略，`ref/design/` 里的 Markdown 要 `git add -f` 才进版本库。`ref/store/` 等素材只在主检出里，不进 git。
+- 新文档用中文写；英文的老文档（ios、perf、spells、store-listing、README）保持英文。
+
+## 3. 全部文档
+
+**常青** = 现在为真，跟着代码改。**快照** = 写于某一天的报告，正文反映当时；结论里还算数的已搬进常青文档。**已被取代** = 只留作历史，按指向的文档为准。
+
+### `docs/`
+
+| 文档 | 状态 | 内容 |
+|---|---|---|
+| [INDEX.md](INDEX.md) | 常青 | 本页 |
+| [STATUS.md](STATUS.md) | 常青 | 平台和系统的「已做 / 已上线 / 未做」 |
+| [design.md](design.md) | 常青（数字生成） | 药水、敌人、首领、反应、天赋、模式、经济 |
+| [events.md](events.md) | 常青（事件表生成） | 事件字典、信标、收集器接口、爬虫规则、指标定义 |
+| [release.md](release.md) | 常青 | 四个平台的发布清单，外加网页和压缩包 |
+| [style.md](style.md) | 常青（色板生成） | 美术和 UI 规范：光影、角色、材质、字和对比度、动效、性能、色板 |
+| [i18n.md](i18n.md) | 常青（术语表生成） | 15 种语言、写新文字的规则、术语表 |
+| [audio.md](audio.md) | 常青 | 现有的声音、设置、缺口 |
+| [devices.md](devices.md) | 常青 | 测过的真机和模拟环境 |
+| [art-plan.md](art-plan.md) | 常青（v3）；「v1」一节是旧稿 | 活药水、发条军团、出图和抠图流程 |
+| [onboarding-plan.md](onboarding-plan.md) | 常青（2026-12-07 对过代码） | 前三关、引导手势 |
+| [spells.md](spells.md) | 常青 | 指挥官法术 |
+| [store-listing.md](store-listing.md) | 常青 | 商店文字、封面、视频；Playgama 上传步骤和当前构建 |
+| [ios.md](ios.md) | 常青 | iOS 壳、广告、内购、热更新、上架步骤 |
+| [plan-2026-12.md](plan-2026-12.md) | 常青，直到 S23 做完 | 2026-12-07 检查后的 24 个会话 |
+| [perf.md](perf.md) | 快照（2026-10-22 起的几轮测量） | 加载和每帧开销的前后对比；测法仍可用 |
+| [crazygames-retro.md](crazygames-retro.md) | 快照（2026-12-08） | CrazyGames 被拒复盘；重新提交后在末尾补结果 |
+| [retention-teardown.md](retention-teardown.md) | 快照（2026-10-13） | 另一款游戏的留存和商业化拆解 |
+
+### `ref/design/`
+
+| 文档 | 状态 | 内容 / 现在看哪里 |
+|---|---|---|
+| [long-term-plan.md](../ref/design/long-term-plan.md) | 快照（2026-11-05） | 反应、图鉴、天赋、实验室、酿造架、炼金塔、重酿、周突变赛的方案；都已做完，现行规则看 [design.md](design.md) |
+| [visual-polish-plan.md](../ref/design/visual-polish-plan.md) | 快照（2026-12-03） | 质感五条线；第 1 节已升格为 [style.md](style.md) |
+| [live-data-2026-11.md](../ref/design/live-data-2026-11.md) | 快照（2026-11-27 数据，12-04 补第九节） | 20 个真人的漏斗、第一关砍短、第 2 关新东西的判据 |
+| [platforms-2026-12.md](../ref/design/platforms-2026-12.md) | 快照（2026-12-04） | Yandex 上架步骤、CrazyGames 重新提交规则、Poki；清单已搬进 [release.md](release.md) |
+| [live-data-2026-10.md](../ref/design/live-data-2026-10.md) | 快照（2026-10-17） | 第一批线上数据和后期平衡 |
+| [balance-review-2026-10.md](../ref/design/balance-review-2026-10.md) | 快照（2026-10-22） | 平衡复查 |
+| [crystal-economy.md](../ref/design/crystal-economy.md) | 快照（2026-10-17） | 水晶经济和 `npm run economy`；现行数字看 [design.md](design.md) |
+| [stars-hard-modes.md](../ref/design/stars-hard-modes.md) | 快照（2026-10-22） | 星级和困难模式 |
+| [targeting-prefs.md](../ref/design/targeting-prefs.md) | 快照（2026-10-22） | 每瓶药水挑哪个敌人 |
+| [ui-palette-audit.md](../ref/design/ui-palette-audit.md) | 快照（2026-10-22） | UI 和配色审查；色板和对比度规则已进 [style.md](style.md) |
+| [onboarding-check.md](../ref/design/onboarding-check.md) | 快照（2026-10-22 ～ 27） | 新手流程几轮检查；现行规则看 [onboarding-plan.md](onboarding-plan.md) |
+| [mode-sweep-2026-10.md](../ref/design/mode-sweep-2026-10.md) | 快照（2026-10） | 全模式扫测 |
+| [memory-audit.md](../ref/design/memory-audit.md) | 快照（2026-10-22） | 内存和每帧开销检查 |
+| [crazygames-launch-check.md](../ref/design/crazygames-launch-check.md) | 快照（2026-10-17） | 对照 CG 文档的上架检查；重新提交前再过一遍，见 [release.md](release.md) |
+| [playtest-plan.md](../ref/design/playtest-plan.md) | 快照（2026-10） | 上 CG 之前的小规模试玩方案；指标口径已进 [events.md](events.md) |
+| [next-content.md](../ref/design/next-content.md) | **已被取代**（2026-10-16） | 三个内容候选，后来都做了；看 [design.md](design.md) |
+
+### 其他
+
+| 文档 | 状态 | 内容 |
+|---|---|---|
+| [README.md](../README.md) | 常青 | 入口：平台、命令、目录、遥测的接线、部署 |
+| [CLAUDE.md](../CLAUDE.md) | 常青 | 文件长度、lint、行宽规则 |
+| [server/README.md](../server/README.md) | 常青 | 收集器的容器和部署 |
+| [ref/mutation-sim.md](../ref/mutation-sim.md) | 快照（2026-10-28） | `src/sim` 的变异测试 |
+| `CHANGELOG.md` | 常青 | 每个版本改了什么（S02 建立） |

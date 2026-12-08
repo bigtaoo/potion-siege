@@ -1,6 +1,6 @@
 # Potion Siege (药水围城)
 
-A merge tower-defense game for web portals (CrazyGames, Playgama, Yandex) and iOS. A wizard alchemist holds a castle wall against a
+A merge tower-defense game for web portals and iOS. A wizard alchemist holds a castle wall against a
 clockwork army. The heroes are living potion bottles standing in the wall's cells: summon them,
 drag two matching ones together to brew a stronger one, and pick a skill each time you upgrade.
 The alchemist has no attack of his own; kills charge him and you drag (or tap) a spell from him.
@@ -91,7 +91,8 @@ PixiJS 8 + TypeScript + Vite, in 15 languages, portrait board on phones, the sam
 | `npm run dev:crazygames` | Same game with the CrazyGames SDK, port 5181 (local test ads); `dev:playgama`, `dev:yandex` and `dev:ios` likewise |
 | `npm test` | Unit tests (sim, meta, audio, viewport, analytics) |
 | `npm run typecheck` | `tsc --noEmit` |
-| `npm run check` | Typecheck, lint, the file length and line width checks, tests, the quick half of the balance guard and the CrazyGames, Playgama, Yandex and iOS builds |
+| `npm run check` | Typecheck, lint, the file length and line width checks, the generated docs check (`check:gdd`), tests, the quick half of the balance guard and the CrazyGames, Playgama, Yandex and iOS builds |
+| `npm run gdd` | Writes the generated parts of `docs/design.md`, `docs/events.md`, `docs/style.md` and `docs/i18n.md` from `balance.json`, the collector's whitelist, the palette and the locale tables (`scripts/gdd/`). `npm run check:gdd` fails when they are stale |
 | `npm run check:filelength` | Fails on any file under `src/`, `scripts/` or `server/` over 500 lines, tests included (`scripts/checkFileLength.mjs`) |
 | `npm run lint` | ESLint with correctness rules only (`eslint.config.js`): floating and misused promises, switches that miss a case without a `default`, unused names. No style rules, no formatter |
 | `npm run check:linewidth` | Fails on a line over 160 characters under `src/`, `scripts/` or `server/`, except the older ones `scripts/lineWidthBaseline.json` holds per file; a file's count only goes down (`-- --lower` writes it down after breaking some) |
@@ -139,27 +140,23 @@ A release build (web, CrazyGames, iOS) reads only `?lang`; the rest are dropped 
 | `?track` | Logs the analytics events to the console. |
 | `?ota=fake` or `?ota=fail` | A pretend hot update on the home screen, whose download finishes (and reloads) or fails at 60% (docs/ios.md "Hot updates"). |
 
+Where it runs (details and evidence in `docs/STATUS.md`):
+
+- **Live**: the Playgama catalog (build da29a68 since 2026-12-03).
+- **Built, not confirmed live**: the web build at https://p.gamestao.com (CI deploys it when enabled), Yandex Games (`npm run build:yandex`), iOS (TestFlight 1.0 (18); App Store unknown), itch.io and Newgrounds zips.
+- **Rejected**: CrazyGames, first Basic Launch submission on 2026-11-04 (`docs/crazygames-retro.md`).
+
+New here? Read `docs/INDEX.md` first: it lists every doc, says which are current, and gives a reading order.
+
 In dev, `window.__game` exposes the running game.
 
 ## Telemetry (retention tuning)
 
 `src/analytics/` tracks anonymous events. The player id is random and kept in game storage; no personal data is collected.
 
-- **Events**:
-  - sessions: `session_start`, `session_end`, `viewport`
-  - onboarding firsts: `first_input`, `first_summon`, `first_merge`, `first_star3`, `first_upgrade`, `first_win`, and the `tutorial_step` (with `waitS`, the real seconds the player took while the step pointed) and `tutorial_end` events; `tutorial_assist` only comes from builds before the tutorial held the battle
-  - runs: `run_start`, `wave_start`, `skill_pick`, `run_end`, `run_quit` (given up, or the page went away mid-run on pagehide), `run_hidden` (the page hidden mid-run, once per run, with `result: 'hidden'`; mobile browsers often skip pagehide, and the player may come back), `endless_start`, `endless_end`, `challenge_start`, `challenge_end`
-  - menus and economy: `home_view`, `dialog`, `battle_start_tap`, `result_shown`, `result_action`, `crystals`, `meta_buy`, `lineup`, `daily_claim`
-  - ads: `ad_offer`, `ad_result`, `ad_midgame`, `ad_paced` (a midgame held back by the 3-minute pacing), `ad_shop`, `ad_challenge`
-  - client health: `perf` (one small event per run) and `anomaly` (an uncaught error, a lost WebGL context or a stalled frame; on iOS also a launch that never finished, `boot_fail`, and a hot update rolled back, `ota_fail`; capped per session)
+- **Events**: the dictionary (every whitelisted event, what it carries, the beacons, the collector's routes), the bot filter and the metric definitions are in `docs/events.md`, generated from `scripts/collector.mjs`. Add a new event there and to the whitelist together.
 - **Playgama**: on the portal, `src/platform/playgama/bridgeSink.ts` also sends Bridge's own telemetry, before the privacy answer too: the tutorial steps, `first_input`, and runs as `progression_started` / `_completed` / `_failed`. A run left mid-way is one `progression_failed` with `reason: 'left'` and `wall_sec` (real seconds since the run started) beside `battle_sec`; the held tutorial battle stays near 2 battle seconds. On a desktop only the pagehide `run_quit` (`via: 'pagehide'`) counts, so a tab switch counts for nothing. On a phone or tablet, whose browsers often skip pagehide, whichever of `run_hidden` (`via: 'hidden'`) or pagehide came first counts; a player who only switched away still ends that run later, and that end carries `returned: true`. `tutorial_step` and `first_input` carry `wall_sec` too, `first_input` also `load_sec`.
-- Every event carries `day` (calendar days since the first session), `session` (1 is the first ever) and `build`.
 - **Build stamp**: `scripts/buildId.mjs` builds the id, `version+commit` (for example `0.0.1+61b33eb`, with `-dirty` when tracked files had uncommitted changes). Vite injects it as `__PS_BUILD__`; every event and beacon carries it, so the report can tell releases apart.
-- **Beacons**: two anonymous counts with no player id, sent to `GET /b` on the collector. They are skipped on `localhost` and under `?autoplay`.
-  - `open_touch` or `open_desktop`: an inline script in the CrazyGames page, before the SDK and anything else downloads.
-  - `loaded_touch` or `loaded_desktop`: sent two frames after the first live battle is on screen, with the load time in ms.
-
-  The gap between the two is the players lost while loading.
 - **Collect**: production builds (web and CrazyGames) send to `https://ps.gamestao.com/e` (`.env.production`), the collector on the VPS (`server/README.md`). Locally, run `npm run collector` (port 8787; it writes `telemetry/events.ndjson`) and build with `VITE_ANALYTICS_URL=http://localhost:8787/e` in `.env.production.local`. Dev and `?autoplay` send nothing.
 - **Report**: `npm run report -- telemetry/events.ndjson` prints:
   - retention: D1, D2, D3, D7, D14 and D30
@@ -197,32 +194,16 @@ In dev, `window.__game` exposes the running game.
 
 ## Design docs
 
-The notes are in Chinese.
+The notes are in Chinese. `docs/INDEX.md` lists them all, marks each as evergreen, a dated snapshot or superseded, and gives the reading order: `docs/INDEX.md` → this README → `docs/design.md` → `docs/STATUS.md`.
 
-- `docs/art-plan.md`: the art plan (living potions, the clockwork enemies).
-- `docs/retention-teardown.md`: a teardown of another game's retention and monetization.
-- `docs/store-listing.md`: the CrazyGames and Playgama texts, tags, controls and covers; the App Store texts in 15 languages are in `store/`.
-- `docs/onboarding-plan.md`: the first battles and the guide's hands; `docs/spells.md`: the commander's spells.
-- `ref/design/long-term-plan.md` (not in git): reactions, talents, the rack, the tower, the week and the rebrew.
-- `ref/design/stars-hard-modes.md`, `ref/design/targeting-prefs.md`, `ref/design/balance-review-2026-10.md`: stars and hard mode, each potion's targets, the October balance pass.
-- `ref/design/crystal-economy.md`: the crystal economy: potions to Lv40, the daily ×2 cap and `npm run economy`.
-- `ref/design/live-data-2026-10.md`: the first live data and the late-game balance.
-- `ref/design/crazygames-launch-check.md`: the pre-launch check against the CrazyGames docs.
-- `ref/mutation-sim.md`: the mutation-testing trial of `src/sim`: scores per file, what the `*Edges.test.ts` files pin, what is left (in English).
-- `ref/design/next-content.md`: content proposals from before chapters, bosses and endless mode.
+- `docs/`: the evergreen specs: the game design (`design.md`, numbers generated), what is done and live (`STATUS.md`), events and metrics (`events.md`), release checklists (`release.md`), art and UI (`style.md`, `art-plan.md`), onboarding, spells, audio, devices, languages, store texts, iOS, performance, and the plan for the open work (`plan-2026-12.md`).
+- `ref/design/`: dated reports (live data, balance passes, audits, platform research). Read them for why something is the way it is; what holds now is in `docs/`.
+- `ref/mutation-sim.md`: the mutation-testing trial of `src/sim` (in English).
 
 ## Deploying
 
 `.github/workflows/ci.yml` runs `npm run check` on every push and pull request. A green push to `main` then deploys the telemetry collector to the VPS, https://ps.gamestao.com (`server/README.md`), and after it the web build to https://p.gamestao.com (Cloudflare, `wrangler/web.jsonc`). A push that leaves the collector unchanged restarts nothing. Each deploy runs only when its repo Variable (`SERVER_DEPLOY_ENABLED`, `WEB_DEPLOY_ENABLED`) is `true`; the secrets it needs are listed at the top of `ci.yml`. CI also keeps the CrazyGames zip as a run artifact.
 
-## Uploading to CrazyGames
+## Releasing
 
-1. Run `npm run check`; it must be green. Or take the `potion-siege-crazygames` zip from a green CI run's artifacts and skip step 2.
-2. Zip the **contents** of `dist-crazygames/`, with `index.html` at the root of the zip.
-3. Upload the zip in the CrazyGames developer portal, with the texts and covers from `docs/store-listing.md`.
-4. Test it in the portal's QA tool:
-   - 800x450 and full screen
-   - rewarded revive, ×2 crystals and the reroll ad
-   - a midgame ad on the second run
-   - progress kept after a reload
-   - no page scroll
+One checklist per platform (Playgama, CrazyGames, Yandex, iOS, plus the web and the zips) is in `docs/release.md`. CI keeps the CrazyGames zip as a run artifact.
