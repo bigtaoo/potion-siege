@@ -1,16 +1,23 @@
 // What may be heard right now, and how many copies of a sound may play at once. Plain state,
 // no Web Audio, so it can be tested.
 
-/** The player's two toggles, kept in the save. */
+/** The player's two mutes and two volumes (0..1, 1 when left out), kept in the save. */
 export interface SoundPrefs {
   music: boolean;
   sfx: boolean;
+  musicVol?: number;
+  sfxVol?: number;
 }
 
-/** The player's toggles and everything else that silences the game. */
+/** A slider's 0..1 to a gain: squared, so the low half of the slider is fine control near quiet. */
+export const volumeGain = (v: number): number => Math.max(0, Math.min(1, v)) ** 2;
+
+/** The player's mutes and volumes, and everything else that silences the game. */
 export class Mix {
   music = true;
   sfx = true;
+  musicVol = 1;
+  sfxVol = 1;
   /** An ad is playing. */
   ad = false;
   /** The portal muted the game. */
@@ -23,12 +30,12 @@ export class Mix {
     return !this.ad && !this.host && !this.hidden;
   }
 
-  get musicLevel(): 0 | 1 {
-    return this.open && this.music ? 1 : 0;
+  get musicLevel(): number {
+    return this.open && this.music ? volumeGain(this.musicVol) : 0;
   }
 
-  get sfxLevel(): 0 | 1 {
-    return this.open && this.sfx ? 1 : 0;
+  get sfxLevel(): number {
+    return this.open && this.sfx ? volumeGain(this.sfxVol) : 0;
   }
 
   /** The audio context should run (it is suspended whenever nothing can be heard). */

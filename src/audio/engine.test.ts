@@ -61,7 +61,8 @@ describe('the audio context', () => {
     const [comp] = ctx.of('compressor') as (FakeContext['nodes'][number] & Record<string, { value: number }>)[];
     expect([comp.threshold.value, comp.knee.value, comp.ratio.value, comp.attack.value, comp.release.value]).toEqual([-12, 8, 4, 0.003, 0.2]);
     expect(comp.out).toEqual([ctx.destination]);
-    expect(bus.music.out).toEqual([comp]);
+    expect(bus.music.out).toEqual([bus.duck]);
+    expect(bus.duck.out).toEqual([comp]);
     const [room] = ctx.of('convolver') as (FakeContext['nodes'][number] & { buffer: { getChannelData(c: number): Float32Array; numberOfChannels: number } })[];
     expect(bus.sfx.out).toEqual([comp, room]);
     const wet = room.out[0] as FakeGain;
@@ -112,46 +113,75 @@ describe('the audio context', () => {
 });
 
 describe('rendering the sounds', () => {
-  it('asks the worker for every effect first, then the wanted loop, then the other', () => {
+  it('asks the worker one job at a time: every effect, then the wanted loop, then those that may follow it', () => {
     const { audio, tap } = setupAudio();
     audio.music('battle');
     tap();
     const w = FakeWorker.made[0];
+    expect(w.posted).toEqual([{ kind: 'sfx', id: SFX_IDS[0], sr: 44100 }]);
+    answer(w);
     expect(w.posted).toEqual([
       ...SFX_IDS.map((id) => ({ kind: 'sfx', id, sr: 44100 })),
-      { kind: 'music', id: 'battle', sr: 22050 },
-      { kind: 'music', id: 'workshop', sr: 22050 },
+      ...['battle', 'boss', 'victory', 'defeat'].map((id) => ({ kind: 'music', id, sr: 22050 })),
     ]);
+  });
+
+  it('a loop wanted later jumps ahead of those rendered in case', () => {
+    const { audio, tap } = setupAudio();
+    audio.music('workshop');
+    tap();
+    const w = FakeWorker.made[0];
+    answer(w, (j) => j.kind === 'sfx' || j.id === 'workshop');
+    audio.music('defeat');
+    answer(w);
+    const music = (w.posted as { kind: string; id: string }[]).filter((j) => j.kind === 'music').map((j) => j.id);
+    expect(music).toEqual(['workshop', 'battle', 'defeat', 'workshop2', 'battle2']);
   });
 
   it('keeps what the worker sends back and lets it go once all is in', () => {
     const { audio, tap } = setupAudio();
     tap();
     const w = FakeWorker.made[0];
-    answer(w, (j) => j.kind === 'sfx');
+    answer(w);
     expect(audio.status()).toMatchObject({ sfx: SFX_IDS.length, tracks: [] });
-    expect(w.terminated).toBe(false);
-    answer(w, (j) => j.kind === 'music');
-    expect(audio.status().tracks.sort()).toEqual(['battle', 'workshop']);
     expect(w.terminated).toBe(true);
+    audio.music('workshop');
+    const again = FakeWorker.made[1];
+    answer(again);
+    expect(audio.status().tracks).toEqual(['workshop', 'battle', 'battle2']);
+    expect(again.terminated).toBe(true);
     expect(renderSfx).not.toHaveBeenCalled();
+  });
+
+  it('holds at most five loops, keeping the one wanted and the one playing', () => {
+    const { audio, tap } = setupAudio();
+    tap();
+    answer();
+    for (const id of ['workshop', 'battle', 'boss', 'victory'] as const) {
+      audio.music(id);
+      answer();
+    }
+    const held = audio.status().tracks;
+    expect(held.length).toBeLessThanOrEqual(5);
+    expect(held).toContain('victory');
+    expect(audio.status().playing).toBe('victory');
   });
 
   it('a worker that fails hands the jobs it had not done to this thread, one per task', () => {
     vi.useFakeTimers();
     const { audio, tap } = setupAudio();
+    audio.music('victory');
     tap();
     const w = FakeWorker.made[0];
     answer(w, (j) => j.kind === 'sfx' && j.id !== 'win');
     w.onerror?.();
     expect(w.terminated).toBe(true);
     vi.advanceTimersByTime(0);
-    expect(audio.status().sfx).toBe(SFX_IDS.length);
-    vi.runAllTimers();
-    expect(renderSfx).toHaveBeenCalledTimes(1);
     expect(renderSfx).toHaveBeenCalledWith('win', 44100);
-    expect(vi.mocked(renderMusic).mock.calls).toEqual([['workshop', 22050], ['battle', 22050]]);
-    expect(audio.status()).toMatchObject({ sfx: SFX_IDS.length, tracks: ['workshop', 'battle'] });
+    vi.runAllTimers();
+    expect(renderSfx).toHaveBeenCalledTimes(SFX_IDS.length - SFX_IDS.indexOf('win'));
+    expect(vi.mocked(renderMusic).mock.calls.map(([id]) => id)).toEqual(['victory', 'workshop', 'workshop2', 'battle', 'battle2']);
+    expect(audio.status()).toMatchObject({ sfx: SFX_IDS.length, playing: 'victory' });
   });
 
   it('without workers everything renders on this thread', () => {
@@ -160,11 +190,12 @@ describe('rendering the sounds', () => {
       throw new Error('workers blocked');
     };
     const { audio, tap } = setupAudio(undefined, NoWorker);
+    audio.music('workshop');
     tap();
     expect(audio.status().sfx).toBe(0);
     vi.runAllTimers();
     expect(renderSfx).toHaveBeenCalledTimes(SFX_IDS.length);
-    expect(audio.status()).toMatchObject({ sfx: SFX_IDS.length, tracks: ['workshop', 'battle'] });
+    expect(audio.status()).toMatchObject({ sfx: SFX_IDS.length, tracks: ['workshop', 'battle', 'battle2'], playing: 'workshop' });
   });
 
   it('stores each buffer at its own rate and length', () => {

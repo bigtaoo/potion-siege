@@ -4,6 +4,8 @@
 
 import { Container } from 'pixi.js';
 import type { Game } from '../app';
+import type { VolumeKind } from '../sim/soundSave';
+import { moveVolume } from './volumeActions';
 import { isPhone, wantsUpright } from '../view/media';
 import { t } from '../i18n';
 import { pausePanel, uprightCover, type PauseAbout } from '../view/pausePanel';
@@ -115,6 +117,7 @@ function draw(g: Game): void {
       g.store();
       draw(g);
     },
+    volume: (which: VolumeKind, v: number, done: boolean) => moveVolume(g, which, v, done, () => draw(g)),
     giveUp: () => giveUp(g),
   };
   p.panel.addChild(pausePanel(g.save, actions, m, !!g.platform.vibrate, canGiveUp, p.confirm > 0, pauseAbout(g)));

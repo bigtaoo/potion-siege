@@ -17,6 +17,7 @@ import {
   showUnlock,
 } from './rewardFlow';
 import { englishPage, texts, world } from './testWorld';
+import { CHEST_OPEN, UNLOCK } from '../audio/cues';
 
 beforeAll(englishPage);
 
@@ -28,14 +29,15 @@ describe('which show plays for what', () => {
     for (const item of ['login', 'gift', 'task_win', 'ach_merge', 'welcome']) expect(chestOf(item)).toBeNull();
   });
 
-  it('sounds each cue through the hook, and nothing where no sound is set (S06 fills them)', () => {
-    const play = vi.fn();
-    const g = { audio: { play } } as never;
+  it('sounds each cue through the S06 cues, and nothing where no sound is set', () => {
+    const cue = vi.fn();
+    const g = { audio: { cue } } as never;
     for (const cue of Object.keys(REWARD_SOUNDS) as (keyof typeof REWARD_SOUNDS)[]) rewardSound(g, cue);
     const set = Object.values(REWARD_SOUNDS).filter(Boolean);
-    expect(play.mock.calls.map((c) => c[0])).toEqual(set);
-    expect(REWARD_SOUNDS.chestOpen).toBe('chest');
-    expect(REWARD_SOUNDS.gain).toBe('crystal');
+    expect(cue.mock.calls.map((c) => c[0])).toEqual(set);
+    expect(REWARD_SOUNDS.chestOpen).toBe(CHEST_OPEN);
+    expect(REWARD_SOUNDS.unlock).toBe(UNLOCK);
+    expect(REWARD_SOUNDS.star?.id).toBe('star');
   });
 
   it('plays calm with the shake setting off', () => {

@@ -19,6 +19,8 @@
       button.on { background: var(--accent); color: #fff; }
       button.on small { color: #e7ffe9; }
       .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+      label { display: flex; gap: 10px; align-items: center; min-width: 320px; }
+      input[type='range'] { flex: 1; accent-color: var(--accent); }
       #status { font-family: ui-monospace, monospace; font-size: 13px; color: var(--soft); }
     </style>
   </head>
@@ -27,11 +29,17 @@
       <h1>Potion Siege · 音效试听</h1>
       <p class="note">全部声音都是代码实时合成（Web Audio，零音频文件）。点任意按钮开始。<span id="status"></span></p>
 
-      <h2>音乐 Music（30–60 秒无缝循环，切换时交叉淡入淡出）</h2>
+      <h2>音乐 Music（无缝循环；切换时交叉淡入淡出，Boss 切入更快）</h2>
       <div class="row" id="music"></div>
+
+      <h2>压低 Duck（反应和施法时音乐短暂让开）</h2>
+      <div class="row" id="ducks"></div>
 
       <h2>界面 UI</h2>
       <div class="grid" data-group="ui"></div>
+
+      <h2>奖励 Rewards（S07 用的 cues.ts 导出）</h2>
+      <div class="grid" data-group="reward"></div>
 
       <h2>药剂命中 Hits（轻、随机变调；“连发”测试限流）</h2>
       <div class="grid" data-group="hit"></div>
@@ -41,6 +49,9 @@
 
       <h2>开关 Toggles</h2>
       <div class="row" id="toggles"></div>
+
+      <h2>音量 Volume（与设置里的滑块相同）</h2>
+      <div class="row" id="volumes"></div>
     </main>
     <script type="module" src="/src/audio/audition.ts"></script>
   </body>
