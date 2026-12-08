@@ -2,7 +2,7 @@
 // (homeActions.ts): the real game over a stand-in Pixi app and a host whose ads and store
 // answer as each test scripts them. An ad can be watched, closed early, fail to load, or break.
 import '../view/layout/measure';
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { getLocale, setLocale, t, type Locale } from '../i18n';
 import { dayOf } from '../sim/daily';
 import { AD_CRYSTALS, ADS_PER_DAY, adsLeft, benched } from '../sim/meta';
@@ -318,34 +318,41 @@ describe('claimed crystals', () => {
 });
 
 describe('claimed crystals in flight', () => {
-  /** The flight layer `claimed` adds over the page, and where its first crystal starts. */
+  /** Where the first crystal of the show `claimed` played starts. */
   const flight = (w: World) => {
-    const layers = w.game['menu'].children;
-    const fx = layers[layers.length - 1];
-    expect(fx.eventMode).toBe('none');
-    fx.onRender!(undefined as never);
-    const first = fx.children[0];
+    const show = w.game.reward.playing!;
+    expect(show.label).toBe('gainShow');
+    expect(show.blocking).toBe(false);
+    const first = show.children[0].children[0];
     return { x: first.x, y: first.y };
   };
 
   it('fly from the button tapped, else the middle of the page, else its corner before any page', () => {
-    vi.spyOn(performance, 'now').mockReturnValue(1000);
-    try {
-      const w = world();
-      home(w.game);
-      const fit = w.game.homeUi.menuFit!;
-      w.game.save.crystals += 30;
-      claimed(w.game, 'gift', 30, null);
-      expect(flight(w)).toEqual({ x: fit.w / 2, y: fit.h / 2 });
-      // the purse counts up from what it held before
-      expect(texts(w.stage)).toContain('100');
-      w.game.homeUi.menuFit = null;
-      w.game.save.crystals += 30;
-      claimed(w.game, 'gift', 30, null);
-      expect(flight(w)).toEqual({ x: 0, y: 0 });
-      expect(texts(w.stage)).toContain('130');
-    } finally {
-      vi.restoreAllMocks();
-    }
+    const w = world();
+    home(w.game);
+    const fit = w.game.homeUi.menuFit!;
+    w.game.save.crystals += 30;
+    claimed(w.game, 'gift', 30, null);
+    expect(flight(w)).toEqual({ x: fit.w / 2, y: fit.h / 2 });
+    // the purse counts up from what it held before
+    expect(texts(w.stage)).toContain('100');
+    w.game.homeUi.menuFit = null;
+    w.game.save.crystals += 30;
+    claimed(w.game, 'gift', 30, null);
+    expect(flight(w)).toEqual({ x: 0, y: 0 });
+    expect(texts(w.stage)).toContain('130');
+  });
+
+  it('a chest opens in its own show, over the page, and a tap lands it at the new count', () => {
+    const w = world();
+    home(w.game);
+    w.game.save.crystals += 80;
+    claimed(w.game, 'starChest_1', 80, null);
+    const show = w.game.reward.playing!;
+    expect(show.label).toBe('chestShow');
+    expect(w.game.reward.blocking).toBe(true);
+    w.game.reward.emit('pointerdown', undefined as never);
+    expect(w.game.reward.playing).toBeNull();
+    expect(texts(w.stage)).toContain(String(w.game.save.crystals));
   });
 });

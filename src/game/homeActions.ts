@@ -1,19 +1,19 @@
 // What the home screen's taps do past the screen itself: the language switch, the ad-free
 // card's purchase and restore, the shop's ad, the lineup swap, buys and claimed crystals.
 
-import { Text, type Container } from 'pixi.js';
+import type { Container } from 'pixi.js';
 import type { Game } from '../app';
 import { getLocale, loadLocale, setLocale, t, type Locale } from '../i18n';
 import { adsLeft, claimAd } from '../sim/meta';
 import type { HeroKind } from '../sim/types';
-import { flyCrystals } from '../view/fly';
 import type { HomePanel } from '../view/Home';
 import { tapLineup } from '../view/home/lineup';
 import { LANG_KEY } from '../core/keys';
 import { showLocale } from './startup';
+import { claimFrom, showClaim, showUnlock } from './rewardFlow';
 
 /** What the home screen's taps use of the game. */
-export type HomeTaps = Pick<Game, 'save' | 'store' | 'analytics' | 'platform' | 'menu' | 'audio' | 'mute' | 'refresh' | 'homeUi' | 'today' | 'showHome'>;
+export type HomeTaps = Pick<Game, 'save' | 'store' | 'analytics' | 'platform' | 'menu' | 'audio' | 'mute' | 'refresh' | 'homeUi' | 'today' | 'showHome' | 'reward'>;
 
 /** Switches the language for good: fetched first (nothing changes if that fails, offline),
  *  then the home screen drawn again in it. */
@@ -104,25 +104,25 @@ export function lineup(g: HomeTaps, kind: HeroKind): void {
   g.showHome();
 }
 
-/** Crystals paid for `item`: saved, then the page rebuilt and the crystals flown from the
- *  button tapped (`at`, or the middle of the page) into the purse. */
+/** Crystals paid for `item`: saved, then the page rebuilt and the reward's show played: a
+ *  chest opening, or the crystals flown from the button tapped (`at`, or the middle of the
+ *  page) into the purse (game/rewardFlow.ts). The show plays its own sounds. */
 export function claimed(g: HomeTaps, item: string, crystals: number, panel: HomePanel, at?: Container): void {
-  g.audio.play(item === 'shop_chest' ? 'chest' : 'crystal');
   g.store();
   g.analytics.track('daily_claim', { item, crystals, total: g.save.crystals });
-  const fit = g.homeUi.menuFit;
-  const from = at && !at.destroyed ? g.menu.toLocal(at.getGlobalPosition()) : { x: (fit?.w ?? 0) / 2, y: (fit?.h ?? 0) / 2 };
+  const from = claimFrom(g, at);
   g.showHome(panel);
-  const purse = g.menu.getChildByLabel('purse', true);
-  const count = g.menu.getChildByLabel('purseCount', true);
-  if (purse && count instanceof Text) flyCrystals(g.menu, from, purse, count, g.save.crystals - crystals, g.save.crystals);
+  showClaim(g, item, crystals, from);
 }
 
 /** `level`: the level the purchase reached, where it has one. */
 export function buy(g: HomeTaps, ok: boolean, item: string, level: number | null = null): void {
   if (!ok) return;
-  g.audio.play('levelup');
+  const potion = item.startsWith('unlock_') ? (item.slice(7) as HeroKind) : null;
+  // a new potion's reveal sounds its own unlock
+  if (!potion) g.audio.play('levelup');
   g.store();
   g.analytics.track('meta_buy', { item, level, crystals: g.save.crystals });
   g.showHome();
+  if (potion) showUnlock(g, potion);
 }
