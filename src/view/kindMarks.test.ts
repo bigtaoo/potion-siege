@@ -1,12 +1,12 @@
 // The colourblind marks (kindMarks.ts) and where the battle draws them (heroCells.ts): a shape of
 // its own for each kind, on the cells only with the switch on, drawn again when a kind changes.
-import { Graphics } from 'pixi.js';
+import { Container, Graphics } from 'pixi.js';
 import { afterEach, describe, expect, it } from 'vitest';
 import { Battle } from '../sim/battle';
 import { battleSetup, newMeta } from '../sim/meta';
-import { HERO_KINDS, type HeroKind } from '../sim/types';
+import { BALANCE, HERO_KINDS, type HeroKind } from '../sim/types';
 import { access, applyAccess, textSize, BIG_TEXT_UNDER } from './access';
-import { badgeKeys } from './battleView/heroCells';
+import { badgeKeys, KEY_BASE, KIND_SPAN } from './battleView/heroCells';
 import { kindMark } from './kindMarks';
 import { label } from './ui';
 
@@ -51,6 +51,10 @@ describe('the colourblind marks', () => {
     for (const h of b.slots) h!.star = 5;
     for (const k of badgeKeys(b)) expect(Number.isSafeInteger(k)).toBe(true);
   });
+
+  it('packs no level and kind into the same cell as another, at every level a hero reaches', () => {
+    expect((BALANCE.maxStar + 1) * KIND_SPAN).toBeLessThanOrEqual(KEY_BASE);
+  });
 });
 
 describe('the large text', () => {
@@ -62,5 +66,20 @@ describe('the large text', () => {
     expect(textSize(40)).toBe(BIG_TEXT_UNDER);
     expect(textSize(60)).toBe(60);
     expect(label('Hi', 30).style.fontSize).toBe(36);
+  });
+
+  it('redraws the words already on screen when the switch flips, but not a size their owner set', () => {
+    const root = new Container();
+    const small = label('Hi', 30);
+    const heading = label('Hi', 60);
+    const fitted = label('Hi', 30);
+    fitted.style.fontSize = 24;
+    const inner = new Container();
+    inner.addChild(small);
+    root.addChild(inner, heading, fitted);
+    applyAccess({ colorblind: false, bigText: true }, root);
+    expect([small.style.fontSize, heading.style.fontSize, fitted.style.fontSize]).toEqual([36, 60, 24]);
+    applyAccess({ colorblind: false, bigText: false }, root);
+    expect(small.style.fontSize).toBe(30);
   });
 });

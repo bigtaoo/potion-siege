@@ -1,6 +1,6 @@
 import { Graphics, Text, type TextStyleOptions } from 'pixi.js';
 import { getLocale, type Locale } from '../i18n';
-import { textSize } from './access';
+import { askedSize, textSize } from './access';
 
 export const COLORS = {
   bg: 0x0e1a2b,
@@ -54,6 +54,7 @@ export function label(text: string, size: number, style: TextStyleOptions = {}):
     },
   });
   out.anchor.set(0.5);
+  askedSize(out, size);
   return out;
 }
 

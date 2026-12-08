@@ -22,7 +22,7 @@ export interface SoundSave {
   hints: boolean;
   /** A full grid merges its lowest pair on its own (autoMerge.ts), once stage 5 is cleared. */
   autoMerge: boolean;
-  /** Each potion wears its element's shape on a badge, not just its colour (view/kindBadge.ts). */
+  /** Each potion wears its element's shape on a badge, not just its colour (view/kindMarks.ts). */
   colorblind: boolean;
   /** The small words a size up (view/ui.ts textScale). */
   bigText: boolean;

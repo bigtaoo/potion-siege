@@ -110,7 +110,9 @@ function cellMarks(g: Graphics, badges: Graphics | null, c: { x: number; y: numb
  *  marks, the kind), 7 of them and the turn's and the marks' bits stay within the 53 bits a
  *  number holds exactly. */
 const KEY_CELLS = 7;
-const KEY_BASE = 128;
+export const KEY_BASE = 128;
+/** A cell's level steps over every kind's mark (and none), so no level and kind read as another. */
+export const KIND_SPAN = HERO_KINDS.length + 1;
 const keys = [0, 0, 0, 0, 0, 0, 0, 0];
 
 /** The level of each open cell's hero and, with the marks on, its kind, and the field's turn and
@@ -122,7 +124,7 @@ export function badgeKeys(b: Battle): readonly number[] {
   for (let s = 0; s < SLOT_COUNT; s++) {
     const i = Math.floor(s / KEY_CELLS);
     const h = b.isOpen(s) ? b.slots[s] : null;
-    const cell = h ? h.star * 10 + (marks ? HERO_KINDS.indexOf(h.kind) + 1 : 0) : 0;
+    const cell = h ? h.star * KIND_SPAN + (marks ? HERO_KINDS.indexOf(h.kind) + 1 : 0) : 0;
     keys[i] = keys[i]! * KEY_BASE + cell;
   }
   return keys;

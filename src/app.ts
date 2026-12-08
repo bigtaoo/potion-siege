@@ -27,7 +27,7 @@ import { stageSetup } from './sim/stars';
 import { botAct } from './sim/bot';
 import { Tutorial, type TutorialStep } from './sim/tutorial';
 import type { BattleEvent } from './sim/types';
-import { applyAccess } from './view/access';
+import { applyAccess, restyle } from './view/access';
 import { BattleView } from './view/BattleView';
 import { Hud, VETERAN_MERGES } from './view/Hud';
 import type { HomePanel } from './view/Home';
@@ -149,6 +149,8 @@ export class Game {
     this.root.addChild(this.view, this.banners, this.hud);
     this.menu.visible = false;
     app.stage.addChild(this.sides.wall, this.sides.side, this.root, this.overlay, this.lessons, this.menu, this.reward, this.wipe, this.pause);
+    // the battle view and the overlay drew their words before the save's large text was read
+    restyle(app.stage);
     app.ticker.add((ticker) => {
       try {
         this.tick(Math.min(ticker.deltaMS / 1000, 0.1));

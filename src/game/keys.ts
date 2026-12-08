@@ -29,6 +29,12 @@ export function pressKey(g: Game, code: string): boolean {
     resume(g);
     return true;
   }
+  // a chest or a new potion showing takes the page's taps, and Esc skips it as a tap does
+  if (g.reward.blocking) {
+    if (code !== 'Escape') return false;
+    g.reward.skip();
+    return true;
+  }
   if (g.menu.visible) return code === 'Escape' && closePanel(g.menu);
   const b = g.battle;
   if (!b || !g.root.visible || g.session.ended) return false;
@@ -53,7 +59,7 @@ export function pressKey(g: Game, code: string): boolean {
   }
   if (code === 'KeyU') g.hud.press('upgrade');
   else if (code === 'KeyP') g.hud.press('pause');
-  else if (code === 'KeyS') g.hud.faster();
+  else if (code === 'KeyS') return g.hud.faster();
   else return false;
   return true;
 }
@@ -66,10 +72,17 @@ function closePanel(menu: Container): boolean {
   return true;
 }
 
-/** Listens for the keys for the rest of the session; none with a modifier held, none repeated. */
+/** Whether `target` takes typing (the result screen's feedback box): its keys are the player's words. */
+export function typing(target: EventTarget | null): boolean {
+  const el = target as { tagName?: unknown; isContentEditable?: unknown } | null;
+  return !!el && (el.isContentEditable === true || el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT');
+}
+
+/** Listens for the keys for the rest of the session; none with a modifier held, none repeated,
+ *  none typed into a text box. */
 export function listenKeys(g: Game): void {
   window.addEventListener('keydown', (e) => {
-    if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || typing(e.target)) return;
     if (pressKey(g, e.code)) e.preventDefault();
   });
 }
