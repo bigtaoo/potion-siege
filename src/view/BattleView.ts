@@ -20,7 +20,8 @@ import { SPELL_COLOR, SPELL_WORD } from './battleView/spellLook';
 import { EnemyLayer } from './battleView/enemies';
 import { acidPool, acidSplash, flaskBurst, frostBurst, landingMark } from './battleView/castFx';
 import { FieldArt, fieldOf } from './battleView/field';
-import { FIGURES, drawCell } from './battleView/figures';
+import { FIGURE_HEIGHT, drawCell } from './battleView/figures';
+import { starGrow } from './starForm';
 import { FLIGHT, HeroCells } from './battleView/heroCells';
 import { BLOWS_PER_FRAME, HEAVY, wallBlow } from './battleView/wallBlows';
 import { Floaters } from './battleView/floaters';
@@ -221,11 +222,9 @@ export class BattleView extends Container {
             const h = b.slots[ev.slot];
             const look = h && potionLook(h.kind);
             if (h && look && h.star < BALANCE.maxStar) {
-              // the figure that just threw, and where its hand is
-              const { spots, height } = FIGURES[h.star - 1];
-              const [sx, sy] = spots[(a.shots - 1) % h.star];
-              const hand = throwingHand(look, height * 1.05);
-              this.shots.launch(ev.projectile, sx + hand.x, 40 + sy + hand.y, this.time);
+              // where the hand of the potion that threw is
+              const hand = throwingHand(look, FIGURE_HEIGHT * starGrow(h.star) * 1.05);
+              this.shots.launch(ev.projectile, hand.x, 40 + hand.y, this.time);
             }
           }
           break;
