@@ -79,7 +79,9 @@ function deploy(files: Record<string, string>, hand: Partial<Record<keyof typeof
 
 const NEW = { 'collector.mjs': 'v2', 'saveVault.mjs': 'vault' };
 
-describe.skipIf(!sh)('the deploy script on the box', () => {
+// Each test runs the script under sh a few times; with the machine busy (several checks at once on
+// Windows) one run can take tens of seconds, so these get more than the 30 s default.
+describe.skipIf(!sh)('the deploy script on the box', { timeout: 180_000 }, () => {
   it('puts the new modules in place, keeps the old ones in .prev, rebuilds the collector alone and lists what the box holds', () => {
     const r = deploy({ ...NEW, 'README.md': 'not a module', 'evil.sh': 'rm -rf /' });
     expect(r.stderr).toBe('');
