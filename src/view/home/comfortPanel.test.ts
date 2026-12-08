@@ -86,7 +86,7 @@ describe('auto-merge in the pause', () => {
   });
 
   it('is not there before stage 5 is cleared', () => {
-    const w = world(Object.assign(newMeta(), { runs: 4, tutorial: true, upgradeHint: true, cleared: 2, stage: 3 }));
+    const w = world(Object.assign(veteran(), { runs: 4, cleared: 2, stage: 3 }));
     play(w);
     openPause(w.game);
     expect(texts(w.stage)).toContain(t('pause.title'));

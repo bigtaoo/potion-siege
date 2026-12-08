@@ -70,19 +70,14 @@ function titleSize(title: string): number {
   );
   let size = Math.min(TITLE_MAX, Math.floor((TITLE_MAX * (INNER - 30)) / longest));
   // Large text (access.ts) draws small sizes bigger than asked: step down until the words fit.
-  while (size > 20 && titleWidth(title, size) > INNER - 30) size--;
-  const probe = titleText(title, size);
+  let probe = titleText(title, size);
+  while (size > 20 && probe.width > INNER - 30) {
+    probe.destroy();
+    probe = titleText(title, --size);
+  }
   const h = probe.height;
   probe.destroy();
   return h > BAND - 16 ? Math.floor((size * (BAND - 16)) / h) : size;
-}
-
-/** How wide a name's widest line draws at `size`. */
-function titleWidth(title: string, size: number): number {
-  const probe = titleText(title, size);
-  const w = probe.width;
-  probe.destroy();
-  return w;
 }
 
 /** The biggest description size that fits whole in `room`, or 0 when not even the floor does. */
