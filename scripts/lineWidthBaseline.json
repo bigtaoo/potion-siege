@@ -179,7 +179,7 @@
   "src/view/codex/achievements.ts": 3,
   "src/view/codex/enemyDetail.ts": 1,
   "src/view/codex/index.ts": 1,
-  "src/view/codex/potions.ts": 3,
+  "src/view/codex/potions.ts": 2,
   "src/view/codex/reactions.ts": 1,
   "src/view/effects.test.ts": 2,
   "src/view/effects.ts": 6,

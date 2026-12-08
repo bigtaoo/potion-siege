@@ -3,6 +3,7 @@
 
 import type { Container } from 'pixi.js';
 import type { Game } from '../app';
+import { UPGRADE } from '../audio/cues';
 import { getLocale, loadLocale, setLocale, t, type Locale } from '../i18n';
 import { adsLeft, claimAd } from '../sim/meta';
 import type { HeroKind } from '../sim/types';
@@ -123,7 +124,7 @@ export function buy(g: HomeTaps, ok: boolean, item: string, level: number | null
   if (!ok) return;
   const potion = item.startsWith('unlock_') ? (item.slice(7) as HeroKind) : null;
   // a new potion's reveal sounds its own unlock
-  if (!potion) g.audio.play('levelup');
+  if (!potion) g.audio.cue(UPGRADE);
   g.store();
   g.analytics.track('meta_buy', { item, level, crystals: g.save.crystals });
   g.showHome();

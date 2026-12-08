@@ -41,6 +41,9 @@ export interface MetaSave {
   daily: DailySave;
   /** Potions unlocked beyond the starting four, by a stage cleared or bought. */
   unlocked: HeroKind[];
+  /** Potions a stage unlocked whose reveal has not played yet: shown on the home screen next,
+   *  even after a reload (game/rewardFlow.ts). */
+  reveal: HeroKind[];
   /** The four potions taken into battle, all unlocked. */
   lineup: HeroKind[];
   shop: ShopSave;
@@ -100,6 +103,7 @@ export function newMeta(): MetaSave {
     runs: 0,
     daily: newDaily(),
     unlocked: [],
+    reveal: [],
     lineup: [...LINEUP],
     shop: { chestDay: '', adDay: '', ads: 0 },
     tutorial: false,
@@ -152,6 +156,9 @@ export function parseMeta(raw: string | null): MetaSave {
   const earned = stageUnlocks(out.cleared).filter((k) => !out.unlocked.includes(k));
   for (const k of earned) out.heroes[k] = unlockLevel(out, k);
   out.unlocked = HERO_KINDS.filter((k) => out.unlocked.includes(k) || earned.includes(k));
+  const reveal = Array.isArray(data.reveal) ? data.reveal : [];
+  // in the order they were unlocked, each once, open ones only
+  out.reveal = out.unlocked.filter((k) => reveal.includes(k)).sort((a, b) => reveal.indexOf(a) - reveal.indexOf(b));
   // a broken lineup falls back to the starting four
   const lineup = (Array.isArray(data.lineup) ? data.lineup : []).filter((k, i, a): k is HeroKind => HERO_KINDS.includes(k) && heroUnlocked(out, k) && a.indexOf(k) === i);
   if (lineup.length === LINEUP.length) out.lineup = lineup;

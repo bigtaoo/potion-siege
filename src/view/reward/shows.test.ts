@@ -168,3 +168,38 @@ describe('a new potion’s reveal', () => {
     expect(s.done).toBe(false);
   });
 });
+
+/** The text in `root` that reads `text` (found at any depth). */
+function textOf(root: Container, text: string): Text {
+  const found = [...walk(root)].find((c) => c instanceof Text && c.text === text);
+  if (!(found instanceof Text)) throw new Error(`no text "${text}"`);
+  return found;
+}
+
+function* walk(c: Container): Generator<Container> {
+  for (const x of c.children) { yield x; yield* walk(x); }
+}
+
+const LONG = 'Ein sehr langer Trankname, der auf zwei Zeilen umbricht';
+
+describe('words that wrap', () => {
+  it('push the potion’s role down under its name, and lift the chest’s title clear of the gain', () => {
+    const u = new UnlockShow('fire', false);
+    const name = textOf(u, t('hero.fire'));
+    const role = textOf(u, t('role.fire'));
+    const short = role.getBounds().top;
+    name.text = LONG;
+    u.layout(1080, 1920);
+    playOut(u);
+    expect(role.getBounds().top).toBeGreaterThan(short);
+    expect(role.getBounds().top).toBeGreaterThanOrEqual(name.getBounds().bottom);
+
+    const c = new ChestShow('chapter', 60, null, false);
+    const title = textOf(c, chestTitle('chapter'));
+    title.text = LONG;
+    c.layout(1080, 1920);
+    playOut(c);
+    const gain = textOf(c, t('reward', { n: 60 }));
+    expect(title.getBounds().bottom).toBeLessThanOrEqual(gain.getBounds().top);
+  });
+});

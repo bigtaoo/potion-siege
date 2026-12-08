@@ -10,20 +10,10 @@ import { collection } from './collection/ja';
 import { skills } from './skills/ja';
 import { settings } from './settings/ja';
 import { reveal } from './reveal/ja';
+import { story } from './story/ja';
+import { tempers } from './temper/ja';
 import { comfort } from './comfort/ja';
 
 // Japanese.
-export const ja: Table = {
-  ...home,
-  ...battle,
-  ...onboarding,
-  ...result,
-  ...daily,
-  ...modes,
-  ...collection,
-  ...skills,
-  ...settings,
-  ...reveal,
-  ...comfort,
-  alchemy,
-};
+export const ja: Table = { ...home, ...battle, ...onboarding, ...result, ...daily, ...modes, ...collection,
+  ...skills, ...settings, ...story, ...reveal, ...tempers, ...comfort, alchemy };

@@ -16,7 +16,7 @@
 | 音乐 | 七首循环，4/4 整小节、首尾无缝（混响在循环上跑两遍）：工坊 `workshop`/`workshop2`、战斗 `battle`/`battle2`、首领 `boss`、胜利 `victory`、失败 `defeat`。配方在 `songs/`，共用的乐器在 `songKit.ts` | `music.ts`、`songs/*.ts` |
 | 合成音效 | `tap`、`summon`、`merge`、`levelup`，九种药水各一个命中音 `hit*`（含光芒 `hitLight`、水银 `hitMetal`、荆棘 `hitVine`），`kill`、`blast`、`boss`、`wallHit`、`wave`、`horde`、`win`、`lose`、`crystal`、`chest`；奖励用 `chestOpen`、`upgrade`、`unlock`、`star` | `sfx.ts`、`sfxMore.ts`（`SFX_IDS`） |
 | 反应录音 | 14 种反应各一段 | `samples.ts`、`public/sfx/` |
-| 事件到声音 | 战斗事件对应哪个声音；屏幕用的具名提示音 `CHEST_OPEN`、`UPGRADE`、`UNLOCK`、`starCue(n)`（第 n 颗星高一级），用 `g.audio.cue(c)` 播 | `cues.ts` |
+| 事件到声音 | 战斗事件对应哪个声音；屏幕用的具名提示音 `CHEST_OPEN`、`UPGRADE`（买强化）、`UNLOCK`、`starCue(n)`（第 n 颗星高一级），用 `g.audio.cue(c)` 播 | `cues.ts` |
 
 每个音效有自己的音量、同时最多几份（`limit`）、两次起播的最短间隔（`gap`）和随机音高幅度（`vary`）；`mix.ts` 按这些丢掉多余的，大群敌人时不会糊成一片。
 
@@ -34,6 +34,8 @@
 
 所有增益都在音频时钟上斜坡变化，不会爆音（在浏览器里量过：战斗 → 首领 → 胜利，相邻采样最大跳变 ≤ 0.094，换曲处无尖峰）。
 
+页面首包里只有曲名和音效的名字、混音参数（`tracks.ts`、`sfxMeta.ts`），配方只进 Worker；没有 Worker 时第一次在主线程渲染才按需加载配方块（`renderQueue.ts`）。
+
 音乐在 Worker 里按需渲染，一次一首：先渲音效，再渲当前要的曲，然后按 `FOLLOWS` 渲接下来可能用到的。内存里最多留 5 首（`KEEP_MAX`），多出的丢掉以后用到再渲。
 
 ### 压低音乐（ducking）
@@ -49,7 +51,6 @@
 ## 4 已知缺口
 
 - 宝箱晃动和奖励数字滚动没有自己的声音（`game/rewardFlow.ts` 的 `REWARD_SOUNDS` 里是 null），由开箱和水晶飞入的声音带过去。
-- `UPGRADE` 已经做好，但升级按钮还在用旧的 `levelup`。
 
 ## 5 试听
 

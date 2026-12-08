@@ -20,6 +20,8 @@ import { pausePanel, uprightCover, type PauseActions } from '../pausePanel';
 import { PillButton } from '../kit';
 import { HudButton } from '../hudButton';
 import { DESIGN_H, DESIGN_W, type MenuFit } from '../viewport';
+import { chapterCard } from '../overlay/chapterCard';
+import { CHAPTERS } from '../../sim/chapters';
 import { overflows } from './check';
 import { unknownChars } from './measure';
 
@@ -127,6 +129,26 @@ function overlayScreens(): Screen[] {
           }),
         ),
       });
+    }
+    // the first battle's result, Merrick's note on it
+    out.push({
+      name: `${fitName}/end first intro`,
+      w: fit.w,
+      h: fit.h,
+      build: overlay((o) =>
+        o.showEnd(true, stats, { crystals: 120, firstClear: true, unlocked: [] }, () => {}, null, {
+          onDouble: () => {},
+          doubled: false,
+          doublesLeft: 2,
+          dealt,
+          onTip: null,
+          onNext: () => {},
+          intro: true,
+        }),
+      ),
+    });
+    for (let ch = 1; ch <= CHAPTERS.length; ch++) {
+      out.push({ name: `${fitName}/chapter ${ch} card`, w: fit.w, h: fit.h, build: overlay((o) => o.showCard(() => chapterCard(ch), 3, () => {})) });
     }
     out.push({
       name: `${fitName}/end lost adblock`,

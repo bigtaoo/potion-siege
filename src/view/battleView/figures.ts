@@ -1,5 +1,6 @@
-// The heroes of a cell as the battle draws them: the small figures of a level 1-3 cell, the one
-// big hero of the top level in its golden aura and ring of rays, and how each figure is moving.
+// The heroes of a cell as the battle draws them: the one potion of a level 1-3 cell, taller,
+// crowned and glowing with each star (starForm.ts), the one big hero of the top level in its golden
+// aura and ring of rays, and how each figure is moving.
 
 import type { Graphics, Sprite, Texture } from 'pixi.js';
 import { BALANCE, type HeroKind } from '../../sim/types';
@@ -9,18 +10,12 @@ import { aside } from '../landView';
 import { drawHero } from '../shapes';
 import { COLORS } from '../ui';
 import { footShadow } from './footShadow';
+import { starGlow, starGrow } from '../starForm';
 import { ultRays } from './ultRays';
 import { twinkleAt, twinkleTexture, ULT_SHINE, ultTwinkle } from '../potionTwinkle';
 
-/** Where the figures of a level 1-3 cell stand, back to front, and how tall they are. */
-export const FIGURES: { spots: [number, number][]; height: number }[] = [
-  { spots: [[0, 0]], height: 92 },
-  { spots: [[-28, -5], [28, 5]], height: 80 },
-  { spots: [[0, -22], [-30, 8], [30, 8]], height: 74 },
-];
-/** The figure standing behind the others of its cell (the first spot of two or three) is drawn
- *  this much smaller, and a little darker (PotionPose.back), so the cell has depth. */
-export const BACK_SIZE = 0.92;
+/** How tall the potion of a one-star cell stands; more stars stand it taller (starGrow). */
+export const FIGURE_HEIGHT = 92;
 const ULTIMATE_HEIGHT = 150;
 /** Wide ultimates (arms spread out) are drawn shorter so they stay inside their cell. */
 const ULTIMATE_WIDTH = 155;
@@ -45,8 +40,9 @@ export interface FigureAnim {
 }
 export const STILL: FigureAnim = { wind: 0, since: Infinity, pop: Infinity };
 
-/** The heroes of one cell centred on (x, y) at `time` seconds into the battle: levels 1-3 show
- *  that many small figures, the top level one big hero in a golden aura. */
+/** The heroes of one cell centred on (x, y) at `time` seconds into the battle: levels 1-3 one
+ *  potion, standing taller, crowned and glowing more with each star, the top level one big hero
+ *  in a golden aura. */
 export function drawCell(time: number, under: Graphics, over: Graphics, layer: SpriteLayer, potions: PotionLayer, kind: HeroKind, star: number, x: number, y: number, size: number, alpha: number, phase: number, dim = false, anim: (i: number) => FigureAnim = () => STILL): void {
   // feet and spots are offsets on the screen, below and beside the cell's middle (see aside); the
   // point aside gives is filled in again on its next call, so each is read at once
@@ -72,23 +68,24 @@ export function drawCell(time: number, under: Graphics, over: Graphics, layer: S
     if (hero && at && !dim && alpha === 1 && a.tilt === undefined && twinkleAt(time, phase) > 0) ultTwinkle(layer.put(twinkleTexture(), 0, 0, 1), hero, at, time, phase);
     return;
   }
-  const { spots, height } = FIGURES[star - 1];
+  const a = anim(0);
+  // still fusing
+  if (a.pop < 0) return;
   const look = potionLook(kind);
-  spots.forEach(([dx, dy], i) => {
-    const a = anim(i);
-    // still fusing
-    if (a.pop < 0) return;
-    const { x: fx, y: ff } = aside(x, y, dx * size, (50 + dy) * size);
-    if (!look) {
-      figure(time, over, layer, figureTexture(kind), kind, fx, ff, height * size, alpha, phase + i, dim, a);
-      return;
-    }
-    const back = i === 0 && spots.length > 1;
-    const h = height * size * 1.05 * (back ? BACK_SIZE : 1);
-    const bh = h * (look.size ?? 1);
-    footShadow(layer, fx, ff, ((bh * look.body.width) / look.body.height) * popScale(a.pop), alpha);
-    potions.put(look, { x: fx, feet: ff, height: h, alpha, dim, phase: phase + i, time, back, ...a });
-  });
+  const height = FIGURE_HEIGHT * starGrow(star);
+  const { x: fx, y: ff } = aside(x, y, 0, 50 * size);
+  if (!look) {
+    figure(time, over, layer, figureTexture(kind), kind, fx, ff, height * size, alpha, phase, dim, a);
+    return;
+  }
+  const h = height * size * 1.05;
+  const bh = h * (look.size ?? 1);
+  const grow = popScale(a.pop);
+  // its glow round its middle, a little over half way up
+  const mid = aside(x, y, 0, 50 * size - bh * 0.45 * grow);
+  if (!dim) starGlow(under, star, mid.x, mid.y, bh * grow, look.glow[1], alpha, time, phase);
+  footShadow(layer, fx, ff, ((bh * look.body.width) / look.body.height) * grow, alpha);
+  potions.put(look, { x: fx, feet: ff, height: h, alpha, dim, phase, time, star, ...a });
 }
 
 /** One figure with its feet on (x, feet): its art if there is any, else the placeholder shape.

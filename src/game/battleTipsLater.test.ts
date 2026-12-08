@@ -5,7 +5,7 @@ import '../view/layout/measure';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { t } from '../i18n';
 import { doCast } from '../sim/commander';
-import { GUIDE_LATER } from '../sim/guide';
+import { CHAPTER_CARDS, GUIDE_LATER } from '../sim/guide';
 import { newMeta, type MetaSave } from '../sim/meta';
 import { spawn } from '../sim/spawn';
 import { BALANCE } from '../sim/types';
@@ -23,7 +23,7 @@ function after(runs: number, cleared = runs): MetaSave {
   m.tutorial = true;
   m.cleared = cleared;
   m.stage = runs + 1;
-  m.guide = ['gift', 'upgrade', 'upgradeMore', 'upgradeLast', 'toBattle1', 'login', 'tasks', 'heroes2', 'workshop', 'toBattle2', ...GUIDE_LATER, 'upgrade2', 'bossCard', 'stars', 'pickTip'];
+  m.guide = ['gift', 'upgrade', 'upgradeMore', 'upgradeLast', 'toBattle1', 'login', 'tasks', 'heroes2', 'workshop', 'toBattle2', ...GUIDE_LATER, 'upgrade2', 'bossCard', 'stars', 'pickTip', ...CHAPTER_CARDS];
   return m;
 }
 

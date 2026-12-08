@@ -10,20 +10,10 @@ import { collection } from './collection/pl';
 import { skills } from './skills/pl';
 import { settings } from './settings/pl';
 import { reveal } from './reveal/pl';
+import { story } from './story/pl';
+import { tempers } from './temper/pl';
 import { comfort } from './comfort/pl';
 
 // Polish.
-export const pl: Table = {
-  ...home,
-  ...battle,
-  ...onboarding,
-  ...result,
-  ...daily,
-  ...modes,
-  ...collection,
-  ...skills,
-  ...settings,
-  ...reveal,
-  ...comfort,
-  alchemy,
-};
+export const pl: Table = { ...home, ...battle, ...onboarding, ...result, ...daily, ...modes, ...collection,
+  ...skills, ...settings, ...story, ...reveal, ...tempers, ...comfort, alchemy };

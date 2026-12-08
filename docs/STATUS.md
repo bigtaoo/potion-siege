@@ -34,8 +34,8 @@
 | 敌人（步兵、快兵、重兵、飞行、发条 + 精英） | 是 | 在 | `src/sim/enemies.ts` | 敌人和关卡变化：S16 |
 | 第 2～4 关新敌人登场（debuts） | 是 | **不在**（fdce435，12-04） | `src/sim/debuts.ts` | 上线后按 live-data-2026-11 §九 判 |
 | 首领（钟、三脚架、铁砧、齿轮） | 是 | 在 | `src/sim/bosses.ts` | — |
-| 反应 + 配方图鉴 | 是 | 在 | `src/sim/reactions.ts`、`src/view/codex/` | 图鉴画面：S08 |
-| 技能三选一 | 是 | 在 | `src/game/skillOffer.ts` | 技能卡图标：S08 |
+| 反应 + 配方图鉴 | 是 | 在 | `src/sim/reactions.ts`、`src/view/codex/` | 星级形态 + 九种性格：S08 已做（本地 main） |
+| 技能三选一 | 是 | 在 | `src/game/skillOffer.ts` | 51 张卡都有图标：S08 已做（本地 main） |
 | 章节（5 章 × 10 关）和章节场地 | 是 | 在 | `src/sim/chapters.ts` | — |
 | 星级 + 困难模式 | 是 | 在 | `src/sim/stars.ts` | — |
 | 每日挑战 | 是 | 在 | `src/sim/challenge.ts`、`daily.ts` | — |
@@ -59,7 +59,7 @@
 | 宽屏横置战场 | 是 | 在 | `src/game/battleLayout.ts` | — |
 | 音频（合成音 + 反应音效） | 是（本地 `main`，未推） | 在 | `src/audio/` | 线上只有工坊、战斗两首和旧音效；七首曲、换场淡变、新音效、音量滑块、压低音乐在 S06。见 [audio.md](audio.md) |
 | 奖励演出 | 是（本地 `main`，未推） | 不在 | `src/view/reward/`、`src/game/rewardFlow.ts` | 开箱、解锁、星星用 S06 的提示音；晃动和滚动无声 |
-| 故事和角色 | 未做 | — | — | S11 |
+| 故事和角色（墨里克开场白、章节卡、首领台词） | 是 | **不在** | `src/game/storyBeats.ts`、`src/i18n/story/` | S11，本地 `main`，未推。见 [world.md](world.md) |
 | 远程配置和分组实验 | 未做 | — | — | S12 |
 | 屏幕状态机 | 未做（现在靠 `src/game` 里的流程函数） | — | — | S14 |
 | 社交 | 未做 | — | — | S22 |

@@ -61,18 +61,33 @@ describe('codex', () => {
 describe('the potions page', () => {
   afterAll(() => vi.unstubAllGlobals());
 
-  /** How many small potions stand in each open potion's row, below the ultimate. */
-  const standing = (): number[] => {
+  /** Each open potion's row: the potions standing in its forms below the ultimate. */
+  const rows = (): Container[] => {
     const board = page(buildCodex(newMeta(), AREA, () => {}, () => {})).children[0] as Container;
-    const rows = board.children.slice(-HERO_KINDS.length) as Container[];
-    return rows.filter((_, i) => LINEUP.includes(HERO_KINDS[i])).map((r) => r.children[r.children.length - 2].children.length);
+    return (board.children.slice(-HERO_KINDS.length) as Container[]).filter((_, i) => LINEUP.includes(HERO_KINDS[i]));
   };
+  const standing = (r: Container): Container[] => r.children[r.children.length - 2].children as Container[];
 
-  it('stands the painted potions in their forms once the art is in, one to three of them', async () => {
-    expect(standing()).toEqual(LINEUP.map(() => 0));
+  it('stands one painted potion in each form once the art is in, taller and crowned with each star', async () => {
+    expect(rows().map((r) => standing(r).length)).toEqual(LINEUP.map(() => 0));
     await fakeArt();
-    const forms = (BALANCE.maxStar * (BALANCE.maxStar - 1)) / 2;
-    expect(standing()).toEqual(LINEUP.map(() => forms));
+    for (const r of rows()) {
+      const forms = standing(r);
+      expect(forms).toHaveLength(BALANCE.maxStar - 1);
+      const tall = forms.map((p) => p.getLocalBounds().height);
+      expect(tall[1]).toBeGreaterThan(tall[0]);
+      expect(tall[2]).toBeGreaterThan(tall[1]);
+      // the crown is the figure's eighth part, as on the field
+      expect(forms.map((p) => p.children[7].visible)).toEqual([false, true, true]);
+    }
+  });
+
+  it("writes each potion's temperament under its forms", () => {
+    const board = page(buildCodex(newMeta(), AREA, () => {}, () => {})).children[0] as Container;
+    const words = (board.children.slice(-HERO_KINDS.length) as Container[]).map((r) =>
+      r.children.filter((c): c is Text => c instanceof Text).map((c) => c.text),
+    );
+    HERO_KINDS.forEach((kind, i) => expect(words[i]).toContain(t(`temper.${kind}`)));
   });
 
   it("keeps the wide page's tabs in the top bar's row while they fit there, else gives them a row", () => {

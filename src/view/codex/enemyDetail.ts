@@ -12,21 +12,30 @@ import { HERO_COLORS, label } from '../ui';
 import { STRONG, WEAK } from './common';
 import { art, meet, tag } from './enemies';
 
-/** The kinds with a line on what they do, in their panel. */
-type TraitKind = Exclude<EnemyKind, 'grunt' | 'runner' | 'brute' | 'boss'>;
-const TRAITS: readonly EnemyKind[] = ['flyer', 'winder', 'clock', 'tripod', 'anvil', 'gear'] satisfies TraitKind[];
+/** What `kind` does, in its panel: the codex's line, or for the first four kinds the story's. */
+export function traitLine(kind: EnemyKind): string {
+  switch (kind) {
+    case 'grunt':
+    case 'runner':
+    case 'brute':
+    case 'boss':
+      return t(`story.trait.${kind}`);
+    default:
+      return t(`codex.trait.${kind}`);
+  }
+}
 
 /** One enemy over the page: the big art, what it is, its numbers on the picked stage, what it
  *  does, and every element's damage. `frame` is the home's panel frame. */
 export function enemyPanel(m: MetaSave, kind: EnemyKind, frame: (title: string, h: number) => { panel: Container; box: Container }): Container {
   meet(m);
   const stage = m.stage;
-  const long = TRAITS.includes(kind) ? inkWrapped(t(`codex.trait.${kind as TraitKind}`), 32, 820, { fill: P.ink, lineHeight: 42 }) : null;
+  const long = inkWrapped(traitLine(kind), 32, 820, { fill: P.ink, lineHeight: 42 });
   const table = chips(kind, 3);
   table.scale.set(2);
   // the chips' rows hang under the heading, however many elements there are
   const half = table.height / 2;
-  const h = 680 + 2 * half + (long ? long.height + 40 : 0);
+  const h = 680 + 2 * half + long.height + 40;
   const { panel, box } = frame(t(`enemy.${kind}`), h);
   const top = -h / 2;
   box.addChild(new Graphics().roundRect(-440, top + 100, 400, 400, 30).fill({ color: P.paperDark, alpha: 0.55 }));
@@ -48,12 +57,10 @@ export function enemyPanel(m: MetaSave, kind: EnemyKind, frame: (title: string, 
   note.position.set(x, top + 460);
   box.addChild(note);
   let y = top + 560;
-  if (long) {
-    long.anchor.set(0.5, 0);
-    long.y = y;
-    box.addChild(long);
-    y += long.height + 40;
-  }
+  long.anchor.set(0.5, 0);
+  long.y = y;
+  box.addChild(long);
+  y += long.height + 40;
   box.addChild(new Graphics().rect(-410, y - 10, 820, 3).fill({ color: P.inkSoft, alpha: 0.5 }));
   const head = ink(t('codex.resist'), 34, { fill: P.inkSoft });
   head.y = y + 40;

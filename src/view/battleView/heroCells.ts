@@ -228,9 +228,9 @@ export class HeroCells {
       }
       let a = this.anims[s];
       if (!a || a.id !== h.id) a = this.anims[s] = this.arrive(h.id, s, now);
-      // the figures of a cell take turns to throw; the next one draws back just before
+      // its potion draws back just before it throws
       const cell = a;
-      const n = h.star >= BALANCE.maxStar ? 1 : h.star;
+      const n = 1;
       // the cooldown is in thousandths of a tick
       const left = h.cooldown / (TICK_RATE * 1000);
       const stunned = (h.stunTime ?? 0) > 0;

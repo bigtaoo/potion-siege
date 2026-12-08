@@ -10,20 +10,10 @@ import { collection } from './collection/id';
 import { skills } from './skills/id';
 import { settings } from './settings/id';
 import { reveal } from './reveal/id';
+import { story } from './story/id';
+import { tempers } from './temper/id';
 import { comfort } from './comfort/id';
 
 // Indonesian.
-export const id: Table = {
-  ...home,
-  ...battle,
-  ...onboarding,
-  ...result,
-  ...daily,
-  ...modes,
-  ...collection,
-  ...skills,
-  ...settings,
-  ...reveal,
-  ...comfort,
-  alchemy,
-};
+export const id: Table = { ...home, ...battle, ...onboarding, ...result, ...daily, ...modes, ...collection,
+  ...skills, ...settings, ...story, ...reveal, ...tempers, ...comfort, alchemy };

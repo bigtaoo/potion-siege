@@ -10,20 +10,10 @@ import { collection } from './collection/zh';
 import { skills } from './skills/zh';
 import { settings } from './settings/zh';
 import { reveal } from './reveal/zh';
+import { story } from './story/zh';
+import { tempers } from './temper/zh';
 import { comfort } from './comfort/zh';
 
 // Simplified Chinese.
-export const zh: Table = {
-  ...home,
-  ...battle,
-  ...onboarding,
-  ...result,
-  ...daily,
-  ...modes,
-  ...collection,
-  ...skills,
-  ...settings,
-  ...reveal,
-  ...comfort,
-  alchemy,
-};
+export const zh: Table = { ...home, ...battle, ...onboarding, ...result, ...daily, ...modes, ...collection,
+  ...skills, ...settings, ...story, ...reveal, ...tempers, ...comfort, alchemy };

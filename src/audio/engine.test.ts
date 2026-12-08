@@ -167,7 +167,7 @@ describe('rendering the sounds', () => {
     expect(audio.status().playing).toBe('victory');
   });
 
-  it('a worker that fails hands the jobs it had not done to this thread, one per task', () => {
+  it('a worker that fails hands the jobs it had not done to this thread, one per task', async () => {
     vi.useFakeTimers();
     const { audio, tap } = setupAudio();
     audio.music('victory');
@@ -176,15 +176,15 @@ describe('rendering the sounds', () => {
     answer(w, (j) => j.kind === 'sfx' && j.id !== 'win');
     w.onerror?.();
     expect(w.terminated).toBe(true);
-    vi.advanceTimersByTime(0);
-    expect(renderSfx).toHaveBeenCalledWith('win', 44100);
-    vi.runAllTimers();
+    // the recipes load on the first job rendered here
+    await vi.runAllTimersAsync();
+    expect(vi.mocked(renderSfx).mock.calls[0]).toEqual(['win', 44100]);
     expect(renderSfx).toHaveBeenCalledTimes(SFX_IDS.length - SFX_IDS.indexOf('win'));
     expect(vi.mocked(renderMusic).mock.calls.map(([id]) => id)).toEqual(['victory', 'workshop', 'workshop2', 'battle', 'battle2']);
     expect(audio.status()).toMatchObject({ sfx: SFX_IDS.length, playing: 'victory' });
   });
 
-  it('without workers everything renders on this thread', () => {
+  it('without workers everything renders on this thread', async () => {
     vi.useFakeTimers();
     const NoWorker = function () {
       throw new Error('workers blocked');
@@ -193,7 +193,7 @@ describe('rendering the sounds', () => {
     audio.music('workshop');
     tap();
     expect(audio.status().sfx).toBe(0);
-    vi.runAllTimers();
+    await vi.runAllTimersAsync();
     expect(renderSfx).toHaveBeenCalledTimes(SFX_IDS.length);
     expect(audio.status()).toMatchObject({ sfx: SFX_IDS.length, tracks: ['workshop', 'battle', 'battle2'], playing: 'workshop' });
   });
