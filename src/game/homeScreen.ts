@@ -85,9 +85,9 @@ export function home(g: Game, panel: HomePanel = null): void {
   g.homeUi.hintOnButton = !!hint && g.homeUi.tab === 'potions';
   // a line at a tab of the bar waits in room the page leaves by the bar (view/home/guideDock.ts)
   const dock = aim?.text && docks(aim.target, aim.text, panel) ? dockRoom(aim.text, fit) : 0;
-  const lined = fit.wide && !dock && !panel && g.homeUi.tab === 'battle' && aim?.text;
+  const lined = fit.wide && !dock && !panel && g.homeUi.tab === 'battle' && aim?.target && aim.text;
   const lineSpace = lined ? lineRoom(lined) : 0;
-  const root = g.menu.addChild(buildHome(g.save, idleActs(g, guideActs(g, {
+  const build = (room: number, line: number) => g.menu.addChild(buildHome(g.save, idleActs(g, guideActs(g, {
     tab: (tab) => {
       if (g.homeUi.hintOnButton && tab !== 'potions') hintDone(g, false);
       g.homeUi.tab = tab;
@@ -227,11 +227,17 @@ export function home(g: Game, panel: HomePanel = null): void {
       g.platform.gameplayStart();
     },
   }, aim)), g.homeUi.tab, panel, today, fit, g.homeUi.picked, !g.autoplay && g.platform.rewardedAvailable(), hint,
-  { ...extras(g), guiding: !!aim?.target, dock, lineRoom: lineSpace }));
-  drawGuide(g, root, aim, () => {
+  { ...extras(g), guiding: !!aim?.target, dock: room, lineRoom: line }));
+  let root = build(dock, lineSpace);
+  const skip = () => {
     guideSkip(g, aim?.step);
     home(g, g.homeUi.panel);
-  }, dock);
+  };
+  if (!drawGuide(g, root, aim, skip, dock) && (dock || lineSpace)) {
+    // nothing on the page to point at: the room kept for the line goes back to the page
+    root.destroy({ children: true });
+    root = build(0, 0);
+  }
   g.homeUi.hintHand = g.menu.getChildByLabel('hintHand', true);
   // past the guide, a hand once the player sits still (homeIdle.ts)
   idleHome(g, root, !!aim?.target || !!hint);

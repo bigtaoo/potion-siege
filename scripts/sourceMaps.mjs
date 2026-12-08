@@ -6,9 +6,10 @@
 //
 // maps/ is not in git. Keep the folder of every build that went to a portal: the portal zips are
 // built on this machine (Windows, CRLF checkout), and CI's Linux build of the same commit can come
-// out different, so CI's copy (artifacts maps-<build id>[-web|-ios], ci.yml and the iOS workflows) is only right for builds
-// CI itself shipped (the web on p.gamestao.com, the iOS workflows). A chunk's name carries its
-// content hash: a map whose name matches the event's `src` file is the right map.
+// out different, so CI's copy (artifacts maps-<build id>, -web and -ios-<bundle version>, from ci.yml
+// and the iOS workflows) is only right for builds CI itself shipped (the web on p.gamestao.com,
+// TestFlight and hot updates). A chunk's name carries its content hash: a map whose name matches
+// the event's `src` file is the right map.
 import { existsSync, mkdirSync, renameSync, rmSync, writeFileSync, copyFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { buildId } from './buildId.mjs';
@@ -17,6 +18,12 @@ export const MAPS_ROOT = 'maps';
 
 /** A build id as a folder name (`1.0.0+abc1234-dirty` stays as it is; anything odd becomes _). */
 export const buildFolder = (build) => build.replace(/[^\w.+-]/g, '_');
+
+/**
+ * The iOS build's target folder: ios-<bundle version> for a bundle the iOS workflows ship
+ * (PS_BUNDLE_VERSION), so a TestFlight build and a hot update of one commit keep apart; `ios` else.
+ */
+export const iosTarget = (bundle = process.env.PS_BUNDLE_VERSION) => (bundle ? `ios-${buildFolder(bundle)}` : 'ios');
 
 /** Where `target`'s maps of `build` live under `root`. */
 export const mapsDir = (root, build, target) => join(root, MAPS_ROOT, buildFolder(build), target);

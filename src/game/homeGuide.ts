@@ -392,17 +392,17 @@ export function guideSkip(g: Game, step?: GuideStep | GuideLater): void {
 }
 
 /** The hand and the line on the screen just built (`root`), at the step's target. The upgrade steps' hand is the potions tab's own. The
- *  top-bar panels' claim buttons have them from below, clear of the panel. */
+ *  top-bar panels' claim buttons have them from below, clear of the panel. False when there is nothing to point at. */
 export function drawGuide(
   g: Game,
   root: Container,
   aim: GuideAim | null,
   onSkip: () => void,
   dock = 0,
-): void {
-  if (!aim?.target || !g.homeUi.menuFit) return;
+): boolean {
+  if (!aim?.target || !g.homeUi.menuFit) return false;
   const target = root.getChildByLabel(aim.target, true);
-  if (!target) return;
+  if (!target) return false;
   const skip = aim.step.startsWith("toBattle") ? null : onSkip;
   guideMark(
     root,
@@ -414,4 +414,5 @@ export function drawGuide(
     aim.inPanel,
     dock,
   );
+  return true;
 }

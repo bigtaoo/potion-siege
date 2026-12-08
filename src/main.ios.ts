@@ -21,13 +21,16 @@ function finished(): void {
   trail.done();
 }
 
+/** The platform once made: a start that fails after it reads the language pick from its store. */
+let platform: IosPlatform | undefined;
+
 async function start(): Promise<void> {
   // a hot update the last session downloaded: the page reloads into it, so nothing boots here
   if (await applyDownloaded()) return finished();
   const fake = new URLSearchParams(location.search).get('native');
   if (import.meta.env.DEV && fake) (await import('./platform/ios/fakeNative')).installFakeNative(fake);
   trail.step('platform');
-  const platform = new IosPlatform();
+  platform = new IosPlatform();
   trail.step('saves');
   await platform.keepCopies();
   trail.step('boot');
@@ -49,5 +52,5 @@ async function start(): Promise<void> {
 start().catch((err) => {
   console.error(err);
   trail.error(errorText(err));
-  bootFailed();
+  bootFailed(platform);
 });
