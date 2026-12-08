@@ -207,7 +207,10 @@ export interface BalanceSchema {
     milestones: { wave: number; reward: number }[];
     achievement: { goal: number; reward: number }[];
   };
-  shop: { chest: number; ad: number; adsPerDay: number; doublesPerDay: number; unlock: Partial<Record<HeroKind, number>> };
+  shop: {
+    chest: number; ad: number; adsPerDay: number; doublesPerDay: number;
+    sweeps: number; sweepAds: number; sweepShare: number; unlock: Partial<Record<HeroKind, number>>;
+  };
 }
 
 /** The skills' numbers (skills.ts, battleSkills.ts). */

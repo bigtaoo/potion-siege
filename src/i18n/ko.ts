@@ -13,7 +13,8 @@ import { reveal } from './reveal/ko';
 import { story } from './story/ko';
 import { tempers } from './temper/ko';
 import { comfort } from './comfort/ko';
+import { sweep } from './sweep/ko';
 
 // Korean.
 export const ko: Table = { ...home, ...battle, ...onboarding, ...result, ...daily, ...modes, ...collection,
-  ...skills, ...settings, ...story, ...reveal, ...tempers, ...comfort, alchemy };
+  ...skills, ...settings, ...story, ...reveal, ...tempers, ...comfort, ...sweep, alchemy };

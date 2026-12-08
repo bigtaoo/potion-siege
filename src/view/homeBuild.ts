@@ -67,7 +67,7 @@ export function buildHome(
     : { x: left, y: top, w: w - left, h: h - NAV - dock - top, wide };
   // the red-dot rules are in nudges.ts and homeDots.ts; never on the tab already open
   const dots = homeDots(m, today, tab, hint !== null || !!extras.guiding);
-  if (tab === 'battle') battleTab(root, m, act, area, today, dots.battle, extras.rack, extras.lineRoom);
+  if (tab === 'battle') battleTab(root, m, act, area, today, dots.battle, extras.rack, extras.lineRoom, ads);
   else if (tab === 'potions') potionsTab(root, m, act, area, picked, hint);
   else if (tab === 'workshop') workshopTab(root, m, act, area);
   else if (tab === 'codex') root.addChild(buildCodex(m, { ...area, bar: left + barEnd(m, wide, !!extras.board) }, act.claimTier, act.panel));

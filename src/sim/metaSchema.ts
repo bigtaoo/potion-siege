@@ -15,6 +15,7 @@ import { parseGuide } from './guide';
 import { newAlchemy, parseAlchemy, type AlchemySave } from './alchemySave';
 import { reach } from './rebrew';
 import { newSound, parseSound, type SoundSave } from './soundSave';
+import { newSweep, parseSweep, type SweepSave } from './sweepSave';
 import { heroUnlocked, stageUnlocks } from './roster';
 import { BALANCE, HERO_KINDS, LINEUP, type HeroKind } from './types';
 
@@ -75,6 +76,8 @@ export interface MetaSave {
   lossStreak: number;
   /** The brewing rack, replays and stuck stages (alchemySave.ts). */
   alchemy: AlchemySave;
+  /** Today's sweeps of three-star stages and the ads that bought more (sweep.ts). */
+  sweep: SweepSave;
 }
 
 /** The home tabs whose dot lights once per new thing. */
@@ -120,6 +123,7 @@ export function newMeta(): MetaSave {
     stars: newStars(),
     lossStreak: 0,
     alchemy: newAlchemy(),
+    sweep: newSweep(),
   };
 }
 
@@ -188,6 +192,7 @@ export function parseMeta(raw: string | null): MetaSave {
   }
   out.stars = parseStars(data.stars, reach(out));
   out.lossStreak = int(data.lossStreak, 0, 99, 0);
+  out.sweep = parseSweep(data.sweep);
   // only a newer build's save has fields worth keeping; this build's own junk is dropped as before
   return newer ? carry(data, out) : out;
 }

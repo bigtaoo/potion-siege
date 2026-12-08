@@ -16,10 +16,11 @@ import { reveal } from './reveal/en';
 import { story } from './story/en';
 import { tempers } from './temper/en';
 import { comfort } from './comfort/en';
+import { sweep } from './sweep/en';
 
 export const en = {
   ...home, ...battle, ...onboarding, ...result, ...daily, ...modes, ...collection, ...skills, ...settings,
-  ...story, ...reveal, ...tempers, ...comfort, alchemy,
+  ...story, ...reveal, ...tempers, ...comfort, ...sweep, alchemy,
 };
 
 /** A part's or table's shape with every string widened: what a translation must fill. */

@@ -16,17 +16,21 @@ import type { HomeActions, HomeExtras } from './types';
 import { bossTag, bottle, brassFrame, calendarIcon, enemySprite, fit as fitText, flask, infinityIcon, ink, LIGHT, medal, P, PillButton, plate, redDot, tappable } from '../kit';
 import { challengeShown } from '../nudges';
 import { gem, label } from '../ui';
-import { hardToggle, plateStars, TOGGLE_ROOM, toggleShown } from './hardToggle';
+import { hardToggle, plateStars, TOGGLE_ROOM, TOGGLE_W, toggleShown } from './hardToggle';
 import { NEXT_H, nextCard, nextThing } from './nextCard';
 import { weekClaimable } from '../../sim/week';
 import { caption, chapterTitle, type Area } from './shared';
+import { SWEEP_W, sweepButton, sweepShown } from './sweepButton';
 
 /** The main line, top to bottom: the stage between its arrows and what it sends, the commander
  *  with the four fielded potions in front, and the big button into battle low down where a
  *  thumb reaches it, today's challenge and endless mode as round buttons beside it once they
  *  are open. A wide page stands the commander on the left of the stage and the buttons, under
- *  `lineRoom` left free over the head for the guide's line (guideDock.ts `lineRoom`). */
-export function battleTab(root: Container, m: MetaSave, act: HomeActions, a: Area, today: string, chestDot: boolean, rack?: RackView, lineRoom = 0): void {
+ *  `lineRoom` left free over the head for the guide's line (guideDock.ts `lineRoom`). `ads`: a
+ *  rewarded ad can be offered (the sweep's one more). */
+export function battleTab(
+  root: Container, m: MetaSave, act: HomeActions, a: Area, today: string, chestDot: boolean, rack?: RackView, lineRoom = 0, ads = false,
+): void {
   // a wide page puts the commander on the left and the stage and the buttons on the right
   const cx = a.wide ? a.x + a.w * 0.69 : a.x + a.w / 2;
   const sy = a.y + (a.wide ? 110 : 80);
@@ -51,10 +55,16 @@ export function battleTab(root: Container, m: MetaSave, act: HomeActions, a: Are
   if (next) nextCard(root, next, act, cx, nextY, a.wide ? a.w * 0.6 : a.w - 60);
   // the upper round buttons' names stand clear of the pill: a long goal ran under both of them
   if (next) for (const c of upper) if (c) clearAbove(c, nextY - NEXT_H / 2 - 10);
+  // the normal / hard switch and the sweep share a row under the stage card
   const toggle = toggleShown(m);
-  if (toggle) hardToggle(root, m, act, cx, sy + CARD_BOTTOM + TOGGLE_ROOM / 2 + 4);
+  const sweep = sweepShown(m);
+  const rowY = sy + CARD_BOTTOM + TOGGLE_ROOM / 2 + 4;
+  // side by side, 20 apart, the pair centred
+  const gap = 20;
+  if (toggle) hardToggle(root, m, act, sweep ? cx - (SWEEP_W + gap) / 2 : cx, rowY);
+  if (sweep) sweepButton(root, m, act, today, ads, toggle ? cx + (TOGGLE_W + gap) / 2 : cx, rowY);
   if (a.wide) commander(root, m, act, a.x + a.w * 0.25, a.y + 20 + lineRoom, a.y + a.h - 40, 130);
-  else commander(root, m, act, cx, sy + CARD_BOTTOM + 20 + (toggle ? TOGGLE_ROOM : 0), by - START_H / 2 - 30 - nextRoom);
+  else commander(root, m, act, cx, sy + CARD_BOTTOM + 20 + (toggle || sweep ? TOGGLE_ROOM : 0), by - START_H / 2 - 30 - nextRoom);
 }
 
 const START_H = 180;

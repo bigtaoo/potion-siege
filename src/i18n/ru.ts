@@ -13,7 +13,8 @@ import { reveal } from './reveal/ru';
 import { story } from './story/ru';
 import { tempers } from './temper/ru';
 import { comfort } from './comfort/ru';
+import { sweep } from './sweep/ru';
 
 // Russian.
 export const ru: Table = { ...home, ...battle, ...onboarding, ...result, ...daily, ...modes, ...collection,
-  ...skills, ...settings, ...story, ...reveal, ...tempers, ...comfort, alchemy };
+  ...skills, ...settings, ...story, ...reveal, ...tempers, ...comfort, ...sweep, alchemy };

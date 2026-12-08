@@ -13,7 +13,8 @@ import { reveal } from './reveal/th';
 import { story } from './story/th';
 import { tempers } from './temper/th';
 import { comfort } from './comfort/th';
+import { sweep } from './sweep/th';
 
 // Thai.
 export const th: Table = { ...home, ...battle, ...onboarding, ...result, ...daily, ...modes, ...collection,
-  ...skills, ...settings, ...story, ...reveal, ...tempers, ...comfort, alchemy };
+  ...skills, ...settings, ...story, ...reveal, ...tempers, ...comfort, ...sweep, alchemy };

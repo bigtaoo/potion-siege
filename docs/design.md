@@ -372,6 +372,9 @@ Lv 30 取 Lv 10 的两个或 Lv 20 的两个。
 | `shop.ad` | 60 |
 | `shop.adsPerDay` | 3 |
 | `shop.doublesPerDay` | 3 |
+| `shop.sweeps` | 3 |
+| `shop.sweepAds` | 3 |
+| `shop.sweepShare` | 0.5 |
 | `shop.unlock.poison` | 800 |
 | `shop.unlock.wind` | 1200 |
 | `shop.unlock.light` | 1600 |
