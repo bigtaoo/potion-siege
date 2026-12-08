@@ -390,3 +390,22 @@ The autoplay pace depends on the frame rate, so the endless enemy count at wave 
 75 to 150. At the same count (75) the two builds are level within the noise. The horde is clearly
 cheaper (fewer shapes rebuilt, since sparks and smoke are no longer Graphics), and the
 display-object count did not rise.
+
+## Speed, keys and access (S10, 2026-12-08)
+
+The battle HUD gains the ×1/×2/×3 speed button; each hero cell gains a kind mark (a shape in a
+dark disc) only while the colourblind switch is on, so the default battle draws one more button.
+The cell badges redraw on the same key as before, now carrying the kind and the switch.
+
+`npm run framecost`, horde opener, 390×844, dev builds of a09545e (before) and S10, alternated:
+
+| horde opener, 2 runs | before | after |
+|---|---|---|
+| script ms per frame | 22.59 / 19.33 | 12.90 / 12.03 |
+| Graphics rebuild ms per frame | 3.07 / 2.59 | 1.83 / 1.67 |
+| shapes rebuilt per frame | 55.2 / 54.8 | 57.8 / 58.3 |
+| contexts rebuilt per frame | 13.6 / 13.6 | 13.9 / 13.9 |
+| visible objects, mean / max | 272 / 327, 269 / 337 | 273 / 331, 271 / 330 |
+
+Three more shapes rebuilt a frame (the speed button), objects level; the time per frame is lower,
+mostly the machine's load between runs, and in any case not worse than the 10% the plan allows.

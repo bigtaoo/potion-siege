@@ -27,7 +27,7 @@
 
 | 系统 | 已做 | Playgama | 主要文件 | 未做 / 下一步 |
 |---|---|---|---|---|
-| 合成、召唤、守墙 | 是 | 在 | `src/sim/battle.ts`、`mergeKind.ts` | 加速、自动合成：S10 |
+| 合成、召唤、守墙 | 是 | 在 | `src/sim/battle.ts`、`mergeKind.ts` | 加速 ×1/×2/×3、通关第 5 关后的自动合成：S10，本地 `main`，未推（`src/sim/battleSpeed.ts`、`autoMerge.ts`）；扫荡等负责人定代价 |
 | 关卡长度（第 1～4 关 6/7/8/9 波） | 是 | 在 | `src/sim/waves.ts` | 判据见 live-data-2026-11 §五，真人样本未够 |
 | 9 瓶药水（奥术、火、冰、雷、毒、风、光、金属、藤蔓） | 是 | 在 | `src/sim/balance.json`、`heroUnlock.ts` | 新单位：S18；中期养成：S19 |
 | 指挥官法术（炸弹、冰霜、酸，拖或点） | 是 | 在 | `src/sim/commander.ts` | 图标：S08 |
@@ -63,7 +63,7 @@
 | 远程配置和分组实验 | 未做 | — | — | S12 |
 | 屏幕状态机 | 未做（现在靠 `src/game` 里的流程函数） | — | — | S14 |
 | 社交 | 未做 | — | — | S22 |
-| 键位、无障碍 | 未做 | — | — | S10 |
+| 键位、无障碍 | 是（本地 `main`，未推） | 不在 | `src/game/keys.ts`、`src/view/access.ts`、`kindMarks.ts`、`src/view/home/comfortPanel.ts` | 设置里的「游玩与辅助」面板：自动合成、色盲形状标记、大字号、桌面键位表；扫荡未做 |
 
 ## 3. 工程
 
