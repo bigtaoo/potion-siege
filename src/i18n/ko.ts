@@ -9,7 +9,8 @@ import { modes } from './modes/ko';
 import { collection } from './collection/ko';
 import { skills } from './skills/ko';
 import { settings } from './settings/ko';
+import { reveal } from './reveal/ko';
 import { tempers } from './temper/ko';
 
 // Korean.
-export const ko: Table = { ...home, ...battle, ...onboarding, ...result, ...daily, ...modes, ...collection, ...skills, ...settings, ...tempers, alchemy };
+export const ko: Table = { ...home, ...battle, ...onboarding, ...result, ...daily, ...modes, ...collection, ...skills, ...settings, ...reveal, ...tempers, alchemy };

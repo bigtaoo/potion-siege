@@ -9,7 +9,8 @@ import { modes } from './modes/th';
 import { collection } from './collection/th';
 import { skills } from './skills/th';
 import { settings } from './settings/th';
+import { reveal } from './reveal/th';
 import { tempers } from './temper/th';
 
 // Thai.
-export const th: Table = { ...home, ...battle, ...onboarding, ...result, ...daily, ...modes, ...collection, ...skills, ...settings, ...tempers, alchemy };
+export const th: Table = { ...home, ...battle, ...onboarding, ...result, ...daily, ...modes, ...collection, ...skills, ...settings, ...reveal, ...tempers, alchemy };

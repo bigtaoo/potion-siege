@@ -9,7 +9,8 @@ import { modes } from './modes/ja';
 import { collection } from './collection/ja';
 import { skills } from './skills/ja';
 import { settings } from './settings/ja';
+import { reveal } from './reveal/ja';
 import { tempers } from './temper/ja';
 
 // Japanese.
-export const ja: Table = { ...home, ...battle, ...onboarding, ...result, ...daily, ...modes, ...collection, ...skills, ...settings, ...tempers, alchemy };
+export const ja: Table = { ...home, ...battle, ...onboarding, ...result, ...daily, ...modes, ...collection, ...skills, ...settings, ...reveal, ...tempers, alchemy };

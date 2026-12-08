@@ -9,7 +9,8 @@ import { modes } from './modes/id';
 import { collection } from './collection/id';
 import { skills } from './skills/id';
 import { settings } from './settings/id';
+import { reveal } from './reveal/id';
 import { tempers } from './temper/id';
 
 // Indonesian.
-export const id: Table = { ...home, ...battle, ...onboarding, ...result, ...daily, ...modes, ...collection, ...skills, ...settings, ...tempers, alchemy };
+export const id: Table = { ...home, ...battle, ...onboarding, ...result, ...daily, ...modes, ...collection, ...skills, ...settings, ...reveal, ...tempers, alchemy };
