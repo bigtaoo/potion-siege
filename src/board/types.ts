@@ -1,5 +1,5 @@
 // The leaderboards the home screen shows: our server's on the web, CrazyGames and iOS
-// (serverBoard.ts, scripts/leaderboard.mjs), Playgama's through Bridge where its SaaS boards are set
+// (serverBoard.ts, server/leaderboard.mjs), Playgama's through Bridge where its SaaS boards are set
 // up (bridgeBoard.ts), with every score sent to ours there too (backedBoard.ts). Two boards shown:
 // endless's best wave and the total stars; the daily challenge's wave goes to the boards that rank it.
 

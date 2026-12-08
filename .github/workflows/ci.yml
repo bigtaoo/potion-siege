@@ -123,18 +123,30 @@ jobs:
           DEPLOY_KEY: ${{ secrets.SERVER_DEPLOY_KEY }}
           SSH_KNOWN_HOSTS: ${{ vars.SERVER_SSH_KNOWN_HOSTS }}
         run: |
-          set -eu
+          set -euo pipefail
           install -m 700 -d ~/.ssh
           echo "$DEPLOY_KEY" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
           # pinned, never StrictHostKeyChecking=no: the key and payload go only to this box
           echo "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
-          # the forced command on the box reads this tar.gz from stdin and takes the collector's
-          # modules alone (root *.mjs); the Dockerfile and compose file stay as installed by hand
-          # there (server/ci-deploy.sh). The list is collector.mjs and every module it imports
-          # (src/analytics/deploy.test.ts checks it).
-          tar czf - -C scripts cgToken.mjs collector.mjs collectorLimits.mjs eventFiles.mjs leaderboard.mjs replayShelf.mjs saveVault.mjs |
-            ssh -T -i ~/.ssh/deploy_key -o IdentitiesOnly=yes deploy@62.238.1.182
+          # The forced command on the box (server/ci-deploy.sh) reads this tar.gz of server/ from
+          # stdin and takes the collector's modules (root *.mjs) alone; the Dockerfile, compose file
+          # and the script itself only go along to be checked against the copies installed by hand
+          # there: when one differs it touches nothing and fails, naming it. At the end it lists the
+          # hash of every file as the box now holds it, and each must be this commit's.
+          cd server
+          FILES="$(ls *.mjs) Dockerfile docker-compose.yml ci-deploy.sh"
+          # shellcheck disable=SC2086
+          tar czf - $FILES | ssh -T -i ~/.ssh/deploy_key -o IdentitiesOnly=yes deploy@62.238.1.182 | tee "$RUNNER_TEMP/deploy.out"
+          bad=0
+          # shellcheck disable=SC2086
+          for f in $FILES; do
+            if ! grep -qx "box-sha256 $(sha256sum < "$f" | cut -d' ' -f1) $f" "$RUNNER_TEMP/deploy.out"; then
+              echo "::error::$f on the box is not this commit's (server/README.md \"Deploy from CI\")"
+              bad=1
+            fi
+          done
+          exit "$bad"
       - name: verify from the outside
         if: steps.tip.outputs.go == '1'
         run: |

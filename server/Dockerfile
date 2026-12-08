@@ -1,6 +1,6 @@
-# The telemetry collector (scripts/collector.mjs and its modules, copied in by CI). No
-# dependencies. The image is pinned to one Node release: a rebuild does not pick up a new one
-# unasked (bump it here, and the backup service's in docker-compose.yml).
+# The telemetry collector (server/collector.mjs and its modules, copied in by CI); the backup
+# service (backup.mjs) runs from the same image. No dependencies. The image is pinned to one
+# Node release: a rebuild does not pick up a new one unasked (bump it here).
 FROM node:22.23.4-alpine
 WORKDIR /app
 # every module CI sent (server/ci-deploy.sh takes only plain <name>.mjs files at its root)

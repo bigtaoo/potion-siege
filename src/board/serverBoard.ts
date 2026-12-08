@@ -1,4 +1,4 @@
-// Our server's leaderboards (POST /l and GET /l, scripts/leaderboard.mjs). A player is their save
+// Our server's leaderboards (POST /l and GET /l, server/leaderboard.mjs). A player is their save
 // copy on the server (save/saveVault.ts): a post names the copy's id and brings its secret, and the
 // server ranks the scores of the copy it holds, so the copy goes out first (flush) and the post
 // follows POST_MS later. The numbers handed to submit() and daily() only decide whether anything

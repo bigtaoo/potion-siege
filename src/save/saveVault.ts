@@ -1,10 +1,10 @@
-// Our server's copy of a player's save (the collector's /s, scripts/saveVault.mjs): every change
+// Our server's copy of a player's save (the collector's /s, server/saveVault.mjs): every change
 // goes up a little later (SEND_MS) or at once when the page is hidden, under the copy's random id
 // and secret (saveMirror.ts). A signed-in portal account's copy is also found by the account's
 // host and hash, which the game asks for at boot (FETCH_MS at most): a save its host lost comes
 // back from there (saveCopies.ts). The server hands it only to the device the account is bound to
 // (the first to write for it), proven by that device's copy's id and secret, or to one that
-// brings a CrazyGames token of the account (scripts/saveVault.mjs, scripts/cgToken.mjs). A game
+// brings a CrazyGames token of the account (server/saveVault.mjs, server/cgToken.mjs). A game
 // service rather than play statistics: sent whatever the player's statistics choice
 // (public/privacy.html §2).
 

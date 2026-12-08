@@ -279,7 +279,7 @@ export class CrazyGamesSdk {
   }
 
   /** The signed-in account's token (a JWT the portal signs, good for an hour), which our server
-   *  checks (scripts/cgToken.mjs); null for a guest, on any failure or after USER_WAIT_MS. */
+   *  checks (server/cgToken.mjs); null for a guest, on any failure or after USER_WAIT_MS. */
   async userToken(): Promise<string | null> {
     if (!this.isEnabled()) return null;
     const token = await this.until(this.now() + USER_WAIT_MS, settle(() => this.sdk?.user?.getUserToken?.()));

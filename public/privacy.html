@@ -6,7 +6,7 @@
   <title>Privacy Policy · Potion Siege</title>
   <!-- Served at https://p.gamestao.com/privacy (Cloudflare serves privacy.html at /privacy).
        Linked from the App Store listing (docs/ios.md "Privacy and the listing"). Keep it in step
-       with what the game sends: src/analytics/, scripts/collector.mjs, scripts/openBeacon.mjs. -->
+       with what the game sends: src/analytics/, server/collector.mjs, scripts/openBeacon.mjs. -->
   <style>
     :root { color-scheme: light dark; --fg: #222; --muted: #666; --bg: #fff; --line: #ddd; --head: #f5f5f5; --link: #1a73e8; --note: #f0f7f0; --noteLine: #4a8; }
     @media (prefers-color-scheme: dark) { :root { --fg: #e8e8e8; --muted: #a0a0a0; --bg: #16191d; --line: #3a3f46; --head: #23272d; --link: #8ab4f8; --note: #1d2a22; --noteLine: #4a8; } }
@@ -37,7 +37,7 @@
 <main>
 <article id="en" lang="en">
   <h1>Privacy Policy</h1>
-  <p class="meta">Last updated: 2026-10-31 &nbsp;·&nbsp; Potion Siege &nbsp;·&nbsp; <a href="mailto:support@gamestao.com">support@gamestao.com</a> &nbsp;·&nbsp; <a href="#zh" lang="zh-Hans">中文</a></p>
+  <p class="meta">Last updated: 2026-12-08 &nbsp;·&nbsp; Potion Siege &nbsp;·&nbsp; <a href="mailto:support@gamestao.com">support@gamestao.com</a> &nbsp;·&nbsp; <a href="#zh" lang="zh-Hans">中文</a></p>
 
   <p>This policy explains what data the game Potion Siege collects, why, and what you can do about it. It applies wherever you play the game: on our own site (p.gamestao.com), on game sites such as CrazyGames, Playgama, itch.io or Newgrounds, and in the iPhone app. We follow the EU General Data Protection Regulation (GDPR) and the applicable data protection law.</p>
 
@@ -125,18 +125,19 @@
     <li><strong>Playgama</strong>, when you play there: it saves your progress, serves the ads (§5), and receives a short form of the game events of §2 for its own statistics: the tutorial's steps and each battle's start and end (stage or mode, wave, won or lost, time played, kills, merges, best potion level, wall left, the battle count), with the device type (phone, tablet or desktop, touch or not), the session and day counts and the game version. These go to Playgama through its own SDK, also before you answer about play statistics, and Playgama's privacy policy covers them: <a href="https://playgama.com/confidential" target="_blank" rel="noopener">Playgama privacy policy</a>.</li>
     <li><strong>Apple</strong>, in the iPhone app: the App Store, the purchase of the Ad-free card and Game Center sign-in: <a href="https://www.apple.com/legal/privacy/" target="_blank" rel="noopener">Apple privacy policy</a>.</li>
     <li><strong>Google</strong>, in the iPhone app: the ads and the consent form (§5): <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google privacy policy</a>.</li>
-    <li><strong>Cloudflare</strong>: delivers the game and its updates and carries the traffic to our server.</li>
+    <li><strong>Cloudflare</strong>: delivers the game and its updates, carries the traffic to our server, and keeps the 30-day backup copies of §8 in its storage (R2) in the EU.</li>
     <li><strong>Hetzner Online</strong> (Germany): runs our server, where the statistics and save backups are stored.</li>
   </ul>
   <p>Cloudflare and Hetzner process the data for us under data processing agreements. Where data is processed outside the EEA, this happens under the European Commission's standard contractual clauses.</p>
 
   <h2>8. How long we keep it</h2>
-  <!-- The 14 months are KEEP_MONTHS in scripts/collector.mjs, which deletes the older day files
-       itself; the 15 days are KEEP_DAYS in scripts/replayShelf.mjs; the save backups' 14 months are
-       KEEP_MONTHS in scripts/saveVault.mjs; the 30 days of backups are
+  <!-- The 14 months are KEEP_MONTHS in server/collector.mjs, which deletes the older day files
+       itself; the 15 days are KEEP_DAYS in server/replayShelf.mjs; the save backups' 14 months are
+       KEEP_MONTHS in server/saveVault.mjs; the 30 days of backups (server/backup.mjs: event days,
+       save backups and leaderboards, on the server and in the R2 bucket) are
        PS_BACKUP_DAYS in server/docker-compose.yml. Change each with its text. TODO(owner): check what Cloudflare logs for ps.gamestao.com
        on this plan. -->
-  <p>Play statistics, load counts and feedback are stored as one file per day on our server in Germany. They contain no name, address or other detail that says who you are. <strong>Each day's file is deleted automatically after 14 months</strong>, sooner if you ask us to delete yours (§9). A daily backup copy of each day's file is kept on the same server for 30 days. <strong>Battle replays are deleted automatically after 15 days</strong>, or sooner when the space set aside for them is full (the oldest first), and are not backed up. <strong>Save backups are deleted automatically 14 months after they last changed</strong>, and are not backed up either. The server's own logs record no IP addresses and are overwritten once they reach about 30 MB. Connection data is not stored (§2).</p>
+  <p>Play statistics, load counts and feedback are stored as one file per day on our server in Germany. They contain no name, address or other detail that says who you are. <strong>Each day's file is deleted automatically after 14 months</strong>, sooner if you ask us to delete yours (§9). A daily backup copy of each day's file is kept for 30 days, on the same server and in a second place, Cloudflare's storage in the EU (§7), so that a lost server loses nothing. <strong>Battle replays are deleted automatically after 15 days</strong>, or sooner when the space set aside for them is full (the oldest first), and are not backed up. <strong>Save backups are deleted automatically 14 months after they last changed</strong>; a nightly copy of them and of the leaderboards is kept in the same two places for 30 days, so a backup deleted on the server is gone from the copies within 30 days. The server's own logs record no IP addresses and are overwritten once they reach about 30 MB. Connection data is not stored (§2).</p>
 
   <h2>9. Your rights</h2>
   <p>You can ask for access to your data, correction, deletion, restriction and a portable copy, and you can object to processing based on our legitimate interest at any time. Consent you gave by allowing play statistics or by sending feedback can be withdrawn at any time, without affecting what was sent before.</p>
@@ -156,7 +157,7 @@
 
 <article id="zh" lang="zh-Hans">
   <h1>隐私政策</h1>
-  <p class="meta">更新日期：2026-10-31 &nbsp;·&nbsp; 药水围城（Potion Siege） &nbsp;·&nbsp; <a href="mailto:support@gamestao.com">support@gamestao.com</a> &nbsp;·&nbsp; <a href="#en" lang="en">English</a></p>
+  <p class="meta">更新日期：2026-12-08 &nbsp;·&nbsp; 药水围城（Potion Siege） &nbsp;·&nbsp; <a href="mailto:support@gamestao.com">support@gamestao.com</a> &nbsp;·&nbsp; <a href="#en" lang="en">English</a></p>
 
   <p>本政策说明游戏《药水围城》收集哪些数据、为什么收集，以及你可以怎么做。无论你在我们自己的网站（p.gamestao.com）、CrazyGames、Playgama、itch.io、Newgrounds 等游戏网站还是 iPhone 应用里玩，本政策都适用。我们遵守欧盟《通用数据保护条例》（GDPR）及适用的数据保护法律。如中英文版本有出入，以英文版为准。</p>
 
@@ -244,13 +245,13 @@
     <li><strong>Playgama</strong>（在 Playgama 上游玩时）：保存你的进度、投放广告（见第 5 节），并为它自己的统计接收第 2 节游戏事件的简化版本：新手引导的各步，以及每场战斗的开始和结束（关卡或模式、波次、胜负、时长、击杀数、合成数、最高药剂等级、剩余城墙、第几场战斗），附带设备类型（手机、平板或电脑，是否触屏）、会话和天数计数以及游戏版本。这些通过 Playgama 自己的 SDK 发送给 Playgama，在你回答是否发送游戏统计之前也会发送，由 Playgama 的隐私政策负责：<a href="https://playgama.com/confidential" target="_blank" rel="noopener">Playgama 隐私政策</a>。</li>
     <li><strong>Apple</strong>（iPhone 应用）：App Store、“免广告”卡的购买以及 Game Center 登录：<a href="https://www.apple.com/legal/privacy/" target="_blank" rel="noopener">Apple 隐私政策</a>。</li>
     <li><strong>Google</strong>（iPhone 应用）：广告和同意表单（见第 5 节）：<a href="https://policies.google.com/privacy?hl=zh-CN" target="_blank" rel="noopener">Google 隐私政策</a>。</li>
-    <li><strong>Cloudflare</strong>：分发游戏及其更新，并把流量转到我们的服务器。</li>
+    <li><strong>Cloudflare</strong>：分发游戏及其更新，把流量转到我们的服务器，并在其位于欧盟的存储（R2）中保存第 8 节所说的 30 天备份。</li>
     <li><strong>Hetzner Online</strong>（德国）：运行我们的服务器，统计数据和存档备份就存放在这里。</li>
   </ul>
   <p>Cloudflare 和 Hetzner 依据数据处理协议代我们处理数据。若在欧洲经济区以外处理数据，则依据欧盟委员会的标准合同条款进行。</p>
 
   <h2>8. 保存多久</h2>
-  <p>游戏统计、加载计数和反馈按天存成文件，放在我们位于德国的服务器上，其中没有姓名、地址或其他能说明你是谁的信息。<strong>每天的文件保存 14 个月后自动删除</strong>；你要求删除你的数据时会更早删除（见第 9 节）。每天的文件在同一台服务器上另有一份备份，保留 30 天。<strong>战斗回放 15 天后自动删除</strong>，为它们预留的空间满了时会更早删除（最旧的先删），且不做备份。<strong>存档备份在最后一次变化 14 个月后自动删除</strong>，同样不做备份。服务器自己的日志不记录 IP 地址，累计约 30 MB 后就会被覆盖。连接数据不保存（见第 2 节）。</p>
+  <p>游戏统计、加载计数和反馈按天存成文件，放在我们位于德国的服务器上，其中没有姓名、地址或其他能说明你是谁的信息。<strong>每天的文件保存 14 个月后自动删除</strong>；你要求删除你的数据时会更早删除（见第 9 节）。每天的文件另有一份备份，保留 30 天：一份在同一台服务器上，一份在 Cloudflare 位于欧盟的存储中（见第 7 节），这样服务器丢失时数据不会丢。<strong>战斗回放 15 天后自动删除</strong>，为它们预留的空间满了时会更早删除（最旧的先删），且不做备份。<strong>存档备份在最后一次变化 14 个月后自动删除</strong>；它们和排行榜每晚各有一份副本，存放在同样两个地方，保留 30 天，所以服务器上删除的存档备份最迟 30 天后也会从副本中消失。服务器自己的日志不记录 IP 地址，累计约 30 MB 后就会被覆盖。连接数据不保存（见第 2 节）。</p>
 
   <h2>9. 你的权利</h2>
   <p>你可以要求查阅、更正、删除、限制处理你的数据，或获取一份可携带的副本，也可以随时反对基于我们正当利益的处理。你通过允许游戏统计或发送反馈给出的同意可以随时撤回，撤回不影响之前已发送的数据。</p>

@@ -11,7 +11,7 @@ export default defineConfig(
   { linterOptions: { reportUnusedDisableDirectives: 'error' } },
   {
     // type-aware: the files tsconfig.json covers
-    files: ['src/**/*.ts', 'scripts/**/*.ts', 'scripts/**/*.d.mts'],
+    files: ['src/**/*.ts', 'scripts/**/*.ts', 'scripts/**/*.d.mts', 'server/**/*.ts'],
     languageOptions: {
       parser: tseslint.parser,
       parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },

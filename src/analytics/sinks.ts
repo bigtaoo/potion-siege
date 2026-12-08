@@ -19,7 +19,7 @@ export class MemorySink implements Sink {
 }
 
 /**
- * Batches events and POSTs them as JSON arrays to a collector (see scripts/collector.mjs), in
+ * Batches events and POSTs them as JSON arrays to a collector (see server/collector.mjs), in
  * requests of at most 50 events and 32 KB (batches.ts). While the page is up a plain fetch sends
  * them, which has no size quota, so the up to 1000 events held until the player answers the
  * privacy question go out whole. Only `flush`, when the page is going away, uses sendBeacon (or a

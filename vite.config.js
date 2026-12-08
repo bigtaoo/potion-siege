@@ -26,7 +26,7 @@ export default defineConfig({
   build: { target: 'es2020', outDir: 'dist', chunkSizeWarningLimit: CHUNK_WARN_KB },
   // 5 s is vitest's default; the sim-heavy tests pass it under the full suite's load on CI
   test: {
-    include: ['src/**/*.test.ts'],
+    include: ['src/**/*.test.ts', 'server/test/*.test.ts'],
     testTimeout: 30_000,
     setupFiles: ['src/view/testSetup.ts'],
     // `npm run coverage` (nightly.yml): a floor a little under the 2026-12-04 measure (statements
