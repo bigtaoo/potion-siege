@@ -30,8 +30,10 @@ on:
 permissions:
   contents: read
 
+# a newer run of the same kind replaces an older one; the nightly run and a hand-started one
+# (above all an `update` run writing baselines) never cancel each other
 concurrency:
-  group: nightly-browser
+  group: nightly-browser-${{ github.event_name }}-${{ inputs.update && 'update' || 'compare' }}
   cancel-in-progress: true
 
 jobs:
@@ -57,7 +59,8 @@ jobs:
           set -eu
           status=0
           npm run visual -- $UPDATE || status=$?
-          cat reports/visual/report.md >> "$GITHUB_STEP_SUMMARY"
+          if [ -f reports/visual/report.md ]; then cat reports/visual/report.md >> "$GITHUB_STEP_SUMMARY"
+          else echo "npm run visual stopped before its report (exit $status): see the log" >> "$GITHUB_STEP_SUMMARY"; fi
           exit "$status"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: ${{ !cancelled() }}

@@ -45,13 +45,16 @@ describe('sizes', () => {
 });
 
 describe('bundleBudget', () => {
-  const run = (budget: number, bundle: object) => {
+  const logger = { info: vi.fn(), warn: vi.fn() };
+  const run = (budget: number, bundle: object, build?: object) => {
     const p = bundleBudget(budget);
-    const logger = { info: vi.fn() };
-    hook(p, 'configResolved').call(ctx, { logger });
+    logger.info.mockClear();
+    logger.warn.mockClear();
+    hook(p, 'configResolved').call(ctx, { logger, build });
     hook(p, 'generateBundle').call(ctx, {}, bundle);
     return logger.info;
   };
+  const padded = () => `const a = 1;\nglobalThis.pad = "${randomBytes(20_000).toString('base64')}";`;
 
   it('lets a build under budget through and reports the size', () => {
     const info = run(10, { a: chunk('const a = 1;') });
@@ -59,8 +62,13 @@ describe('bundleBudget', () => {
   });
 
   it('fails a build whose main chunk was made bigger than the budget', () => {
-    const padded = `const a = 1;\nglobalThis.pad = "${randomBytes(20_000).toString('base64')}";`;
-    expect(() => run(10, { a: chunk(padded) })).toThrow(/assets\/index-1\.js is 2\d\.\d KB gzipped, over the 10 KB budget/);
+    expect(() => run(10, { a: chunk(padded()) })).toThrow(/assets\/index-1\.js is 2\d\.\d KB gzipped, over the 10 KB budget/);
+    expect(() => run(10, { a: chunk(padded()) }, { minify: 'esbuild' })).toThrow(/over the 10 KB budget/);
+  });
+
+  it('only warns for an unminified build (the framecost dev build)', () => {
+    expect(run(10, { a: chunk(padded()) }, { minify: false })).not.toHaveBeenCalled();
+    expect(logger.warn).toHaveBeenCalledWith(expect.stringMatching(/over the 10 KB budget .*; not held to it, the build is unminified$/));
   });
 
   it('says nothing for a bundle without an entry chunk', () => {

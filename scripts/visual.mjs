@@ -41,14 +41,35 @@ const filters = args.filter((a) => !a.startsWith('--'));
 const scenes = SCENES.filter((s) => !filters.length || filters.some((f) => s.name.includes(f)));
 if (!scenes.length) throw new Error(`no scene matches ${filters.join(', ')}; the scenes: ${SCENES.map((s) => s.name).join(', ')}`);
 
+/** Our own dev server, once it says it is up: with --strictPort it stops when PORT is taken (another
+ *  checkout's `npm run visual`, say), and whatever answers there then is not this code. */
 async function startVite() {
-  const vite = spawn(process.execPath, ['node_modules/vite/bin/vite.js', '--port', String(PORT), '--strictPort'], { cwd: ROOT, stdio: 'ignore' });
+  const vite = spawn(process.execPath, ['node_modules/vite/bin/vite.js', '--port', String(PORT), '--strictPort'], { cwd: ROOT });
+  let said = '';
+  let ready = false;
+  let exit = null;
+  vite.stdout.on('data', (d) => {
+    if (!ready) said += d;
+    ready ||= /ready in|Local:/.test(said);
+  });
+  vite.stderr.on('data', (d) => (said += d));
+  vite.on('exit', (code) => (exit = code ?? 'signal'));
   const origin = `http://localhost:${PORT}`;
   for (let i = 0; ; i++) {
-    try {
-      if ((await fetch(origin)).ok) return { vite, origin };
-    } catch {
-      if (i > 150) throw new Error('the dev server never came up');
+    if (exit !== null) {
+      const why = said.split('\n').find((l) => /error/i.test(l))?.trim() ?? '';
+      throw new Error(`the dev server stopped (exit ${exit}); is port ${PORT} taken by another one? ${why}`);
+    }
+    if (ready) {
+      try {
+        if ((await fetch(origin)).ok) return { vite, origin };
+      } catch {
+        // up but not answering yet: ask again
+      }
+    }
+    if (i > 150) {
+      vite.kill();
+      throw new Error('the dev server never came up');
     }
     await new Promise((r) => setTimeout(r, 200));
   }
@@ -87,8 +108,14 @@ async function shoot(browser, origin, save, scene) {
   }
 }
 
-function judge(scene, png) {
+/** A scene's result for its picture; `broken` (a page error, the wrong screen) never becomes a
+ *  baseline: --update then leaves the old file and only keeps the picture in reports/visual/. */
+function judge(scene, png, broken) {
   const file = join(BASE, `${scene.name}.png`);
+  if (update && broken) {
+    writeFileSync(join(OUT, `${scene.name}.png`), png);
+    return { name: scene.name, status: 'not written' };
+  }
   if (update) {
     writeFileSync(file, png);
     return { name: scene.name, status: 'written' };
@@ -141,9 +168,10 @@ async function main() {
       let result;
       try {
         const { png, state, errors } = await shoot(browser, origin, save, scene);
-        result = judge(scene, png);
+        const right = scene.expect(state);
+        result = judge(scene, png, errors.length > 0 || !right);
         if (errors.length) result = { ...result, status: 'page error', error: errors[0] };
-        else if (!scene.expect(state)) result = { ...result, status: 'wrong screen', error: JSON.stringify(state) };
+        else if (!right) result = { ...result, status: 'wrong screen', error: JSON.stringify(state) };
       } catch (err) {
         result = { name: scene.name, status: 'failed', error: err.message.split('\n')[0] };
       }
