@@ -16,3 +16,5 @@ maps/
 .stryker-tmp/
 reports/
 coverage/
+# the sim bundle the collector proves board scores with (npm run build:runcheck; the deploy builds it)
+server/runCheck.mjs

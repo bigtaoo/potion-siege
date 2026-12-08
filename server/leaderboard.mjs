@@ -21,8 +21,10 @@
 // rise only so fast (RISE): a bucket of rise that refills by the hour, spent by each higher post,
 // so a forged save climbs at a player's pace at most instead of jumping to the top; a higher
 // claim is ranked at what the bucket allows and the rest waits for later posts. A new id, or a
-// new day or week, starts with a full bucket. (Replays are not checked against scores: see
-// ref/design/leaderboard-trust.md.)
+// new day or week, starts with a full bucket. On the endless and weekly boards the top rows take
+// only a score a replay proved (server/boardTrust.mjs, server/proofDesk.mjs): an unproven claim
+// stays below them, and a proven one goes up at once. A stars jump the save's runs cannot explain
+// is held, the entry left as it was (held.json beside the boards).
 //
 // One `<board>.json` per board in `<data>/boards`: each entry the copy's id, its score, when it
 // first reached it and when it was last posted. The boards show a short tag hashed from the id,
@@ -31,6 +33,7 @@
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { capClaim, openTo, PROVED, starsHeld } from './boardTrust.mjs';
 
 export const KEEP_MONTHS = 14;
 /** BALANCE.meta.stageCount and BALANCE.endless.unlock (src/sim/balance.json; leaderboard tests check). */
@@ -54,8 +57,9 @@ export const MAX_POST = 1024;
  */
 /** @typedef {{ board: BoardId, n: number, me: string | null, platform: string | null, day: string | null }} BoardQuery */
 /**
- * One ranked player as a board file keeps them; `room` is the rise left in its bucket when it was posted (RISE).
- * @typedef {{ id: string, score: number, reached: number, at: number, room?: number, platform?: string, day?: string }} BoardEntry
+ * One ranked player as a board file keeps them; `room` is the rise left in its bucket when it was posted (RISE), `runs`
+ * the save's battles when it was (the stars board).
+ * @typedef {{ id: string, score: number, reached: number, at: number, room?: number, platform?: string, day?: string, runs?: number }} BoardEntry
  */
 
 /** @type {readonly BoardId[]} */
@@ -131,8 +135,9 @@ function weekOf(w) {
 }
 
 /**
- * A save's scores, { endless, stars, daily_challenge, weekly, days: { daily_challenge, weekly } }, or null when the save could not have been played: stars on
- * a stage not cleared, more stars than battles, an endless wave before endless opens or past any run.
+ * A save's scores, { endless, stars, daily_challenge, weekly, days: { daily_challenge, weekly }, runs },
+ * or null when the save could not have been played: stars on a stage not cleared, more stars than battles,
+ * an endless wave before endless opens or past any run.
  * @param {string} saveText
  */
 export function scoresOf(saveText) {
@@ -162,7 +167,7 @@ export function scoresOf(saveText) {
   if (stars > 3 * runs) return null;
   if ((best > 0 || week.score > 0) && (reach < ENDLESS_UNLOCK || endlessRuns === 0)) return null;
   if (week.score > best) return null;
-  return { endless: best, stars, daily_challenge: daily.score, weekly: week.score, days: { daily_challenge: daily.day, weekly: week.day } };
+  return { endless: best, stars, daily_challenge: daily.score, weekly: week.score, days: { daily_challenge: daily.day, weekly: week.day }, runs };
 }
 
 /** What the collector takes of a posted body: the copy's id and secret and the platform it came
@@ -212,12 +217,20 @@ export function rise(board, was, claim, now) {
 
 /** Higher scores first, then whoever reached theirs first. @param {BoardEntry} a @param {BoardEntry} b */
 const order = (a, b) => b.score - a.score || a.reached - b.reached;
+/** Held stars posts held.json keeps, the latest per id; the oldest go past it. */
+export const MAX_HELD = 1000;
+
+/** The best score a replay proved for `id` on `board` (on a dated one, for `day`), 0 for none.
+ *  @typedef {(id: string, board: BoardId, day: string) => number} Proven */
 
 export class Leaderboards {
-  /** @param {string} dir @param {(line: string) => void} [log] */
-  constructor(dir, log = console.log) {
+  /** `proven` (the collector's proof desk) puts the endless and weekly boards' top rows behind
+   *  replays; without it (tests, restore) a claim is ranked as the bucket allows.
+   *  @param {string} dir @param {(line: string) => void} [log] @param {{ proven?: Proven }} [trust] */
+  constructor(dir, log = console.log, { proven } = {}) {
     this.dir = dir;
     this.log = log;
+    this.proven = proven;
     mkdirSync(dir, { recursive: true });
     this.boards = /** @type {Record<BoardId, BoardEntry[]>} */ (Object.fromEntries(BOARDS.map((b) => [b, this.read(b)])));
   }
@@ -242,16 +255,55 @@ export class Leaderboards {
       if (day && !dates[/** @type {DatedId} */ (board)].has(day)) continue;
       const i = list.findIndex((e) => e.id === id);
       const was = i >= 0 ? list[i] : null;
-      const same = was && (!daily || was.day === day);
-      const { score, room } = rise(board, same ? was : null, scores[board], now);
+      const same = was && (!daily || was.day === day) ? was : null;
+      if (board === 'stars') {
+        const held = starsHeld(same, scores.stars, scores.runs, now);
+        if (held) {
+          this.hold(id, { why: held, at: now, was: same?.score ?? 0, claim: scores.stars, runs: scores.runs });
+          continue;
+        }
+      }
+      const { score, room } = this.ranked(board, same, scores[board], { id, day, platform, now });
       if (i >= 0) list.splice(i, 1);
-      const reached = same && was.score >= score ? was.reached : now;
-      if (score > 0) list.push({ id, score, reached, at: now, room, ...(platform ? { platform } : {}), ...(daily ? { day } : {}) });
+      const reached = same && same.score >= score ? same.reached : now;
+      const runs = board === 'stars' ? { runs: scores.runs } : {};
+      if (score > 0) list.push({ id, score, reached, at: now, room, ...(platform ? { platform } : {}), ...(daily ? { day } : {}), ...runs });
       list.sort(order);
       if (list.length > MAX_ENTRIES) list.length = MAX_ENTRIES;
       if (was || score > 0) this.write(board);
     }
     return 'posted';
+  }
+
+  /** The score and bucket `claim` is ranked at on `board` over the entry `was`: the bucket's rise
+   *  (RISE), and on a proved board no higher than a proof or the open rows allow, a proven score at
+   *  once. @param {BoardId} board @param {BoardEntry | null} was @param {number} claim
+   *  @param {{ id: string, day: string, platform: string, now: number }} at */
+  ranked(board, was, claim, { id, day, platform, now }) {
+    if (!this.proven || !PROVED.includes(board)) return rise(board, was, claim, now);
+    const capped = capClaim(claim, this.proven(id, board, day), openTo(this.boards[board], id, { day, platform }));
+    if (!capped.proven || capped.score <= (was?.score ?? 0)) return rise(board, was, capped.score, now);
+    return { score: capped.score, room: rise(board, was, 0, now).room };
+  }
+
+  /** Logs a held stars post and keeps it in held.json, the latest per id.
+   *  @param {string} id @param {{ why: string, at: number, was: number, claim: number, runs: number }} what */
+  hold(id, what) {
+    this.log(`collector: stars post of ${id.slice(0, 6)} held (${what.why}): ${what.was} -> ${what.claim} at ${what.runs} runs`);
+    const path = join(this.dir, 'held.json');
+    /** @type {Record<string, typeof what>} */
+    let held = {};
+    try {
+      held = JSON.parse(String(readFileSync(path)));
+    } catch {
+      // none held yet
+    }
+    delete held[id];
+    held[id] = what;
+    const ids = Object.keys(held);
+    for (const old of ids.slice(0, Math.max(0, ids.length - MAX_HELD))) delete held[old];
+    writeFileSync(`${path}.tmp`, JSON.stringify(held));
+    renameSync(`${path}.tmp`, path);
   }
 
   /** The top `n` rows of `board` and, when `me` is on it, their row too: only `platform`'s

@@ -3,10 +3,14 @@
 // server ranks the scores of the copy it holds, so the copy goes out first (flush) and the post
 // follows POST_MS later. The numbers handed to submit() and daily() only decide whether anything
 // changed. A post names the platform it came from, so the server keeps every host's scores (Playgama's
-// too, beside Bridge's boards) and reads a board per platform or across all.
+// too, beside Bridge's boards) and reads a board per platform or across all. A record endless run
+// also sends its replay (prove(), proofSend.ts, loaded only then), which the server plays again
+// before the score ranks among the top.
 
+import type { Battle } from '../sim/battle';
 import { dayOf } from '../sim/daily';
 import { weekOf } from '../sim/week';
+import type { ProofIo, ProofRun } from './proofSend';
 import type { BoardId, BoardPage, BoardRow, Leaderboard, Scores } from './types';
 
 /** How long after sending the save copy the post goes, so the server ranks the new copy. */
@@ -18,6 +22,10 @@ export const FETCH_MS = 6000;
 
 export type Get = (url: string, signal: AbortSignal) => Promise<unknown>;
 export type Post = (url: string, body: string) => void;
+export type Shelf = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
+
+/** Where proofs of record runs wait until the server has them (proofSend.ts). */
+export const PROOF_KEY = 'mb.proof';
 
 export interface CopyKey {
   id: string;
@@ -57,12 +65,33 @@ export class ServerBoard implements Leaderboard {
   private floor = 0;
 
   constructor(
-    private readonly url: string,
-    private readonly copies: CopySource,
-    private readonly io: { get?: Get; post?: Post; later?: (fn: () => void, ms: number) => unknown } = {},
-    private readonly platform = '',
+    readonly url: string,
+    readonly copies: CopySource,
+    readonly io: { get?: Get; post?: Post; later?: (fn: () => void, ms: number) => unknown } & ProofIo = {},
+    readonly platform = '',
     private readonly now: () => Date = () => new Date(),
-  ) {}
+  ) {
+    // proofs left from an earlier visit (offline, or the page closed first)
+    try {
+      if ((io.shelf === undefined ? globalThis.localStorage : io.shelf)?.getItem(PROOF_KEY)) this.later(() => this.proofs(), POST_MS);
+    } catch {
+      // no storage: nothing waits
+    }
+  }
+
+  later(fn: () => void, ms: number): unknown {
+    return (this.io.later ?? ((f, t) => setTimeout(f, t)))(fn, ms);
+  }
+
+  /** A record endless run `b` under `week`, with the save after it: its replay goes to the server,
+   *  after the copy the post names (proofSend.ts). Never throws. */
+  prove(b: Battle, week: string, save: string): void {
+    this.proofs({ b, time: b.time, week, save });
+  }
+
+  private proofs(run?: ProofRun): void {
+    void import('./proofSend').then((m) => m.proveFor(this, run)).catch(() => {});
+  }
 
   submit(scores: Scores): void {
     this.scores = { endless: scores.endless, stars: scores.stars };
@@ -92,8 +121,7 @@ export class ServerBoard implements Leaderboard {
     } catch {
       // the copy goes on the next change; the post then finds the older one
     }
-    const later = this.io.later ?? ((fn, ms) => setTimeout(fn, ms));
-    this.timer = later(() => {
+    this.timer = this.later(() => {
       this.timer = null;
       const copy = this.copies.copyKey();
       if (!copy) return;

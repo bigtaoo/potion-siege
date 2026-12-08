@@ -35,7 +35,8 @@
 // (src/analytics/replayUpload.ts), in <dir>/replays for 15 days (server/replayShelf.mjs);
 // `npm run replays` plays them again. POST /s keeps a player's save copy and POST /s/get hands a
 // signed-in account's back to the device it is bound to (server/saveVault.mjs). POST /l puts a save copy's scores on the leaderboards and
-// GET /l?board=<endless|stars> reads one (server/leaderboard.mjs). Every route but /health is charged to a per-address budget
+// GET /l?board=<endless|stars> reads one (server/leaderboard.mjs); POST /p brings the replay that proves a tower run's score
+// for the endless and weekly boards' top rows (server/proofDesk.mjs). Every route but /health is charged to a per-address budget
 // before its body is read (server/collectorLimits.mjs). GET /c serves the signed remote config table
 // from <dir>/remote.json (server/remoteConfig.mjs).
 
@@ -50,6 +51,7 @@ import { boardQuery, cleanPost, Leaderboards, MAX_POST } from './leaderboard.mjs
 import { EventFiles } from './eventFiles.mjs';
 import { CONFIG_FILE, RemoteConfig } from './remoteConfig.mjs';
 import { BUCKETS } from './remoteKeys.mjs';
+import { ProofBook, ProofDesk } from './proofDesk.mjs';
 
 /** @typedef {import('node:http').IncomingMessage} Req */
 /** @typedef {import('node:http').ServerResponse} Res */
@@ -75,7 +77,10 @@ const shelf = new ReplayShelf(join(dir ?? dirname(single), 'replays'), bytesOf('
 const vault = new SaveVault(join(dir ?? dirname(single), 'saves'), console.log, bytesOf('COLLECTOR_SAVE_BYTES'));
 // COLLECTOR_CG_GAME_ID stands in for CG_GAME_ID (the tests)
 const cgTokens = new CgTokens({ gameId: process.env.COLLECTOR_CG_GAME_ID || CG_GAME_ID });
-const boards = new Leaderboards(join(dir ?? dirname(single), 'boards'));
+const boards = new Leaderboards(join(dir ?? dirname(single), 'boards'), console.log, { proven: (id, board, day) => book.proven(id, board, day) });
+const book = new ProofBook(join(dir ?? dirname(single), 'boards'));
+if (book.fresh) book.seed(boards.boards, Date.now());
+const desk = new ProofDesk(join(dir ?? dirname(single), 'proofs'), { book, boards, vault });
 const remote = new RemoteConfig(join(dir ?? dirname(single), CONFIG_FILE));
 let replaysPrunedAt = -1;
 /** Drops the replays past their days and the save copies and board entries past their months, once an hour. @param {number} now */
@@ -86,6 +91,7 @@ function pruneReplays(now) {
   shelf.prune(now);
   vault.prune(now);
   boards.prune(now);
+  book.prune(now);
 }
 
 /** @type {(string | null)[]} */
@@ -370,7 +376,7 @@ function handle(req, res) {
     eventFiles.append(now, JSON.stringify(line) + '\n');
     return res.writeHead(204, cors).end();
   }
-  const big = rate === 'replays';
+  const big = rate === 'replays' || rate === 'proofs';
   const limit = big ? MAX_REPLAY : rate === 'boards' ? MAX_POST : MAX_BODY;
   if (length > limit) return refuse(res, 413);
   if (big && !bigReads.take()) return refuse(res, 503, { 'Retry-After': '5' });
@@ -379,7 +385,8 @@ function handle(req, res) {
       if (big) bigReads.give();
       if (err) return err in STATUS ? refuse(res, STATUS[err]) : undefined;
       let out = null;
-      if (big) replay(text, res);
+      if (rate === 'proofs') res.writeHead(desk.take(text), cors).end();
+      else if (big) replay(text, res);
       else if (rate === 'saves') out = req.url === '/s/get' ? accountCopy(text, res) : saveCopy(text, res, ip);
       else if (rate === 'boards') boardPost(text, res);
       else events(text, res, countryOf(req));

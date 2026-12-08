@@ -1,6 +1,7 @@
 // A host's own boards shown, with our server's beside them as the record of every score (Playgama:
 // Bridge's boards hold its own players only; ours keep all hosts', for a backup and for analysis).
 
+import type { Battle } from '../sim/battle';
 import type { BoardId, BoardPage, Leaderboard, Scores } from './types';
 
 export class BackedBoard implements Leaderboard {
@@ -26,6 +27,10 @@ export class BackedBoard implements Leaderboard {
 
   weekly(floor: number): void {
     this.backup.weekly?.(floor);
+  }
+
+  prove(b: Battle, week: string, save: string): void {
+    this.backup.prove?.(b, week, save);
   }
 }
 

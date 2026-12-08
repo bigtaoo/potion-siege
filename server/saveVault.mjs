@@ -196,6 +196,12 @@ export class SaveVault {
     return this.copyOf(id, token)?.save ?? null;
   }
 
+  /** The save of the copy `id` as the server holds it, for the server's own use (a proof's re-post), never handed out. @param {string} id */
+  heldOf(id) {
+    const doc = ID.test(id) ? this.read(join(this.dir, `${id}.json`)) : null;
+    return doc && typeof doc.save === 'string' ? doc.save : null;
+  }
+
   /** The bytes of all save files on disk. */
   count() {
     let n = 0;

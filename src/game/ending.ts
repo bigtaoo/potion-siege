@@ -108,10 +108,13 @@ export function bookEndlessRun(g: Booking, b: Battle, run: EndlessRun): void {
   const result = { stage: b.setup.stage, won: false, wave: b.wave, kills: b.kills };
   const { crystals: gain } = g.session.purse.settle(g.save, result, { crystals: endlessPay(g.save, b.wave), firstClear: false, unlocked: [] });
   const booked = bookEndless(g.save, b.wave);
-  if (bookWeekFloor(g.save, b.wave, run.week) && !g.autoplay) g.platform.leaderboard?.weekly?.(b.wave);
+  const floor = bookWeekFloor(g.save, b.wave, run.week);
+  if (floor && !g.autoplay) g.platform.leaderboard?.weekly?.(b.wave);
   // a revived run ending again: the best before the run still counts, milestones add up
   run.result = run.result ? { ...booked, before: run.result.before, record: b.wave > run.result.before, milestones: run.result.milestones + booked.milestones } : booked;
   g.store();
+  // a record goes to our board with its replay, which the server plays again (board/proofSend.ts)
+  if ((booked.record || floor) && !g.autoplay) g.platform.leaderboard?.prove?.(b, run.week, JSON.stringify(g.save));
   if (booked.milestones > 0 || (booked.record && booked.before > 0)) g.platform.celebrate();
   if (!g.autoplay) submitScores(g);
   g.session.tracker?.onEnd();
