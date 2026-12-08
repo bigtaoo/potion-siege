@@ -92,7 +92,7 @@ function pruneReplays(now) {
 const BEACONS = ['open_desktop', 'open_touch', 'loaded_desktop', 'loaded_touch'];
 // playgama sends only `loaded_*` (its build has no inline `open_*`, vite.playgama.config.js)
 /** @type {(string | null)[]} */
-const HOSTS = ['crazygames', 'web', 'ios', 'playgama'];
+const HOSTS = ['crazygames', 'web', 'ios', 'android', 'playgama'];
 
 /**
  * The line a checkpoint request writes, or null when it is not one.

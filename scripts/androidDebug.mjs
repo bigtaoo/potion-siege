@@ -20,14 +20,21 @@ export function findHome(envValue, base, prefix) {
   if (!existsSync(base)) return null;
   const hit = readdirSync(base)
     .filter((n) => n.startsWith(prefix))
-    .sort()
+    // numeric order, so jdk-21.0.13 comes after jdk-21.0.9
+    .sort((a, b) => a.localeCompare(b, 'en', { numeric: true }))
     .pop();
   return hit ? join(base, hit) : null;
 }
 
+/** Through cmd.exe (npm, npx and .bat files need it) a path with a space must be quoted. */
+export function shellCommand(cmd, shell) {
+  return shell && cmd.includes(' ') && !cmd.startsWith('"') ? `"${cmd}"` : cmd;
+}
+
 function run(cmd, args, opts = {}) {
   console.log(`> ${cmd} ${args.join(' ')}`);
-  const r = spawnSync(cmd, args, { stdio: 'inherit', shell: WIN, ...opts });
+  const shell = opts.shell ?? WIN;
+  const r = spawnSync(shellCommand(cmd, shell), args, { stdio: 'inherit', ...opts, shell });
   if (r.status !== 0) {
     console.error(`${cmd} failed (${r.status ?? r.signal})`);
     process.exit(r.status || 1);
@@ -38,7 +45,7 @@ function main() {
   const args = process.argv.slice(2);
   const base = join(homedir(), 'Android');
   const java = findHome(process.env.JAVA_HOME, base, 'jdk-21');
-  const sdk = findHome(process.env.ANDROID_HOME ?? process.env.ANDROID_SDK_ROOT, base, 'sdk');
+  const sdk = findHome(process.env.ANDROID_HOME || process.env.ANDROID_SDK_ROOT, base, 'sdk');
   if (!java || !sdk) {
     console.error('JDK 21 or the Android SDK not found: set JAVA_HOME and ANDROID_HOME (docs/android.md "Setup")');
     process.exit(1);

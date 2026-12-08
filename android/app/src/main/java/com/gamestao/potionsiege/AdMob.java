@@ -59,6 +59,8 @@ final class AdMob {
     private String showing;
     private boolean earned = false;
     private String error;
+    private int consentFailures = 0;
+    private final Runnable consentRetry = this::askAgain;
     private volatile String stateJson = "";
 
     AdMob(Activity activity) {
@@ -78,17 +80,33 @@ final class AdMob {
             new ConsentRequestParameters.Builder().build(),
             () -> {
                 error = null;
+                consentFailures = 0;
+                main.removeCallbacks(consentRetry);
                 UserMessagingPlatform.loadAndShowConsentFormIfRequired(activity, (formError) -> consentSettled());
             },
             (requestError) -> {
                 // no answer from Google's consent service: the page shows why ads stay off
                 error = "consent " + requestError.getErrorCode() + ": " + requestError.getMessage();
                 consentSettled();
+                retryConsent();
             }
         );
         // an answer from an earlier launch allows ads now, before the update comes back
         if (consent.canRequestAds()) startAds();
         refresh();
+    }
+
+    /** The network may come back while the game stays on screen: ask again, backing off to five minutes. */
+    private void retryConsent() {
+        consentFailures++;
+        long delay = (long) Math.min(300_000.0, 15_000.0 * Math.pow(2, consentFailures - 1));
+        // one retry pending at a time, also when a resume asked again in between
+        main.removeCallbacks(consentRetry);
+        main.postDelayed(consentRetry, delay);
+    }
+
+    private void askAgain() {
+        if (consentFailed() && !activity.isFinishing()) start();
     }
 
     /** The last consent request found no network, so nothing has started: the next resume asks again. */
@@ -154,6 +172,9 @@ final class AdMob {
     private void consentSettled() {
         if (consent.canRequestAds()) {
             startAds();
+            // consent given again after a withdrawal: the SDK is up, so load what was dropped
+            load("rewarded");
+            load("interstitial");
         } else {
             // consent withdrawn from the privacy options: nothing loaded is shown any more
             rewardedAd = null;
@@ -181,7 +202,8 @@ final class AdMob {
             RewardedAd.load(activity, unit(kind), request(), new RewardedAdLoadCallback() {
                 @Override
                 public void onAdLoaded(@NonNull RewardedAd ad) {
-                    rewardedAd = ad;
+                    // consent withdrawn while this was loading: drop it
+                    if (consent.canRequestAds()) rewardedAd = ad;
                     loaded(kind, null);
                 }
 
@@ -194,7 +216,7 @@ final class AdMob {
             InterstitialAd.load(activity, unit(kind), request(), new InterstitialAdLoadCallback() {
                 @Override
                 public void onAdLoaded(@NonNull InterstitialAd ad) {
-                    interstitialAd = ad;
+                    if (consent.canRequestAds()) interstitialAd = ad;
                     loaded(kind, null);
                 }
 

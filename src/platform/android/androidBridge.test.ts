@@ -97,6 +97,10 @@ describe('androidNative', () => {
     expect(native?.adState?.()).toBeNull();
     expect(native?.notify?.()).toBeNull();
     expect(() => native?.showAd?.('interstitial')).not.toThrow();
+    // a pulled state that parses but is no object is no answer either
+    const odd = stub({ adState: () => '1', notifyState: () => '[]' }).native;
+    expect(odd?.adState?.()).toBeNull();
+    expect(odd?.notify?.()).toBeNull();
     // an array is no key store, and a version that is no number reads as 0
     expect(stub({ saved: () => '["a"]', version: () => Number.NaN }).native).toMatchObject({ saved: {}, v: 0 });
   });
