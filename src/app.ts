@@ -27,6 +27,7 @@ import { stageSetup } from './sim/stars';
 import { botAct } from './sim/bot';
 import { Tutorial, type TutorialStep } from './sim/tutorial';
 import type { BattleEvent } from './sim/types';
+import { applyAccess } from './view/access';
 import { BattleView } from './view/BattleView';
 import { Hud, VETERAN_MERGES } from './view/Hud';
 import type { HomePanel } from './view/Home';
@@ -125,6 +126,7 @@ export class Game {
     this.beat = new Heartbeat(analytics, () => ({ ...this.place(), ...(this.session.tracker && this.battle ? { stage: this.battle.setup.stage } : {}) }), undefined, document.visibilityState !== 'hidden');
     this.audio.attach();
     this.audio.prefs(this.save.sound);
+    applyAccess(this.save.sound);
     platform.onHostMute((muted) => this.audio.host(muted));
     platform.onHostPause?.(() => openPause(this));
     // a tap lands the crystals still flying from the last claim

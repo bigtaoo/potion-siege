@@ -1,5 +1,6 @@
 import { Graphics, Text, type TextStyleOptions } from 'pixi.js';
 import { getLocale, type Locale } from '../i18n';
+import { textSize } from './access';
 
 export const COLORS = {
   bg: 0x0e1a2b,
@@ -43,7 +44,8 @@ export function label(text: string, size: number, style: TextStyleOptions = {}):
     text,
     style: {
       fontFamily: LOCAL_FONT[getLocale()] ?? FONT,
-      fontSize: size,
+      // the large text switch draws the small words bigger (access.ts)
+      fontSize: textSize(size),
       fontWeight: '800',
       fill: COLORS.text,
       stroke: { color: 0x0a1320, width: Math.max(4, size / 8) },

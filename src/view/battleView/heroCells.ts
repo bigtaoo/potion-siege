@@ -5,7 +5,9 @@
 import { Graphics } from 'pixi.js';
 import { SLOT_COUNT, slotCenter, type Battle } from '../../sim/battle';
 import { TICK_RATE } from '../../sim/math/fixed';
-import { BALANCE } from '../../sim/types';
+import { BALANCE, HERO_KINDS, type Hero, type HeroKind } from '../../sim/types';
+import { access } from '../access';
+import { kindMark } from '../kindMarks';
 import type { SpriteLayer } from '../art';
 import { stunStars } from '../effects';
 import { aside, drawUpright, isLand } from '../landView';
@@ -43,6 +45,13 @@ export function starBadge(g: Graphics, x: number, y: number, star: number): void
     g.roundRect(ox, oy, w, 26, 13).fill({ color: INK, alpha: 0.78 }).stroke({ width: 2, color: COLORS.gold });
     for (let i = 0; i < star; i++) g.star(ox + 15 + i * 18, oy + 13, 5, 8, 3.6, 0).fill(COLORS.gold);
   });
+}
+
+/** The colourblind mark of a cell centred on (x, y), its hero of `kind`: the kind's shape on a
+ *  dark disc at the cell's top right corner, across from the level badge (kindMarks.ts). */
+export function kindBadge(g: Graphics, x: number, y: number, kind: HeroKind): void {
+  const at = aside(x, y, G.cellW / 2 - 22, -G.cellH / 2 + 20);
+  drawUpright(g, at.x, at.y, (ox, oy) => kindMark(g, kind, ox, oy, 17));
 }
 
 /** What the view remembers about the hero in a cell, to animate its throws and arrival. */
@@ -83,7 +92,8 @@ export function arc(x0: number, y0: number, x1: number, y1: number, k: number): 
 /** What marks cell `s` (centred on `c`, its hero at level `star`) besides its heroes: a gold
  *  glow when the held hero can merge into it, a gold ring round a top-level hero, its level on a
  *  badge in the corner (over the heroes, on `badges` when they are drawn again this frame). */
-function cellMarks(g: Graphics, badges: Graphics | null, c: { x: number; y: number }, match: boolean, star: number, t: number): void {
+function cellMarks(g: Graphics, badges: Graphics | null, c: { x: number; y: number }, match: boolean, h: Hero | null, t: number): void {
+  const star = h ? h.star : 0;
   const x = c.x - G.cellW / 2 + 8;
   const y = c.y - G.cellH / 2 + 8;
   const w = G.cellW - 16;
@@ -93,21 +103,27 @@ function cellMarks(g: Graphics, badges: Graphics | null, c: { x: number; y: numb
   if (star >= BALANCE.maxStar) g.roundRect(x, y, w, ht, 12).stroke({ width: 6, color: COLORS.gold });
   if (match) g.roundRect(x, y, w, ht, 20).stroke({ width: 6, color: COLORS.gold });
   if (star && badges) starBadge(badges, c.x, c.y, star);
+  if (h && badges && access.colorblind) kindBadge(badges, c.x, c.y, h.kind);
 }
 
-/** Cells packed into one number of a badge key: 3 bits each, 16 of them and the turn's bit stay
- *  within the 53 bits a number holds exactly (all 21 would round the last cells' levels away). */
-const KEY_CELLS = 16;
+/** Cells packed into one number of a badge key: 7 bits each (the level and, with the colourblind
+ *  marks, the kind), 7 of them and the turn's and the marks' bits stay within the 53 bits a
+ *  number holds exactly. */
+const KEY_CELLS = 7;
+const KEY_BASE = 128;
 const keys = [0, 0, 0, 0, 0, 0, 0, 0];
 
-/** The level of each open cell's hero, a digit each, and the field's turn, in up to eight numbers
- *  of KEY_CELLS cells: the badges' look. */
+/** The level of each open cell's hero and, with the marks on, its kind, and the field's turn and
+ *  the marks' switch, in up to eight numbers of KEY_CELLS cells: the badges' look. */
 export function badgeKeys(b: Battle): readonly number[] {
   keys.fill(0);
-  keys[0] = isLand() ? 1 : 0;
+  const marks = access.colorblind;
+  keys[0] = (isLand() ? 1 : 0) + (marks ? 2 : 0);
   for (let s = 0; s < SLOT_COUNT; s++) {
     const i = Math.floor(s / KEY_CELLS);
-    keys[i] = keys[i]! * 8 + (b.isOpen(s) ? (b.slots[s]?.star ?? 0) : 0);
+    const h = b.isOpen(s) ? b.slots[s] : null;
+    const cell = h ? h.star * 10 + (marks ? HERO_KINDS.indexOf(h.kind) + 1 : 0) : 0;
+    keys[i] = keys[i]! * KEY_BASE + cell;
   }
   return keys;
 }
@@ -205,7 +221,7 @@ export class HeroCells {
       if (!b.isOpen(s)) continue;
       const c = slotCenter(s);
       const match = from !== null && b.canMerge(from, s);
-      cellMarks(g, badges, c, match, h ? h.star : 0, now);
+      cellMarks(g, badges, c, match, h, now);
       if (!h) {
         this.anims[s] = null;
         continue;

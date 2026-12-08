@@ -31,6 +31,7 @@ import { setTalent } from '../sim/talents';
 import { doClaimWeek, doPerk, doRebrew } from './alchemyActions';
 import { revealWaiting } from './rewardFlow';
 import { pointerKind } from './startup';
+import { applyAccess } from '../view/access';
 
 /** The home screen over an idle battle of the chosen stage; the login reward opens by itself
  *  the first time each day it can be claimed. */
@@ -193,6 +194,7 @@ export function home(g: Game, panel: HomePanel = null): void {
     sound: (which) => {
       flipSwitch(g.save, which);
       g.audio.prefs(g.save.sound);
+      applyAccess(g.save.sound);
       g.store();
       // the settings or the play and access panel, whichever the switch was on
       home(g, g.homeUi.panel === 'comfort' ? 'comfort' : 'settings');
