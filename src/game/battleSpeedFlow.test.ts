@@ -47,12 +47,12 @@ function steps(w: World, frames: number): number {
 }
 
 describe('the speed button', () => {
-  it('shows at ×1 on a stage won before, with the merge hint off', () => {
+  it('shows at ×1 on a stage won before, and a player who never merged still gets the merge hint', () => {
     const w = world(on(19));
     play(w);
     expect(reads(w)).toBe('×1');
     expect(w.game.hud.speed).toBe(1);
-    expect(w.game.hud.hint).toBe(false);
+    expect(w.game.hud.hint).toBe(true);
   });
 
   it('shows on a new stage too', () => {

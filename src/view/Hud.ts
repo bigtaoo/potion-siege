@@ -178,13 +178,16 @@ export class Hud extends Container {
     this.guide.early = early;
     this.hurry = hurry;
     this.speed = 1;
-    // the merge hint's plate would run under the button; the first battle has taught merging anyway
-    if (hurry) this.hint = false;
+    // the hint's plate keeps clear of the button upright; on the band the button is far from it
+    this.hintBox.clearOf(hurry && this.band === null);
   }
 
-  /** The speed button's tap (or the keyboard's): the next speed, while the button shows. */
-  faster(): void {
-    if (this.hurry && this.battle && !this.battle.result) this.speed = nextSpeed(this.speed);
+  /** The speed button's tap (or the keyboard's): the next speed, while the button shows; whether
+   *  it stepped. */
+  faster(): boolean {
+    if (!this.hurry || !this.battle || this.battle.result) return false;
+    this.speed = nextSpeed(this.speed);
+    return true;
   }
 
   /** A desktop key's tap on a battle button (game/keys.ts), refused just where a tap is: only
@@ -234,7 +237,7 @@ export class Hud extends Container {
     COIN_TARGET.x = this.band === null ? coin.x : coin.y;
     COIN_TARGET.y = this.band === null ? coin.y : DESIGN_H - (coin.x + this.x);
     this.sizeCoin();
-    this.hintBox.legible(k, top);
+    this.hintBox.legible(k, top, this.hurry && this.band === null);
     this.news.legible(k);
   }
 

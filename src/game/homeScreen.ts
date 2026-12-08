@@ -194,7 +194,7 @@ export function home(g: Game, panel: HomePanel = null): void {
     sound: (which) => {
       flipSwitch(g.save, which);
       g.audio.prefs(g.save.sound);
-      applyAccess(g.save.sound);
+      applyAccess(g.save.sound, g.app.stage);
       g.store();
       // the settings or the play and access panel, whichever the switch was on
       home(g, g.homeUi.panel === 'comfort' ? 'comfort' : 'settings');

@@ -5,10 +5,12 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { t } from '../i18n';
 import { hashBattle } from '../sim/hash';
 import { playReplay, takeReplay } from '../sim/replay';
+import { newMeta } from '../sim/meta';
 import type { Enemy } from '../sim/types';
 import { home } from './homeScreen';
 import { KEY_LIST, keyCap } from '../view/keyList';
-import { pressKey } from './keys';
+import { claimed } from './homeActions';
+import { pressKey, typing } from './keys';
 import { englishPage, play, veteran, world, type World } from './testWorld';
 
 beforeAll(englishPage);
@@ -85,6 +87,32 @@ describe('the keyboard alone', () => {
     expect(pressKey(g, 'Escape')).toBe(true);
     expect(g.homeUi.panel).toBeNull();
     expect(pressKey(g, 'Escape')).toBe(false);
+  });
+
+  it('skips a chest show on Esc, as a tap does, and leaves the panel under it', () => {
+    const w = on(20);
+    const g = w.game;
+    home(g, 'settings');
+    claimed(g, 'starChest_1', 80, 'settings');
+    expect(g.reward.blocking).toBe(true);
+    expect(pressKey(g, 'Space')).toBe(false);
+    expect(pressKey(g, 'Escape')).toBe(true);
+    expect([g.reward.playing, g.homeUi.panel]).toEqual([null, 'settings']);
+  });
+
+  it('leaves S alone in the first battle, where there is no speed button', () => {
+    const w = world(newMeta(), () => {}, 'speed=1');
+    play(w);
+    expect(pressKey(w.game, 'KeyS')).toBe(false);
+    expect(w.game.hud.speed).toBe(1);
+  });
+
+  it('takes no keys typed into a text box (the result screen feedback)', () => {
+    expect(typing({ tagName: 'TEXTAREA' } as never)).toBe(true);
+    expect(typing({ tagName: 'INPUT' } as never)).toBe(true);
+    expect(typing({ tagName: 'DIV', isContentEditable: true } as never)).toBe(true);
+    expect(typing({ tagName: 'CANVAS', isContentEditable: false } as never)).toBe(false);
+    expect(typing(null)).toBe(false);
   });
 
   it('lists every key with words in English', () => {

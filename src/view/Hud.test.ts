@@ -294,27 +294,42 @@ describe('the opening hint', () => {
 });
 
 describe('the speed and pause buttons', () => {
-  it('offers the speeds past the first battle, at ×1 at the start, and drops the hint for it', () => {
+  it('offers the speeds past the first battle, at ×1 at the start, the hint kept and clear of it', () => {
     const { h, b } = hud();
     const speed = h['speedButton'] as Container;
+    const box = h['hintBox'] as Container;
     h.speed = 3;
     h.offerSpeed(true);
     h.update(0);
-    expect([speed.visible, h.speed, h.hint]).toEqual([true, 1, false]);
-    h.faster();
+    expect([speed.visible, h.speed, h.hint, box.visible]).toEqual([true, 1, true, true]);
+    const plate = box.getBounds();
+    expect(plate.right).toBeLessThan(speed.getBounds().left);
+    expect(h.faster()).toBe(true);
     expect(h.speed).toBe(2);
     b.result = 'won' as never;
     h.update(0);
     expect([speed.visible, (h['pauseButton'] as Container).visible]).toEqual([false, false]);
-    h.faster();
+    expect(h.faster()).toBe(false);
     expect(h.speed).toBe(2);
+  });
+
+  it('keeps the hint off the button on a small board too, and wraps it wide again without the button', () => {
+    const { h } = hud();
+    const box = h['hintBox'] as Container;
+    h.offerSpeed(true);
+    h.legible(1.3);
+    h.update(0);
+    expect(box.getBounds().right).toBeLessThan((h['speedButton'] as Container).getBounds().left);
+    const narrow = h['hintBox'].words.style.wordWrapWidth;
+    h.offerSpeed(false);
+    expect(h['hintBox'].words.style.wordWrapWidth).toBeGreaterThan(narrow);
   });
 
   it('keeps it hidden in the first battle, where the keyboard cannot speed it up either', () => {
     const { h } = hud();
     h.offerSpeed(false);
     h.update(0);
-    h.faster();
+    expect(h.faster()).toBe(false);
     expect(h.speed).toBe(1);
     expect((h['speedButton'] as Container).visible).toBe(false);
     expect(h.hint).toBe(true);
