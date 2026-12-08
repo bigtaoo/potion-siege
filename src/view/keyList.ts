@@ -1,5 +1,5 @@
 // The desktop keys as the play and access panel lists them (view/home/comfortPanel.ts); what
-// each does is in keys.ts. Apart from it so the home screen's chunk takes no battle code.
+// each does is in game/keys.ts. Apart from it so the home screen's chunk takes no battle code.
 
 import { t, type TextKey } from '../i18n';
 

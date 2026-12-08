@@ -2,7 +2,7 @@
 // screen like the menus, over the battle.
 
 import { Container, Graphics } from 'pixi.js';
-import { autoMergeOpen } from '../game/autoMerge';
+import { autoMergeOpen } from '../sim/autoMerge';
 import { t } from '../i18n';
 import type { ModifierId } from '../sim/challenge';
 import type { MetaSave } from '../sim/meta';

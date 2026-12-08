@@ -21,7 +21,7 @@ import { HudPlates } from './hudPlates';
 import { WaveNews } from './hudWaveNews';
 import type { NextMove } from './nextMove';
 import { SpeedButton } from './speedButton';
-import { nextSpeed, type Speed } from '../game/battleSpeed';
+import { nextSpeed, type Speed } from '../sim/battleSpeed';
 import { summonLook, upgradeLook } from './summonPrice';
 import { label } from './ui';
 import { DESIGN_H, DESIGN_W } from './viewport';
@@ -54,7 +54,7 @@ export class Hud extends Container {
   private readonly upgradeFill = new Graphics();
   /** Top right, the stage line to its left: opens the pause panel. */
   private readonly pauseButton: Container;
-  /** Under the pause button, past the first battle: ×1, ×2, ×3 (game/battleSpeed.ts). */
+  /** Under the pause button, past the first battle: ×1, ×2, ×3 (sim/battleSpeed.ts). */
   private readonly speedButton: SpeedButton;
   /** The speed button shows in this battle (offerSpeed); `speed`: where the player set it. */
   private hurry = false;
@@ -172,7 +172,7 @@ export class Hud extends Container {
     if (this.goldText.width > room) this.goldText.scale.set((top * room) / this.goldText.width);
   }
 
-  /** A new battle: at ×1, with the speed button if `hurry` (game/battleSpeed.ts canHurry);
+  /** A new battle: at ×1, with the speed button if `hurry` (sim/battleSpeed.ts canHurry);
    *  `early`, one of the player's first (nudges.ts topPick). */
   offerSpeed(hurry: boolean, early = false): void {
     this.guide.early = early;

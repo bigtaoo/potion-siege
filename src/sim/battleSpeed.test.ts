@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { battleSetup, newMeta } from '../sim/meta';
-import { endlessSetup } from '../sim/endless';
-import { hardSetup } from '../sim/stars';
+import { battleSetup, newMeta } from './meta';
+import { endlessSetup } from './endless';
+import { hardSetup } from './stars';
 import { canHurry, nextSpeed, wonBefore } from './battleSpeed';
 
 describe('battleSpeed', () => {

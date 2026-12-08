@@ -7,7 +7,7 @@ import { hashBattle } from '../sim/hash';
 import { playReplay, takeReplay } from '../sim/replay';
 import type { Enemy } from '../sim/types';
 import { home } from './homeScreen';
-import { KEY_LIST, keyCap } from './keyList';
+import { KEY_LIST, keyCap } from '../view/keyList';
 import { pressKey } from './keys';
 import { englishPage, play, veteran, world, type World } from './testWorld';
 

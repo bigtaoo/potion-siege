@@ -3,8 +3,8 @@
 // its replay holds no speed. Each battle starts at ×1; never in the very first battle, which
 // teaches the field at its own pace.
 
-import type { BattleSetup, MetaSave } from '../sim/meta';
-import { stageStars } from '../sim/stars';
+import type { BattleSetup, MetaSave } from './meta';
+import { stageStars } from './stars';
 
 /** The speeds the button steps through, slowest first. */
 export const SPEEDS = [1, 2, 3] as const;

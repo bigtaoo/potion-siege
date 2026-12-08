@@ -5,7 +5,7 @@
 import { Graphics, type Container, type Text } from 'pixi.js';
 import { t } from '../i18n';
 import type { MetaSave } from '../sim/meta';
-import { AUTO_MERGE_AFTER, autoMergeOpen } from '../game/autoMerge';
+import { AUTO_MERGE_AFTER, autoMergeOpen } from '../sim/autoMerge';
 import { comfortIcon } from './comfortIcons';
 import { fit as fitText, ink, P } from './kit';
 import { shakeOn } from './media';

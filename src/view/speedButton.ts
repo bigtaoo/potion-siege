@@ -1,8 +1,8 @@
 // The battle's speed button under the pause button: a brass medal reading ×1, green ×2 and gold
-// ×3 as a tap steps the battle faster (game/battleSpeed.ts).
+// ×3 as a tap steps the battle faster (sim/battleSpeed.ts).
 
 import { Container } from 'pixi.js';
-import { SPEEDS, type Speed } from '../game/battleSpeed';
+import { SPEEDS, type Speed } from '../sim/battleSpeed';
 import { medal, P, tappable } from './kit';
 import { label } from './ui';
 

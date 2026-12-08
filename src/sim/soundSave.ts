@@ -20,7 +20,7 @@ export interface SoundSave {
   haptics: boolean;
   /** The hints that come up when the player stands still past the first battles (game/homeIdle.ts). */
   hints: boolean;
-  /** A full grid merges its lowest pair on its own (game/autoMerge.ts), once stage 5 is cleared. */
+  /** A full grid merges its lowest pair on its own (autoMerge.ts), once stage 5 is cleared. */
   autoMerge: boolean;
   /** Each potion wears its element's shape on a badge, not just its colour (view/kindBadge.ts). */
   colorblind: boolean;

@@ -4,7 +4,7 @@
 import { Container, Graphics } from 'pixi.js';
 import { t } from '../../i18n';
 import type { MetaSave } from '../../sim/meta';
-import { KEY_LIST, keyCap } from '../../game/keyList';
+import { KEY_LIST, keyCap } from '../keyList';
 import { fit as fitText, ink, lightTile, P } from '../kit';
 import { COMFORT_SWITCHES } from '../soundSwitches';
 import type { MenuFit } from '../viewport';

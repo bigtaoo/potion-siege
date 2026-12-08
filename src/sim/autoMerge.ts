@@ -2,9 +2,9 @@
 // so the player keeps summoning without stopping to drag. It plays as the player's own move
 // command, stamped with its tick, so a battle's replay plays it again like any other.
 
-import { SLOT_COUNT, type Battle } from '../sim/battle';
-import type { MetaSave } from '../sim/meta';
-import { reach } from '../sim/rebrew';
+import { SLOT_COUNT, type Battle } from './battle';
+import type { MetaSave } from './meta';
+import { reach } from './rebrew';
 
 /** The stage whose first clear opens the switch. */
 export const AUTO_MERGE_AFTER = 5;

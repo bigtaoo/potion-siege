@@ -1,4 +1,4 @@
-// The auto-merge switch (autoMerge.ts): which pair a full grid merges, when the switch opens, that
+// The auto-merge switch (sim/autoMerge.ts): which pair a full grid merges, when the switch opens, that
 // it waits on a pick and on a hero in hand, and that a battle it merged in replays to its hash.
 import '../view/layout/measure';
 import { beforeAll, describe, expect, it } from 'vitest';
@@ -7,7 +7,7 @@ import { hashBattle } from '../sim/hash';
 import { battleSetup } from '../sim/battleSetup';
 import { newMeta, type MetaSave } from '../sim/meta';
 import { playReplay, takeReplay } from '../sim/replay';
-import { AUTO_MERGE_AFTER, autoMerge, autoMergeOpen, lowestPair } from './autoMerge';
+import { AUTO_MERGE_AFTER, autoMerge, autoMergeOpen, lowestPair } from '../sim/autoMerge';
 import { englishPage, play, veteran, world } from './testWorld';
 
 beforeAll(englishPage);

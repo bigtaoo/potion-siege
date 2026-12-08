@@ -13,7 +13,7 @@ import { t } from '../i18n';
 import type { Battle } from '../sim/battle';
 import type { BattleEvent } from '../sim/types';
 import { debutsIn } from '../sim/debuts';
-import { canHurry, wonBefore } from './battleSpeed';
+import { canHurry, wonBefore } from '../sim/battleSpeed';
 import { guideMarked } from './homeGuide';
 
 /** Seconds the 强化 line stays up, unless the player taps 强化 first. */
