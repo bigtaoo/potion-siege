@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { buildFolder, entryChunk, keepMaps, mapsDir, moveMaps } from '../../scripts/sourceMaps.mjs';
+import { buildFolder, entryChunk, iosTarget, keepMaps, mapsDir, moveMaps } from '../../scripts/sourceMaps.mjs';
 
 // Source maps leave the build folder for maps/<build>/<target>/ (scripts/sourceMaps.mjs), so no
 // portal zip carries them. The plugin's hooks are called by hand on a temporary folder.
@@ -31,6 +31,14 @@ describe('folders', () => {
     expect(buildFolder('1.0.0+abc1234-dirty')).toBe('1.0.0+abc1234-dirty');
     expect(buildFolder('1.0.0/x y')).toBe('1.0.0_x_y');
     expect(mapsDir('/r', '1.0.0+abc1234', 'playgama')).toBe(join('/r', 'maps', '1.0.0+abc1234', 'playgama'));
+  });
+
+  it('names the iOS target after the bundle version the iOS workflows ship', () => {
+    expect(iosTarget('1.0.18')).toBe('ios-1.0.18');
+    expect(iosTarget('')).toBe('ios');
+    vi.stubEnv('PS_BUNDLE_VERSION', '1.0.19');
+    expect(iosTarget()).toBe('ios-1.0.19');
+    vi.unstubAllEnvs();
   });
 
   it('finds the entry chunk of a bundle', () => {

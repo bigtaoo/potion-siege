@@ -7,10 +7,10 @@ import { gzipSync } from 'node:zlib';
 
 export const MAIN_GZIP_BUDGET_KB = 310;
 
-/** The budget a build holds to: MAIN_GZIP_BUDGET_KB, or PS_GZIP_BUDGET_KB to try a smaller one. */
+/** The budget a build holds to: MAIN_GZIP_BUDGET_KB, or a smaller PS_GZIP_BUDGET_KB to try one (never a larger: CI is the guard). */
 export const gzipBudgetKB = (env = process.env) => {
   const n = Number(env.PS_GZIP_BUDGET_KB);
-  return Number.isFinite(n) && n > 0 ? n : MAIN_GZIP_BUDGET_KB;
+  return Number.isFinite(n) && n > 0 ? Math.min(n, MAIN_GZIP_BUDGET_KB) : MAIN_GZIP_BUDGET_KB;
 };
 
 /** `code` gzipped at level 9 (what a CDN sends at most), in KB of 1000 bytes like Vite's report. */
