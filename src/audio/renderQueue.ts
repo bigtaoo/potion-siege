@@ -3,12 +3,7 @@
 // run here, one per task. The queue asks `next` for the job to do each time one finishes, so a
 // loop wanted later jumps ahead of the ones only rendered in case.
 
-import { renderMusic } from './music';
 import type { RenderDone, RenderJob } from './render.worker';
-import { renderSfx } from './sfx';
-
-export const renderHere = (j: RenderJob): RenderDone =>
-  ({ ...j, data: j.kind === 'sfx' ? renderSfx(j.id, j.sr) : renderMusic(j.id, j.sr) }) as RenderDone;
 
 export class RenderQueue {
   private worker: Worker | null = null;
@@ -35,7 +30,7 @@ export class RenderQueue {
     this.busy = j;
     const w = this.here ? null : this.open();
     if (w) w.postMessage(j);
-    else setTimeout(() => this.finish(renderHere(j)), 0);
+    else this.runHere(j);
   }
 
   private open(): Worker | null {
@@ -54,10 +49,26 @@ export class RenderQueue {
       this.here = true;
       // the job it had goes to this thread
       const j = this.busy;
-      if (j) setTimeout(() => this.finish(renderHere(j)), 0);
+      if (j) this.runHere(j);
     };
     this.worker = w;
     return w;
+  }
+
+  /** One job on this thread, on a task of its own. The recipes load only now (the worker has its
+   *  own copy), which keeps them out of the page's first chunk; a chunk that fails to load drops
+   *  the job, and the next want asks for it again. */
+  private runHere(j: RenderJob): void {
+    setTimeout(() => {
+      const job =
+        j.kind === 'sfx' ? import('./sfx').then((m) => m.renderSfx(j.id, j.sr)) : import('./music').then((m) => m.renderMusic(j.id, j.sr));
+      job.then(
+        (data) => this.finish({ ...j, data } as RenderDone),
+        () => {
+          this.busy = null;
+        },
+      );
+    }, 0);
   }
 
   private finish(d: RenderDone): void {
