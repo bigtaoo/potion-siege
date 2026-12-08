@@ -71,7 +71,8 @@ export class ChestShow extends Show {
     this.shade.clear().rect(0, 0, w, h).fill(P.shade);
     this.stage.position.set(w / 2, h * 0.5);
     this.stage.scale.set(Math.min(1.5, (w * 0.8) / (CHEST.w * 2)));
-    this.title.position.set(0, -CHEST.lid - 230);
+    // a title wrapped to two lines grows up, clear of the gain under it
+    this.title.position.set(0, -CHEST.lid - 185 - this.title.getLocalBounds().height / 2);
     this.gainText.position.set(0, -CHEST.lid - 90);
     // under the chest, clear of the tab bar and the guide's hand
     this.hint.position.set(w / 2, h * 0.5 + this.stage.scale.y * (CHEST.body + 80));

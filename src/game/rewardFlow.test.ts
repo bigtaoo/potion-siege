@@ -1,5 +1,6 @@
 import '../view/layout/measure';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
+import type { Text } from 'pixi.js';
 import { formatAmount, t } from '../i18n';
 import { buy } from './homeActions';
 import { home } from './homeScreen';
@@ -18,6 +19,7 @@ import {
 } from './rewardFlow';
 import { englishPage, texts, world } from './testWorld';
 import { CHEST_OPEN, UNLOCK } from '../audio/cues';
+import { parseMeta } from '../sim/metaSchema';
 
 beforeAll(englishPage);
 
@@ -76,6 +78,20 @@ describe('a claim’s show', () => {
     expect(texts(w.stage)).toContain(formatAmount(start + 110));
   });
 
+  it('lands on the save’s amount when crystals change under a show with no tap to land it', () => {
+    const w = world();
+    home(w.game);
+    w.game.save.crystals += 30;
+    showClaim(w.game, 'login', 30, { x: 100, y: 100 });
+    // spent while the crystals fly, the page drawn again
+    w.game.save.crystals -= 20;
+    home(w.game);
+    w.game.reward.update(0.3);
+    w.game.reward.skip();
+    const count = w.game.menu.getChildByLabel('purseCount', true) as Text;
+    expect(count.text).toBe(formatAmount(w.game.save.crystals));
+  });
+
   it('flies from where the button stands on the page, else the page’s middle', () => {
     const w = world();
     home(w.game);
@@ -103,13 +119,17 @@ describe('a new potion’s reveal', () => {
     expect(w.game.reward.playing).toBe(show);
   });
 
-  it('waits for the next home screen after a stage unlocks potions, and shows the first', () => {
+  it('waits in the save for the next home screen after a stage unlocks potions, and shows the first', () => {
     const w = world();
+    w.game.save.unlocked = ['metal', 'light'];
     revealLater(w.game, []);
     revealWaiting(w.game);
     expect(w.game.reward.playing).toBeNull();
-    revealLater(w.game, ['poison']);
-    revealLater(w.game, ['ice']);
+    revealLater(w.game, ['metal']);
+    revealLater(w.game, ['light', 'metal']);
+    expect(w.game.save.reveal).toEqual(['metal', 'light']);
+    // a reload on the result board keeps them
+    expect(parseMeta(JSON.stringify(w.game.save)).reveal).toEqual(['metal', 'light']);
     // on the home screen already: they wait on, for the way back to it
     home(w.game);
     expect(w.game.reward.playing).toBeNull();
@@ -117,11 +137,24 @@ describe('a new potion’s reveal', () => {
     home(w.game);
     const show = w.game.reward.playing!;
     expect(show.label).toBe('unlockShow');
-    expect(texts(show)).toContain(t('hero.poison'));
+    expect(texts(show)).toContain(t('hero.metal'));
+    expect(w.game.save.reveal).toEqual([]);
     w.game.reward.skip();
     // shown once
     revealWaiting(w.game);
     expect(w.game.reward.playing).toBeNull();
+  });
+
+  it('reveals no potion that is no longer open, and a stored list keeps only open ones', () => {
+    const w = world();
+    w.game.save.reveal = ['vine'];
+    home(w.game);
+    w.game.reward.skip();
+    w.game.menu.visible = false;
+    home(w.game);
+    expect(w.game.reward.playing).toBeNull();
+    expect(w.game.save.reveal).toEqual([]);
+    expect(parseMeta(JSON.stringify({ unlocked: ['vine'], reveal: ['vine', 'light', 'junk'] })).reveal).toEqual(['vine']);
   });
 });
 
@@ -137,5 +170,19 @@ describe('each frame', () => {
     w.game.menu.visible = false;
     rewardFrame(w.game, { scale: 0.5, w: 1200, h: 2000 }, 0.1);
     expect(w.game.reward.playing).toBeNull();
+  });
+
+  it('holds the show still under the pause panel', () => {
+    const w = world();
+    home(w.game);
+    w.game.save.crystals += 30;
+    showClaim(w.game, 'gift', 30, { x: 0, y: 0 });
+    const show = w.game.reward.playing!;
+    w.game.pause.open = true;
+    rewardFrame(w.game, { scale: 0.5, w: 1200, h: 2000 }, 0.1);
+    expect(show.time).toBe(0);
+    w.game.pause.open = false;
+    rewardFrame(w.game, { scale: 0.5, w: 1200, h: 2000 }, 0.1);
+    expect(show.time).toBeCloseTo(0.1);
   });
 });

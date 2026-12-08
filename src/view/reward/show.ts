@@ -9,8 +9,8 @@ import { Container } from 'pixi.js';
 export const SHOW_MAX = 2.5;
 
 /**
- * The sounds a show asks for. A hook only: game/rewardSounds.ts says which sound each plays,
- * S06's new cues (open, unlock, star) where they are in, else the nearest old one or nothing.
+ * The sounds a show asks for. A hook only: REWARD_SOUNDS in game/rewardFlow.ts says which
+ * sound each plays (S06's cues), or none.
  */
 export type RewardCue = 'chestShake' | 'chestOpen' | 'gain' | 'unlock' | 'star' | 'count';
 
