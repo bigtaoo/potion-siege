@@ -102,6 +102,7 @@ export function walk(kind: EnemyKind, s: number): Step {
 /** Seconds between the blows of each kind beating on the wall. */
 export const BASH_EVERY: Record<EnemyKind, number> = {
   grunt: 0.8, runner: 0.55, brute: 1.1, boss: 1, flyer: 0.7, winder: 0.7, clock: 1.2, tripod: 1, anvil: 1, gear: 0.9,
+  mole: 0.75, shield: 1, mortar: 1.2, egg: 1.1, mite: 0.45, beacon: 1,
 };
 /** The point of the blow where it lands on the wall. */
 export const BASH_IMPACT = 0.7;

@@ -1,6 +1,7 @@
 // The dead taken off the field: their gold, the commander's charge, and the bursts the skills set
 // off as they die (the fire chain, the melt, the shatter).
 
+import { ARMY } from './armyHooks';
 import type { Battle } from './battle';
 import { corrode, harm, slow, splash } from './damage';
 import { FP, pm, ticks, times, toFp } from './math/fixed';
@@ -22,6 +23,7 @@ export function reapDead(b: Battle): void {
   }
   all.length = n;
   for (const e of dead) {
+    if (e.army) ARMY.on!.died(b, e);
     const def = B.enemies[e.kind];
     const gold = b.shares.gold((def.gold + b.mods.goldPerKill) * (b.setup.modifiers?.killGold ?? 1) * e.gold, e.heft);
     b.gold += gold;

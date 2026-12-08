@@ -56,7 +56,8 @@ export function heroShadow(g: Graphics, x: number, y: number, w: number, alpha =
   drawUpright(g, x, y, (ox, oy) => g.ellipse(ox, oy, w / 2, w * 0.16).fill({ color: 0x000000, alpha: 0.3 * alpha }));
 }
 
-const ENEMY_COLORS = { grunt: 0x4f8a8b, runner: 0x7aa6c2, brute: 0x6b5b95, boss: 0x3d2c5e, flyer: 0xc9a24a, winder: 0x3f9a96, clock: 0x7a3b22, tripod: 0x3fa7b5, anvil: 0xd2602a, gear: 0x6a3d9a } as const;
+const ENEMY_COLORS = { grunt: 0x4f8a8b, runner: 0x7aa6c2, brute: 0x6b5b95, boss: 0x3d2c5e, flyer: 0xc9a24a, winder: 0x3f9a96, clock: 0x7a3b22, tripod: 0x3fa7b5, anvil: 0xd2602a, gear: 0x6a3d9a,
+  mole: 0x7a5a3a, shield: 0x5f7180, mortar: 0x8a4b2a, egg: 0xb08a3e, mite: 0x9a6b3a, beacon: 0xffb347 } as const;
 
 /** The halo round an elite's core: hot orange, it reads on every chapter's metal and field. */
 export const ELITE_GLOW = 0xff7a1a;

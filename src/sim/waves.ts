@@ -1,5 +1,6 @@
 // The wave plan: which enemies arrive in each wave and how tough they are.
 
+import { ARMY, ARMY_FROM } from './armyHooks';
 import { FP, ticks } from './math/fixed';
 import type { Prng } from './math/prng';
 import { DEBUT, debutsIn, firstElites, flock } from './debuts';
@@ -66,6 +67,12 @@ export const FIRST_STAGE: Record<EnemyKind, number> = {
   tripod: bossStage('tripod'),
   anvil: bossStage('anvil'),
   gear: bossStage('gear'),
+  mole: ARMY_FROM.mole!.debut,
+  shield: ARMY_FROM.shield!.debut,
+  mortar: ARMY_FROM.mortar!.debut,
+  egg: ARMY_FROM.egg!.debut,
+  mite: ARMY_FROM.mite!.debut,
+  beacon: 25,
 };
 
 /** The first wave each kind can turn up in, on the stages it is on. */
@@ -88,22 +95,28 @@ export const FIRST_WAVE: Record<EnemyKind, number> = {
   tripod: firstBossWave('tripod'),
   anvil: firstBossWave('anvil'),
   gear: firstBossWave('gear'),
+  mole: 2,
+  shield: 2,
+  mortar: 2,
+  egg: 2,
+  mite: 2,
+  beacon: 1,
 };
 
 /** The stage `kind` comes on for good, from then on: its debut aside. */
 export function ownStage(kind: EnemyKind): number {
-  return kind === 'flyer' ? BALANCE.flyer.stage : kind === 'winder' ? BALANCE.winder.stage : FIRST_STAGE[kind];
+  return kind === 'flyer' ? BALANCE.flyer.stage : kind === 'winder' ? BALANCE.winder.stage : (ARMY_FROM[kind]?.stage ?? FIRST_STAGE[kind]);
 }
 
 /** The first wave `kind` comes in on its own stage: its debut aside. */
 export function ownWave(kind: EnemyKind): number {
-  return kind === 'flyer' ? BALANCE.flyer.wave : kind === 'winder' ? BALANCE.winder.wave : FIRST_WAVE[kind];
+  return kind === 'flyer' ? BALANCE.flyer.wave : kind === 'winder' ? BALANCE.winder.wave : (ARMY_FROM[kind]?.wave ?? FIRST_WAVE[kind]);
 }
 
 /** Whether `kind` can turn up on `stage` at all: a boss only in its own chapter, a debut kind on
  *  its debut stage and then from its own stage on. */
 export function onStage(kind: EnemyKind, stage: number): boolean {
-  return isBoss(kind) ? bossForStage(stage) === kind : stage >= ownStage(kind) || DEBUT[kind]?.stage === stage;
+  return isBoss(kind) ? bossForStage(stage) === kind : stage >= ownStage(kind) || DEBUT[kind]?.stage === stage || ARMY_FROM[kind]?.debut === stage;
 }
 
 /** The share of a wave's crowd that flies, on this stage: none before the flyers' stage. */
@@ -351,6 +364,7 @@ export function planWave(wave: number, rng: Prng, stage = 1, mods: WaveMods = {}
     }
     spawns.sort((a, b) => a.at - b.at);
   }
+  ARMY.on?.plan(spawns, wave, stage, endless, hpOf, span);
   return spawns;
 }
 
@@ -365,5 +379,6 @@ export function waveKinds(wave: number, stage: number, mods: WaveMods = {}, endl
   if ((wave >= BALANCE.flyer.wave && flyerShare(stage) + (mods.flyers ?? 0) > 0) || debutsIn('flyer', wave, stage, endless)) kinds.push('flyer');
   if ((stage >= BALANCE.winder.stage && wave >= BALANCE.winder.wave) || debutsIn('winder', wave, stage, endless)) kinds.push('winder');
   if (isBossWave(wave, bossWaves, endless)) kinds.push(endless ? endlessBoss(wave) : bossForStage(stage));
+  ARMY.on?.kinds(kinds, wave, stage, endless);
   return kinds;
 }

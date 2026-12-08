@@ -1,6 +1,7 @@
 // Damage and the statuses it leaves: every hit through harm (resistance, the mark, rust, the
 // tripod's jar, the credit to the potion), and the shock, corrosion, slow, freeze and scorch.
 
+import { ARMY } from './armyHooks';
 import type { Battle } from './battle';
 import { crack } from './bosses';
 import { resistOf } from './enemies';
@@ -26,9 +27,14 @@ export function splash(e: Enemy): number {
 /** Every bit of damage goes through here, for the enemy's resistance to the potion it came
  *  from (`by`; the commander's flask has none), the arcane mark, the corrosion's rust and the
  *  brittleness a freeze leaves (all multiply), and for crediting that potion with what the
- *  enemy had left of it. */
-export function harm(b: Battle, e: Enemy, damage: number, by: HeroKind | undefined): void {
+ *  enemy had left of it. `dot`: a poison or burn tick or the acid pool, which a tortoise's
+ *  plate does not stop. */
+export function harm(b: Battle, e: Enemy, damage: number, by: HeroKind | undefined, dot = false): void {
   if (e.guardTime) return;
+  if (e.plate) {
+    damage = ARMY.on!.plate(b, e, damage, by, dot);
+    if (damage <= 0) return;
+  }
   if (e.shield) {
     // the tripod's bell jar takes it all: frost cracks the glass, the rest barely marks it
     const T = B.bosses.tripod;

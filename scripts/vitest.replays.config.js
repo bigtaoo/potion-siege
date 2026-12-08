@@ -1,3 +1,3 @@
 import { defineConfig } from 'vite';
 
-export default defineConfig({ test: { include: ['scripts/replays.test.ts'], disableConsoleIntercept: true, testTimeout: 0 } });
+export default defineConfig({ test: { include: ['scripts/replays.test.ts'], setupFiles: ['src/sim/army/index.ts'], disableConsoleIntercept: true, testTimeout: 0 } });

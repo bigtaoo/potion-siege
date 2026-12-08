@@ -70,7 +70,7 @@ export function impact(b: Battle, p: Projectile, target: Enemy | null): void {
       // the gust: a wall of wind across the whole field, as deep as the target's front and back
       const depth = toFp(S.gustDepth);
       for (const e of b.enemies) {
-        if (e.hp <= 0 || Math.abs(e.y - p.ty) > depth + e.radius) continue;
+        if (e.hp <= 0 || e.under || Math.abs(e.y - p.ty) > depth + e.radius) continue;
         const dealt = times(p.damage, pm(S.gust));
         harm(b, e, dealt, by);
         discharge(b, e);

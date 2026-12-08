@@ -69,7 +69,7 @@ function stepPools(b: Battle): void {
   for (const p of b.pools) {
     for (const e of b.enemies) {
       if (e.hp <= 0 || !within(e, p.x, p.y, radius)) continue;
-      harm(b, e, times(p.perTick, splash(e)), undefined);
+      harm(b, e, times(p.perTick, splash(e)), undefined, true);
       slow(e, C.acid.slow, linger);
     }
   }

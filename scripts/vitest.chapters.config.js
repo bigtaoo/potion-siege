@@ -1,3 +1,3 @@
 import { defineConfig } from 'vite';
 
-export default defineConfig({ test: { include: ['scripts/chapter-curve.test.ts'], disableConsoleIntercept: true } });
+export default defineConfig({ test: { include: ['scripts/chapter-curve.test.ts'], setupFiles: ['src/sim/army/index.ts'], disableConsoleIntercept: true } });

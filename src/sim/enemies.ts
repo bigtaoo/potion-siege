@@ -37,6 +37,16 @@ export const RESIST: Record<EnemyKind, Partial<Record<HeroKind, number>>> = {
   // the iron rim holds the heat and grounds the sparks, but acid eats into it (once the rim is
   // gone, GEAR_CORE)
   gear: { fire: 0.5, lightning: 0.5, arcane: 0.75, poison: 1.5, metal: 1.25 },
+  // the new army (sim/army): the earth grounds the mole's sparks and the cold stiffens its drill;
+  // acid eats the tortoise's shell where the fire only warms it; the mortar's cast iron is cold
+  // and its stilts catch the wind; the egg's brass draws the sparks and shrugs off the acid, and
+  // its little mites burn
+  mole: { ice: 1.25, lightning: 0.75 },
+  shield: { poison: 1.25, fire: 0.75 },
+  mortar: { wind: 1.25, light: 1.25, ice: 0.75 },
+  egg: { lightning: 1.25, poison: 0.75 },
+  mite: { fire: 1.25 },
+  beacon: {},
 };
 
 /** The gear king's crowned core once the rim is gone: bare brass that magic and sparks go
