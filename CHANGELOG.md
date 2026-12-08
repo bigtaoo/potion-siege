@@ -51,6 +51,9 @@ The version the next platform upload carries. Since da29a68, the Playgama build:
 - The recommended (推荐) tag and the guide hands pick the same potion, and the commander hint sits on the
   walnut plate.
 - Store texts describe the casts as they are, in 15 languages.
+- The guide bubble docks beside the nav instead of covering cards or the wizard; the leaderboard says why
+  when offline and has a retry button; a failed boot shows a localized screen with retry; the workshop
+  shows the lab as a locked card until stage 50.
 - Releases: hidden source maps kept per build, `scripts/symbolicate.mjs`, the main chunk's gzip budget,
   Dependabot, and `npm audit` in CI. Most of this is already on the web as 0.0.1+89daf9f.
 

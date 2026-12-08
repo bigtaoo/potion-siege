@@ -45,7 +45,7 @@
 | 连败补偿 | 是 | 在 | `src/sim/lossStreak.ts` | — |
 | 买东西的节奏（前三局每局两次） | 是 | **不在**（4782aec，12-04） | `src/sim/buyPace.ts` | 同上，§九 |
 | 成就 | 是 | 在 | `src/sim/achievements.ts` | — |
-| 新手引导（手势、提示、引导步骤） | 是 | 在（12-05 ～ 07 的打磨不在） | `src/game/tutorialFlow.ts`、`homeGuide.ts` | 引导气泡遮挡：S01（进行中） |
+| 新手引导（手势、提示、引导步骤） | 是 | 在（12-05 ～ 07 的打磨不在） | `src/game/tutorialFlow.ts`、`homeGuide.ts` | 气泡遮挡已修（S01，本地 `main`，未推） |
 | 回访提醒、主页「下一件事」 | 是 | 在 | `src/game/returnHooks.ts`、`src/view/home/nextCard.ts` | 限时活动、通行证：S20 |
 | 存档 + 服务器副本 | 是 | 在（12-04 的设备绑定 f97b427 不在） | `src/save/`、`server/` | 存档版本 2 → 3：S17 |
 | 排行榜（平台榜 + 自己的 /l） | 是 | 在 | `src/board/`、`scripts/leaderboard.mjs` | 防伪：S13 |
