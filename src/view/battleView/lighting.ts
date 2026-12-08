@@ -1,6 +1,7 @@
 // The light over a battle's ground, and the layers that bring the scene to life around the
 // fighting: a vignette darkening the screen's corners by about a quarter, over the field and the
-// wall and under everything that moves; the decals worn into the road; the ambient layer (cloud
+// wall and under everything that moves; the road's wear and the ground's grit (baked once per
+// chapter, groundBake.ts); the ambient layer (cloud
 // shadows, the chapter's motes, steam off the far chimneys); and on a turned field, the alchemy
 // workshop behind the wall. All of it is drawn once, or moved as a few sprites a frame, and the
 // ambient layer steps down with the frame governor's level, off at the lowest.
@@ -9,6 +10,7 @@ import { Graphics, type Container } from 'pixi.js';
 import { DESIGN_H, DESIGN_W } from '../viewport';
 import { Ambient } from './ambient';
 import { roadDecals } from './ambientDecals';
+import { GROUND_Y0, GROUND_Y1, groundTexture } from './groundBake';
 import { Workshop } from './ambientWorkshop';
 import { vignetteTexture } from './lightingBake';
 
@@ -80,7 +82,10 @@ export class Scenery {
     if (key === this.key) return;
     this.key = key;
     const g = this.decals.clear();
-    if (key) roadDecals(g, key);
+    // the baked ground as one quad; without a canvas, the road's wear drawn as shapes
+    const ground = key ? groundTexture(key) : null;
+    if (ground) g.rect(0, GROUND_Y0, DESIGN_W, GROUND_Y1 - GROUND_Y0).fill({ texture: ground });
+    else if (key) roadDecals(g, key);
     this.ambient.chapter(key);
     const to = WALL_LIGHT[key] ?? 0xffffff;
     this.from = this.fade > 0 ? this.now() : this.to;

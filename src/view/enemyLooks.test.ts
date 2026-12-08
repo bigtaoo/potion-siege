@@ -1,7 +1,7 @@
 import { Texture } from 'pixi.js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Enemy } from '../sim/types';
-import { METALS, RIM } from './enemyBake';
+import { METALS, OUTLINE, RIM } from './enemyBake';
 import { chapterMetal, enemyLook, statusTint } from './enemyLooks';
 import { noCanvas } from './fakeArt';
 
@@ -57,21 +57,23 @@ describe('the enemy looks', () => {
     expect(enemyLook(t, 36, 2)).toBe(t);
   });
 
-  it('bakes once per texture and look at the art\'s own size, no rim round a plain one', () => {
+  it('bakes once per texture and look at the art\'s own size, its outline spilling past the edges', () => {
     const put = fakeCanvas();
     const t = base();
     const look = enemyLook(t, 36, 3);
     expect(look).not.toBe(t);
     expect([look.width, look.height]).toEqual([t.width, t.height]);
-    expect(look.trim).toBeFalsy();
+    expect(look.trim.x).toBeLessThan(0);
     expect(enemyLook(t, 36, 3)).toBe(look);
     expect(put.length).toBe(1);
     // the grey look is its own, and the metal one tints the grey
     const grey = enemyLook(t, 36, 0);
     expect(grey).not.toBe(look);
-    const [gr, , gb] = put[1].data.slice(0, 3);
+    // the art's own pixel, in the middle of its outline
+    const mid = (d: ImageData) => ((d.height >> 1) * d.width + (d.width >> 1)) * 4;
+    const [gr, , gb] = put[1].data.slice(mid(put[1]), mid(put[1]) + 3);
     expect(gr).toBe(gb);
-    const [mr, , mb] = put[0].data.slice(0, 3);
+    const [mr, , mb] = put[0].data.slice(mid(put[0]), mid(put[0]) + 3);
     expect(mr).toBeGreaterThan(mb);
   });
 
@@ -85,18 +87,18 @@ describe('the enemy looks', () => {
     expect(enemyLook(t, 36, 1)).not.toBe(one);
   });
 
-  it("bakes an elite's look apart, the only one rimmed (cream, past the edges), and keeps it with its chapter", () => {
+  it("bakes an elite's look apart, rimmed wider in cream where the rest are outlined dark, and keeps it with its chapter", () => {
     const put = fakeCanvas();
     const t = base();
     // a kind so small that a 1 px art is a few rims across
     const plain = enemyLook(t, 0.1, 2);
     const elite = enemyLook(t, 0.1, 2, true);
     expect(elite).not.toBe(plain);
-    expect(plain.trim).toBeFalsy();
-    expect(elite.trim.x).toBeLessThan(0);
+    expect(elite.trim.x).toBeLessThan(plain.trim.x);
     expect(put[1].width).toBeGreaterThan(put[0].width);
-    const top = (put[1].width >> 1) * 4;
-    expect([...put[1].data.slice(top, top + 3)]).toEqual([(RIM.color >> 16) & 255, (RIM.color >> 8) & 255, RIM.color & 255]);
+    const rgb = (c: number) => [(c >> 16) & 255, (c >> 8) & 255, c & 255];
+    expect([...put[1].data.slice((put[1].width >> 1) * 4, (put[1].width >> 1) * 4 + 3)]).toEqual(rgb(RIM.color));
+    expect([...put[0].data.slice((put[0].width >> 1) * 4, (put[0].width >> 1) * 4 + 3)]).toEqual(rgb(OUTLINE.color));
     enemyLook(t, 0.1, 3);
     expect(enemyLook(t, 0.1, 2, true)).not.toBe(elite);
     expect(enemyLook(t, 0.1, 3, true)).toBe(enemyLook(t, 0.1, 3, true));

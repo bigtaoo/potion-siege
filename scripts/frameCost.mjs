@@ -68,13 +68,15 @@ await send('Emulation.setCPUThrottlingRate', { rate: 4 });
 // over the whole window: the Graphics contexts the renderer rebuilds and their shapes, per frame
 await ev(`(()=>{const s=__game.app.renderer.graphicsContext;const o=s.updateGpuContext;window.__gc={n:0,ins:0};
 s.updateGpuContext=function(c){if(c.dirty){__gc.n++;__gc.ins+=c.instructions.length};return o.apply(this,arguments)};
-window.__fr=[];window.__en=[];(function f(t){__fr.push(t);__en.push(${b()}?.enemies.length??-1);requestAnimationFrame(f)})(performance.now());return true})()`);
+window.__fr=[];window.__en=[];(function f(t){__fr.push(t);__en.push(${b()}?.enemies.length??-1);requestAnimationFrame(f)})(performance.now());
+const seen=(o)=>{if(!o.visible||o.alpha<=0)return 0;let n=1;for(const c of o.children)n+=seen(c);return n};
+window.__obj=[];setInterval(()=>__obj.push(seen(__game.app.stage)),500);return true})()`);
 const m0 = Object.fromEntries((await send('Performance.getMetrics')).metrics.map((m) => [m.name, m.value]));
 await send('Profiler.enable'); await send('Profiler.setSamplingInterval', { interval: 500 }); await send('Profiler.start');
 await sleep(secs * 1000);
 const { profile } = await send('Profiler.stop');
 const m1 = Object.fromEntries((await send('Performance.getMetrics')).metrics.map((m) => [m.name, m.value]));
-const fr = await ev(`(()=>{const d=[];const g=__gc;for(let i=1;i<__fr.length;i++)d.push(__fr[i]-__fr[i-1]);return {d,ctx:g.n/(__fr.length-1),shapes:g.ins/(__fr.length-1),en:__en,wave:${b()}.wave,res:__game.app.renderer.resolution,aa:__game.app.renderer.gl?.getContextAttributes().antialias}})()`);
+const fr = await ev(`(()=>{const d=[];const g=__gc;for(let i=1;i<__fr.length;i++)d.push(__fr[i]-__fr[i-1]);return {d,obj:__obj,ctx:g.n/(__fr.length-1),shapes:g.ins/(__fr.length-1),en:__en,wave:${b()}.wave,res:__game.app.renderer.resolution,aa:__game.app.renderer.gl?.getContextAttributes().antialias}})()`);
 const frames = fr.d.length;
 const ds = fr.d.slice().sort((x, y) => x - y);
 const script = m1.ScriptDuration - m0.ScriptDuration;
@@ -105,6 +107,8 @@ console.log(JSON.stringify({
   rebuildPct: pct('updateGpuContext'), rebuildMsPerFrame: +((script * 1000 / frames) * pct('updateGpuContext') / 100).toFixed(2),
   buildContextBatchesPct: pct('buildContextBatches'), buildLinePct: pct('buildLine'),
   rebuiltContextsPerFrame: +fr.ctx.toFixed(1), rebuiltShapesPerFrame: +fr.shapes.toFixed(1),
+  // the stage's visible display objects, sampled twice a second
+  visibleObjectsMean: +(fr.obj.reduce((a, x) => a + x, 0) / fr.obj.length).toFixed(0), visibleObjectsMax: Math.max(...fr.obj),
 }));
 ws.close(); chrome.kill(); server.close();
 await sleep(300);
