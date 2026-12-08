@@ -2,7 +2,8 @@
 // (homeActions.ts): the real game over a stand-in Pixi app and a host whose ads and store
 // answer as each test scripts them. An ad can be watched, closed early, fail to load, or break.
 import '../view/layout/measure';
-import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { UPGRADE } from '../audio/cues';
 import { getLocale, setLocale, t, type Locale } from '../i18n';
 import { dayOf } from '../sim/daily';
 import { AD_CRYSTALS, ADS_PER_DAY, adsLeft, benched } from '../sim/meta';
@@ -288,10 +289,13 @@ describe('the lineup strip', () => {
 describe('a purchase', () => {
   it('is saved and said with its level, and a refused one is not', () => {
     const w = world();
+    const cue = vi.spyOn(w.game.audio, 'cue');
     buy(w.game, false, 'wall', 2);
     expect(w.events('meta_buy')).toEqual([]);
+    expect(cue).not.toHaveBeenCalled();
     w.game.save.crystals = 40;
     buy(w.game, true, 'wall', 2);
+    expect(cue).toHaveBeenCalledWith(UPGRADE);
     buy(w.game, true, 'unlock');
     expect(w.save().crystals).toBe(40);
     expect(w.events('meta_buy')).toEqual([
