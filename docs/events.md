@@ -34,7 +34,7 @@
 | `ad_midgame` | 两局之间插屏广告播了 |
 | `ad_offer` | 战中广告按钮出现：`placement`（revive/reroll/double）、`run`、`wave` |
 | `ad_paced` | 插屏因间隔未到被跳过：`secs` |
-| `ad_result` | 战中激励广告结果：`placement`、`ok` |
+| `ad_result` | 激励广告结果：`placement`（战中 revive/reroll/double，主页扫荡 sweep）、`ok` |
 | `ad_shop` | 商店看广告领水晶：`ok` |
 | `alive` | 心跳，页面可见时每隔一段发一次：`vis` 与所在界面 |
 | `anomaly` | 帧率或内存异常时的快照 |
@@ -43,7 +43,7 @@
 | `challenge_end` | 每日挑战结束：`day`、`wave`、`tier`、`gain`、`attempt` |
 | `challenge_start` | 每日挑战开始：`day`、`stage`、`mods`、`ad`、`streak` |
 | `crystals` | 一局结算拿到水晶：`gain`、`total`、`stage`、`first`、`share`；×2 广告时 `double` |
-| `daily_claim` | 领每日登录、任务或欢迎礼：`item`、`crystals`、`total` |
+| `daily_claim` | 领每日登录、任务、欢迎礼或扫荡（item 为 sweep / sweep_ad）：`item`、`crystals`、`total` |
 | `dialog` | 弹窗：`id`（login/welcome/remind…）、`action`（open/claim/yes/no）、`auto` |
 | `endless_end` | 无尽结束：`wave`、`best`、`record`、`gain`、`milestones`、`revived` |
 | `endless_start` | 无尽开始：`best`、`runs` |

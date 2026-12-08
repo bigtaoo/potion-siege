@@ -63,6 +63,8 @@ export interface HomeActions {
   claimWeek(id: WeekTaskId, at: Container): void;
   /** Empties the brewing rack (sim/rack.ts) into the crystals. */
   rack(at: Container): void;
+  /** Sweeps the chosen stage (sim/sweep.ts): a free sweep, else the rewarded ad for one more. */
+  sweep(at: Container): void;
   /** Flips a switch: music, sound effects, screen shake or vibration. */
   sound(which: SoundSwitch): void;
   /** Sets the music or sound effects volume from its slider. */

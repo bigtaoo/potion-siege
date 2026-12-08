@@ -71,3 +71,37 @@ describe('the stage arrows and the fight button', () => {
     expect(frame.getLocalBounds().width).toBeGreaterThan(root.children[start].width);
   });
 });
+
+describe('the sweep under the stage card', () => {
+  /** A save on `stage` of `cleared`, every one won on three stars. */
+  const swept = (cleared: number, stage: number) => {
+    const m = newMeta();
+    m.cleared = cleared;
+    m.stage = stage;
+    for (let i = 0; i < cleared; i++) m.stars.normal[i] = 3;
+    return built(m);
+  };
+
+  it('stands beside the normal / hard switch, the pair centred, clear of each other', () => {
+    const root = swept(12, 4);
+    const toggle = root.getChildByLabel('hardToggle')!;
+    const sweep = root.getChildByLabel('sweep')!;
+    expect(sweep.y).toBe(toggle.y);
+    const [a, b] = [toggle.getBounds(), sweep.getBounds()];
+    expect(b.minX - a.maxX).toBeGreaterThanOrEqual(12);
+    expect(Math.abs((a.minX + b.maxX) / 2 - 540)).toBeLessThanOrEqual(2);
+  });
+
+  it('takes the switch row alone, centred, before the switch shows', () => {
+    const root = swept(3, 2);
+    expect(root.getChildByLabel('hardToggle')).toBeNull();
+    expect(root.getChildByLabel('sweep')!.x).toBe(540);
+    // and the commander's potions stand below the row
+    const row = root.getChildByLabel('lineupRow')!;
+    expect(row.getBounds().minY).toBeGreaterThan(root.getChildByLabel('sweep')!.getBounds().maxY);
+  });
+
+  it('is not on the stage still to win', () => {
+    expect(swept(3, 4).getChildByLabel('sweep')).toBeNull();
+  });
+});

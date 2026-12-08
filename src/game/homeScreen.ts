@@ -191,6 +191,8 @@ export function home(g: Game, panel: HomePanel = null): void {
       const n = claimRack(g.save, g.now().getTime());
       if (n > 0) claimed(g, 'rack', n, panel, at);
     },
+    // the sweep's rules and flow load with its first tap, out of the main chunk
+    sweep: (at) => void import('./sweepFlow').then((f) => f.sweepTap(g, at)),
     sound: (which) => {
       flipSwitch(g.save, which);
       g.audio.prefs(g.save.sound);

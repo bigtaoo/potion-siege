@@ -13,7 +13,8 @@ import { reveal } from './reveal/fr';
 import { story } from './story/fr';
 import { tempers } from './temper/fr';
 import { comfort } from './comfort/fr';
+import { sweep } from './sweep/fr';
 
 // French.
 export const fr: Table = { ...home, ...battle, ...onboarding, ...result, ...daily, ...modes, ...collection,
-  ...skills, ...settings, ...story, ...reveal, ...tempers, ...comfort, alchemy };
+  ...skills, ...settings, ...story, ...reveal, ...tempers, ...comfort, ...sweep, alchemy };

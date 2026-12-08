@@ -14,6 +14,8 @@
 // CHAPTER_CHEST (crystals × the chapter on the first clear of every tenth stage), LATE_GROWTH
 // (enemy hit points a stage past 20 instead of stageHpLate.growth), TAG, OUT_DIR. The result ×2
 // keeps to shop.doublesPerDay as in the game (BAL='{"shop":{"doublesPerDay":999}}' lifts it).
+// After the shop ads the player sweeps its highest three-star stage with the day's free sweeps
+// (ADS=1: and the ad ones); SWEEP=0 plays without sweeps, for a baseline.
 import { openWorkshop } from '../src/sim/workshopOpen';
 import { it } from 'vitest';
 import { claimTier, recordChallenge, recordEvents, TRACK_IDS } from '../src/sim/achievements';
@@ -33,6 +35,7 @@ import { claimRack, startRack } from '../src/sim/rack';
 import { bookReplay, shareOf } from '../src/sim/replayPay';
 import { bookStuck, stuckAssist } from '../src/sim/stuck';
 import { overrideBalance } from './balOverride';
+import { sweep, sweepable, sweepAdOffered, sweepByAd, sweepsLeft } from '../src/sim/sweep';
 
 const DAY_MS = 86_400_000;
 
@@ -53,9 +56,13 @@ export const PROFILES = {
 const OVERHEAD = 0.4;
 const AD_MIN = 0.5;
 const ENDLESS_MIN = 6;
+/** A sweep's tap and its crystals' show. */
+const SWEEP_MIN = 0.1;
 
-type Source = 'runs' | 'double' | 'login' | 'tasks' | 'chest' | 'ads' | 'challenge' | 'achievements' | 'chapter' | 'stars' | 'endless' | 'welcome' | 'rack';
-const SOURCES: Source[] = ['runs', 'double', 'login', 'tasks', 'chest', 'ads', 'challenge', 'achievements', 'chapter', 'stars', 'endless', 'welcome', 'rack'];
+const SOURCES = [
+  'runs', 'double', 'login', 'tasks', 'chest', 'ads', 'challenge', 'achievements', 'chapter', 'stars', 'endless', 'welcome', 'rack', 'sweep',
+] as const;
+type Source = (typeof SOURCES)[number];
 
 interface Day {
   day: number;
@@ -162,6 +169,7 @@ it('economy', () => {
   const rack = env.RACK !== '0';
   const replay = env.REPLAY !== '0';
   const stuck = env.STUCK !== '0';
+  const sweeps = env.SWEEP !== '0';
   const setupFor = (m: MetaSave, stage: number): BattleSetup => {
     const s = stuck ? stuckAssist(m, battleSetup(m, stage)) : battleSetup(m, stage);
     if (lateGrowth !== null && stage > 20) s.enemyHp = stageHp(20) * lateGrowth ** (stage - 20);
@@ -221,6 +229,19 @@ it('economy', () => {
           book('ads', claimAd(m, today));
           time += AD_MIN;
         }
+      // the day's sweeps, all on the highest stage won on three stars
+      let top = m.cleared;
+      while (top > 0 && !sweepable(m, top)) top--;
+      if (sweeps && top > 0) {
+        while (sweepsLeft(m, today) > 0) {
+          book('sweep', sweep(m, top, today));
+          time += SWEEP_MIN;
+        }
+        while (ads && sweepAdOffered(m, today)) {
+          book('sweep', sweepByAd(m, top, today));
+          time += AD_MIN + SWEEP_MIN;
+        }
+      }
       spend();
 
       // the daily challenge: the free attempt, and the ad one unless the top tier is reached

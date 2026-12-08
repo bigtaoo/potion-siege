@@ -13,7 +13,8 @@ import { reveal } from './reveal/zh';
 import { story } from './story/zh';
 import { tempers } from './temper/zh';
 import { comfort } from './comfort/zh';
+import { sweep } from './sweep/zh';
 
 // Simplified Chinese.
 export const zh: Table = { ...home, ...battle, ...onboarding, ...result, ...daily, ...modes, ...collection,
-  ...skills, ...settings, ...story, ...reveal, ...tempers, ...comfort, alchemy };
+  ...skills, ...settings, ...story, ...reveal, ...tempers, ...comfort, ...sweep, alchemy };

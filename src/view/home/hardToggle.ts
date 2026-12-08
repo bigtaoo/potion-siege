@@ -11,7 +11,8 @@ import { fit as fitText, ink, LIGHT, P, refuse, starRow, tappable } from '../kit
 import { label } from '../ui';
 import type { HomeActions } from './types';
 
-/** The switch's height, and the room it takes under the stage card. */
+/** The switch's width and height, and the room it takes under the stage card. */
+export const TOGGLE_W = 420;
 export const TOGGLE_H = 60;
 export const TOGGLE_ROOM = TOGGLE_H + 24;
 
@@ -33,7 +34,7 @@ export function plateStars(root: Container, m: MetaSave, x: number, y: number): 
 /** Two halves, normal and hard, the one on lit. Tapping hard while no chapter's hard mode is
  *  open shakes the switch and says what opens it. */
 export function hardToggle(root: Container, m: MetaSave, act: HomeActions, x: number, y: number): void {
-  const w = 420;
+  const w = TOGGLE_W;
   const c = new Container();
   c.label = 'hardToggle';
   c.position.set(x, y);

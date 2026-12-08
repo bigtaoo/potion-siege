@@ -491,6 +491,9 @@
     "ad": 60,
     "adsPerDay": 3,
     "doublesPerDay": 3,
+    "sweeps": 3,
+    "sweepAds": 3,
+    "sweepShare": 0.5,
     "unlock": { "poison": 800, "wind": 1200, "light": 1600, "metal": 2000, "vine": 2400 }
   }
 }
