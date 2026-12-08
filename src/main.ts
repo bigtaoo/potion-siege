@@ -1,3 +1,4 @@
+import { bootFailed } from './bootFail';
 import { boot } from './boot';
 import { SafeStore } from './platform/types';
 import { WebPlatform } from './platform/web';
@@ -17,5 +18,5 @@ async function start(): Promise<void> {
 
 start().catch((err) => {
   console.error(err);
-  document.body.textContent = `Boot failed: ${String(err)}`;
+  bootFailed();
 });

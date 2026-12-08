@@ -24,8 +24,9 @@ import { caption, chapterTitle, type Area } from './shared';
 /** The main line, top to bottom: the stage between its arrows and what it sends, the commander
  *  with the four fielded potions in front, and the big button into battle low down where a
  *  thumb reaches it, today's challenge and endless mode as round buttons beside it once they
- *  are open. A wide page stands the commander on the left of the stage and the buttons. */
-export function battleTab(root: Container, m: MetaSave, act: HomeActions, a: Area, today: string, chestDot: boolean, rack?: RackView): void {
+ *  are open. A wide page stands the commander on the left of the stage and the buttons, under
+ *  `lineRoom` left free over the head for the guide's line (guideDock.ts `lineRoom`). */
+export function battleTab(root: Container, m: MetaSave, act: HomeActions, a: Area, today: string, chestDot: boolean, rack?: RackView, lineRoom = 0): void {
   // a wide page puts the commander on the left and the stage and the buttons on the right
   const cx = a.wide ? a.x + a.w * 0.69 : a.x + a.w / 2;
   const sy = a.y + (a.wide ? 110 : 80);
@@ -52,7 +53,7 @@ export function battleTab(root: Container, m: MetaSave, act: HomeActions, a: Are
   if (next) for (const c of upper) if (c) clearAbove(c, nextY - NEXT_H / 2 - 10);
   const toggle = toggleShown(m);
   if (toggle) hardToggle(root, m, act, cx, sy + CARD_BOTTOM + TOGGLE_ROOM / 2 + 4);
-  if (a.wide) commander(root, m, act, a.x + a.w * 0.25, a.y + 20, a.y + a.h - 40, 130);
+  if (a.wide) commander(root, m, act, a.x + a.w * 0.25, a.y + 20 + lineRoom, a.y + a.h - 40, 130);
   else commander(root, m, act, cx, sy + CARD_BOTTOM + 20 + (toggle ? TOGGLE_ROOM : 0), by - START_H / 2 - 30 - nextRoom);
 }
 
@@ -174,6 +175,8 @@ function commander(root: Container, m: MetaSave, act: HomeActions, x: number, to
   const tex = commanderTexture();
   if (tex && h >= 160) {
     const s = new Sprite(tex);
+    // the guide's line keeps off the commander (hintPlace.ts)
+    s.label = 'commander';
     s.anchor.set(0.5, 1);
     s.scale.set(h / tex.height);
     s.position.set(x, feet);

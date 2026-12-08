@@ -398,6 +398,7 @@ export function drawGuide(
   root: Container,
   aim: GuideAim | null,
   onSkip: () => void,
+  dock = 0,
 ): void {
   if (!aim?.target || !g.homeUi.menuFit) return;
   const target = root.getChildByLabel(aim.target, true);
@@ -411,5 +412,6 @@ export function drawGuide(
     g.homeUi.menuFit,
     skip,
     aim.inPanel,
+    dock,
   );
 }

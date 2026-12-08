@@ -5,7 +5,7 @@ import { Container, Graphics } from 'pixi.js';
 import { t } from '../../i18n';
 import type { BoardId, BoardRow } from '../../board/types';
 import { BOARD_IDS } from '../../board/types';
-import { fit as fitText, ink, LIGHT, lightTile, P, PillButton } from '../kit';
+import { balanced, fit as fitText, ink, LIGHT, lightTile, P, PillButton } from '../kit';
 import type { MenuFit } from '../viewport';
 import { frame } from './frame';
 import type { BoardView, HomeActions } from './types';
@@ -76,6 +76,7 @@ export function boardPanel(act: HomeActions, fit: MenuFit, view: BoardView): Con
     const say = fitText(ink(t(key), 38, { fill: P.inkSoft }), 760);
     say.y = first + 200;
     box.addChild(say);
+    if (page === 'offline') box.addChild(...offline(act, view.tab, first + 200));
   } else {
     page.rows.forEach((r, i) => box.addChild(row(view.tab, r, first + i * ROW_H)));
     if (page.me && !page.rows.some((r) => r.me)) {
@@ -88,4 +89,15 @@ export function boardPanel(act: HomeActions, fit: MenuFit, view: BoardView): Con
   note.y = h / 2 - 60;
   box.addChild(note);
   return panel;
+}
+
+/** Under the offline line: why, in a sentence, and a button that asks for the board again. */
+function offline(act: HomeActions, tab: BoardId, y: number): Container[] {
+  const why = balanced(t('board.offlineWhy'), 32, 720, { fill: P.inkSoft, align: 'center', lineHeight: 42 });
+  why.anchor.set(0.5, 0);
+  why.y = y + 50;
+  const retry = new PillButton(t('board.retry'), 360, 100, 'green', () => act.boardTab(tab), 40);
+  retry.label = 'board_retry';
+  retry.y = why.y + why.height + 90;
+  return [why, retry];
 }

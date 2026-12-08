@@ -1,3 +1,4 @@
+import { bootFailed } from './bootFail';
 import { boot } from './boot';
 import { urlSwitches } from './core/switches';
 import { detectLocale, loadLocale } from './i18n';
@@ -15,5 +16,5 @@ async function start(): Promise<void> {
 
 start().catch((err) => {
   console.error(err);
-  document.body.textContent = `Boot failed: ${String(err)}`;
+  bootFailed();
 });

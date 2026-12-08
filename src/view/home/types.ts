@@ -101,6 +101,11 @@ export interface HomeExtras {
   data?: PlayData;
   /** The home guide points at something (game/homeGuide.ts): the red dots wait. */
   guiding?: boolean;
+  /** Room (units) the page leaves by the bar of tabs for the guide's line at a tab: a strip over
+   *  a portrait bar, a column right of a wide page's rail (guideDock.ts). */
+  dock?: number;
+  /** Room (units) the wide battle tab leaves over the commander's head for the guide's line. */
+  lineRoom?: number;
   /** The reminders' switch, where the host has notifications. */
   remind?: RemindState;
   /** The leaderboards, where the host has them (board/types.ts). */

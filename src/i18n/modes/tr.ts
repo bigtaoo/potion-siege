@@ -83,6 +83,8 @@ export const modes: Widen<typeof en> = {
     stars: 'Yıldızlar',
     loading: 'Yükleniyor…',
     offline: 'Sıralamaya ulaşılamıyor',
+    offlineWhy: 'Sıralama için internet gerekir: bağlantını kontrol edip tekrar dene.',
+    retry: 'Tekrar dene',
     empty: 'Henüz kimse yok. İlk sen ol!',
     wave: '{n}. dalga',
     starCount: '{n} yıldız',

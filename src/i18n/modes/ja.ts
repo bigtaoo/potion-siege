@@ -83,6 +83,8 @@ export const modes: Widen<typeof en> = {
     stars: 'スター',
     loading: '読み込み中…',
     offline: 'ランキングに接続できません',
+    offlineWhy: 'ランキングにはネット接続が必要です。接続を確認して、もう一度お試しください。',
+    retry: '再試行',
     empty: 'まだ誰もいません。一番乗りしよう！',
     wave: 'ウェーブ {n}',
     starCount: 'スター {n}',

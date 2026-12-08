@@ -1,3 +1,4 @@
+import { bootFailed } from './bootFail';
 import { boot } from './boot';
 import { IosPlatform } from './platform/ios/IosPlatform';
 import { BootTrail, errorText } from './platform/ios/bootTrail';
@@ -48,5 +49,5 @@ async function start(): Promise<void> {
 start().catch((err) => {
   console.error(err);
   trail.error(errorText(err));
-  document.body.textContent = `Boot failed: ${String(err)}`;
+  bootFailed();
 });

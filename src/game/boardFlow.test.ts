@@ -117,6 +117,23 @@ describe('the leaderboards on the home screen', () => {
     expect(texts(w.stage)).toContain(t('board.offline'));
   });
 
+  it('say why when offline, and ask again on the retry button', async () => {
+    const { board, asks } = stand();
+    const w = at(board);
+    tap(w.stage, t('board.button'));
+    tap(w.stage, t('board.stars'));
+    asks[1].answer(new Error('offline'));
+    await flush();
+    expect(texts(w.stage).map((s) => s.replace(/\n/g, ' '))).toContain(t('board.offlineWhy'));
+    tap(w.stage, t('board.retry'));
+    expect(asks.map((a) => a.board)).toEqual(['endless', 'stars', 'stars']);
+    expect(texts(w.stage)).toContain(t('board.loading'));
+    expect(buttons(w.stage, t('board.retry'))).toEqual([]);
+    asks[2].answer(page('stars', 3));
+    await flush();
+    expect(texts(w.stage)).toContain('P0');
+  });
+
   it('leave the page alone when the answer comes after the panel closed', async () => {
     const { board, asks } = stand();
     const w = at(board);
