@@ -4,6 +4,7 @@
 // the player's privacy answer lets them (privacy.ts): until then they wait in memory, and no id
 // is stored.
 
+import { bucketOf } from '../../server/remoteKeys.mjs';
 import type { KeyValueStore } from '../platform/types';
 import type { Sharing } from './privacy';
 import type { ReplayUpload } from './replayUpload';
@@ -33,6 +34,10 @@ export interface TrackedEvent {
   /** Where the player first came from (source.ts): a `?src=` tag, a referrer host, `direct`,
    *  or `unknown` for a player from before sources were recorded. */
   src: string;
+  /** The remote config bucket of the player id (server/remoteKeys.mjs bucketOf); absent without an id. */
+  bucket?: number;
+  /** The remote config table in effect and its bucket range, `id` or `id:arm` (src/remote/). */
+  cfg?: string;
   props: Props;
 }
 
@@ -121,6 +126,9 @@ export class Analytics {
     return this.player.id || null;
   }
 
+  /** The remote config in effect this launch, put on every event: `id` or `id:arm`, '' for none. */
+  cfg = '';
+
   /** Whether events go out now. */
   get sending(): boolean {
     return this.sharing === 'send';
@@ -141,7 +149,11 @@ export class Analytics {
     }
     const held = this.held;
     this.held = [];
-    for (const ev of held) ev.uid ||= this.player.id;
+    for (const ev of held) {
+      if (ev.uid) continue;
+      ev.uid = this.player.id;
+      ev.bucket = bucketOf(ev.uid);
+    }
     // a sink that took them before the answer already has them
     if (held.length) this.deliver(held, (s) => !s.beforeConsent);
   }
@@ -162,6 +174,8 @@ export class Analytics {
       build: this.build,
       platform: this.platform,
       src: this.player.src,
+      ...(this.player.id && { bucket: bucketOf(this.player.id) }),
+      ...(this.cfg && { cfg: this.cfg }),
       props,
     };
     if (this.sharing === 'send') this.deliver([ev]);

@@ -28,6 +28,13 @@ const ALLOWED: readonly { file: string; pattern: RegExp; why: string }[] = [
   { file: 'calendar.ts', pattern: /\bDate\b/, why: "the device's day as the saves key it (dateOf), outside the battle" },
 ];
 
+/** Modules from outside src/sim the sim may import, each with a reason: dependency-free, imported
+ *  only from the file named, and scanned for banned calls like the sim's own. */
+const SHARED: readonly { file: string; spec: string; why: string }[] = [
+  { file: 'remote.ts', spec: '../../server/remoteKeys.mjs', why: "the remote config's rules, one copy for the server, the signing script and the game" },
+];
+const sharedText = import.meta.glob<string>('../../server/remoteKeys.mjs', { query: '?raw', import: 'default', eager: true });
+
 /** Blanks comments and string literals, keeping line breaks so line numbers stay true. */
 export function strip(src: string): string {
   let out = '';
@@ -81,9 +88,20 @@ describe('determinism lint', () => {
 
   it('imports nothing from outside the sim (no Pixi, no view code)', () => {
     const outside = files.flatMap((f) =>
-      [...f.text.matchAll(/\bfrom\s+['"]([^'"]+)['"]/g)].map((m) => m[1]).filter((m) => !m.startsWith('./') && !m.startsWith('../sim/')).map((m) => `${f.rel}: ${m}`),
+      [...f.text.matchAll(/\bfrom\s+['"]([^'"]+)['"]/g)].map((m) => m[1]).filter((m) => !m.startsWith('./') && !m.startsWith('../sim/') && !SHARED.some((s) => s.file === f.rel && s.spec === m))
+        .map((m) => `${f.rel}: ${m}`),
     );
     expect(outside).toEqual([]);
+  });
+
+  it('lets in only shared modules that import nothing, call nothing banned and are still used', () => {
+    for (const s of SHARED) {
+      expect(files.find((f) => f.rel === s.file)?.text).toContain(`'${s.spec}'`);
+      const code = strip(sharedText[s.spec] ?? '');
+      expect(code.length).toBeGreaterThan(0);
+      expect(code).not.toMatch(/^\s*import\b|\bimport\(|\brequire\(/m);
+      for (const b of BANNED) expect(code, `${s.spec}: ${b.why}`).not.toMatch(b.pattern);
+    }
   });
 
   it('keeps every allowlist entry in use', () => {

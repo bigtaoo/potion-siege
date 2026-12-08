@@ -19,6 +19,8 @@
 | `build` | 构建号 |
 | `platform` | 宿主平台 |
 | `src` | 玩家最初从哪来（`src/analytics/source.ts`）：`?src=` 标签、来源站点、`direct`，或记录来源之前的老玩家 `unknown` |
+| `bucket` | 远程配置分组，0～9，由 `uid` 哈希（`server/remoteKeys.mjs` 的 `bucketOf`）；还没有 `uid` 时不带 |
+| `cfg` | 这次启动生效的远程配置：表的 `id`，命中分组覆盖时是 `id:分组段`（如 `ramp5:0-4`）；没有表时不带。`npm run report -- --buckets` 按它和 `bucket` 出对比表（`scripts/bucketReport.mjs`） |
 | `props` | 各事件自己的参数，见下表 |
 
 收集器还会给每行补上国家（Cloudflare 的 `CF-IPCountry`，两位字母），从不存 IP 地址。字符串去掉控制字符、最长 200 字，单条超过 4 KB 丢弃。玩家在隐私询问里说「不」之后，什么都不发（隐私政策 `public/privacy.html` §2）。

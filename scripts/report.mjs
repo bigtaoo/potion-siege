@@ -3,6 +3,7 @@
 //   [--bench <name>]    the category whose CG benchmarks score it (scripts/cgBenchmarks.mjs; default strategy)
 //   [--compare <host>]  that host's newest build beside the one before, over the same player age
 //                       (scripts/buildCompare.mjs; --hours <n> sets the age)
+//   [--buckets]         new players by remote config and bucket (scripts/bucketReport.mjs)
 //   [--bots]            count the crawlers too (scripts/botFilter.mjs leaves them out by default)
 //
 // D1/D7 here = share of players whose `session_start` shows up on calendar day 1 / 7 after their
@@ -19,6 +20,7 @@ import { compareBuilds, printCompare } from './buildCompare.mjs';
 import { countryRows, printCountries } from './countryReport.mjs';
 import { guideRows, printGuide } from './guideReport.mjs';
 import { botLine, dropBots } from './botFilter.mjs';
+import { bucketRows, printBuckets } from './bucketReport.mjs';
 
 const args = process.argv.slice(2);
 const sources = [];
@@ -26,9 +28,11 @@ let category = CATEGORY;
 const compare = [];
 let hours = null;
 let withBots = false;
+let buckets = false;
 let file = 'telemetry/events.ndjson';
 for (let i = 0; i < args.length; i++) {
   if (args[i] === '--bots') withBots = true;
+  else if (args[i] === '--buckets') buckets = true;
   else if (args[i] === '--src') sources.push(args[++i]);
   else if (args[i] === '--bench') category = args[++i];
   else if (args[i] === '--compare') compare.push(args[++i]);
@@ -238,3 +242,4 @@ for (const src of sources) printDaily(dailyRows(events, { src }, category), `sou
 
 // --- a new upload's first hours beside the build before it ---
 for (const host of compare) printCompare(host, compareBuilds(events, host, hours));
+if (buckets) printBuckets(bucketRows(events));

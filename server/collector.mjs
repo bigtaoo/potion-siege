@@ -36,7 +36,8 @@
 // `npm run replays` plays them again. POST /s keeps a player's save copy and POST /s/get hands a
 // signed-in account's back to the device it is bound to (server/saveVault.mjs). POST /l puts a save copy's scores on the leaderboards and
 // GET /l?board=<endless|stars> reads one (server/leaderboard.mjs). Every route but /health is charged to a per-address budget
-// before its body is read (server/collectorLimits.mjs).
+// before its body is read (server/collectorLimits.mjs). GET /c serves the signed remote config table
+// from <dir>/remote.json (server/remoteConfig.mjs).
 
 import { accessSync, constants, mkdirSync, statfsSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -47,6 +48,8 @@ import { cleanRead, cleanSave, SaveVault } from './saveVault.mjs';
 import { CG_GAME_ID, CgTokens } from './cgToken.mjs';
 import { boardQuery, cleanPost, Leaderboards, MAX_POST } from './leaderboard.mjs';
 import { EventFiles } from './eventFiles.mjs';
+import { CONFIG_FILE, RemoteConfig } from './remoteConfig.mjs';
+import { BUCKETS } from './remoteKeys.mjs';
 
 /** @typedef {import('node:http').IncomingMessage} Req */
 /** @typedef {import('node:http').ServerResponse} Res */
@@ -73,6 +76,7 @@ const vault = new SaveVault(join(dir ?? dirname(single), 'saves'), console.log, 
 // COLLECTOR_CG_GAME_ID stands in for CG_GAME_ID (the tests)
 const cgTokens = new CgTokens({ gameId: process.env.COLLECTOR_CG_GAME_ID || CG_GAME_ID });
 const boards = new Leaderboards(join(dir ?? dirname(single), 'boards'));
+const remote = new RemoteConfig(join(dir ?? dirname(single), CONFIG_FILE));
 let replaysPrunedAt = -1;
 /** Drops the replays past their days and the save copies and board entries past their months, once an hour. @param {number} now */
 function pruneReplays(now) {
@@ -148,6 +152,9 @@ const FIELDS = {
   build: short(40),
   platform: short(20),
   src: short(64),
+  // the remote config bucket and the table (and bucket range) in effect: src/remote/
+  bucket: (v) => Number.isInteger(v) && Number(v) >= 0 && Number(v) < BUCKETS,
+  cfg: short(48),
 };
 const PROP_KEY = /^[A-Za-z_][A-Za-z0-9_]{0,39}$/;
 const MAX_PROPS = 64;
@@ -356,6 +363,7 @@ function handle(req, res) {
   // a server's request always has its url (rateOf matched it)
   const url = /** @type {string} */ (req.url);
   if (rate === 'boards' && req.method === 'GET') return boardRows(url, res);
+  if (rate === 'config') return remote.answer(res, cors);
   if (req.method === 'GET') {
     const line = beaconLine(url, now, countryOf(req));
     if (!line) return res.writeHead(400, cors).end();

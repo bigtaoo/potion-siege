@@ -1,5 +1,6 @@
 import { Battle, type Stamped } from './battle';
 import { hashBattle } from './hash';
+import { withRemote } from './remote';
 import type { BattleSetup } from './battleSetup';
 import type { BattleEvent } from './types';
 
@@ -36,6 +37,11 @@ export interface PlayHooks {
  *  since the last; the battle at the end. Throws when the playback stops where the recording
  *  went on (a desync). */
 export function playReplay(r: Replay, onTick?: (b: Battle, events: readonly BattleEvent[]) => void, hooks: PlayHooks = {}): Battle {
+  // with the remote overrides the battle ran with, or the built-in numbers when it ran with none
+  return withRemote(r.setup.remote, () => play(r, onTick, hooks));
+}
+
+function play(r: Replay, onTick: ((b: Battle, events: readonly BattleEvent[]) => void) | undefined, hooks: PlayHooks): Battle {
   const b = new Battle(r.seed, r.setup);
   let i = 0;
   for (;;) {

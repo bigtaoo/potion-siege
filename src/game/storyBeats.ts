@@ -7,6 +7,7 @@ import type { Game } from '../app';
 import type { Battle } from '../sim/battle';
 import { chapterOf } from '../sim/chapters';
 import { CHAPTER_CARDS } from '../sim/guide';
+import { flag } from '../sim/remote';
 import { chapterCard } from '../view/overlay/chapterCard';
 import { guideMarked } from './homeGuide';
 import type { RunCause } from './runSession';
@@ -16,14 +17,14 @@ export const CARD_SECS = 3;
 
 /** Whether the result up is the first battle's, which carries Merrick's lines. */
 export function storyOnResult(g: Game): boolean {
-  return g.save.runs === 1 && !g.autoplay && !g.session.challenge && !g.session.endless;
+  return flag('storyIntro') && g.save.runs === 1 && !g.autoplay && !g.session.challenge && !g.session.endless;
 }
 
 /** The chapter card for battle `b` just set up, when it opens a chapter the save has not seen
  *  the card of: a campaign battle the player started, past the first, on a normal stage. It holds
  *  the battle until a tap or CARD_SECS, then marks the card done (left to run out) or skipped. */
 export function chapterIntro(g: Game, cause: RunCause | null, b: Battle): void {
-  if ((cause !== 'again' && cause !== 'next') || g.autoplay || b.setup.hard || !g.save.tutorial || g.save.runs < 1) return;
+  if (!flag('chapterCards') || (cause !== 'again' && cause !== 'next') || g.autoplay || b.setup.hard || !g.save.tutorial || g.save.runs < 1) return;
   const chapter = chapterOf(b.setup.stage);
   const id = CHAPTER_CARDS[chapter - 1];
   if (!id || g.save.guide.includes(id)) return;
