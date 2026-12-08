@@ -11,7 +11,8 @@ import { skills } from './skills/vi';
 import { settings } from './settings/vi';
 import { reveal } from './reveal/vi';
 import { story } from './story/vi';
+import { tempers } from './temper/vi';
 
 // Vietnamese.
 export const vi: Table = { ...home, ...battle, ...onboarding, ...result, ...daily, ...modes, ...collection,
-  ...skills, ...settings, ...story, ...reveal, alchemy };
+  ...skills, ...settings, ...story, ...reveal, ...tempers, alchemy };

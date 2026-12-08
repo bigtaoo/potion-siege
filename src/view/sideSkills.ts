@@ -7,7 +7,7 @@ import { t } from '../i18n';
 import type { Battle } from '../sim/battle';
 import { SKILL_IDS, skillHeroes, skillMax, type SkillId } from '../sim/skills';
 import type { HeroKind } from '../sim/types';
-import { cardIcon } from './overlay/skillCard';
+import { cardIcon, ICON_SIZE } from './overlay/skillCard';
 import { bottle, ink, P } from './kit';
 import { SIDE, sideHead, sidePanel, sideTile } from './sideLook';
 import { HERO_COLORS } from './ui';
@@ -79,12 +79,12 @@ export function skillsBoard(b: Battle, w: number, h: number): { board: Container
     const y = listTop + row * i + row / 2;
     const tile = sideTile(iw, row - 8, 18);
     tile.y = y;
-    // a potion's own skill shows that potion, a recipe both, like on the cards
+    // the skill's icon, like on the cards
     const { hero, with: other } = skillHeroes(id);
     const icon = cardIcon(id, hero, other);
     const size = Math.min(76, row - 20);
     if (icon) {
-      icon.scale.set(size / (hero ? 200 : 160));
+      icon.scale.set(size / ICON_SIZE);
       icon.position.set(-iw / 2 + 12 + size / 2, y - 2);
     }
     // the name on its line, the pips under it

@@ -48,7 +48,11 @@ export function skillCard(id: SkillId, level: number, look: CardLook = cardLook(
 
   const pic = picture(look.small);
   const iy = pic.y;
-  card.addChild(new Graphics().circle(0, iy, pic.r).fill({ color, alpha: 0.22 }));
+  // a potion's cards sit on a disc in its colour, so its cards read as one family before the
+  // symbol on them says which of its effects each one is
+  const disc = new Graphics().circle(0, iy, pic.r).fill({ color, alpha: hero ? 0.42 : 0.22 });
+  if (hero) disc.circle(0, iy, pic.r - 3).stroke({ width: 6, color });
+  card.addChild(disc);
   const icon = cardIcon(id, hero, other);
   if (icon) {
     icon.position.set(0, iy);
@@ -99,16 +103,27 @@ const DRAWN_ICONS: Partial<Record<SkillId, () => Container>> = {
   wallRepair: wallIcon,
 };
 
-/** A card's picture: the bottle of the hero it belongs to (a recipe shows both), or the
- *  skill's own icon for the ones that serve every hero. */
+/** How big a painted icon stands, along its longer side, at the card's own scale. */
+export const ICON_SIZE = 170;
+
+/** A card's picture: the skill's painted icon; until that has loaded, the bottle of the hero it
+ *  belongs to (a recipe shows both), or a drawn medal for the ones that serve every hero. */
 export function cardIcon(id: SkillId, hero?: HeroKind, other?: HeroKind): Container | null {
   const c = new Container();
-  const bottle = (kind: HeroKind, h: number, x: number, y: number) => {
-    const tex = ultimateTexture(kind);
-    if (!tex) return;
+  const tex = iconTexture(id);
+  if (tex) {
     const s = new Sprite(tex);
     s.anchor.set(0.5);
-    s.scale.set(h / Math.max(tex.width, tex.height));
+    s.scale.set(ICON_SIZE / Math.max(tex.width, tex.height));
+    c.addChild(s);
+    return c;
+  }
+  const bottle = (kind: HeroKind, h: number, x: number, y: number) => {
+    const ult = ultimateTexture(kind);
+    if (!ult) return;
+    const s = new Sprite(ult);
+    s.anchor.set(0.5);
+    s.scale.set(h / Math.max(ult.width, ult.height));
     s.position.set(x, y);
     c.addChild(s);
   };
@@ -118,20 +133,12 @@ export function cardIcon(id: SkillId, hero?: HeroKind, other?: HeroKind): Contai
   } else if (hero) {
     bottle(hero, 190, 0, 0);
   } else {
-    const tex = iconTexture(id);
-    if (tex) {
-      const s = new Sprite(tex);
-      s.anchor.set(0.5);
-      s.scale.set(150 / tex.height);
-      c.addChild(s);
-    } else {
-      // drawn until these get painted art of their own
-      const drawn = DRAWN_ICONS[id];
-      if (!drawn) return null;
-      const icon = drawn();
-      icon.scale.set(1.4);
-      c.addChild(medal(78, P.paperDark), icon);
-    }
+    // drawn until the painted art has loaded
+    const drawn = DRAWN_ICONS[id];
+    if (!drawn) return null;
+    const icon = drawn();
+    icon.scale.set(1.4);
+    c.addChild(medal(78, P.paperDark), icon);
   }
   return c;
 }

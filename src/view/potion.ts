@@ -13,6 +13,7 @@ import { layTwinkle, SHINE } from './potionTwinkle';
 import { limbFrame, markFrame, REF, restingLids } from './potionFrames';
 import { drawFace, drawFeet, drawFront, drawMark, neckAt } from './potionMarks';
 import { bendBottle, bottleRig, markOn } from './rig/bottle';
+import { wearCrown } from './starForm';
 import { type Temper, temper } from './temper';
 
 export { INK, snowflake, star } from './potionMarks';
@@ -73,6 +74,8 @@ export interface PotionPose {
   back?: boolean;
   /** Drawn once on a page that does not animate it (stillPotion): no twinkle, which would stay. */
   still?: boolean;
+  /** Its level, 1-3: at two and three stars it wears a crown on its mouth (starForm.ts). */
+  star?: number;
 }
 
 /** A potion behind the others of its cell is this much darker. */
@@ -114,6 +117,8 @@ class PotionFigure extends Container {
   /** The bright line on its liquid, kept level as it sways. */
   private readonly surface = new Sprite();
   private readonly slosh: Slosh = { t: 0, w: 0, r: 0, turn: 0, flip: 1 };
+  /** The crown of a two or three star one, on its mouth: the foot of its mark rises out of it. */
+  private readonly crown = new Graphics();
   private readonly mark = new Graphics();
   /** Its lids, brows and happy squint, moved along as its eyes slide. */
   private readonly lids = new Graphics();
@@ -132,7 +137,7 @@ class PotionFigure extends Container {
   constructor() {
     super();
     this.body.anchor.set(0.5, 1);
-    this.addChild(this.back, this.body, this.bend, this.surface, this.mark, this.lids, this.front, this.twinkle);
+    this.addChild(this.back, this.body, this.bend, this.surface, this.mark, this.lids, this.front, this.crown, this.twinkle);
   }
 
   /** `kept`: whether it may show the kept frames. */
@@ -219,10 +224,12 @@ class PotionFigure extends Container {
     }
 
     // the mark out of the neck flares up with a throw and stays upright as a flame or a wind
-    // would; it goes out while pouring
+    // would; it goes out while pouring. A crown sits on the neck under it.
     this.mark.visible = pose.tilt === undefined;
+    const crowned = (pose.star ?? 1) > 1;
+    const [nx, ny] = this.mark.visible || crowned ? (rig ? markOn(rig, look.neck, bh, lift) : neckAt(look, bh)) : [0, 0];
+    wearCrown(this.crown, look.kind, pose.star ?? 1, nx, ny, (bh * look.body.width) / look.body.height);
     if (this.mark.visible) {
-      const [nx, ny] = rig ? markOn(rig, look.neck, bh, lift) : neckAt(look, bh);
       this.mark.position.set(nx, ny - r * bh * 0.07);
       this.mark.scale.set(size * (1 + 0.45 * r + 0.2 * w));
       // mirrored half way through a twirl, it turns the other way to stay upright

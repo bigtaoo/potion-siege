@@ -66,7 +66,7 @@
 | 攻速倍数 `starSpeed` | 1 | 1.1 | 1.2 | 1.35 |
 <!-- gdd:end potions -->
 
-美术：药水是活的药瓶，合成 = 混合（[art-plan.md](art-plan.md)）。九种性格见 `src/view/` 的表情部件。
+美术：药水是活的药瓶，合成 = 混合（[art-plan.md](art-plan.md)）。九种性格见 `src/view/` 的表情部件，图鉴的药水页每瓶一行性格文字（`src/i18n/temper/`）。一到三星每格一瓶，星越高瓶越大、冠越高、光越亮（`src/view/starForm.ts` 的 `STAR_FORMS`），四星是终极药水的单独立绘；不另出图。
 
 ## 4. 技能卡
 

@@ -11,7 +11,8 @@ import { skills } from './skills/ru';
 import { settings } from './settings/ru';
 import { reveal } from './reveal/ru';
 import { story } from './story/ru';
+import { tempers } from './temper/ru';
 
 // Russian.
 export const ru: Table = { ...home, ...battle, ...onboarding, ...result, ...daily, ...modes, ...collection,
-  ...skills, ...settings, ...story, ...reveal, alchemy };
+  ...skills, ...settings, ...story, ...reveal, ...tempers, alchemy };

@@ -5,7 +5,7 @@ import { SpriteLayer } from '../art';
 import { fakeArt } from '../fakeArt';
 import { turnView } from '../landView';
 import { PotionLayer } from '../potion';
-import { BACK_SIZE, drawCell, STILL, type FigureAnim } from './figures';
+import { drawCell, STILL, type FigureAnim } from './figures';
 import { SHADOW, SHADOW_ALPHA } from './footShadow';
 import { RAYS } from './ultRays';
 import { TWINKLE, TWINKLE_TINT } from '../potionTwinkle';
@@ -48,11 +48,11 @@ describe('the heroes of a cell', () => {
     beforeAll(fakeArt);
     afterEach(() => turnView(new Container(), false));
 
-    it('shows as many potions as the cell\'s level, and one big hero at the top level', () => {
+    it('shows one potion at levels 1-3, and one big hero at the top level', () => {
       const c = cell();
       for (let star = 1; star < TOP; star++) {
         c.draw(star);
-        expect([c.shown().potions.length, c.shown().art.length]).toEqual([star, 0]);
+        expect([c.shown().potions.length, c.shown().art.length]).toEqual([1, 0]);
       }
       c.draw(TOP);
       expect([c.shown().potions.length, c.shown().art.length]).toEqual([0, 1]);
@@ -60,8 +60,9 @@ describe('the heroes of a cell', () => {
 
     it('leaves out a figure that is still fusing', () => {
       const c = cell();
-      c.draw(3, { anim: (i) => (i === 1 ? { ...STILL, pop: -1 } : STILL) });
-      expect(c.shown().potions.length).toBe(2);
+      c.draw(3, { anim: () => ({ ...STILL, pop: -1 }) });
+      expect(c.shown().potions.length).toBe(0);
+      expect(c.under.bounds.width).toBe(0);
       c.draw(TOP, { anim: () => ({ ...STILL, pop: -0.1 }) });
       expect(c.shown().art.length).toBe(0);
       expect(c.under.bounds.width).toBe(0);
@@ -106,33 +107,42 @@ describe('the heroes of a cell', () => {
       expect(c.shown().art[0].position).toMatchObject({ x: 525, y: 1000 });
     });
 
-    it('lines the potions of a cell up across the screen, upright and on a field on its side', () => {
+    it("stands the potion below the cell's middle on the screen, upright and on a field on its side", () => {
       const c = cell();
-      // a kind that stands still on the spot: the fire potion bounces each to its own beat
       c.draw(2, { kind: 'vine' });
-      const [a, b] = c.shown().potions;
-      expect(b.x - a.x).toBe(56);
-      // the one behind stands a little further up
-      expect(b.y - a.y).toBe(10);
+      expect(c.shown().potions[0].position).toMatchObject({ x: 500, y: 1050 });
       turnView(new Container(), true);
       c.draw(2, { kind: 'vine' });
-      const [p, q] = c.shown().potions;
-      expect(p.y - q.y).toBe(56);
-      expect(q.x - p.x).toBe(10);
+      expect(c.shown().potions[0].position).toMatchObject({ x: 550, y: 1000 });
     });
 
-    it('draws the potion behind the others a little smaller and darker', () => {
+    it('stands the potion taller with each star, crowned at two and three', () => {
       const c = cell();
-      for (const star of [2, 3]) {
+      const tall: number[] = [];
+      const crowns: boolean[] = [];
+      for (let star = 1; star < TOP; star++) {
         c.draw(star, { kind: 'vine' });
-        const [back, front] = c.shown().potions;
-        expect(back.tint).not.toBe(0xffffff);
-        expect(front.tint).toBe(0xffffff);
-        const tall = (p: Container) => (p.children[2] as Container).getLocalBounds().height;
-        expect(tall(back) / tall(front)).toBeCloseTo(BACK_SIZE, 1);
+        const p = c.shown().potions[0] as Container;
+        tall.push((p.children[2] as Container).getLocalBounds().height);
+        crowns.push(p.children[7].visible);
       }
+      expect(tall[1] / tall[0]).toBeGreaterThan(1.1);
+      expect(tall[2] / tall[1]).toBeGreaterThan(1.1);
+      expect(crowns).toEqual([false, true, true]);
+    });
+
+    it('glows round the potion from two stars, brighter at three, but not while dimmed', () => {
+      const c = cell();
+      const glow = () => c.under.context.instructions.filter((i) => i.action === 'fill').length;
       c.draw(1, { kind: 'vine' });
-      expect(c.shown().potions[0].tint).toBe(0xffffff);
+      expect(glow()).toBe(0);
+      c.draw(2, { kind: 'vine' });
+      const two = glow();
+      expect(two).toBeGreaterThan(0);
+      c.draw(3, { kind: 'vine' });
+      expect(glow()).toBeGreaterThan(two);
+      c.draw(3, { kind: 'vine', dim: true });
+      expect(glow()).toBe(0);
     });
 
     it('lays a flat warm shadow down and right of each figure, under it and level on the screen', () => {
@@ -146,7 +156,7 @@ describe('the heroes of a cell', () => {
       expect(sh.y).toBeGreaterThan(p.y);
       expect(sh.rotation).toBe(0);
       c.draw(3);
-      expect(c.shown().shadows.length).toBe(3);
+      expect(c.shown().shadows.length).toBe(1);
       c.draw(TOP);
       expect(c.shown().shadows.length).toBe(1);
       turnView(new Container(), true);

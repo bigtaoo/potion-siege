@@ -395,3 +395,42 @@ The autoplay pace depends on the frame rate, so the endless enemy count at wave 
 75 to 150. At the same count (75) the two builds are level within the noise. The horde is clearly
 cheaper (fewer shapes rebuilt, since sparks and smoke are no longer Graphics), and the
 display-object count did not rise.
+## S08 star forms and card icons (2026-12-08, 79b8e38 before, S08 branch after)
+
+What changed on the field: a 1-3★ cell draws one potion (bigger, crowned, glowing) instead of
+one to three copies, plus a crown sprite and a glow ring. Skill-card icons only draw in the pick
+overlay.
+
+`npm run framecost -- <dev dist> horde|endless 10`, builds alternated. The machine was busy with
+two other sessions building and testing, so the milliseconds swung by more than half between runs
+of the same build (horde before: 17.9 to 50.3 ms of script per frame). They cannot settle a 10%
+question. The rebuilt context and shape counts do not depend on load. Repeat the milliseconds on
+a quiet machine before release.
+
+| horde (wave 2, 23 enemies), 3 runs | before | after |
+|---|---|---|
+| contexts rebuilt per frame | 14.3 / 14.0 / 14.0 | 13.9 / 14.5 / 13.8 |
+| shapes rebuilt per frame | 102 / 107 / 94 | 90 / 105 / 91 |
+| script ms per frame (load) | 50.3 / 17.9 / 43.5 | 49.1 / 51.9 / 41.4 |
+| rebuild share of script | 18.0 / 20.0 / 19.4 % | 18.4 / 18.5 / 19.6 % |
+
+| endless wave 20, 4 + 2 runs | before | after |
+|---|---|---|
+| mean enemies | 102 / 101 / 99 / 139 | 100 / 73 |
+| contexts rebuilt per frame | 36.0 / 36.2 / 38.5 / 28.9 | 32.3 / 28.5 |
+| shapes rebuilt per frame | 328 / 346 / 337 / 277 | 322 / 254 |
+| script ms per frame (load) | 125 / 163 / 119 / 112 | 156 / 138 |
+| rebuild share of script | 18.0 / 16.9 / 18.4 / 13.9 % | 18.9 / 17.6 % |
+
+Main chunk, gzip KB, measured on main 7d43ccc and on S08 merged with it:
+
+| build | main | S08 | added |
+|---|---|---|---|
+| crazygames | 306.9 | 307.8 | +0.9 |
+| playgama | 308.5 | 309.4 | +0.9 |
+| yandex | 307.7 | 308.7 | +1.0 |
+| ios | 313.5 | 314.4 | +0.9 |
+
+The icon art and the other languages' temper lines are already in lazy chunks; the ~0.9 KB is the star-form and codex code plus the English lines. Under the 316 KB budget.
+
+After S06 took the audio recipes out of the main chunk (main 5d317f5), S08 merged measures 299.6 / 301.3 / 300.4 / 306.3 KB (crazygames / playgama / yandex / ios): under the 310 KB budget without raising it.

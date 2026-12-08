@@ -11,7 +11,8 @@ import { skills } from './skills/fr';
 import { settings } from './settings/fr';
 import { reveal } from './reveal/fr';
 import { story } from './story/fr';
+import { tempers } from './temper/fr';
 
 // French.
 export const fr: Table = { ...home, ...battle, ...onboarding, ...result, ...daily, ...modes, ...collection,
-  ...skills, ...settings, ...story, ...reveal, alchemy };
+  ...skills, ...settings, ...story, ...reveal, ...tempers, alchemy };

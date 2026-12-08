@@ -11,7 +11,8 @@ import { skills } from './skills/pt';
 import { settings } from './settings/pt';
 import { reveal } from './reveal/pt';
 import { story } from './story/pt';
+import { tempers } from './temper/pt';
 
 // Portuguese (Brazilian).
 export const pt: Table = { ...home, ...battle, ...onboarding, ...result, ...daily, ...modes, ...collection,
-  ...skills, ...settings, ...story, ...reveal, alchemy };
+  ...skills, ...settings, ...story, ...reveal, ...tempers, alchemy };

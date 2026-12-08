@@ -332,26 +332,29 @@ describe('the waves board', () => {
   });
 
   it("never lets a row's words run into each other, in any language", async () => {
-    for (const lang of LOCALES) {
-      await loadLocale(lang);
-      setLocale(lang);
-      for (const wave of [1, 4, COUNT - 1, COUNT]) {
-        const b = battle();
-        b.wave = wave;
-        const s = shown(b, new SideInfo(), 500);
-        for (const r of rows(s)) {
-          const boxes = r.children.filter((k) => k instanceof Text || (k.label ?? '').startsWith('chip')).map((k) => k.getBounds());
-          for (let i = 0; i < boxes.length; i++)
-            for (let j = i + 1; j < boxes.length; j++) {
-              const [p, q] = [boxes[i], boxes[j]];
-              const apart = p.x + p.width <= q.x + 1 || q.x + q.width <= p.x + 1 || p.y + p.height <= q.y + 1 || q.y + q.height <= p.y + 1;
-              expect(apart, `${lang} wave ${wave}`).toBe(true);
-            }
+    try {
+      for (const lang of LOCALES) {
+        await loadLocale(lang);
+        setLocale(lang);
+        for (const wave of [1, 4, COUNT - 1, COUNT]) {
+          const b = battle();
+          b.wave = wave;
+          const s = shown(b, new SideInfo(), 500);
+          for (const r of rows(s)) {
+            const boxes = r.children.filter((k) => k instanceof Text || (k.label ?? '').startsWith('chip')).map((k) => k.getBounds());
+            for (let i = 0; i < boxes.length; i++)
+              for (let j = i + 1; j < boxes.length; j++) {
+                const [p, q] = [boxes[i], boxes[j]];
+                const apart = p.x + p.width <= q.x + 1 || q.x + q.width <= p.x + 1 || p.y + p.height <= q.y + 1 || q.y + q.height <= p.y + 1;
+                expect(apart, `${lang} wave ${wave}`).toBe(true);
+              }
+          }
         }
       }
+    } finally {
+      setLocale('en'); // a timeout must not leave the next tests in another language
     }
-    setLocale('en');
-  });
+  }, 60_000); // fourteen lazy chunks: past the 30 s default on a loaded machine
 
   it('draws the kinds at least 48 across, on light discs', () => {
     const b = battle();
