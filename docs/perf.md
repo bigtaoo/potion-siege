@@ -416,3 +416,14 @@ a quiet machine before release.
 | shapes rebuilt per frame | 328 / 346 / 337 / 277 | 322 / 254 |
 | script ms per frame (load) | 125 / 163 / 119 / 112 | 156 / 138 |
 | rebuild share of script | 18.0 / 16.9 / 18.4 / 13.9 % | 18.9 / 17.6 % |
+
+Main chunk, gzip KB, measured on main 7d43ccc and on S08 merged with it:
+
+| build | main | S08 | added |
+|---|---|---|---|
+| crazygames | 306.9 | 307.8 | +0.9 |
+| playgama | 308.5 | 309.4 | +0.9 |
+| yandex | 307.7 | 308.7 | +1.0 |
+| ios | 313.5 | 314.4 | +0.9 |
+
+The icon art and the other languages' temper lines are already in lazy chunks; the ~0.9 KB is the star-form and codex code plus the English lines. Under the 316 KB budget.
