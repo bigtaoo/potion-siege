@@ -231,3 +231,5 @@ public/art/          打包进游戏的 WebP（tools/to_webp.py 从 art/web/ 写
 - **版权**：上线前确认所用 AI 出图服务的商用条款；字体只用 OFL/Apache 授权，音效只用 CC0。
 
 **通用技能图标**：`art/web/icon_{allDamage,allSpeed,gold,wallRepair}.png`（剑配红药瓶、秒表、金币堆、锤子和石砖），和 `icon_crit` 同一套 prompt 前缀（`art/prompts/icon_*.txt`），`flatten.py <in> <out> 220 20 10 octree`。技能卡优先用 `iconTexture`，没图时才回退到 kit/icons.ts 里画的图标。
+
+**药水技能卡图标（S08，2026-12-08）**：46 张药水技能卡各一张 `art/web/icon_<技能 id>.png`，同一套 prompt 前缀，每张的 prompt 在 `art/prompts/icon_<id>.txt`，原图留在 `art/icon/s08/`（`_r1` 第一轮；fireRadius、windGust、windDamage、vinePoison 三轮后才分得开，是 `_r3`）。卡上图标放在药水颜色的圆底上，同一药水的卡底色相同，图案各不相同。图标按英雄分加载批次：首发阵容的英雄（两瓶的联动卡要求两瓶都在）放 `SOON`，其余放 `LATER`（`src/view/art.ts` 的 `heroIcons`）。
