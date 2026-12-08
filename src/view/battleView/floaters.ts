@@ -4,6 +4,7 @@
 import { BitmapText, Container, type Text } from 'pixi.js';
 import { aside, isLand } from '../landView';
 import { label } from '../ui';
+import { bounce } from './floaterPop';
 import { isNumeral, numeralFont, numeralText } from './numerals';
 
 const SIZE = 40;
@@ -11,9 +12,12 @@ const SIZE = 40;
 const MAX_SIZE = 2;
 
 export class Floaters extends Container {
+  /** The notes bouncing as they appear: their size and seconds since. */
+  private readonly pops = new Map<Container, { size: number; age: number }>();
+
   /** A note floating up from (x, y) and fading, on a hidden one when there is one; at most 31.
-   *  `size` scales it up for a note that matters more. */
-  show(text: string, x: number, y: number, color: number, size = 1): void {
+   *  `size` scales it up for a note that matters more; a `pop` one bounces as it appears. */
+  show(text: string, x: number, y: number, color: number, size = 1, pop = false): void {
     const font = isNumeral(text) ? numeralFont(`floater${color}`, SIZE, { fill: color }, MAX_SIZE) : null;
     const numeral = font !== null;
     let shown = 0;
@@ -33,7 +37,9 @@ export class Floaters extends Container {
     free.visible = true;
     const p = aside(x, y, 0, -30);
     free.position.set(p.x, p.y);
-    free.scale.set(size);
+    free.scale.set(pop ? size * bounce(0) : size);
+    if (pop) this.pops.set(free, { size, age: 0 });
+    else this.pops.delete(free);
     // the newest on top, as when each was new
     this.addChild(free);
   }
@@ -47,10 +53,16 @@ export class Floaters extends Container {
       else f.y -= 120 * dt;
       f.alpha -= dt * 1.2;
       if (f.alpha <= 0) f.visible = false;
+      const pop = this.pops.get(f);
+      if (pop) {
+        pop.age += dt;
+        f.scale.set(pop.size * bounce(pop.age));
+      }
     }
   }
 
   hideAll(): void {
     for (const f of this.children) f.visible = false;
+    this.pops.clear();
   }
 }

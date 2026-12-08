@@ -1,5 +1,5 @@
 // What an enemy's art is baked into before the battle draws it, pixel by pixel on its RGBA data:
-// a rim round its ink line (light on an elite, dim on the rest), so a grey clockwork soldier stands off the grey stone of the
+// a rim round its ink line (cream on an elite, dark on the rest), so a grey clockwork soldier stands off the grey stone of the
 // later chapters, and its metal turned to the chapter's own (copper, steel blue, rust, black iron,
 // gilt). Its coloured parts (the red eyes, the brass keys) keep their colours.
 
@@ -25,6 +25,10 @@ export interface Rim {
 
 /** The rim round an elite: warm cream, like the white edge of a sticker. */
 export const RIM: Rim = { color: 0xffe6bc, alpha: 0.9 };
+
+/** The outline round every other enemy: the house line colour, a little see-through, so a grey
+ *  soldier keeps its edge on grey stone without glaring like an elite's cream. */
+export const OUTLINE: Rim = { color: P.line, alpha: 0.78 };
 
 /** An RGBA picture: what a canvas's getImageData hands back, and what goes back into it. */
 export interface Pixels {

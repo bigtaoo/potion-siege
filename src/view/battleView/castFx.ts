@@ -5,6 +5,8 @@
 import type { Graphics } from 'pixi.js';
 import type { FlaskHit } from '../../sim/types';
 import { glassShards } from '../effects';
+import { glassBits } from './fxBits';
+import { CRIT, POP_SIZE, heavyFrom } from './floaterPop';
 import type { Floaters } from './floaters';
 import type { FxLayer } from './fxLayer';
 import type { FxLevel } from './fxLevel';
@@ -56,14 +58,22 @@ export function flaskBurst(fx: FxLayer, floaters: Floaters, x: number, y: number
   fx.effect(0.55, (g, life) => {
     g.circle(x, y, radius * (0.4 + (1 - life) * 1.0)).stroke({ width: 20 * life, color: WHITE, alpha: life });
   });
-  fx.effect(0.7, (g, life) => glassShards(g, x, y, 1 - life));
-  // each enemy caught: a white flash on it and what it took
+  shards(fx, x, y);
+  // each enemy caught: a white flash on it and what it took, gold and bouncing well over the rest
+  const heavy = heavyFrom(hits.map((h) => h.damage));
   for (const h of hits) {
     fx.push({ ttl: 0.25, max: 0.25, top: !overWall(h.y, HIT_FLASH), paint: (lv, life) => hitFlash(lv, h.x, h.y, life) });
-    if (h.damage > 0) floaters.show(`-${h.damage}`, h.x, h.y - 40, HURT, 1.3);
+    if (h.damage >= heavy) floaters.show(`-${h.damage}`, h.x, h.y - 40, CRIT, POP_SIZE, true);
+    else if (h.damage > 0) floaters.show(`-${h.damage}`, h.x, h.y - 40, HURT, 1.3);
   }
   // how many it caught, big over the burst
   if (hits.length > 1) floaters.show(`×${hits.length}`, x, y - radius - 10, FLAME, 2);
+}
+
+/** The flask's glass flying apart at (x, y): particles, or drawn shards without them. */
+function shards(fx: FxLayer, x: number, y: number): void {
+  if (fx.bits.ready) glassBits(fx.bits, x, y);
+  else fx.effect(0.7, (g, life) => glassShards(g, x, y, 1 - life));
 }
 
 /** How far the flash on a caught enemy reaches at its widest. */
@@ -82,7 +92,7 @@ export function frostBurst(fx: FxLayer, x: number, y: number, radius: number, hi
     g.circle(x, y, radius * (0.3 + k * 0.8)).fill({ color: FROST_COLOR, alpha: life * 0.35 });
     g.circle(x, y, radius * (0.4 + k * 0.8)).stroke({ width: 16 * life, color: WHITE, alpha: life });
   });
-  fx.effect(0.7, (g, life) => glassShards(g, x, y, 1 - life));
+  shards(fx, x, y);
   for (const h of hits) {
     fx.effect(0.6, (g, life) => g.circle(h.x, h.y, 46).fill({ color: FROST_COLOR, alpha: 0.55 * life }).stroke({ width: 4, color: WHITE, alpha: life }));
   }
@@ -94,7 +104,7 @@ export function acidSplash(fx: FxLayer, x: number, y: number, radius: number): v
     const k = 1 - life;
     lv.disc(x, y, radius * (0.4 + k * 0.7), ACID_COLOR, life * 0.5);
   });
-  fx.effect(0.7, (g, life) => glassShards(g, x, y, 1 - life));
+  shards(fx, x, y);
 }
 
 /** An acid pool at (x, y) at `t` seconds, `left` of it still to go (0–1 over its last half second):

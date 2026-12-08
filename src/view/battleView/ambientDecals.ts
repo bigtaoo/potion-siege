@@ -3,7 +3,7 @@
 // sunk in the ground, loose nuts), lit from the top left like the rest of the scene. Faint and
 // few, so the road still reads clean under the enemies; laid out afresh for each chapter.
 
-import type { Graphics } from 'pixi.js';
+import type { Pen } from './decalPen';
 import { hash } from './ambient';
 
 /** The stretch of road the wear lies on: down the middle, from below the top to the wall. */
@@ -18,13 +18,13 @@ const IRON = 0x4d4239;
 const LIT = 0xe8dcc4;
 
 /** A seed for each chapter's field, so each lays its wear out its own way. */
-function seedOf(key: string): number {
+export function seedOf(key: string): number {
   let n = 0;
   for (const ch of key) n = (n * 31 + ch.charCodeAt(0)) % 9973;
   return n;
 }
 
-export function roadDecals(g: Graphics, key: string): void {
+export function roadDecals(g: Pen, key: string): void {
   const seed = seedOf(key);
   const r = (k: number): number => hash(seed + k * 1.37);
   ruts(g, r);
@@ -36,7 +36,7 @@ export function roadDecals(g: Graphics, key: string): void {
 
 /** Two wheel ruts down the road, wandering a little side to side, worn in patches and fading out
  *  toward both ends rather than stopping short. */
-function ruts(g: Graphics, r: (k: number) => number): void {
+function ruts(g: Pen, r: (k: number) => number): void {
   const step = 40;
   for (const side of [-1, 1]) {
     const x = (y: number): number => MID + side * RUT + Math.sin(y / 260 + r(1) * 6) * 18;
@@ -52,7 +52,7 @@ function ruts(g: Graphics, r: (k: number) => number): void {
 }
 
 /** A dark, uneven oil stain about `d` across at (x, y). */
-function stain(g: Graphics, x: number, y: number, d: number, r: (k: number) => number): void {
+function stain(g: Pen, x: number, y: number, d: number, r: (k: number) => number): void {
   for (let k = 0; k < 3; k++) {
     const ox = (r(x + k) - 0.5) * d * 0.5;
     const oy = (r(y + k) - 0.5) * d * 0.3;
@@ -61,7 +61,7 @@ function stain(g: Graphics, x: number, y: number, d: number, r: (k: number) => n
 }
 
 /** A crack from (x, y) heading `a`, in short jagged steps, with one branch off it. */
-function crack(g: Graphics, x: number, y: number, a: number, r: (k: number) => number): void {
+function crack(g: Pen, x: number, y: number, a: number, r: (k: number) => number): void {
   let px = x;
   let py = y;
   g.moveTo(px, py);
@@ -84,7 +84,7 @@ function crack(g: Graphics, x: number, y: number, a: number, r: (k: number) => n
 }
 
 /** A cog of radius `rad` half sunk in the road at (x, y), turned `turn` of a tooth. */
-function cog(g: Graphics, x: number, y: number, rad: number, turn: number): void {
+function cog(g: Pen, x: number, y: number, rad: number, turn: number): void {
   const teeth = 8;
   const pts: number[] = [];
   for (let k = 0; k < teeth * 4; k++) {
@@ -101,7 +101,7 @@ function cog(g: Graphics, x: number, y: number, rad: number, turn: number): void
 }
 
 /** A loose hex nut of radius `rad` at (x, y), turned `turn` of a side. */
-function nut(g: Graphics, x: number, y: number, rad: number, turn: number): void {
+function nut(g: Pen, x: number, y: number, rad: number, turn: number): void {
   const pts: number[] = [];
   for (let k = 0; k < 6; k++) {
     const a = ((k + turn) / 6) * Math.PI * 2;
