@@ -15,6 +15,7 @@
 
 | 要做的事 | 读 |
 |---|---|
+| 改故事、台词 | [world.md](world.md)、[i18n.md](i18n.md) |
 | 改玩法、数值 | [design.md](design.md)、[onboarding-plan.md](onboarding-plan.md)、[spells.md](spells.md)，再看 `ref/design/` 里对应的平衡报告 |
 | 改画面 | [style.md](style.md)、[art-plan.md](art-plan.md)、[devices.md](devices.md) |
 | 改声音 | [audio.md](audio.md) |
@@ -59,6 +60,7 @@
 | [art-plan.md](art-plan.md) | 常青（v3）；「v1」一节是旧稿 | 活药水、发条军团、出图和抠图流程 |
 | [onboarding-plan.md](onboarding-plan.md) | 常青（2026-12-07 对过代码） | 前三关、引导手势 |
 | [spells.md](spells.md) | 常青 | 指挥官法术 |
+| [world.md](world.md) | 常青 | 世界观、墨里克、开场白、章节卡、首领台词、敌人特性 |
 | [store-listing.md](store-listing.md) | 常青 | 商店文字、封面、视频；Playgama 上传步骤和当前构建 |
 | [ios.md](ios.md) | 常青 | iOS 壳、广告、内购、热更新、上架步骤 |
 | [plan-2026-12.md](plan-2026-12.md) | 常青，直到 S23 做完 | 2026-12-07 检查后的 24 个会话 |

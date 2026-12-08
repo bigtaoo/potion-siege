@@ -17,7 +17,7 @@ export const story: Widen<typeof en> = {
         outskirts: 'ブリキ兵が工場の門から次々とあふれ出す。',
         snowfield: '雪原では、時計塔が歩くことを覚えた。',
         railyard: 'ここでは列車も軍団も、時間ぴったりにやって来る。',
-        foundry: '軍団が鍛えられる場所。金床に注意：跳んでくる。',
+        foundry: '軍団が鍛えられる場所。金床は跳ぶから注意！',
         clocktower: '歯車王の時計塔。その拍子を打ち砕け！',
       },
     },

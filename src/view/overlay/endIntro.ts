@@ -20,6 +20,7 @@ export function introNote(cw: number): Section {
   c.addChild(lightTile(cw, h, 24));
   let y = -h / 2 + 34;
   for (const l of lines) {
+    l.anchor.set(0, 0); // ink centres its text
     l.position.set(-room / 2, y);
     c.addChild(l);
     y += l.height + GAP;

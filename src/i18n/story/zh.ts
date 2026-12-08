@@ -17,7 +17,7 @@ export const story: Widen<typeof en> = {
         outskirts: '锡兵从工厂大门源源不断地开出来。',
         snowfield: '雪原上，一座落地钟学会了走路。',
         railyard: '货场的火车分秒不差，军队也是。',
-        foundry: '发条军团在这里铸成。小心铁砧：它们会跳。',
+        foundry: '发条军团在此铸成。当心铁砧，它会跳！',
         clocktower: '齿轮王自己的钟楼。彻底打乱他的节拍！',
       },
     },

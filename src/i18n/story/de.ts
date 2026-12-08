@@ -17,7 +17,7 @@ export const story: Widen<typeof en> = {
         outskirts: 'Zinnsoldaten strömen aus den Fabriktoren.',
         snowfield: 'Draußen im Schnee hat ein Uhrturm laufen gelernt.',
         railyard: 'Hier fahren die Züge pünktlich – und die Armee auch.',
-        foundry: 'Hier wird die Armee geschmiedet. Vorsicht vor den Ambossen: Sie springen.',
+        foundry: 'Hier wird die Armee geschmiedet. Vorsicht, die Ambosse springen!',
         clocktower: 'Der Turm des Zahnradkönigs. Brich seinen Takt für immer!',
       },
     },
