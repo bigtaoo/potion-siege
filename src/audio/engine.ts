@@ -6,13 +6,13 @@
 import type { BattleEvent } from '../sim/types';
 import { battleCues, type Cue } from './cues';
 import { Mix, Throttle, type SoundPrefs } from './mix';
-import { MUSIC_RATE, type TrackId } from './music';
+import { MUSIC_RATE, type TrackId } from './tracks';
 import { MusicDeck } from './musicDeck';
 import { FOLLOWS, keepNow, spare } from './musicPlan';
 import type { RenderDone, RenderJob } from './render.worker';
 import { RenderQueue } from './renderQueue';
 import { isSample, loadSamples, SAMPLES, type SampleId } from './samples';
-import { SFX, SFX_IDS, type SfxId } from './sfx';
+import { SFX_IDS, SFX_META, type SfxId } from './sfxMeta';
 
 const SFX_RATE = 44100;
 /** The music sits under the effects. */
@@ -83,7 +83,7 @@ export class GameAudio {
     const clip = isSample(id);
     const buf = clip ? this.clips.get(id) : this.sfx.get(id);
     if (!ctx || !buf || ctx.state !== 'running' || !this.mix.sfxLevel) return;
-    const spec = clip ? SAMPLES[id] : SFX[id];
+    const spec = clip ? SAMPLES[id] : SFX_META[id];
     // a synthesized effect has its level rendered in; a clip is played at its own
     const level = (cue.gain ?? 1) * (clip ? SAMPLES[id].gain : 1);
     const rate = (cue.rate ?? 1) * (1 + (Math.random() * 2 - 1) * spec.vary);

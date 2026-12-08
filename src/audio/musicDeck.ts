@@ -2,7 +2,7 @@
 // loop to the next, and the duck that pulls the music down under a reaction or a spell. Every
 // ramp starts from the value the param holds at that moment, so nothing jumps (no clicks).
 
-import type { TrackId } from './music';
+import type { TrackId } from './tracks';
 import { handover } from './musicPlan';
 
 type Voice = { id: TrackId; src: AudioBufferSourceNode; gain: GainNode };

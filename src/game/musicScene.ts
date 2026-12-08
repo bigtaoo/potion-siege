@@ -3,7 +3,7 @@
 // victory or defeat tune on the result screen. Each scene has two tunes, picked so the player hears
 // both over a few battles without one changing under them mid-scene.
 
-import type { TrackId } from '../audio/music';
+import type { TrackId } from '../audio/tracks';
 import type { Battle } from '../sim/battle';
 import { isBoss } from '../sim/types';
 

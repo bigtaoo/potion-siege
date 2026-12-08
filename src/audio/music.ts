@@ -8,12 +8,9 @@ import { BATTLE, BATTLE_2 } from './songs/battle';
 import { BOSS } from './songs/boss';
 import { DEFEAT, VICTORY } from './songs/endings';
 import { WORKSHOP, WORKSHOP_2 } from './songs/workshop';
+import { MUSIC_RATE, type TrackId } from './tracks';
 
-export type TrackId = 'workshop' | 'workshop2' | 'battle' | 'battle2' | 'boss' | 'victory' | 'defeat';
-export const TRACK_IDS: readonly TrackId[] = ['workshop', 'workshop2', 'battle', 'battle2', 'boss', 'victory', 'defeat'];
-
-/** Music is rendered at a modest rate: it is soft and mono, and it halves the work. */
-export const MUSIC_RATE = 22050;
+export { MUSIC_RATE, TRACK_IDS, type TrackId } from './tracks';
 
 export const SONGS: Record<TrackId, Song> = {
   workshop: WORKSHOP,
