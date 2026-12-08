@@ -39,10 +39,11 @@ describe('leaderboard scores', () => {
     const m = JSON.parse(save({ best: 23 })) as ReturnType<typeof newMeta>;
     m.stars.hard[0] = 3;
     expect(scoresOf(JSON.stringify(m))).toEqual({
-      endless: 23, stars: totalStars(m), daily_challenge: 0, weekly: 0, days: { daily_challenge: '', weekly: '' },
+      endless: 23, stars: totalStars(m), daily_challenge: 0, weekly: 0, days: { daily_challenge: '', weekly: '' }, runs: m.runs,
     });
-    expect(scoresOf(JSON.stringify(newMeta()))).toEqual({ endless: 0, stars: 0, daily_challenge: 0, weekly: 0, days: { daily_challenge: '', weekly: '' } });
-    expect(scoresOf('{}')).toEqual({ endless: 0, stars: 0, daily_challenge: 0, weekly: 0, days: { daily_challenge: '', weekly: '' } });
+    const none = { endless: 0, stars: 0, daily_challenge: 0, weekly: 0, days: { daily_challenge: '', weekly: '' }, runs: 0 };
+    expect(scoresOf(JSON.stringify(newMeta()))).toEqual(none);
+    expect(scoresOf('{}')).toEqual(none);
   });
 
   it('turns down saves no one could have played', () => {

@@ -70,6 +70,12 @@
       <td data-h="Legal basis">Providing the game you play (Art. 6(1)(b) GDPR), and our legitimate interest in not losing it (Art. 6(1)(f))</td>
     </tr>
     <tr>
+      <td>Record-run proof</td>
+      <td data-h="Exactly">Only after an endless run that sets your best or this week's best floor: that run's replay (the same record as a battle replay, above), the week it ran in and the save it left (as in the save backup), under the save backup's random ID and secret. Kept on your device (<code>mb.proof</code>, §4) until our server has it. Sent whatever your answer about play statistics, as it is part of putting your score on the leaderboard.</td>
+      <td data-h="Why">Playing the run again on our server before its score enters the top of our leaderboards, so a score typed into a save by hand does not</td>
+      <td data-h="Legal basis">Providing the leaderboards of the game you play (Art. 6(1)(b) GDPR), and our legitimate interest in fair ones (Art. 6(1)(f)). The proof is deleted once it has been played again; a rejected one leaves a line with no game data (ID, week, why)</td>
+    </tr>
+    <tr>
       <td>Load counts</td>
       <td data-h="Exactly">Two requests with no ID at all: one when the page starts loading and one when the first battle is on screen, each with whether the device is touch or desktop, the game version, the load time, whether this is a new player and the same short source tag as above.</td>
       <td data-h="Why">Counting how many launches give up while the game is still loading</td>
@@ -112,6 +118,7 @@
     <li><code>mb.player</code>: the random install ID (created only once play statistics may be sent), the day you first played, how many times you have played, which first steps you have reached, and where you first came from.</li>
     <li><code>mb.privacy</code>: your answer about play statistics.</li>
     <li><code>mb.remote</code>: the last list of game settings our server sent (§2). Nothing about you.</li>
+    <li><code>mb.proof</code>: the proofs of your best endless runs (§2, record-run proof), at most three, until our server has them.</li>
     <li><code>ps.copies</code>: the game's own copy of your progress, one for each of the last few players on the device (a guest and the Playgama, CrazyGames or Game Center accounts signed in there, each by the short code of §2), with the random ID and secret of its save backup. It brings progress back when the site's save is lost, and keeps one account's progress from going to another.</li>
     <li><code>ps.adFree</code> (iPhone app only): whether you own the Ad-free card, as the App Store last told the app.</li>
   </ul>
@@ -197,6 +204,12 @@
       <td data-h="法律依据">提供你所玩的游戏（GDPR 第 6 条第 1 款 b 项），以及我们不让进度丢失的正当利益（第 6 条第 1 款 f 项）</td>
     </tr>
     <tr>
+      <td>纪录回放证明</td>
+      <td data-h="具体内容">只在一局无尽模式刷新你的最好成绩或本周最高层之后：这一局的回放（和上面的战斗回放是同一种记录）、它所在的周和打完后的存档（和存档备份一样），放在存档备份的随机 ID 和密钥下。在我们的服务器收到之前保存在你的设备上（<code>mb.proof</code>，见第 4 节）。无论你对游戏统计怎么选择都会发送，因为它是把你的成绩放上排行榜的一部分。</td>
+      <td data-h="用途">在成绩进入我们排行榜前列之前，先在我们的服务器上把这一局重放一遍，这样手动改进存档的成绩上不了榜</td>
+      <td data-h="法律依据">提供你所玩游戏的排行榜（GDPR 第 6 条第 1 款 b 项），以及我们让排行榜公平的正当利益（第 6 条第 1 款 f 项）。证明重放完即删除；被拒绝的只留一行不含游戏数据的记录（ID、周、原因）</td>
+    </tr>
+    <tr>
       <td>加载计数</td>
       <td data-h="具体内容">两次不带任何 ID 的请求：页面开始加载时一次，第一场战斗出现在屏幕上时一次，各自附带设备是触屏还是电脑、游戏版本、加载用时、是否新玩家，以及与上面相同的简短来源标记。</td>
       <td data-h="用途">统计有多少次启动在游戏还没加载完时就放弃了</td>
@@ -239,6 +252,7 @@
     <li><code>mb.player</code>：随机安装 ID（只有在允许发送游戏统计后才会生成）、你第一次游玩的日期、游玩次数、已经完成的新手步骤，以及你最初从哪里来。</li>
     <li><code>mb.privacy</code>：你对游戏统计的选择。</li>
     <li><code>mb.remote</code>：我们的服务器最近一次发来的游戏设置清单（见第 2 节），不含任何关于你的信息。</li>
+    <li><code>mb.proof</code>：你最好几局无尽模式的证明（见第 2 节“纪录回放证明”），最多三份，在我们的服务器收到之前保存。</li>
     <li><code>ps.copies</code>：游戏自己保存的进度副本，设备上最近几位玩家各一份（游客，以及在这里登录过的 Playgama、CrazyGames 或 Game Center 账号，各以第 2 节所说的短代码区分），附带其存档备份的随机 ID 和密钥。网站的存档丢失时用它找回进度，并保证一个账号的进度不会给到另一个账号。</li>
     <li><code>ps.adFree</code>（仅 iPhone 应用）：你是否拥有“免广告”卡，以 App Store 最近一次告诉应用的为准。</li>
   </ul>

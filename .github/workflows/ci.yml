@@ -136,6 +136,17 @@ jobs:
           git fetch -q --depth=1 origin main
           if [ "$(git rev-parse FETCH_HEAD)" = "$GITHUB_SHA" ]; then echo "go=1" >> "$GITHUB_OUTPUT"
           else echo "main has moved on from $GITHUB_SHA; its own run deploys" | tee -a "$GITHUB_STEP_SUMMARY"; fi
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        if: steps.tip.outputs.go == '1'
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - if: steps.tip.outputs.go == '1'
+        run: npm ci
+      # the sim the collector plays board proofs with (server/proofCheck.mjs), one more *.mjs module below
+      - name: build the proof sim
+        if: steps.tip.outputs.go == '1'
+        run: npm run build:runcheck
       - name: deploy over ssh
         if: steps.tip.outputs.go == '1'
         env:

@@ -3,6 +3,8 @@
 // up (bridgeBoard.ts), with every score sent to ours there too (backedBoard.ts). Two boards shown:
 // endless's best wave and the total stars; the daily challenge's wave goes to the boards that rank it.
 
+import type { Battle } from '../sim/battle';
+
 /** The boards a save's standing scores go to. */
 export type ScoreId = 'endless' | 'stars';
 export const SCORE_IDS: readonly ScoreId[] = ['endless', 'stars'];
@@ -38,4 +40,7 @@ export interface Leaderboard {
   daily?(wave: number): void;
   /** A new best tower floor this week, for the weekly board (ours only). Never throws. */
   weekly?(floor: number): void;
+  /** A record endless run (a new best, or this week's best floor) as it ended, under its week's
+   *  rule, with the save after it: ours plays it again before its score ranks (proofSend.ts). Never throws. */
+  prove?(b: Battle, week: string, save: string): void;
 }

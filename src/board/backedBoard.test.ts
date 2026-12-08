@@ -32,6 +32,18 @@ describe('BackedBoard', () => {
     expect(backup.got).toEqual([3]);
   });
 
+  it('sends a record run proof to ours alone', () => {
+    const shown = stub('host');
+    const proved: unknown[] = [];
+    const backup = stub('ours');
+    backup.b.prove = (_b, week, save) => void proved.push([week, save]);
+    shown.b.prove = () => void proved.push('host');
+    new BackedBoard(shown.b, backup.b).prove({} as never, '2026-10-12', '{}');
+    expect(proved).toEqual([['2026-10-12', '{}']]);
+    new BackedBoard(shown.b, stub('plain').b).prove({} as never, '2026-10-12', '{}'); // ours without proofs
+    expect(proved).toHaveLength(1);
+  });
+
   it('is both, either one alone, or none', () => {
     const a = stub('a').b;
     const b = stub('b').b;

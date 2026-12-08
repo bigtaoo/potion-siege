@@ -39,6 +39,7 @@
     "check:balance:quick": "vitest run --config scripts/vitest.guard.config.js lazy endless",
     "check:balance:slow": "vitest run --config scripts/vitest.guard.config.js early chapters bosses",
     "collector": "node server/collector.mjs",
+    "build:runcheck": "node scripts/buildRunCheck.mjs",
     "report": "node scripts/report.mjs",
     "early": "vitest run --config scripts/vitest.early.config.js",
     "late": "vitest run --config scripts/vitest.late.config.js",

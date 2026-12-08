@@ -6,10 +6,10 @@
 
 /** sendBeacon and fetch's keepalive both stop at 64 KB, so no event batch the game sends is larger. */
 export const MAX_BODY = 64 * 1024;
-/** A battle's replay (POST /r): a long endless run's commands come to well under this. */
+/** A battle's replay (POST /r), or a proof's with its save (POST /p): a long endless run's commands come to well under this. */
 export const MAX_REPLAY = 256 * 1024;
 
-/** @typedef {'events' | 'replays' | 'saves' | 'boards' | 'config'} Rate */
+/** @typedef {'events' | 'replays' | 'saves' | 'boards' | 'config' | 'proofs'} Rate */
 /** @typedef {{ requests: number, bytes: number }} Budget */
 /** @typedef {import('node:http').IncomingMessage} Req */
 
@@ -20,7 +20,8 @@ export const MAX_REPLAY = 256 * 1024;
  * more when the page is hidden mid-battle. A save copy goes at most every 10 s and once when the
  * page is hidden, and is read once per launch of a signed-in player. A leaderboard is posted after
  * a battle and read when its panel opens or switches board. The remote config is read once per
- * launch.
+ * launch. A proof (a tower run's replay and its save) goes after a record run, and again on a
+ * launch while one waits.
  * @type {Record<Rate, Budget>}
  */
 export const RATES = {
@@ -29,6 +30,7 @@ export const RATES = {
   saves: { requests: 60, bytes: 1024 * 1024 },
   boards: { requests: 30, bytes: 32 * 1024 },
   config: { requests: 30, bytes: 0 },
+  proofs: { requests: 20, bytes: 4 * 1024 * 1024 },
 };
 
 /** The budget a request is charged to, from its method and path alone, or null for none. @param {string | undefined} method @param {string | undefined} url
@@ -40,6 +42,7 @@ export function rateOf(method, url) {
   if ((method === 'POST' && (url === '/s' || url === '/s/get')) || (method === 'GET' && url?.startsWith('/s?'))) return 'saves';
   if ((method === 'POST' && url === '/l') || (method === 'GET' && url?.startsWith('/l?'))) return 'boards';
   if (method === 'GET' && (url === '/c' || url?.startsWith('/c?'))) return 'config';
+  if (method === 'POST' && url === '/p') return 'proofs';
   return null;
 }
 

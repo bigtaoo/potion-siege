@@ -1,5 +1,7 @@
 // The leaderboards on the collector (POST /l, GET /l): a save copy's secret puts the scores of the
-// copy the server holds on the boards, and anyone reads the top rows and their own.
+// copy the server holds on the boards, and anyone reads the top rows and their own. The copies
+// here have proven their tower runs (boards/proofs.json); unproven ones: boardTrust.test.ts and
+// collectorProofs.test.ts.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { rateOf } from '../collectorLimits.mjs';
@@ -19,6 +21,8 @@ beforeEach(() => {
   vi.setSystemTime(NOON);
   vi.spyOn(console, 'log').mockImplementation(() => {});
   resetState();
+  const proven = { at: NOON, endless: 500 };
+  state.files.set('/data/boards/proofs.json', JSON.stringify({ [ID]: proven, ['c'.repeat(24)]: proven }));
 });
 
 afterEach(() => {

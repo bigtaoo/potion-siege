@@ -193,6 +193,30 @@ could have played. `GET /l?board=endless&n=10&me=<id>` hands back the top rows, 
 hashed from the id and the score, and the asking player's own row. One `<board>.json` per board in
 `data/boards`; an entry not posted for 14 months goes. The nightly backup keeps them 30 days.
 
+### Proofs (since S13, 2026-12-08)
+
+A save copy can be edited by hand, so the copy alone no longer ranks the top of `endless` and
+`weekly` (`server/boardTrust.mjs`, `server/proofDesk.mjs`). A score enters the top 50 of a board's
+day and platform only up to what a replay proved; an unproven one is capped just under the 50th
+row (0 while a board has fewer than 50 others), so on today's boards it does not show at all. The
+game sends a proof after every record run (a new endless best, or the week's best floor;
+`src/board/proofSend.ts`): `POST /p` with the copy's id and secret, the week, the save after the
+run and the run's replay. The collector queues it (`data/proofs`, three per copy, 200 in all,
+2 days at most) and plays it again in a worker (`server/proofCheck.mjs`, 3 minutes and 96 MB
+each) with the game's own sim, `server/runCheck.mjs`, built from `src/sim/runProof.ts` by
+`npm run build:runcheck` (CI builds it before each deploy; it is not in git). The replay must be
+set up as that save sets up a tower run under the week's rule and play back to its hash; the wave
+it ends on is the proven score, kept per copy in `data/boards/proofs.json`, and the copy's scores
+are posted again. A proof that fails changes nothing and is logged (`collector: proof … rejected
+(<why>)` and `data/proofs/rejected.ndjson`). Answers: 202 taken, 400 malformed, 404 no such copy,
+429 three already wait, 503 busy or no sim bundle (the game keeps the proof and sends it later).
+Entries on the boards when `proofs.json` first appears count as proven. The daily challenge board
+has no proofs.
+
+`stars` has no replay; a post is held instead, the entry left as it was, when the copy's runs fell,
+when it gained more than 3 stars per run since its last post, or more runs than one per 20 s since
+then (`collector: stars post of … held (<why>)`, the latest 1000 in `data/boards/held.json`).
+
 ## Remote config
 
 `GET /c` hands out a signed table of overrides (`server/remoteConfig.mjs`; the rules in
