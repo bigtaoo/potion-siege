@@ -67,11 +67,14 @@ export const EVENT_NOTES: Record<string, string> = {
   feedback_skip: '评分被关掉：`how`',
 };
 
+/** `body` (the inside of an array literal) without its line and block comments. */
+const uncommented = (body: string): string => body.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
+
 /** The collector's whitelist as its source spells it, and the families its `knownName` also takes. */
 export function whitelist(source: string): string[] {
-  const m = /const EVENTS = new Set\(\[([\s\S]*?)\]\);/.exec(source);
-  if (!m) throw new Error('server/collector.mjs: no `const EVENTS = new Set([...])`');
-  const names = [...m[1].matchAll(/'([a-z0-9_]+)'/g)].map((x) => x[1]);
+  const m = /const EVENTS = new Set\(\[([\s\S]*?)^\]\);/m.exec(source);
+  if (!m) throw new Error('server/collector.mjs: no `const EVENTS = new Set([...])` closed by `]);` at a line start');
+  const names = [...uncommented(m[1]).matchAll(/'([a-z0-9_]+)'/g)].map((x) => x[1]);
   if (/first_star\\d/.test(source)) names.push('first_star<n>');
   return names.sort();
 }
@@ -84,11 +87,11 @@ export function eventGaps(names: string[]): { undescribed: string[]; unknown: st
   };
 }
 
-/** The strings of the array `const NAME = [...]` in the collector's source. */
-function listOf(source: string, name: string): string[] {
-  const m = new RegExp(`const ${name} = \\[([^\\]]*)\\]`).exec(source);
-  if (!m) throw new Error(`server/collector.mjs: no \`const ${name} = [...]\``);
-  return [...m[1].matchAll(/'([\w-]+)'/g)].map((x) => x[1]);
+/** The strings of the array `const NAME = [...];` in the collector's source. */
+export function listOf(source: string, name: string): string[] {
+  const m = new RegExp(`const ${name} = \\[([\\s\\S]*?)\\];`).exec(source);
+  if (!m) throw new Error(`server/collector.mjs: no \`const ${name} = [...];\``);
+  return [...uncommented(m[1]).matchAll(/'([\w-]+)'/g)].map((x) => x[1]);
 }
 
 /** The beacon steps and hosts `GET /b` takes, read from the collector's source. */

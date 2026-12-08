@@ -7,10 +7,10 @@
 
 import { describe, expect, it } from 'vitest';
 import { designBlocks } from './gdd/design';
-import { eventBlocks, eventGaps, whitelist } from './gdd/events';
+import { eventBlocks, eventGaps, listOf, whitelist } from './gdd/events';
 import { env, readText, writeText } from './gdd/files';
 import { glossaryBlocks } from './gdd/glossary';
-import { splice } from './gdd/markdown';
+import { cell, num, splice, table } from './gdd/markdown';
 import { paletteTokens, styleBlocks } from './gdd/style';
 
 const WRITE = env.GDD_WRITE === '1';
@@ -42,19 +42,46 @@ describe('gdd pieces', () => {
     expect(splice(doc, { x: 'new' })).toBe('a\n<!-- gdd:begin x -->\nnew\n<!-- gdd:end x -->\nb\n');
     expect(() => splice(doc, {})).toThrow(/no generator/);
     expect(() => splice(doc, { x: '', y: '' })).toThrow(/no marker/);
+    expect(() => splice(`${doc}<!-- gdd:end z -->\n`, { x: '' })).toThrow(/without their own begin: z/);
+    expect(() => splice(`${doc}${doc}`, { x: '' })).toThrow(/begun more than once: x/);
+  });
+
+  it('prints cells: small numbers, empty values, line breaks', () => {
+    expect([num(0.00002), num(0.1 + 0.2), num(0), num(1234.56789)]).toEqual(['0.00002', '0.3', '0', '1234.5679']);
+    expect([cell(null), cell(undefined)]).toEqual(['—', '—']);
+    expect(table(['a'], [['x|y\nz']])).toBe('| a |\n| --- |\n| x\\|y<br>z |');
   });
 
   it('reads the whitelist and finds names on one side only', () => {
-    const names = whitelist("const EVENTS = new Set([\n  'run_start', 'zzz',\n]);\nconst k = /^first_star\\d$/;");
+    const src = "const EVENTS = new Set([\n  'run_start', 'zzz', // 'old_one' retired, see ]);\n  /* 'gone' */\n]);\nconst k = /^first_star\\d$/;";
+    const names = whitelist(src);
     expect(names).toEqual(['first_star<n>', 'run_start', 'zzz']);
     expect(eventGaps(names).undescribed).toEqual(['zzz']);
+    expect(listOf("const HOSTS = ['web', 'a[0]', // 'x' ]\n  'ios'];", 'HOSTS')).toEqual(['web', 'ios']);
   });
 
-  it('reads palette tokens with their comments', () => {
-    const src = 'export const P = {\n  line: 0x24140A,\n  /** The face.\n   *  Two lines. */\n  face: 0xffffff,\n} as const;\n';
+  it('reads palette tokens with their comments, nested groups included', () => {
+    const src = [
+      'export const P = {',
+      '  line: 0x24140A,',
+      '  /** The face.',
+      '   *  Two lines. */',
+      '  face: 0xffffff,',
+      '  /** A dim overlay. */',
+      '  alpha: 0.5,',
+      '  ink: 0x1b1410,',
+      '  shade: {',
+      '    a: 0x111111,',
+      '  },',
+      '  edge: 0x222222,',
+      '} as const;',
+    ].join('\n');
     expect(paletteTokens(src)).toEqual([
       { group: 'P', name: 'line', hex: '#24140a', note: '' },
       { group: 'P', name: 'face', hex: '#ffffff', note: 'The face. Two lines.' },
+      { group: 'P', name: 'ink', hex: '#1b1410', note: '' },
+      { group: 'P.shade', name: 'a', hex: '#111111', note: '' },
+      { group: 'P', name: 'edge', hex: '#222222', note: '' },
     ]);
   });
 });

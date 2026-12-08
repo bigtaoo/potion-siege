@@ -35,7 +35,9 @@ function potions(): string {
 
 function battle(): string {
   const keys = ['startGold', 'summonCostBase', 'summonCostStep', 'summonCostSquare', 'wallHp', 'maxStar', 'field', 'grid', 'upgrade'];
-  return settings(pick(B, keys.filter((k) => k in B)));
+  const gone = keys.filter((k) => !(k in B));
+  if (gone.length) throw new Error(`design battle: balance.json has no ${gone.join(', ')}; update the key list in scripts/gdd/design.ts`);
+  return settings(pick(B, keys));
 }
 
 function resistText(kind: (typeof ENEMY_KINDS)[number]): string {

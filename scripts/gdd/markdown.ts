@@ -5,9 +5,9 @@
 //   ...generated, never edited by hand...
 //   <!-- gdd:end NAME -->
 
-/** A number as the docs print it: no float noise, no trailing zeros. */
+/** A number as the docs print it: no float noise, no trailing zeros; under 0.001 four significant digits, so it never shows as 0. */
 export function num(v: number): string {
-  return String(Number(v.toFixed(4)));
+  return String(Number(v !== 0 && Math.abs(v) < 1e-3 ? v.toPrecision(4) : v.toFixed(4)));
 }
 
 /** A value of balance.json as one table cell. */
@@ -16,6 +16,7 @@ export function cell(v: unknown): string {
   if (typeof v === 'string') return v;
   if (Array.isArray(v)) return v.map(cell).join(' / ');
   if (v && typeof v === 'object') return pairs(v as Record<string, unknown>);
+  if (v === null || v === undefined) return '—';
   return String(v);
 }
 
@@ -26,9 +27,9 @@ export function pairs(o: Record<string, unknown>): string {
     .join(', ');
 }
 
-/** A markdown table; `|` in a cell is escaped. */
+/** A markdown table; `|` in a cell is escaped and a line break becomes `<br>`. */
 export function table(head: string[], rows: (string | number)[][]): string {
-  const esc = (s: string | number) => String(s).replace(/\|/g, '\\|');
+  const esc = (s: string | number) => String(s).replace(/\|/g, '\\|').replace(/\r?\n/g, '<br>');
   const line = (r: (string | number)[]) => `| ${r.map(esc).join(' | ')} |`;
   return [line(head), line(head.map(() => '---')), ...rows.map(line)].join('\n');
 }
@@ -59,9 +60,14 @@ export function blockNames(doc: string): string[] {
 }
 
 /** `doc` with each named block's body replaced by `blocks[name]`. Throws on a marker without a
- *  block, a block without a marker, or a begin without its end. */
+ *  block, a block without a marker, a name begun twice, or a begin and end that don't pair up. */
 export function splice(doc: string, blocks: Record<string, string>): string {
   const names = blockNames(doc);
+  const ends = [...doc.matchAll(/<!-- gdd:end ([\w-]+) -->/g)].map((m) => m[1]);
+  const twice = names.filter((n, i) => names.indexOf(n) !== i);
+  if (twice.length) throw new Error(`block(s) begun more than once: ${twice.join(', ')}`);
+  const lone = ends.filter((n, i) => !names.includes(n) || ends.indexOf(n) !== i);
+  if (lone.length) throw new Error(`end marker(s) without their own begin: ${lone.join(', ')}`);
   const missing = names.filter((n) => !(n in blocks));
   if (missing.length) throw new Error(`no generator for block(s): ${missing.join(', ')}`);
   const unused = Object.keys(blocks).filter((n) => !names.includes(n));

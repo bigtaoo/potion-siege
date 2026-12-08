@@ -16,5 +16,8 @@ export const env = proc.env;
 /** A repo file as text, line ends made `\n`. */
 export const readText = (path: string): string => fs.readFileSync(new URL(path, ROOT), 'utf8').replace(/\r\n/g, '\n');
 
-/** Write `text` to a repo file. */
-export const writeText = (path: string, text: string): void => fs.writeFileSync(new URL(path, ROOT), text);
+/** Write `text` (line ends `\n`) to a repo file, keeping `\r\n` if the file on disk has it. */
+export const writeText = (path: string, text: string): void => {
+  const crlf = fs.readFileSync(new URL(path, ROOT), 'utf8').includes('\r\n');
+  fs.writeFileSync(new URL(path, ROOT), crlf ? text.replace(/\n/g, '\r\n') : text);
+};
