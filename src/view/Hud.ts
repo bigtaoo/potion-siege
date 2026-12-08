@@ -21,6 +21,7 @@ import { HudPlates } from './hudPlates';
 import { WaveNews } from './hudWaveNews';
 import type { NextMove } from './nextMove';
 import { SpeedButton } from './speedButton';
+import { nextSpeed, type Speed } from '../sim/battleSpeed';
 import { summonLook, upgradeLook } from './summonPrice';
 import { label } from './ui';
 import { DESIGN_H, DESIGN_W } from './viewport';
@@ -53,11 +54,11 @@ export class Hud extends Container {
   private readonly upgradeFill = new Graphics();
   /** Top right, the stage line to its left: opens the pause panel. */
   private readonly pauseButton: Container;
-  /** Under the pause button, on a stage won before: the battle at 1.5x (game/battleSpeed.ts). */
+  /** Under the pause button, past the first battle: ×1, ×2, ×3 (sim/battleSpeed.ts). */
   private readonly speedButton: SpeedButton;
-  /** The speed button shows in this battle (offerSpeed); `fast`: the player turned it on. */
+  /** The speed button shows in this battle (offerSpeed); `speed`: where the player set it. */
   private hurry = false;
-  fast = false;
+  speed: Speed = 1;
   /** The small words' growth on a small board (see textBoost). */
   private boost = 1;
   /** 1 as a coin of a kill lands on the counter, settling back to 0 (coinLanded). */
@@ -116,7 +117,7 @@ export class Hud extends Container {
 
   constructor(onSummon: () => void, onUpgrade: () => void, onPause: () => void) {
     super();
-    this.speedButton = new SpeedButton(() => (this.fast = !this.fast));
+    this.speedButton = new SpeedButton(() => this.faster());
     this.speedButton.position.set(DESIGN_W - 62, 172);
     this.pauseButton = tappable(new Container(), onPause);
     this.pauseButton.label = 'pause';
@@ -171,14 +172,26 @@ export class Hud extends Container {
     if (this.goldText.width > room) this.goldText.scale.set((top * room) / this.goldText.width);
   }
 
-  /** A new battle: at 1x, with the speed button if `hurry` (game/battleSpeed.ts canHurry);
+  /** A new battle: at ×1, with the speed button if `hurry` (sim/battleSpeed.ts canHurry);
    *  `early`, one of the player's first (nudges.ts topPick). */
   offerSpeed(hurry: boolean, early = false): void {
     this.guide.early = early;
     this.hurry = hurry;
-    this.fast = false;
-    // the merge hint's plate would run under the button; a stage won before has taught merging anyway
+    this.speed = 1;
+    // the merge hint's plate would run under the button; the first battle has taught merging anyway
     if (hurry) this.hint = false;
+  }
+
+  /** The speed button's tap (or the keyboard's): the next speed, while the button shows. */
+  faster(): void {
+    if (this.hurry && this.battle && !this.battle.result) this.speed = nextSpeed(this.speed);
+  }
+
+  /** A desktop key's tap on a battle button (game/keys.ts), refused just where a tap is: only
+   *  while the button shows, and the button's own state still decides. */
+  press(which: 'summon' | 'upgrade' | 'pause'): void {
+    const b = which === 'summon' ? this.summonButton : which === 'upgrade' ? this.upgradeButton : this.pauseButton;
+    if (this.visible && b.visible) b.emit('pointertap', { stopPropagation() {} } as never);
   }
 
   attach(battle: Battle): void {
@@ -287,7 +300,7 @@ export class Hud extends Container {
     // nothing to pause once the battle is over
     this.pauseButton.visible = !b.result;
     this.speedButton.visible = this.hurry && !b.result;
-    this.speedButton.show(this.fast);
+    this.speedButton.show(this.speed);
     // a full grid says so on the button, and what to do about it, rather than just going grey
     const full = !b.paused && !b.result && b.freeSlots().length === 0;
     const pair = full ? mergeablePair(b) : null;

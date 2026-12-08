@@ -27,7 +27,7 @@ export const onboarding: Widen<typeof en> = {
     sieve: 'Kristal Eleği: her savaşta daha çok kristal',
     castTip: "Büyüyü kendin nişanlamak için komutanı kalabalığa sürükle",
     flyerTip: 'Ateş ve şimşek uçanlara en çok vurur, 10. bölümden itibaren rüzgâr da',
-    speedTip: "Burayı kazandın: 1,5× hız için ×1'e dokun",
+    speedTip: "Hızlandırmak için ×1'e dokun: ×2, sonra ×3",
   },
   tutorial: {
     step: 'Eğitim {n}/{total}',

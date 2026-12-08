@@ -27,7 +27,7 @@ export const onboarding: Widen<typeof en> = {
     sieve: '晶石筛：之后每场战斗都多拿晶石',
     castTip: '把指挥官拖到敌群上，自己瞄准法术',
     flyerTip: '火和雷对飞行敌人伤害最高，第 10 关起还有风',
-    speedTip: '这关赢过：点 ×1 切到 1.5 倍速',
+    speedTip: '点 ×1 加速：×2，再点 ×3',
   },
   tutorial: {
     step: '新手教学 {n}/{total}',

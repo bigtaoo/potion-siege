@@ -12,7 +12,8 @@ import { settings } from './settings/th';
 import { reveal } from './reveal/th';
 import { story } from './story/th';
 import { tempers } from './temper/th';
+import { comfort } from './comfort/th';
 
 // Thai.
 export const th: Table = { ...home, ...battle, ...onboarding, ...result, ...daily, ...modes, ...collection,
-  ...skills, ...settings, ...story, ...reveal, ...tempers, alchemy };
+  ...skills, ...settings, ...story, ...reveal, ...tempers, ...comfort, alchemy };

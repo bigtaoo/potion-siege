@@ -15,7 +15,7 @@ import type { VolumeSet } from '../volumeRow';
 
 export type HomeTab = 'potions' | 'workshop' | 'battle' | 'codex' | 'shop';
 export const HOME_TABS: readonly HomeTab[] = ['potions', 'workshop', 'battle', 'codex', 'shop'];
-export type HomePanel = 'login' | 'welcome' | 'remind' | 'tasks' | 'settings' | 'language' | 'challenge' | 'chapters' | 'privacy' | 'board' | 'rebrew' | 'rebrewSure' | 'week' | HeroKind | EnemyKind | `talents_${HeroKind}` | null;
+export type HomePanel = 'login' | 'welcome' | 'remind' | 'tasks' | 'settings' | 'comfort' | 'language' | 'challenge' | 'chapters' | 'privacy' | 'board' | 'rebrew' | 'rebrewSure' | 'week' | HeroKind | EnemyKind | `talents_${HeroKind}` | null;
 
 export interface HomeActions {
   tab(tab: HomeTab): void;
@@ -98,6 +98,8 @@ export interface HomeExtras {
   adsHosted?: boolean;
   privacy?: boolean;
   policy?: boolean;
+  /** A desktop pointer, so a keyboard: the play and access panel lists the keys. */
+  keys?: boolean;
   /** The device can vibrate: the settings get the vibration switch. */
   vibrate?: boolean;
   /** Play statistics: the settings switch and the player ID. */

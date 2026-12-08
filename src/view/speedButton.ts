@@ -1,26 +1,30 @@
-// The battle's speed button under the pause button: a brass medal reading ×1, green reading ×1.5
-// while the battle runs fast (game/battleSpeed.ts).
+// The battle's speed button under the pause button: a brass medal reading ×1, green ×2 and gold
+// ×3 as a tap steps the battle faster (sim/battleSpeed.ts).
 
 import { Container } from 'pixi.js';
+import { SPEEDS, type Speed } from '../sim/battleSpeed';
 import { medal, P, tappable } from './kit';
 import { label } from './ui';
 
+const FACE: Record<Speed, number | undefined> = { 1: undefined, 2: P.greenOn, 3: P.amber };
+
 export class SpeedButton extends Container {
-  private readonly slow = new Container();
-  private readonly fast = new Container();
+  private readonly faces = new Map<Speed, Container>();
 
   constructor(onTap: () => void) {
     super();
     tappable(this, onTap);
     this.label = 'speed';
-    this.slow.addChild(medal(44), label('×1', 34, { stroke: { color: P.line, width: 6 } }));
-    this.fast.addChild(medal(44, P.greenOn), label('×1.5', 30, { stroke: { color: P.line, width: 6 } }));
-    this.addChild(this.slow, this.fast);
-    this.show(false);
+    for (const s of SPEEDS) {
+      const face = new Container();
+      face.addChild(medal(44, FACE[s]), label(`×${s}`, 34, { stroke: { color: P.line, width: 6 } }));
+      this.faces.set(s, face);
+      this.addChild(face);
+    }
+    this.show(1);
   }
 
-  show(fast: boolean): void {
-    this.slow.visible = !fast;
-    this.fast.visible = fast;
+  show(speed: Speed): void {
+    for (const [s, face] of this.faces) face.visible = s === speed;
   }
 }

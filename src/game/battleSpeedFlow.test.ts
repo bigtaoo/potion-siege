@@ -1,15 +1,17 @@
-// The battle's 1.5x (battleSpeed.ts, view/speedButton.ts) as the player meets it: a button under
-// the pause button on a stage won before, that runs the battle's steps half again as fast, and
-// each new battle back at 1x. The real game over a stand-in Pixi app (testWorld.ts).
+// The battle's ×1/×2/×3 (battleSpeed.ts, view/speedButton.ts) as the player meets it: a button under
+// the pause button in every battle but the first, that runs two or three times the battle's steps,
+// each new battle back at ×1, and a battle played at ×3 that its replay plays again tick for tick.
+// The real game over a stand-in Pixi app (testWorld.ts).
 import '../view/layout/measure';
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { Container } from 'pixi.js';
 import { t } from '../i18n';
-import type { MetaSave } from '../sim/meta';
+import { newMeta, type MetaSave } from '../sim/meta';
 import { playChallenge, playEndless } from './modes';
 import { englishPage, flush, play, playToEnd, tap, texts, veteran, world, type World } from './testWorld';
-// after the game: sim/stars.ts loaded ahead of sim/meta.ts trips over their import cycle
-import { FAST } from './battleSpeed';
+import { botAct } from '../sim/bot';
+import { hashBattle } from '../sim/hash';
+import { playReplay, takeReplay } from '../sim/replay';
 
 beforeAll(englishPage);
 
@@ -49,31 +51,34 @@ describe('the speed button', () => {
     const w = world(on(19));
     play(w);
     expect(reads(w)).toBe('×1');
-    expect(w.game.hud.fast).toBe(false);
+    expect(w.game.hud.speed).toBe(1);
     expect(w.game.hud.hint).toBe(false);
   });
 
-  it('does not show on a new stage, where the merge hint stays on', () => {
+  it('shows on a new stage too', () => {
     const w = world(on(20));
     play(w);
-    expect(reads(w)).toBeNull();
-    expect(w.game.hud.hint).toBe(true);
+    expect(reads(w)).toBe('×1');
   });
 
-  it('does not show in endless mode', () => {
+  it('does not show in the very first battle', () => {
+    const w = world(newMeta());
+    w.game.newBattle('first');
+    expect(reads(w)).toBeNull();
+    w.game.hud.faster();
+    expect(w.game.hud.speed).toBe(1);
+  });
+
+  it('shows in endless mode and in the daily challenge', () => {
     const w = world(on(19));
     playEndless(w.game);
-    expect(reads(w)).toBeNull();
-  });
-
-  it('does not show in the daily challenge, even on a stage won before', () => {
+    expect(reads(w)).toBe('×1');
     const m = on(19);
     m.cleared = 60;
-    const w = world(m);
-    playChallenge(w.game, false);
-    expect(w.game.session.challenge).not.toBeNull();
-    expect(w.game['battle']!.setup.stage).toBeLessThanOrEqual(w.save().cleared);
-    expect(reads(w)).toBeNull();
+    const c = world(m);
+    playChallenge(c.game, false);
+    expect(c.game.session.challenge).not.toBeNull();
+    expect(reads(c)).toBe('×1');
   });
 
   it('is not offered to the idle battle under the home screen', () => {
@@ -83,15 +88,17 @@ describe('the speed button', () => {
     expect(w.game.hud['hurry']).toBe(false);
   });
 
-  it('runs the same frames at 1.5x the battle steps once tapped, and back at 1x tapped again', () => {
+  it('runs twice, then three times the battle steps over the same frames, and back to ×1', () => {
     const w = world(on(19), () => {}, 'speed=1');
     play(w);
     const slow = steps(w, 10);
     tap(w.stage, '×1');
-    expect(reads(w)).toBe('×1.5');
-    const fast = steps(w, 10);
-    expect(fast / slow).toBeCloseTo(FAST, 1);
-    tap(w.stage, '×1.5');
+    expect(reads(w)).toBe('×2');
+    expect(steps(w, 10) / slow).toBeCloseTo(2, 1);
+    tap(w.stage, '×2');
+    expect(reads(w)).toBe('×3');
+    expect(steps(w, 10) / slow).toBeCloseTo(3, 1);
+    tap(w.stage, '×3');
     expect(reads(w)).toBe('×1');
     expect(steps(w, 10)).toBe(slow);
   });
@@ -105,6 +112,26 @@ describe('the speed button', () => {
   });
 });
 
+describe('a battle at ×3', () => {
+  it('plays again from its replay to the same hash: the speed is not in it', () => {
+    const w = world(on(19), () => {}, 'speed=1');
+    play(w);
+    const g = w.game;
+    g.hud.faster();
+    g.hud.faster();
+    expect(g.hud.speed).toBe(3);
+    const b = g['battle']!;
+    for (let i = 0; i < 20000 && !b.result; i++) {
+      botAct(b);
+      g['tick'](1 / 60);
+    }
+    expect(b.result).not.toBeNull();
+    const r = takeReplay(b);
+    expect(r.commands.length).toBeGreaterThan(0);
+    expect(hashBattle(playReplay(r))).toBe(r.hash);
+  });
+});
+
 describe('a new battle', () => {
   it('starts at ×1 again when played again from home', async () => {
     const w = world(on(19));
@@ -114,27 +141,25 @@ describe('a new battle', () => {
     tap(w.stage, t('continue'));
     await flush();
     play(w);
-    expect(w.game.hud.fast).toBe(false);
+    expect(w.game.hud.speed).toBe(1);
     expect(reads(w)).toBe('×1');
   });
 
-  it('starts at ×1 again on the next stage, and without the button if that one is new', () => {
+  it('starts at ×1 again on the next stage', () => {
     const w = world(on(18));
     play(w);
     tap(w.stage, '×1');
+    tap(w.stage, '×2');
     w.game.newBattle('next');
-    expect(w.game.hud.fast).toBe(false);
+    expect(w.game.hud.speed).toBe(1);
     expect(reads(w)).toBe('×1');
-    w.game.save.stage = 20;
-    w.game.newBattle('next');
-    expect(reads(w)).toBeNull();
   });
 
-  it('turns a speed-up from an earlier battle off in an endless run', () => {
+  it('starts an endless run at ×1 after a sped-up battle', () => {
     const w = world(on(19));
     play(w);
     tap(w.stage, '×1');
     playEndless(w.game);
-    expect(w.game.hud.fast).toBe(false);
+    expect(w.game.hud.speed).toBe(1);
   });
 });

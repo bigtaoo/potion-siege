@@ -27,7 +27,7 @@ export const onboarding: Widen<typeof en> = {
     sieve: 'Setaccio Cristalli: più cristalli da ogni battaglia',
     castTip: 'Trascina il comandante sulla folla per mirare tu stesso',
     flyerTip: 'Fuoco e fulmine colpiscono di più i volanti, e il vento dal livello 10',
-    speedTip: 'Già vinto qui: tocca ×1 per andare a 1,5×',
+    speedTip: 'Tocca ×1 per accelerare: ×2, poi ×3',
   },
   tutorial: {
     step: 'Tutorial {n}/{total}',

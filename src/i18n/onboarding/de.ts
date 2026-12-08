@@ -27,7 +27,7 @@ export const onboarding: Widen<typeof en> = {
     sieve: 'Kristallsieb: mehr Kristalle aus jedem Kampf',
     castTip: 'Zieh den Kommandanten auf die Menge, um selbst zu zielen',
     flyerTip: 'Feuer und Blitz treffen Flieger am stärksten, ab Level 10 auch Wind',
-    speedTip: 'Hier schon gewonnen: tippe ×1 für 1,5-fache Geschwindigkeit',
+    speedTip: 'Tippe ×1 für mehr Tempo: ×2, dann ×3',
   },
   tutorial: {
     step: 'Einführung {n}/{total}',

@@ -87,6 +87,7 @@ describe('mix', () => {
 describe('the toggles in the save', () => {
   it('default on, shake following the system, and an old save without them gets the same', () => {
     const on = { music: true, sfx: true, musicVol: 1, sfxVol: 1, shake: null, haptics: true, hints: true };
+    Object.assign(on, { autoMerge: false, colorblind: false, bigText: false });
     expect(parseMeta(null).sound).toEqual(on);
     expect(parseMeta(JSON.stringify({ runs: 3 })).sound).toEqual(on);
   });
@@ -94,9 +95,11 @@ describe('the toggles in the save', () => {
   it('round-trips', () => {
     const m = parseMeta(null);
     m.sound.music = false;
-    expect(parseMeta(JSON.stringify(m)).sound).toEqual({ music: false, sfx: true, musicVol: 1, sfxVol: 1, shake: null, haptics: true, hints: true });
-    m.sound = { music: true, sfx: false, musicVol: 0.4, sfxVol: 0.7, shake: false, haptics: false, hints: true };
-    expect(parseMeta(JSON.stringify(m)).sound).toEqual({ music: true, sfx: false, musicVol: 0.4, sfxVol: 0.7, shake: false, haptics: false, hints: true });
+    const off = { autoMerge: false, colorblind: false, bigText: false };
+    expect(parseMeta(JSON.stringify(m)).sound).toEqual({ music: false, sfx: true, musicVol: 1, sfxVol: 1, shake: null, haptics: true, hints: true, ...off });
+    m.sound = { music: true, sfx: false, musicVol: 0.4, sfxVol: 0.7, shake: false, haptics: false, hints: true, ...off };
+    Object.assign(m.sound, { autoMerge: true, colorblind: true, bigText: true });
+    expect(parseMeta(JSON.stringify(m)).sound).toEqual({ ...m.sound });
   });
 });
 

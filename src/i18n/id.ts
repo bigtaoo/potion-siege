@@ -12,7 +12,8 @@ import { settings } from './settings/id';
 import { reveal } from './reveal/id';
 import { story } from './story/id';
 import { tempers } from './temper/id';
+import { comfort } from './comfort/id';
 
 // Indonesian.
 export const id: Table = { ...home, ...battle, ...onboarding, ...result, ...daily, ...modes, ...collection,
-  ...skills, ...settings, ...story, ...reveal, ...tempers, alchemy };
+  ...skills, ...settings, ...story, ...reveal, ...tempers, ...comfort, alchemy };
