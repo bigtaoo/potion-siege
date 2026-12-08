@@ -12,6 +12,7 @@ import { LANG_KEY, SAVE_KEY } from './core/keys';
 import { createAnalytics, device, loadedBeacon, privacyFor, showLocale, trackSessionStart } from './game/startup';
 import { urlSwitches } from './core/switches';
 import { pageLink, staleNotice, TabLock } from './game/tabLock';
+import { listenKeys } from './game/keys';
 import { tapToSummon } from './game/tutorialTap';
 import { detectLocale, loadLocale, setLocale } from './i18n';
 import type { Platform } from './platform/types';
@@ -61,6 +62,7 @@ export async function boot(platform: Platform): Promise<GameHandle> {
   const analytics = createAnalytics(platform, params, privacy);
   const game = new Game(app, platform, params, analytics, privacy);
   tapToSummon(game);
+  listenKeys(game);
   // our own frame loop from here on: a frame rate and resolution the device keeps up with
   const mode = params.get('quality') as QualityMode;
   const quality = new QualityRuntime(app, levelRange(QUALITY_MODES.includes(mode) ? mode : 'auto', device(app)), () => game.calm(), () => game.place().place !== 'run', densityCap(platform.name));

@@ -10,6 +10,20 @@ import { collection } from './collection/ko';
 import { skills } from './skills/ko';
 import { settings } from './settings/ko';
 import { reveal } from './reveal/ko';
+import { comfort } from './comfort/ko';
 
 // Korean.
-export const ko: Table = { ...home, ...battle, ...onboarding, ...result, ...daily, ...modes, ...collection, ...skills, ...settings, ...reveal, alchemy };
+export const ko: Table = {
+  ...home,
+  ...battle,
+  ...onboarding,
+  ...result,
+  ...daily,
+  ...modes,
+  ...collection,
+  ...skills,
+  ...settings,
+  ...reveal,
+  ...comfort,
+  alchemy,
+};

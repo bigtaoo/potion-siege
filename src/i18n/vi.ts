@@ -10,6 +10,20 @@ import { collection } from './collection/vi';
 import { skills } from './skills/vi';
 import { settings } from './settings/vi';
 import { reveal } from './reveal/vi';
+import { comfort } from './comfort/vi';
 
 // Vietnamese.
-export const vi: Table = { ...home, ...battle, ...onboarding, ...result, ...daily, ...modes, ...collection, ...skills, ...settings, ...reveal, alchemy };
+export const vi: Table = {
+  ...home,
+  ...battle,
+  ...onboarding,
+  ...result,
+  ...daily,
+  ...modes,
+  ...collection,
+  ...skills,
+  ...settings,
+  ...reveal,
+  ...comfort,
+  alchemy,
+};

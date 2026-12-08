@@ -187,6 +187,13 @@ export class Hud extends Container {
     if (this.hurry && this.battle && !this.battle.result) this.speed = nextSpeed(this.speed);
   }
 
+  /** A desktop key's tap on a battle button (game/keys.ts), refused just where a tap is: only
+   *  while the button shows, and the button's own state still decides. */
+  press(which: 'summon' | 'upgrade' | 'pause'): void {
+    const b = which === 'summon' ? this.summonButton : which === 'upgrade' ? this.upgradeButton : this.pauseButton;
+    if (this.visible && b.visible) b.emit('pointertap', { stopPropagation() {} } as never);
+  }
+
   attach(battle: Battle): void {
     this.battle = battle;
     this.guide.reset(battle);

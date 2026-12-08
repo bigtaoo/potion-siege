@@ -6,6 +6,7 @@ import { t } from '../i18n';
 import type { Battle } from '../sim/battle';
 import { addProgress } from '../sim/daily';
 import { suggestSkill } from '../sim/suggest';
+import type { CatalystId } from '../sim/tower';
 import { topPick } from '../view/nudges';
 
 export function showSkills(g: Game, b: Battle): void {
@@ -39,9 +40,11 @@ export function pickSkill(g: Game, id: Parameters<Battle['choose']>[0]): void {
 
 /** The tower's catalyst pick on screen (sim/tower.ts). */
 export function showCatalysts(g: Game, b: Battle): void {
-  g.overlay.showCatalysts(b.catalystChoices ?? [], b.catalysts, (id) => {
-    g.audio.play('levelup');
-    b.apply({ type: 'catalyst', id });
-    g.overlay.hide();
-  });
+  g.overlay.showCatalysts(b.catalystChoices ?? [], b.catalysts, (id) => pickCatalyst(g, b, id));
+}
+
+export function pickCatalyst(g: Game, b: Battle, id: CatalystId): void {
+  g.audio.play('levelup');
+  b.apply({ type: 'catalyst', id });
+  g.overlay.hide();
 }

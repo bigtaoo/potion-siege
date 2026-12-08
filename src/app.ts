@@ -16,6 +16,7 @@ import { GameAudio } from './audio/engine';
 import { AdPacing } from './platform/adPacing';
 import type { Platform } from './platform/types';
 import { Battle } from './sim/battle';
+import { autoMerge } from './game/autoMerge';
 import { canHurry } from './game/battleSpeed';
 import { challengeSetup, type Challenge } from './sim/challenge';
 import { towerSetup } from './sim/weekTower';
@@ -284,6 +285,7 @@ export class Game {
         const steps = this.session.loop.advance(dt * 1000, this.speed * p * this.hud.speed);
         for (let i = 0; i < steps; i++) {
           if (this.autoplay) botAct(b);
+          else autoMerge(this.save, b, this.view.dragFrom !== null);
           if (b.paused || pace(this, b) < p) break;
           b.step();
         }

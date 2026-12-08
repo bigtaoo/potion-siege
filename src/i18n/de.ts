@@ -10,6 +10,20 @@ import { collection } from './collection/de';
 import { skills } from './skills/de';
 import { settings } from './settings/de';
 import { reveal } from './reveal/de';
+import { comfort } from './comfort/de';
 
 // German.
-export const de: Table = { ...home, ...battle, ...onboarding, ...result, ...daily, ...modes, ...collection, ...skills, ...settings, ...reveal, alchemy };
+export const de: Table = {
+  ...home,
+  ...battle,
+  ...onboarding,
+  ...result,
+  ...daily,
+  ...modes,
+  ...collection,
+  ...skills,
+  ...settings,
+  ...reveal,
+  ...comfort,
+  alchemy,
+};

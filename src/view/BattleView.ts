@@ -82,7 +82,7 @@ export class BattleView extends Container {
   private readonly reactions = new ReactionFx();
   /** The coins flying off each kill and the kill streak; `kills.landed` is the HUD's to set. */
   readonly kills = new KillFx();
-  private dragFrom: number | null = null;
+  dragFrom: number | null = null; // the held hero's cell: auto-merge waits while one is held
   private dragPos = { x: 0, y: 0 };
   /** The shake, the hitstop and a boss's slow-mo: the view's only (see `warp`). */
   readonly impact = new Impact();

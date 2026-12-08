@@ -50,7 +50,8 @@ export function openPause(g: Game): void {
   draw(g);
 }
 
-function resume(g: Game): void {
+/** Closes the pause panel and plays on (its Resume, or the P and Esc keys). */
+export function resume(g: Game): void {
   if (!g.pause.open) return;
   close(g);
   g.platform.gameplayStart();
