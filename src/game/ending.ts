@@ -26,6 +26,7 @@ export type Booking = Pick<Game, 'session' | 'save' | 'platform' | 'autoplay' | 
 export function finish(g: Game, b: Battle): void {
   const s = g.session;
   s.ended = true;
+  g.flow.go('result');
   s.rewardedSinceEnd = false;
   g.platform.gameplayStop();
   const stage = !s.challenge && !s.endless;
@@ -33,7 +34,7 @@ export function finish(g: Game, b: Battle): void {
   else if (s.endless) bookEndlessRun(g, b, s.endless);
   else {
     // the tutorial belongs to the first battle only, however far it got
-    if (g.tutorial) endTutorial(g, true);
+    if (g.session.tutorial) endTutorial(g, true);
     bookStage(g, b);
   }
   showEnd(g, b);

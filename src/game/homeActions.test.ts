@@ -89,7 +89,7 @@ describe('the shop ad', () => {
     open(w);
     w.host.answers = ['closed'];
     const ad = shopAd(w.game);
-    w.game['menu'].visible = false;
+    w.game.flow.go('battle');
     await ad;
     expect(w.save().crystals).toBe(100);
     expect(w.game['menu'].visible).toBe(false);
@@ -242,7 +242,7 @@ describe('the language switch', () => {
   it('switches during a battle without drawing the home screen over it', async () => {
     page();
     const w = world();
-    w.game['menu'].visible = false;
+    w.game.flow.go('battle');
     await language(w.game, 'fr');
     expect(getLocale()).toBe('fr');
     expect(w.host.storage.getItem(LANG_KEY)).toBe('fr');

@@ -16,7 +16,7 @@ interface BoardState {
 }
 
 /** What the board panel uses of the game. */
-export type BoardHost = Pick<Game, 'platform' | 'menu' | 'homeUi'>;
+export type BoardHost = Pick<Game, 'platform' | 'flow' | 'homeUi'>;
 
 const states = new WeakMap<Pick<Game, 'platform'>, BoardState>();
 
@@ -46,12 +46,12 @@ export function fetchBoard(g: BoardHost, tab: BoardId, redraw: () => void): void
     (page) => {
       if (ask !== s.ask) return;
       s.page = page ?? 'offline';
-      if (g.menu.visible && g.homeUi.panel === 'board') redraw();
+      if (g.flow.home && g.homeUi.panel === 'board') redraw();
     },
     () => {
       if (ask !== s.ask) return;
       s.page = 'offline';
-      if (g.menu.visible && g.homeUi.panel === 'board') redraw();
+      if (g.flow.home && g.homeUi.panel === 'board') redraw();
     },
   );
 }

@@ -19,11 +19,12 @@ beforeAll(async () => {
 });
 
 /** The bits of the Game the tutorial's flow reads. */
-function game(over: Partial<Game> = {}) {
+function game(over: Partial<Game> = {}, run: Partial<Game['session']> = {}) {
   const sent: { name: string; props: Record<string, unknown> }[] = [];
   const analytics = { sessionSeconds: 0, track: (name: string, props: Record<string, unknown>) => sent.push({ name, props }) };
   const hud = { guide: { lessonRest: new MoveRest() } };
-  const g = { autoplay: false, tutorial: new Tutorial(), tutLog: { step: 'summon', shownT: null, shownS: null }, analytics, hud, ...over } as unknown as Game;
+  const session = { tutorial: new Tutorial(), tutLog: { step: 'summon', shownT: null, shownS: null }, ...run };
+  const g = { autoplay: false, session, analytics, hud, ...over } as unknown as Game;
   return { g, sent, analytics };
 }
 
@@ -41,7 +42,7 @@ describe('tutorial flow', () => {
     const b = waiting();
     expect(pace(game().g, b)).toBe(0);
     expect(pace(game({ autoplay: true }).g, b)).toBe(1);
-    expect(pace(game({ tutorial: null }).g, b)).toBe(1);
+    expect(pace(game({}, { tutorial: null }).g, b)).toBe(1);
   });
 
   it('logs a step with the real seconds the held battle waited for it, and no assist', () => {
@@ -49,22 +50,22 @@ describe('tutorial flow', () => {
     const b = waiting();
     const held = Math.round(b.seconds);
     analytics.sessionSeconds = 4;
-    logStep(g, g.tutorial!, b);
+    logStep(g, g.session.tutorial!, b);
     expect(sent).toEqual([]);
     analytics.sessionSeconds = 31;
     b.summon();
-    g.tutorial!.update(b, b.drain());
-    logStep(g, g.tutorial!, b);
+    g.session.tutorial!.update(b, b.drain());
+    logStep(g, g.session.tutorial!, b);
     expect(sent).toEqual([{ name: 'tutorial_step', props: { step: 'summon', shownT: held, doneT: held, waitS: 27 } }]);
-    expect(g.tutLog).toEqual({ step: 'merge', shownT: null, shownS: null });
+    expect(g.session.tutLog).toEqual({ step: 'merge', shownT: null, shownS: null });
   });
 
   it('logs nothing once the log is closed', () => {
-    const { g, sent } = game({ tutLog: null });
+    const { g, sent } = game({}, { tutLog: null });
     const b = waiting();
     b.summon();
-    g.tutorial!.update(b, b.drain());
-    logStep(g, g.tutorial!, b);
+    g.session.tutorial!.update(b, b.drain());
+    logStep(g, g.session.tutorial!, b);
     expect(sent).toEqual([]);
   });
 });
@@ -117,8 +118,8 @@ function pair(b: Battle): void {
 describe('beginTutorial', () => {
   it("starts with a new player's first battle, the opening hint and nudge held back", () => {
     const { g } = first();
-    expect(g.tutorial?.step).toBe('summon');
-    expect(g.tutLog).toEqual({ step: 'summon', shownT: null, shownS: null });
+    expect(g.session.tutorial?.step).toBe('summon');
+    expect(g.session.tutLog).toEqual({ step: 'summon', shownT: null, shownS: null });
     expect([g.hud.hint, g.hud.nudge]).toEqual([false, false]);
   });
 
@@ -131,13 +132,13 @@ describe('beginTutorial', () => {
       [{ battle: stage(1), autoplay: true }, false],
     ];
     for (const [over, starts] of cases) {
-      const g = { autoplay: false, save: { tutorial: false }, tutorial: null, hud: { hint: true, nudge: true }, ...over } as unknown as Game;
+      const g = { autoplay: false, save: { tutorial: false }, session: { tutorial: null }, hud: { hint: true, nudge: true }, ...over } as unknown as Game;
       beginTutorial(g);
-      expect(g.tutorial !== null, JSON.stringify(over)).toBe(starts);
+      expect(g.session.tutorial !== null, JSON.stringify(over)).toBe(starts);
     }
-    const seen = { autoplay: false, save: { tutorial: true }, battle: stage(1), tutorial: null, hud: {} } as unknown as Game;
+    const seen = { autoplay: false, save: { tutorial: true }, battle: stage(1), session: { tutorial: null }, hud: {} } as unknown as Game;
     beginTutorial(seen);
-    expect(seen.tutorial).toBeNull();
+    expect(seen.session.tutorial).toBeNull();
   });
 });
 
@@ -146,7 +147,7 @@ describe('endTutorial', () => {
     const { w, g } = first();
     endTutorial(g, true);
     expect(w.events('tutorial_end')).toEqual([{ step: 'summon', skipped: true }]);
-    expect(g.tutorial).toBeNull();
+    expect(g.session.tutorial).toBeNull();
     expect([g.hud.hint, g.hud.nudge]).toEqual([true, true]);
     expect(w.save().tutorial).toBe(true);
   });
@@ -165,7 +166,7 @@ describe('endTutorial', () => {
     tap(w.stage, `${t('tutorial.skip')} ›`);
     for (let i = 0; i < SKIP_SURE * 60 + 2; i++) frame(g);
     tap(w.stage, `${t('tutorial.skip')} ›`);
-    expect(g.tutorial).not.toBeNull();
+    expect(g.session.tutorial).not.toBeNull();
   });
 
   it('does nothing with no tutorial running', () => {
@@ -179,10 +180,10 @@ describe('endTutorial', () => {
     const { w, g, lessons } = first();
     until(g, lessons, 'summon');
     tap(w.stage, `${t('tutorial.skip')} ›`);
-    expect(g.tutorial).not.toBeNull();
+    expect(g.session.tutorial).not.toBeNull();
     frame(g);
     tap(w.stage, t('tutorial.skipSure'));
-    expect(g.tutorial).toBeNull();
+    expect(g.session.tutorial).toBeNull();
     expect(w.events('tutorial_end')).toEqual([{ step: 'summon', skipped: true }]);
     frame(g);
     expect([last(lessons), g.lessons.visible]).toEqual([null, false]);
@@ -229,7 +230,7 @@ describe('the lessons over the first battle', () => {
 
     pickSkill(g, b.choices![0]);
     frame(g);
-    expect(g.tutorial).toBeNull();
+    expect(g.session.tutorial).toBeNull();
     expect(last(lessons)).toBeNull();
     expect(w.events('tutorial_step').map((e) => e.step)).toEqual(['summon', 'merge', 'upgrade', 'pick']);
     expect(w.events('tutorial_end')).toEqual([{ step: 'done', skipped: false }]);
@@ -265,7 +266,7 @@ describe('the lessons over the first battle', () => {
     frame(g);
     expect(pace(g, b)).toBe(1);
     // the merge step stops only a cell short of the wall, so stand the crowd there
-    while (g.tutorial!.pace(b) > 0) b.step();
+    while (g.session.tutorial!.pace(b) > 0) b.step();
     const near = b.time;
     for (let i = 0; i < 30; i++) frame(g);
     expect(b.time, 'the rest after the summon runs on').toBeGreaterThan(near);

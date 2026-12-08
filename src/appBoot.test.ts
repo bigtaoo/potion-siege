@@ -96,9 +96,9 @@ describe('boot', () => {
     expect(p.doc.documentElement.lang).toBe('en');
     expect(names()).toContain('session_start');
     expect(handle.refresh).toBeTypeOf('function');
-    const game = (window as unknown as { __game: { menu: Container; battle: unknown; tutorial: unknown } }).__game;
+    const game = (window as unknown as { __game: { menu: Container; battle: unknown; session: { tutorial: unknown } } }).__game;
     expect(game.menu.visible).toBe(false);
-    expect(game.tutorial).not.toBeNull();
+    expect(game.session.tutorial).not.toBeNull();
   });
 
   it('keeps an iPhone at its own resolution cap, with no antialias, on the host mount', async () => {

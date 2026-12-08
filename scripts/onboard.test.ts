@@ -40,7 +40,7 @@ const hud = (g: Game) => g.hud as unknown as Record<string, { visible: boolean; 
 /** What the game points at now, or null. */
 function pointed(g: Game, b: Battle): Move | null {
   if (b.choices) return g.overlay.visible && (g.lessons.visible || overlayNudge(g)) ? 'pick' : null;
-  const cue = g.lessons.visible && g.tutorial ? g.tutorial.showing(b) : null;
+  const cue = g.lessons.visible && g.session.tutorial ? g.session.tutorial.showing(b) : null;
   if (cue === 'summon' || cue === 'more' || cue === 'again') return 'summon';
   if (cue === 'upgrade') return 'upgrade';
   if (cue === 'merge') return mergeablePair(b);

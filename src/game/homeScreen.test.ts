@@ -48,7 +48,7 @@ describe('the home panels', () => {
   it('asks about play statistics where the law wants it, and the answer closes the question', () => {
     const w = world();
     Object.assign(w.game, { privacy: new PrivacyChoice(w.host.storage, 'consent') });
-    w.game['menu'].visible = false;
+    w.game.flow.go('battle');
     w.game.homeUi.consentShown = false;
     home(w.game);
     expect(w.game.homeUi.panel).toBe('privacy');
@@ -61,7 +61,7 @@ describe('the home panels', () => {
   it('does not ask, nor show the switch, where no statistics go out (Yandex)', () => {
     const w = world();
     Object.assign(w.game, { privacy: new PrivacyChoice(w.host.storage, 'consent', true) });
-    w.game['menu'].visible = false;
+    w.game.flow.go('battle');
     w.game.homeUi.consentShown = false;
     home(w.game);
     expect(w.game.homeUi.panel).toBeNull();

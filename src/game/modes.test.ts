@@ -53,7 +53,7 @@ describe("the challenge's second go", () => {
 
   it('leaves the screen alone for an ad that was closed with the menu already gone', async () => {
     const w = world(used());
-    w.game['menu'].visible = false;
+    w.game.flow.go('battle');
     w.host.answers = ['closed'];
     await challengeAd(w.game);
     expect(w.game['menu'].visible).toBe(false);

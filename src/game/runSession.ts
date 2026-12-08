@@ -9,6 +9,7 @@ import type { Challenge, ChallengeResult } from '../sim/challenge';
 import type { EndlessResult } from '../sim/endless';
 import { Purse } from '../sim/meta';
 import type { StarsResult } from '../sim/stars';
+import type { Tutorial, TutorialStep } from '../sim/tutorial';
 import type { FeedbackAsk } from '../view/feedback';
 import { FixedStep } from '../view/fixedStep';
 
@@ -26,6 +27,13 @@ export interface ChallengeRun {
 export interface EndlessRun {
   result: EndlessResult | null;
   week: string;
+}
+
+/** The tutorial step on screen for `tutorial_step`: when it first showed (battle and session seconds). */
+export interface TutorialLog {
+  step: TutorialStep;
+  shownT: number | null;
+  shownS: number | null;
 }
 
 export class RunSession {
@@ -54,6 +62,9 @@ export class RunSession {
   ask: FeedbackAsk | null = null;
   /** Turns frame time into battle ticks and says how far into the next tick the view is. */
   loop = new FixedStep();
+  /** The first battle's tutorial, while it runs (game/tutorialFlow.ts), and its step's log. */
+  tutorial: Tutorial | null = null;
+  tutLog: TutorialLog | null = null;
 
   /** A new battle: the fields of the last one start over (`rewardedSinceEnd` and `ask` belong to
    *  the end and the result screen, which clear them themselves). */
@@ -69,5 +80,7 @@ export class RunSession {
     this.offered = { revive: false, double: false };
     this.resultAt = 0;
     this.loop = new FixedStep();
+    this.tutorial = null;
+    this.tutLog = null;
   }
 }
