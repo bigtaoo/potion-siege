@@ -15,6 +15,7 @@ import { bookReplay, shareOf } from '../sim/replayPay';
 import { bookStars, hardReward, runStars } from '../sim/stars';
 import { bookStuck } from '../sim/stuck';
 import { again, showEnd } from './resultScreen';
+import { revealLater } from './rewardFlow';
 import type { ChallengeRun, EndlessRun } from './runSession';
 import { endTutorial } from './tutorialFlow';
 
@@ -60,6 +61,8 @@ export function bookStage(g: Booking, b: Battle): void {
   const reward = hard ? hardReward(g.save, result) : shareOf(runReward(g.save, result), share);
   // a revived battle ending again pays only what it earned on top
   const { crystals: gain, firstClear } = g.session.purse.settle(g.save, result, reward);
+  // a potion the stage unlocked is revealed on the home screen next
+  if (!g.autoplay) revealLater(g, reward.unlocked);
   if (result.won) {
     g.session.stars = bookStars(g.save, result.stage, hard, runStars(true, g.session.revived, Math.max(0, b.wall) / b.wallMax));
     g.analytics.track('stars', { stage: result.stage, hard, stars: g.session.stars.stars, before: g.session.stars.before });

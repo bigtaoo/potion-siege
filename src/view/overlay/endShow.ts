@@ -8,6 +8,7 @@ import { Container, Graphics } from 'pixi.js';
 import { backOut } from '../battleView/bannerStage';
 import { particles } from '../battleView/impactTier';
 import { P } from '../kit/palette';
+import type { RewardCue } from '../reward/show';
 
 /** Seconds the field's last beat plays before the board opens, won and lost. */
 export const HOLD = { won: 0.75, lost: 0.55 };
@@ -37,12 +38,17 @@ interface Drop {
 }
 
 export class EndShow extends Graphics {
+  /** Called with 'star' as each lit star lands. */
+  sound: (cue: RewardCue) => void = () => {};
   private age = 0;
+  private landed = 0;
   private readonly hold: number;
   private readonly baseScale: number;
   private readonly drops: Drop[] = [];
   private readonly pieces: Piece[] = [];
   private finished = false;
+  /** Set by finish: the stars land at once, without a sound each. */
+  private skipping = false;
 
   /** Stages `box` (the board) over `shade` on a `w` x `h` page; `cheer`: a win's confetti. */
   constructor(
@@ -97,6 +103,7 @@ export class EndShow extends Graphics {
 
   /** Puts everything at rest at once. */
   finish(): void {
+    this.skipping = true;
     this.update(this.hold + OPEN + STAR.after + STAR.gap * this.drops.length + CONFETTI.time + 1);
   }
 
@@ -123,6 +130,10 @@ export class EndShow extends Graphics {
       const q = p < 1 ? 0 : Math.min(1, (t - this.hold - OPEN - STAR.after - i * STAR.gap - STAR.fall) / 0.3);
       d.ring.clear();
       if (q > 0 && q < 1) d.ring.circle(0, 0, 50 + 70 * q).stroke({ width: 8 * (1 - q) + 2, color: P.brassLight, alpha: 1 - q });
+      if (p >= 1 && i >= this.landed) {
+        this.landed = i + 1;
+        if (!this.skipping) this.sound('star');
+      }
       if (q < 1) stars = false;
     });
     // the confetti

@@ -31,6 +31,8 @@ import { Hud, VETERAN_MERGES } from './view/Hud';
 import type { HomePanel } from './view/Home';
 import { uiSound } from './view/kit';
 import { Overlay } from './view/Overlay';
+import { RewardLayer } from './view/reward/layer';
+import { rewardFrame, rewardSound } from './game/rewardFlow';
 import { TutorialLayer } from './view/Tutorial';
 import { topPick } from './view/nudges';
 import { fitMenu } from './view/viewport';
@@ -82,6 +84,8 @@ export class Game {
   private readonly board = new BoardPlacer();
   /** The home screen, laid out on the whole screen rather than the battle's board. */
   readonly menu = new Container();
+  /** The reward shows over the menu: a chest, crystals, a new potion (view/reward/). */
+  readonly reward = new RewardLayer();
   readonly homeUi = new HomeUi();
   readonly session = new RunSession();
   save: MetaSave;
@@ -121,7 +125,12 @@ export class Game {
     this.audio.prefs(this.save.sound);
     platform.onHostMute((muted) => this.audio.host(muted));
     platform.onHostPause?.(() => openPause(this));
-    uiSound.tap = () => this.audio.play('tap');
+    // a tap lands the crystals still flying from the last claim
+    uiSound.tap = () => {
+      this.reward.land();
+      this.audio.play('tap');
+    };
+    this.reward.sound = this.overlay.sound = (cue) => rewardSound(this, cue);
     this.hud = new Hud(
       () => this.battle?.summon(),
       () => this.battle?.upgrade(),
@@ -134,7 +143,7 @@ export class Game {
     this.view.kills.target = () => this.view.kills.toLocal(this.hud.toGlobal(this.hud.coinAt()));
     this.root.addChild(this.view, this.banners, this.hud);
     this.menu.visible = false;
-    app.stage.addChild(this.sides.wall, this.sides.side, this.root, this.overlay, this.lessons, this.menu, this.wipe, this.pause);
+    app.stage.addChild(this.sides.wall, this.sides.side, this.root, this.overlay, this.lessons, this.menu, this.reward, this.wipe, this.pause);
     app.ticker.add((ticker) => {
       try {
         this.tick(Math.min(ticker.deltaMS / 1000, 0.1));
@@ -244,6 +253,7 @@ export class Game {
     const fit = this.board.place(this);
     this.overlay.scale.set(m.scale);
     this.overlay.layout(m.w, m.h);
+    rewardFrame(this, m, dt);
     pauseFrame(this, dt, m);
     this.sides.update(this.battle, fit.x, m, this.root.visible, this.menu.visible, dt);
     // the workshop tune on the menus and the title, the battle loop while a battle runs

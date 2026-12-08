@@ -193,6 +193,7 @@ export function purse(reward: Reward, more: EndExtras, iw: number): Section {
   const button = more.onDouble !== null || more.doublesLeft === 0;
   const count = label(t('reward', { n: reward.crystals }), button ? 72 : 84, { fill: 0x9beaff, stroke: { color: LIGHT.crystal, width: 8 } });
   count.anchor.set(1, 0.5);
+  count.label = 'earnedCount'; // rolls up as the board opens (Overlay, view/reward/countRoll.ts)
   if (button) {
     // the words give way first (the English ones fill the row), so the count stays readable
     const end = iw / 2 - 290;
