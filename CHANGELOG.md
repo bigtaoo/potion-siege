@@ -22,9 +22,11 @@ What each platform runs, and what changed between the builds players got. Newest
   of the dist into `maps/<build id>/<target>/` (scripts/sourceMaps.mjs), so no upload carries them.
   `maps/` is not in git: **keep the folder of every build that went to a portal** (it was built on this
   machine). CI keeps its own builds' maps as artifacts `maps-<build id>` (the `check` builds),
-  `maps-<build id>-web` (the Cloudflare deploy) and `maps-<build id>-ios` (the iOS workflows), for 90 days.
+  `maps-<build id>-web` (the Cloudflare deploy) and `maps-<build id>-ios-<bundle version>` (each TestFlight
+  build and hot update; its target folder is `ios-<bundle version>`), for 90 days.
   An `anomaly` event's `build` and `src` go back to a source line with
-  `node scripts/symbolicate.mjs <build> <src>`, for example
+  `node scripts/symbolicate.mjs <build> <src>`, which fetches CI's targets when `maps/<build id>/` is missing
+  or has no map for that chunk, for example
   `node scripts/symbolicate.mjs 1.0.0+abc1234 index-DxEFrbT0.js:412:10422`.
 - **Main chunk budget.** Every build fails when the entry chunk is over 310 KB gzipped
   (scripts/bundleBudget.mjs; 288 KB on 2026-12-08). Raise it only on purpose, with a line in docs/perf.md.
