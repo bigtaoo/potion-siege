@@ -1,15 +1,29 @@
 // The heroes' shots as the battle draws them: thrown vials tumbling end over end, each trailing a
 // short streak in its potion's colours edged in the palette's line, each leaving from the
 // thrower's hand, or the placeholder shapes. A shot gone since the frame before has landed: where
-// it was last drawn is handed out for its spark (`landed`).
+// it was last drawn is handed out for its spark (`landed`), with what it dealt when it was a crit.
 
 import type { Graphics } from 'pixi.js';
 import type { Battle } from '../../sim/battle';
+import type { Projectile } from '../../sim/types';
 import { FP } from '../../sim/math/fixed';
 import { SpriteLayer, potionLook } from '../art';
 import { lerpX, lerpY } from '../fixedStep';
 import { P } from '../kit/palette';
 import { drawProjectile } from '../shapes';
+
+/** Where a shot was drawn, and what it deals when it is a crit (0 otherwise). */
+export interface ShotAt {
+  x: number;
+  y: number;
+  crit: number;
+}
+
+/** What shot `p` of `b` deals when it is a crit, else 0: a crit is twice the hero's plain shot, a
+ *  side bolt's is under it and does not count. */
+export function critOf(b: Battle, p: Projectile): number {
+  return p.damage > b.fixed.damage[p.kind][p.star - 1] * 1.2 ? Math.round(p.damage / FP) : 0;
+}
 
 /** Seconds a thrown vial takes to drift from the hand onto its true path. */
 const LEAVE_HAND = 0.15;
@@ -28,10 +42,10 @@ export class ShotLayer {
   /** Thrown vials still leaving the hand: how far the hand was from where the sim spawned them. */
   private readonly launches = new Map<number, { dx: number; dy: number; at: number }>();
   /** Where each shot was drawn last frame and this one, swapped each frame (points reused). */
-  private was = new Map<number, { x: number; y: number }>();
-  private now = new Map<number, { x: number; y: number }>();
+  private was = new Map<number, ShotAt>();
+  private now = new Map<number, ShotAt>();
   /** The shots gone since the frame before: where each was last drawn. */
-  readonly landed: { x: number; y: number }[] = [];
+  readonly landed: ShotAt[] = [];
 
   clear(): void {
     this.launches.clear();
@@ -40,11 +54,12 @@ export class ShotLayer {
     this.landed.length = 0;
   }
 
-  /** Notes shot `id` drawn at (x, y) this frame. */
-  private seen(id: number, x: number, y: number): void {
-    const at = this.was.get(id) ?? { x, y };
+  /** Notes shot `id` drawn at (x, y) this frame, dealing `crit` if a crit. */
+  private seen(id: number, x: number, y: number, crit: number): void {
+    const at = this.was.get(id) ?? { x, y, crit };
     at.x = x;
     at.y = y;
+    at.crit = crit;
     this.was.delete(id);
     this.now.set(id, at);
   }
@@ -64,7 +79,7 @@ export class ShotLayer {
     for (const p of b.projectiles) {
       const look = potionLook(p.kind);
       if (!look) {
-        this.seen(p.id, lerpX(p, alpha), lerpY(p, alpha));
+        this.seen(p.id, lerpX(p, alpha), lerpY(p, alpha), critOf(b, p));
         drawProjectile(w, p.kind, lerpX(p, alpha), lerpY(p, alpha));
         continue;
       }
@@ -82,7 +97,7 @@ export class ShotLayer {
           py += launch.dy * k * k;
         }
       }
-      this.seen(p.id, px, py);
+      this.seen(p.id, px, py, critOf(b, p));
       const len = Math.hypot(tx - px, ty - py) || 1;
       const dx = (px - tx) / len;
       const dy = (py - ty) / len;

@@ -36,7 +36,8 @@ function burstPoly(x: number, y: number, r: number, inner: number, spikes: numbe
   return out;
 }
 
-export function hitEffect(g: Graphics, kind: HeroKind | 'poison', x: number, y: number, radius: number, p: number): void {
+/** `bits` false leaves out the embers and shards it throws, when particles throw them (fxBits.ts). */
+export function hitEffect(g: Graphics, kind: HeroKind | 'poison', x: number, y: number, radius: number, p: number, bits = true): void {
   const seed = (x * 7 + y * 13) % 6.283;
   const a = fade(p);
   const e = easeOut(Math.min(1, p * 3));
@@ -47,7 +48,7 @@ export function hitEffect(g: Graphics, kind: HeroKind | 'poison', x: number, y: 
       g.poly(burstPoly(x, y, r, 0.62, 9, seed)).fill({ color: 0xff6a1f, alpha: a }).stroke({ width: 5, color: INK, alpha: a, join: 'bevel' });
       g.poly(burstPoly(x, y, r * 0.6, 0.6, 7, -seed)).fill({ color: 0xffd23a, alpha: a });
       g.circle(x, y, r * 0.22).fill({ color: 0xfff3b0, alpha: a });
-      for (let i = 0; i < 6; i++) {
+      for (let i = 0; i < (bits ? 6 : 0); i++) {
         const ang = seed + (i * Math.PI) / 3;
         const d = radius * (0.35 + 0.9 * easeOut(p));
         g.circle(x + Math.cos(ang) * d, y + Math.sin(ang) * d - 30 * p, 4 + 6 * (1 - p)).fill({ color: 0xffb020, alpha: a }).stroke({ width: 3, color: INK, alpha: a });
@@ -56,7 +57,7 @@ export function hitEffect(g: Graphics, kind: HeroKind | 'poison', x: number, y: 
     }
     case 'ice': {
       // crystal shards flying out of a snowflake
-      for (let i = 0; i < 6; i++) {
+      for (let i = 0; i < (bits ? 6 : 0); i++) {
         const ang = seed + (i * Math.PI) / 3;
         const c = Math.cos(ang);
         const s = Math.sin(ang);
