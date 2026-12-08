@@ -28,8 +28,8 @@ What each platform runs, and what changed between the builds players got. Newest
   `node scripts/symbolicate.mjs <build> <src>`, which fetches CI's targets when `maps/<build id>/` is missing
   or has no map for that chunk, for example
   `node scripts/symbolicate.mjs 1.0.0+abc1234 index-DxEFrbT0.js:412:10422`.
-- **Main chunk budget.** Every build fails when the entry chunk is over 310 KB gzipped
-  (scripts/bundleBudget.mjs; 288 KB on 2026-12-08). Raise it only on purpose, with a line in docs/perf.md.
+- **Main chunk budget.** Every build fails when the entry chunk is over 316 KB gzipped
+  (scripts/bundleBudget.mjs; 305.4 KB on 2026-12-08, raised from 310 for S09/S11). Raise it only on purpose, with a line in docs/perf.md.
 
 ## Live now (2026-12-08)
 
