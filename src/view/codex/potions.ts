@@ -33,7 +33,7 @@ export function potionsPage(root: Container, m: MetaSave, a: CodexArea, top: num
   const colX = (j: number) => -w / 2 + 30 + rw / 2 + j * (rw + colGap);
   const { x0, slotW, sw } = slots(rw, rh);
   const g = new Graphics();
-  for (let j = 0; j < cols; j++) for (let s = 1; s <= BALANCE.maxStar; s++) stars(g, colX(j) + x0 + slotW * (s - 0.5), -h / 2 + HEAD + STARS / 2 - 6, s);
+  for (let j = 0; j < cols; j++) for (let s = 1; s <= BALANCE.maxStar; s++) stars(g, colX(j) + x0 + slotW * (s - 0.5), -h / 2 + HEAD + STARS / 2 - 6, s, slotW);
   c.addChild(g);
   // every name at the size of the longest, so the column reads as one
   const names = HERO_KINDS.map((kind) => label(t(`hero.${kind}`), Math.min(38, rh * 0.3), { stroke: { color: P.line, width: 7 } }));
@@ -73,8 +73,9 @@ function heroRow(m: MetaSave, kind: HeroKind, rw: number, rh: number, name: Text
   sub.position.set(open ? sx : sx + 20, ph * 0.23);
   r.addChild(name, sub);
 
-  // the temperament along the bottom, under the forms
-  const lh = Math.min(26, rh * 0.12);
+  // the temperament along the bottom, under the forms, big enough to read even with nine rows on
+  // a portrait page
+  const lh = Math.min(30, Math.max(22, rh * 0.22));
   const formsW = rw / 2 - 10 - x0;
   const temper = fit(ink(t(`temper.${kind}`), lh), formsW - 16);
   temper.anchor.set(0.5);
@@ -84,7 +85,7 @@ function heroRow(m: MetaSave, kind: HeroKind, rw: number, rh: number, name: Text
   const slotH = ph - lh - 8;
   const mid = -ph / 2 + slotH / 2;
   const u = Math.min(slotH, slotW * 1.1);
-  const feet = mid + u * 0.38;
+  const feet = mid + u * 0.42;
   // the slots, then the glow behind each bottle
   const back = new Graphics();
   const glow = new Graphics();
@@ -124,9 +125,10 @@ function heroRow(m: MetaSave, kind: HeroKind, rw: number, rh: number, name: Text
   return r;
 }
 
-/** A form's star count, over its column. */
-function stars(g: Graphics, cx: number, y: number, n: number): void {
-  for (let i = 0; i < n; i++) star(g, cx + (i - (n - 1) / 2) * 30, y, 15, 0, [P.brass, P.brass, P.brassLight], 3);
+/** A form's star count, over its column `w` wide: closer and smaller where four would not fit. */
+function stars(g: Graphics, cx: number, y: number, n: number, w: number): void {
+  const step = Math.min(30, (w - 12) / n);
+  for (let i = 0; i < n; i++) star(g, cx + (i - (n - 1) / 2) * step, y, step / 2, 0, [P.brass, P.brass, P.brassLight], 3);
 }
 
 /** Grey flask silhouettes standing in for a locked potion: one to three small ones, then one
