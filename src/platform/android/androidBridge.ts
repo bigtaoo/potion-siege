@@ -58,6 +58,9 @@ function strings(v: unknown): Record<string, string> {
 
 /** The Android shell's bridge in the iOS shape, or null outside the Android app. Every call is
  *  guarded: a throw on the Java side (an older shell missing a method) reads as no answer. */
+/** A pulled state counts only as an object, as a pushed one does; anything else is no answer. */
+const record = (v: unknown): object | null => (v && typeof v === 'object' && !Array.isArray(v) ? v : null);
+
 export function androidNative(scope: object = globalThis): Partial<PSNative> | null {
   const raw = (scope as Scope).PSAndroid as Partial<PSAndroid> | undefined;
   if (!raw || typeof raw !== 'object' || typeof raw.version !== 'function') return null;
@@ -71,7 +74,7 @@ export function androidNative(scope: object = globalThis): Partial<PSNative> | n
   const listeners: { [K in keyof Pushed]: ((v: Pushed[K]) => void)[] } = { adState: [], adEvent: [], notify: [] };
   (scope as Scope).__psAndroid = (name: unknown, value: unknown) => {
     if (name !== 'adState' && name !== 'adEvent' && name !== 'notify') return;
-    if (!value || typeof value !== 'object') return;
+    if (!record(value)) return;
     for (const cb of listeners[name] as ((v: unknown) => void)[]) cb(value);
   };
   const on =
@@ -87,12 +90,12 @@ export function androidNative(scope: object = globalThis): Partial<PSNative> | n
     openUrl: (url) => call(() => raw.openUrl?.(url), undefined),
     languages: Array.isArray(langs) ? langs.filter((l): l is string => typeof l === 'string') : [],
     device: call(() => String(raw.device?.() ?? ''), ''),
-    adState: () => parse(call(() => raw.adState?.(), '')) as AdState | null,
+    adState: () => record(parse(call(() => raw.adState?.(), ''))) as AdState | null,
     onAdState: on('adState'),
     onAdEvent: on('adEvent'),
     showAd: (kind: AdKind) => call(() => raw.showAd?.(kind), undefined),
     adPrivacy: () => call(() => raw.adPrivacy?.(), undefined),
-    notify: () => parse(call(() => raw.notifyState?.(), '')) as NotifyState | null,
+    notify: () => record(parse(call(() => raw.notifyState?.(), ''))) as NotifyState | null,
     onNotify: on('notify'),
     notifyAsk: () => call(() => raw.notifyAsk?.(), undefined),
     notifySchedule: (id, at, title, body) => call(() => raw.notifySchedule?.(id, at, title, body), undefined),

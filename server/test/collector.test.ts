@@ -191,6 +191,12 @@ describe('collector GET /b load checkpoints', () => {
     ]);
   });
 
+  it('takes an open checkpoint from the Android shell', async () => {
+    const handler = await load();
+    expect(request(handler, 'GET', '/b?h=android&s=open_touch&b=1.0.0%2B5824d47&n=1').res.status).toBe(204);
+    expect(lines(TODAY)).toMatchObject([{ name: 'beacon', step: 'open_touch', host: 'android', build: '1.0.0+5824d47' }]);
+  });
+
   it('rejects an unknown step, host or a missing or malformed build', async () => {
     const handler = await load();
     const bad = ['h=web&s=closed_desktop&b=1', 'h=itch&s=open_desktop&b=1', 'h=web&s=open_desktop', 'h=web&s=open_desktop&b=a%20b'];

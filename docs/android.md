@@ -79,8 +79,8 @@ Android 的页面来自 `https://android.gamestao.com`（`capacitor.config.ts` �
 - 游戏把 localhost 当本地预览，不发统计、不存存档副本（`src/game/startup.ts`、`src/save/saveKeeper.ts`）。换个主机名就不用碰这些文件。
 - 存档在这个来源的 localStorage 里，**上架后不能再改**，改了玩家的存档就留在旧来源里。
 - 这个域名不需要真的存在：Capacitor 在本地拦截它。
-- 收集器的 `HOSTS`（`server/collector.mjs`）还没有 `android`：它只管开页信标（`open_*`、`loaded_*`），所以 Android 的这两种信标现在被丢掉，漏斗的第一步看不到 Android。
-  普通事件和排行榜不按平台名过滤，照常收。服务器归 S12，见 [release.md](release.md) 第 6 节。
+- 收集器的 `HOSTS`（`server/collector.mjs`，管开页信标 `open_*`、`loaded_*`）在本地 main 里已经有 `android`；服务器装上这一版之前，线上仍会丢掉 Android 的这两种信标。
+  普通事件和排行榜不按平台名过滤，照常收。
 
 ## 4. 广告、同意、提醒
 
@@ -89,13 +89,15 @@ Android 的页面来自 `https://android.gamestao.com`（`capacitor.config.ts` �
 - 应用 ID 和广告单元现在都是 Google 的演示值（`AndroidManifest.xml` 的 `APPLICATION_ID`、`AdMob.java` 的 `TEST_*`），`LIVE = false`。演示单元只出测试广告。
 - 上架前：在 AdMob 建 Android 应用和两个单元，填进 `LIVE_REWARDED`、`LIVE_INTERSTITIAL` 和清单的 `APPLICATION_ID`，把 `LIVE` 改成 `true`。**不要自己点真广告。**
 - 和 iOS 一样只要非个性化广告（`npa=1`），先过 Google 的 UMP 同意表单，`canRequestAds()` 为真才加载。
+- 玩家在隐私选项里撤回同意：已加载的两条丢掉，撤回时还在加载的那条回来后也不留。再次同意时马上重新加载，不用重开应用。
+- 启动时没网（问不到 Google）：每次回到前台再问，另外 AdMob 自己按 15 s 起、翻倍到 5 分钟的间隔重试，玩家一直留在游戏里也能等到广告。
 - 欧盟的同意表单要在 AdMob 后台配好「隐私和消息」才会出现；没配时测试设备上不弹，属正常。
 
 **提醒**（`Notifications.java`、`ReminderReceiver.java`）：
 
 - `AlarmManager.setAndAllowWhileIdle`：不精确（系统可能晚几分钟），不需要 `SCHEDULE_EXACT_ALARM` 权限。
 - Android 13 起要 `POST_NOTIFICATIONS`：只在玩家点了「提醒我」（`notifyAsk`）时弹系统询问，启动时不弹。拒绝过一次后状态为 `off`，游戏不再问。
-- 订好的提醒存在 SharedPreferences `ps.reminders`，重启手机或更新应用后由 `ReminderReceiver` 重新订上。
+- 订好的提醒存在 SharedPreferences `ps.reminders`，重启手机或更新应用后由 `ReminderReceiver` 重新订上；每次启动 `Notifications` 也重订一遍（从备份恢复到新手机时闹钟不会跟着恢复）。
 - 通知渠道用应用名命名，所以没有新的要翻译的文字；标题和正文由页面传进来，已经是玩家的语言。
 
 ## 5. 存档、震动、清晰度、热更新
@@ -113,5 +115,5 @@ Android 的页面来自 `https://android.gamestao.com`（`capacitor.config.ts` �
 |---|---|
 | 第一场战斗打完 | 过：新手教学 1-4 步都出，6 波打完 2:31，击杀 291，3 星，+144 晶石，墨里克开场白在结算页 |
 | 一条测试激励广告 | 过：联网后状态 `on`（rewarded、interstitial 都已加载，privacyOptions 为真，Google 演示 app id 没弹同意表）；`PSAndroid.showAd('rewarded')` 放出“测试广告”，推送 `started` → `done ok:true`，关掉后下一条自动加载 |
-| 没网时启动 | 广告停在 `pending`，`error` 写 `consent 2: Error making request.`；之后每次回到前台（`handleOnResume`）都再问一次 Google，直到有回答（这条重试没在真机上断网测过） |
+| 没网时启动 | 广告停在 `pending`，`error` 写 `consent 2: Error making request.`；之后每次回到前台（`handleOnResume`）和 AdMob 的定时重试都再问 Google，直到有回答（重试都没在真机上断网测过） |
 | 杀掉进程后重开，存档还在 | 过：`am force-stop` 后重开，回到首页第 2 关，晶石 544、第 1 关 3 星都在；`mb.save` 和 `PSAndroid.saved()` 的副本一致 |

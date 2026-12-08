@@ -25,7 +25,7 @@ import org.json.JSONObject;
 // asked at launch; the game asks from a tap of its own through ask(). The texts come from the page,
 // already in the player's language; the shell books, replaces and cancels them by id. A booked
 // reminder is an inexact alarm (no exact-alarm permission) kept in the preferences, so
-// ReminderReceiver can show it and re-book the rest after a restart.
+// ReminderReceiver can show it and re-book the rest after a restart; each launch re-books too.
 final class Notifications {
 
     static final String CHANNEL = "reminders";
@@ -49,6 +49,9 @@ final class Notifications {
             refresh(true);
         });
         status = read();
+        // a book restored from a backup on a new phone has no alarms yet; booking one again
+        // replaces the old alarm (same PendingIntent), so doing it at every launch is safe
+        rearm(context);
     }
 
     /** {"status": "unknown" | "on" | "off"}: 'unknown' while the system sheet was never shown. */

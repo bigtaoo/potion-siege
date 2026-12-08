@@ -98,7 +98,7 @@
 
 - [ ] 开 Google Play 开发者账号（一次性 25 美元，个人账号要身份验证；2023 年后新的个人账号要先找 12 个测试者封闭测试 14 天才能上正式版，以 Play 当时的规定为准）
 - [ ] AdMob 里建 Android 应用和激励、插屏两个单元；填进 `AndroidManifest.xml` 的 `APPLICATION_ID` 和 `AdMob.java` 的 `LIVE_*`，把 `LIVE` 改成 `true`。AdMob「隐私和消息」里给欧盟配 GDPR 同意表单。**不要自己点真广告**
-- [ ] 收集器的 `HOSTS`（`server/collector.mjs`）加上 `android`（服务器归 S12），否则 Android 的开页信标被丢掉；事件和排行榜已经收 `android`
+- [ ] 服务器装上 `HOSTS` 含 `android` 的 `server/collector.mjs`（代码已改），否则线上仍丢掉 Android 的开页信标；事件和排行榜已经收 `android`
 - [ ] 隐私政策 `public/privacy.html` 加上 Android：AdMob/UMP、SharedPreferences 里的存档镜像、本地提醒
 
 正式包（负责人）：

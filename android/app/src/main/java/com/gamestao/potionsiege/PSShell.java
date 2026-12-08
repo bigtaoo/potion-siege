@@ -29,7 +29,7 @@ public class PSShell extends Plugin {
 
     // Google's consent form needs the activity on screen, so ads start at the first resume; the
     // player may also have changed the notification switch in the system settings meanwhile. A launch
-    // without network asks Google again at each resume until the answer comes
+    // without network asks Google again at each resume and on AdMob's own timer until the answer comes
     @Override
     protected void handleOnResume() {
         super.handleOnResume();
