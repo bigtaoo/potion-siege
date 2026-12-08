@@ -27,7 +27,7 @@ export const onboarding: Widen<typeof en> = {
     sieve: '크리스탈 거름망: 전투마다 크리스탈이 늘어나요',
     castTip: '지휘관을 적 무리로 끌어 직접 조준하세요',
     flyerTip: '비행 적에게는 불과 번개가 가장 강해요. 10스테이지부터는 바람도',
-    speedTip: '이긴 적 있는 스테이지: ×1을 탭해 1.5배속',
+    speedTip: '×1을 탭해 빠르게: ×2, 다음은 ×3',
   },
   tutorial: {
     step: '튜토리얼 {n}/{total}',

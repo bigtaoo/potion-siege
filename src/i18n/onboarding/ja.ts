@@ -27,7 +27,7 @@ export const onboarding: Widen<typeof en> = {
     sieve: 'クリスタルふるい：毎バトルのクリスタルが増える',
     castTip: '司令官を敵の群れへドラッグして自分で狙おう',
     flyerTip: '飛行敵には火・雷がよく効く。ステージ10からは風も',
-    speedTip: 'クリア済み：×1 をタップで1.5倍速',
+    speedTip: '×1 をタップで速く：×2、さらに×3',
   },
   tutorial: {
     step: 'チュートリアル {n}/{total}',

@@ -27,7 +27,7 @@ export const onboarding: Widen<typeof en> = {
     sieve: 'Rây Pha Lê: thêm pha lê mỗi trận',
     castTip: 'Kéo chỉ huy vào đám đông để tự nhắm phép',
     flyerTip: 'Lửa và sét gây sát thương mạnh nhất lên kẻ bay, từ màn 10 có thêm gió',
-    speedTip: 'Đã thắng màn này: chạm ×1 để chạy 1,5×',
+    speedTip: 'Chạm ×1 để tăng tốc: ×2, rồi ×3',
   },
   tutorial: {
     step: 'Hướng dẫn {n}/{total}',

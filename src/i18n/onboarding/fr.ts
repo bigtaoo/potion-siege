@@ -27,7 +27,7 @@ export const onboarding: Widen<typeof en> = {
     sieve: 'Tamis à cristaux : plus de cristaux à chaque combat',
     castTip: "Glisse le commandant sur la foule pour viser toi-même",
     flyerTip: 'Feu et foudre frappent le plus fort les volants, et le vent dès le niveau 10',
-    speedTip: "Déjà gagné ici : touche ×1 pour aller 1,5× plus vite",
+    speedTip: "Touche ×1 pour accélérer : ×2, puis ×3",
   },
   tutorial: {
     step: 'Tutoriel {n}/{total}',
