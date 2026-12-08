@@ -40,6 +40,8 @@ export interface EndExtras {
   /** This battle replayed the latest stage past today's full-pay ones: a ribbon says it paid half. */
   replayCut?: boolean;
   onExit?: ((kind: ExitKind) => void) | null;
+  /** The first battle's result: Merrick's few lines on who he is and who the enemy is (endIntro.ts). */
+  intro?: boolean;
 }
 
 /** The ways round a stage lost three times in a row: a lineup to try (its potions and how many

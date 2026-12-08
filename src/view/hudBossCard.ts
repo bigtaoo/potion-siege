@@ -15,6 +15,8 @@ export function bossCard(c: Container, kind: BossKind, weak: string): void {
   const tx = -W / 2 + 250;
   const room = W / 2 - 30 - tx;
   const lines = [fit(ink(t('bossNew'), 34, { fill: LIGHT.edge }), room), fit(ink(t(`enemy.${kind}`), 52), room)];
+  // what it says as it comes in (i18n/story/)
+  lines.push(fit(ink(t(`story.boss.${kind}`), 32, { fill: P.inkSoft, fontStyle: 'italic' }), room));
   if (kind !== 'boss') lines.push(fit(ink(t(`codex.trait.${kind}`), 34), room));
   lines.push(fit(ink(t('bossWeak', { weak }), 34, { fill: P.redInk }), room));
   const h = 64 + (lines.length - 1) * LINE;

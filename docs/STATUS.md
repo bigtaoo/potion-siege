@@ -59,7 +59,7 @@
 | 宽屏横置战场 | 是 | 在 | `src/game/battleLayout.ts` | — |
 | 音频（合成音 + 反应音效） | 是（本地 `main`，未推） | 在 | `src/audio/` | 线上只有工坊、战斗两首和旧音效；七首曲、换场淡变、新音效、音量滑块、压低音乐在 S06。见 [audio.md](audio.md) |
 | 奖励演出 | 是（本地 `main`，未推） | 不在 | `src/view/reward/`、`src/game/rewardFlow.ts` | 开箱、解锁、星星用 S06 的提示音；晃动和滚动无声 |
-| 故事和角色 | 未做 | — | — | S11 |
+| 故事和角色（墨里克开场白、章节卡、首领台词） | 是 | **不在** | `src/game/storyBeats.ts`、`src/i18n/story/` | S11，本地 `main`，未推。见 [world.md](world.md) |
 | 远程配置和分组实验 | 未做 | — | — | S12 |
 | 屏幕状态机 | 未做（现在靠 `src/game` 里的流程函数） | — | — | S14 |
 | 社交 | 未做 | — | — | S22 |

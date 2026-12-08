@@ -13,8 +13,9 @@ import { collection } from './collection/en';
 import { skills } from './skills/en';
 import { settings } from './settings/en';
 import { reveal } from './reveal/en';
+import { story } from './story/en';
 
-export const en = { ...home, ...battle, ...onboarding, ...result, ...daily, ...modes, ...collection, ...skills, ...settings, ...reveal, alchemy };
+export const en = { ...home, ...battle, ...onboarding, ...result, ...daily, ...modes, ...collection, ...skills, ...settings, ...story, ...reveal, alchemy };
 
 /** A part's or table's shape with every string widened: what a translation must fill. */
 export type Widen<T> = { [K in keyof T]: T[K] extends string ? string : Widen<T[K]> };

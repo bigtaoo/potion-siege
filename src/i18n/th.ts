@@ -10,6 +10,8 @@ import { collection } from './collection/th';
 import { skills } from './skills/th';
 import { settings } from './settings/th';
 import { reveal } from './reveal/th';
+import { story } from './story/th';
 
 // Thai.
-export const th: Table = { ...home, ...battle, ...onboarding, ...result, ...daily, ...modes, ...collection, ...skills, ...settings, ...reveal, alchemy };
+export const th: Table = { ...home, ...battle, ...onboarding, ...result, ...daily, ...modes, ...collection,
+  ...skills, ...settings, ...story, ...reveal, alchemy };

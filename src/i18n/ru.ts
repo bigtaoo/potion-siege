@@ -10,6 +10,8 @@ import { collection } from './collection/ru';
 import { skills } from './skills/ru';
 import { settings } from './settings/ru';
 import { reveal } from './reveal/ru';
+import { story } from './story/ru';
 
 // Russian.
-export const ru: Table = { ...home, ...battle, ...onboarding, ...result, ...daily, ...modes, ...collection, ...skills, ...settings, ...reveal, alchemy };
+export const ru: Table = { ...home, ...battle, ...onboarding, ...result, ...daily, ...modes, ...collection,
+  ...skills, ...settings, ...story, ...reveal, alchemy };
