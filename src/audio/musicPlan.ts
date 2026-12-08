@@ -2,7 +2,7 @@
 // how one loop hands over to the next: how fast the old one fades, when the new one starts and
 // how fast it comes in. Plain data, no Web Audio.
 
-import type { TrackId } from './music';
+import type { TrackId } from './tracks';
 
 /** The loops that may follow each one, most likely first. */
 export const FOLLOWS: Record<TrackId, readonly TrackId[]> = {

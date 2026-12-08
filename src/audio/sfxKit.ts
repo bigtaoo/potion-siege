@@ -2,20 +2,14 @@
 // most of them ring with.
 
 import { midi, tone } from './dsp';
+import type { SfxMeta } from './sfxMeta';
 
-export interface SfxSpec {
-  /** Seconds. */
-  len: number;
-  /** Mix level, 0..1. */
-  gain: number;
-  /** At most this many playing at once; more are dropped. */
-  limit: number;
-  /** Minimum seconds between two starts. */
-  gap: number;
-  /** Random pitch spread, as a fraction (0.08: ±8 %). */
-  vary: number;
+export interface SfxSpec extends SfxMeta {
   draw(out: Float32Array, sr: number): void;
 }
+
+/** A recipe without its mix, which sfxMeta.ts holds. */
+export type SfxDraw = Pick<SfxSpec, 'draw'>;
 
 /** A small bell, struck. */
 export const bell = (out: Float32Array, sr: number, at: number, note: number, gain: number, dur = 0.6): void =>

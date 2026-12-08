@@ -2,14 +2,12 @@
 // (a chest opening, an upgrade, an unlock, a star dropping onto the result board).
 
 import { midi, noise, pluck, rng, tone } from './dsp';
-import { bell, bubble, type SfxSpec } from './sfxKit';
+import { bell, bubble, type SfxDraw } from './sfxKit';
+import type { MORE_SFX_IDS } from './sfxMeta';
 
-export const MORE_SFX_IDS = ['hitLight', 'hitMetal', 'hitVine', 'chestOpen', 'upgrade', 'unlock', 'star'] as const;
-
-export const MORE_SFX: Record<(typeof MORE_SFX_IDS)[number], SfxSpec> = {
+export const MORE_SFX: Record<(typeof MORE_SFX_IDS)[number], SfxDraw> = {
   // light: a bright glassy ting with a shimmer rising off it
   hitLight: {
-    len: 0.32, gain: 0.19, limit: 3, gap: 0.04, vary: 0.1,
     draw(o, sr) {
       tone(o, sr, { at: 0, dur: 0.3, freq: 1760, to: 2100, gain: 0.3, attack: 0.002, decay: 0.07, partials: [[2.01, 0.3, 2], [3.02, 0.12, 3]] });
       tone(o, sr, { at: 0.02, dur: 0.22, freq: 2640, to: 3520, wave: 'tri', gain: 0.1, attack: 0.01, decay: 0.06, vib: [30, 0.01] });
@@ -18,7 +16,6 @@ export const MORE_SFX: Record<(typeof MORE_SFX_IDS)[number], SfxSpec> = {
   },
   // mercury: a heavy liquid-metal plink, the drop wobbling as it lands
   hitMetal: {
-    len: 0.34, gain: 0.24, limit: 3, gap: 0.045, vary: 0.1,
     draw(o, sr) {
       tone(o, sr, {
         at: 0, dur: 0.3, freq: 660, to: 520, gain: 0.35, attack: 0.001, decay: 0.06, vib: [22, 0.03],
@@ -30,7 +27,6 @@ export const MORE_SFX: Record<(typeof MORE_SFX_IDS)[number], SfxSpec> = {
   },
   // thorns: a whip of a vine through the air and the snap of a thorn going in
   hitVine: {
-    len: 0.28, gain: 0.23, limit: 3, gap: 0.045, vary: 0.12,
     draw(o, sr) {
       noise(o, sr, { at: 0, dur: 0.12, gain: 0.6, attack: 0.03, decay: 0.05, band: [3800, 1400], q: 1.3, seed: 103 });
       noise(o, sr, { at: 0.1, dur: 0.025, gain: 0.7, decay: 0.005, band: [2200], q: 0.9, seed: 104 });
@@ -41,7 +37,6 @@ export const MORE_SFX: Record<(typeof MORE_SFX_IDS)[number], SfxSpec> = {
   },
   // a reward chest opens: the latch clicks, the lid creaks up, light pours out in a rising swell
   chestOpen: {
-    len: 1.9, gain: 0.6, limit: 1, gap: 0.5, vary: 0,
     draw(o, sr) {
       noise(o, sr, { at: 0, dur: 0.02, gain: 0.5, decay: 0.004, band: [3000], q: 2, seed: 110 });
       noise(o, sr, { at: 0.05, dur: 0.025, gain: 0.4, decay: 0.005, band: [1800], q: 2, seed: 111 });
@@ -55,7 +50,6 @@ export const MORE_SFX: Record<(typeof MORE_SFX_IDS)[number], SfxSpec> = {
   },
   // an upgrade: two hammer strikes on the anvil, then the part glows up in a rising run
   upgrade: {
-    len: 1.1, gain: 0.55, limit: 1, gap: 0.2, vary: 0.02,
     draw(o, sr) {
       for (const [at, g] of [[0, 0.4], [0.16, 0.5]] as const) {
         tone(o, sr, { at, dur: 0.35, freq: 880, gain: g, attack: 0.001, decay: 0.07, partials: [[1.47, 0.6, 1.2], [2.09, 0.4, 1.6], [2.76, 0.25, 2]] });
@@ -70,7 +64,6 @@ export const MORE_SFX: Record<(typeof MORE_SFX_IDS)[number], SfxSpec> = {
   },
   // an unlock: a key turns in the lock, then a chord rings open over a low swell
   unlock: {
-    len: 1.5, gain: 0.58, limit: 1, gap: 0.4, vary: 0,
     draw(o, sr) {
       for (let i = 0; i < 3; i++) noise(o, sr, { at: i * 0.06, dur: 0.018, gain: 0.35, decay: 0.004, band: [2400 - i * 300], q: 3, seed: 170 + i });
       tone(o, sr, { at: 0.2, dur: 0.06, freq: 300, to: 180, gain: 0.35, attack: 0.001, decay: 0.015 });
@@ -82,7 +75,6 @@ export const MORE_SFX: Record<(typeof MORE_SFX_IDS)[number], SfxSpec> = {
   // a star drops onto the result board: a soft thump and a bright chime (starCue raises it
   // for the second and third)
   star: {
-    len: 0.9, gain: 0.5, limit: 2, gap: 0.12, vary: 0,
     draw(o, sr) {
       tone(o, sr, { at: 0, dur: 0.18, freq: 160, to: 70, gain: 0.45, attack: 0.002, decay: 0.05 });
       noise(o, sr, { at: 0, dur: 0.05, gain: 0.2, decay: 0.012, band: [900], q: 1, seed: 180 });
