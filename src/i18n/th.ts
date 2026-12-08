@@ -13,4 +13,7 @@ import { reveal } from './reveal/th';
 import { tempers } from './temper/th';
 
 // Thai.
-export const th: Table = { ...home, ...battle, ...onboarding, ...result, ...daily, ...modes, ...collection, ...skills, ...settings, ...reveal, ...tempers, alchemy };
+export const th: Table = {
+  ...home, ...battle, ...onboarding, ...result, ...daily, ...modes, ...collection, ...skills, ...settings,
+  ...reveal, ...tempers, alchemy,
+};

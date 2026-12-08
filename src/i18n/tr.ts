@@ -13,4 +13,7 @@ import { reveal } from './reveal/tr';
 import { tempers } from './temper/tr';
 
 // Turkish.
-export const tr: Table = { ...home, ...battle, ...onboarding, ...result, ...daily, ...modes, ...collection, ...skills, ...settings, ...reveal, ...tempers, alchemy };
+export const tr: Table = {
+  ...home, ...battle, ...onboarding, ...result, ...daily, ...modes, ...collection, ...skills, ...settings,
+  ...reveal, ...tempers, alchemy,
+};

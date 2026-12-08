@@ -13,4 +13,7 @@ import { reveal } from './reveal/pl';
 import { tempers } from './temper/pl';
 
 // Polish.
-export const pl: Table = { ...home, ...battle, ...onboarding, ...result, ...daily, ...modes, ...collection, ...skills, ...settings, ...reveal, ...tempers, alchemy };
+export const pl: Table = {
+  ...home, ...battle, ...onboarding, ...result, ...daily, ...modes, ...collection, ...skills, ...settings,
+  ...reveal, ...tempers, alchemy,
+};

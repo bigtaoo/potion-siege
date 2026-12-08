@@ -13,4 +13,7 @@ import { reveal } from './reveal/ja';
 import { tempers } from './temper/ja';
 
 // Japanese.
-export const ja: Table = { ...home, ...battle, ...onboarding, ...result, ...daily, ...modes, ...collection, ...skills, ...settings, ...reveal, ...tempers, alchemy };
+export const ja: Table = {
+  ...home, ...battle, ...onboarding, ...result, ...daily, ...modes, ...collection, ...skills, ...settings,
+  ...reveal, ...tempers, alchemy,
+};

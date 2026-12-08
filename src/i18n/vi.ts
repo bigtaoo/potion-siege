@@ -13,4 +13,7 @@ import { reveal } from './reveal/vi';
 import { tempers } from './temper/vi';
 
 // Vietnamese.
-export const vi: Table = { ...home, ...battle, ...onboarding, ...result, ...daily, ...modes, ...collection, ...skills, ...settings, ...reveal, ...tempers, alchemy };
+export const vi: Table = {
+  ...home, ...battle, ...onboarding, ...result, ...daily, ...modes, ...collection, ...skills, ...settings,
+  ...reveal, ...tempers, alchemy,
+};

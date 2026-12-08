@@ -13,4 +13,7 @@ import { reveal } from './reveal/pt';
 import { tempers } from './temper/pt';
 
 // Portuguese (Brazilian).
-export const pt: Table = { ...home, ...battle, ...onboarding, ...result, ...daily, ...modes, ...collection, ...skills, ...settings, ...reveal, ...tempers, alchemy };
+export const pt: Table = {
+  ...home, ...battle, ...onboarding, ...result, ...daily, ...modes, ...collection, ...skills, ...settings,
+  ...reveal, ...tempers, alchemy,
+};
