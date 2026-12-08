@@ -73,15 +73,17 @@ export function amzDateOf(ms) {
   return new Date(ms).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
 }
 
-/** The keys and sizes in one ListObjectsV2 answer, and the token of the next page.
+/** The keys and sizes in one ListObjectsV2 answer, and the token of the next page. An entry
+ *  without its key or size throws: taken as size NaN it would be sent again every night.
  *  @param {string} xml */
 export function parseList(xml) {
   /** @type {BucketObject[]} */
   const objects = [];
   for (const m of xml.matchAll(/<Contents>([\s\S]*?)<\/Contents>/g)) {
     const key = /<Key>([\s\S]*?)<\/Key>/.exec(m[1])?.[1];
-    const size = Number(/<Size>(\d+)<\/Size>/.exec(m[1])?.[1] ?? NaN);
-    if (key !== undefined) objects.push({ key: unescapeXml(key), size });
+    const size = /<Size>(\d+)<\/Size>/.exec(m[1])?.[1];
+    if (key === undefined || size === undefined) throw new Error(`a listing entry without its key or size: ${m[1].slice(0, 120)}`);
+    objects.push({ key: unescapeXml(key), size: Number(size) });
   }
   const truncated = /<IsTruncated>true<\/IsTruncated>/.test(xml);
   const next = /<NextContinuationToken>([\s\S]*?)<\/NextContinuationToken>/.exec(xml)?.[1];

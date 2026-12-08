@@ -32,7 +32,8 @@ describe('collector deploy', () => {
     expect(deployStep).toContain('FILES="$(ls *.mjs) Dockerfile docker-compose.yml ci-deploy.sh"');
     expect(deployStep).toMatch(/tar czf - \$FILES \| ssh /);
     expect(deployStep).toContain('set -euo pipefail');
-    expect(deployStep).toContain('box-sha256 $(sha256sum < "$f" | cut -d\' \' -f1) $f');
+    // as fixed text: in a pattern the dots of the names would match any character
+    expect(deployStep).toContain('grep -Fqx "box-sha256 $(sha256sum < "$f" | cut -d\' \' -f1) $f"');
     expect(deployScript).toContain('echo "box-sha256 $s $f"');
     expect(deployScript).toContain("HAND='Dockerfile docker-compose.yml ci-deploy.sh'");
   });
@@ -62,8 +63,11 @@ describe('collector deploy', () => {
     expect(backup).toContain('- ./data:/data:ro');
     expect(backup).toContain('command: ["node", "backup.mjs"]');
     expect(backup).toContain('test: ["CMD", "node", "backup.mjs", "--check"]');
-    // the credentials come from .env, never from the file
-    for (const v of ['PS_R2_ACCOUNT_ID', 'PS_R2_ACCESS_KEY_ID', 'PS_R2_SECRET_ACCESS_KEY', 'PS_R2_BUCKET']) expect(backup).toContain(`${v}: \${${v}:-}`);
+    // the bucket's settings come from .env, never from the file: every PS_R2_* a module reads
+    // (an EU bucket needs PS_R2_ENDPOINT, so one left out here sends nothing off-site)
+    const read = new Set(Object.values(modules).flatMap((src) => src.match(/\bPS_R2_[A-Z_]+/g) ?? []));
+    expect([...read].sort()).toEqual(['PS_R2_ACCESS_KEY_ID', 'PS_R2_ACCOUNT_ID', 'PS_R2_BUCKET', 'PS_R2_ENDPOINT', 'PS_R2_REGION', 'PS_R2_SECRET_ACCESS_KEY']);
+    for (const v of read) expect(backup).toContain(`${v}: \${${v}:-}`);
   });
 
   it('pins every image to one release', () => {

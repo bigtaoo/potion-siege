@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { daysBefore, due, expired, healthy, pass, readStatus, slots, STALE_MS } from '../backup.mjs';
+import { daysBefore, due, expired, healthy, pass, readStatus, sleepUntil, slots, STALE_MS } from '../backup.mjs';
 import { Bucket } from '../s3.mjs';
 import { fakeS3, type FakeS3 } from './fakeS3';
 
@@ -19,6 +19,21 @@ describe('the schedule', () => {
     expect(slots(at('2026-12-08T02:59:59Z'))).toEqual({ last: at('2026-12-07T03:00:00Z'), next: NOW });
     expect(slots(NOW)).toEqual({ last: NOW, next: at('2026-12-09T03:00:00Z') });
     expect(slots(at('2026-12-08T23:00:00Z')).last).toBe(NOW);
+  });
+
+  it('sleeps again when a timer wakes a little early, so the pass runs once, at its time', async () => {
+    let clock = NOW - 5000;
+    const naps: number[] = [];
+    // the first timer wakes a millisecond early, as Node's can
+    const sleep = async (ms: number): Promise<void> => {
+      naps.push(ms);
+      clock += naps.length === 1 ? ms - 1 : ms;
+    };
+    await sleepUntil(NOW, () => clock, sleep);
+    expect(naps).toEqual([5000, 1]);
+    expect(clock).toBe(NOW);
+    await sleepUntil(NOW - 1, () => clock, sleep);
+    expect(naps).toHaveLength(2);
   });
 
   it('is due when no pass ran since the last slot', () => {
@@ -100,15 +115,19 @@ describe('a pass', () => {
     expect(lines.at(-1)).toBe('backup 2026-12-08: 2 event days, 3 save and board files, 3 sent off-site, 0 deleted there');
   });
 
-  it('sends again only what the bucket lacks or holds at another size', async () => {
+  it("sends again what the bucket lacks or holds at another size, and today's snapshot", async () => {
     const store = new Bucket(s3.cfg);
     await pass({ dataDir: data, backupDir: backups, store, now: NOW, log });
     s3.objects.delete('potion-siege/events-2026-12-06.ndjson.gz');
     s3.objects.set('potion-siege/events-2026-12-07.ndjson.gz', Buffer.from('cut'));
     const again = await pass({ dataDir: data, backupDir: backups, store, now: NOW + 60_000, log });
     expect(again.events).toEqual([]);
-    expect(again.uploaded).toEqual(['events-2026-12-06.ndjson.gz', 'events-2026-12-07.ndjson.gz']);
+    // today's snapshot was taken again, maybe at the same size: it goes again all the same
+    expect(again.uploaded).toEqual(['events-2026-12-06.ndjson.gz', 'events-2026-12-07.ndjson.gz', 'state-2026-12-08.ndjson.gz']);
     expect(s3.objects.get('potion-siege/events-2026-12-07.ndjson.gz')).toEqual(readFileSync(join(backups, 'events-2026-12-07.ndjson.gz')));
+    // a day on, yesterday's snapshot no longer changes and stays as sent
+    const next = await pass({ dataDir: data, backupDir: backups, store, now: NOW + 86_400_000, log });
+    expect(next.uploaded).toEqual(['events-2026-12-08.ndjson.gz', 'state-2026-12-09.ndjson.gz']);
   });
 
   it('drops what is past the window here and in the bucket, and parts a broken pass left', async () => {

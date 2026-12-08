@@ -58,6 +58,11 @@ describe('a list answer', () => {
     expect(page).toEqual({ objects: [{ key: 'a&b', size: 3 }, { key: 'c', size: 0 }], next: 't<1' });
     expect(parseList('<ListBucketResult><IsTruncated>false</IsTruncated></ListBucketResult>')).toEqual({ objects: [], next: null });
   });
+
+  it('throws on an entry without its size or key, which would otherwise go again every night', () => {
+    expect(() => parseList('<ListBucketResult><Contents><Key>a</Key></Contents></ListBucketResult>')).toThrow(/without its key or size/);
+    expect(() => parseList('<ListBucketResult><Contents><Size>1</Size></Contents></ListBucketResult>')).toThrow(/without its key or size/);
+  });
 });
 
 describe('a bucket', () => {
