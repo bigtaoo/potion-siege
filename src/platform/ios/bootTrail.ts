@@ -2,7 +2,7 @@ import type { Props } from '../../analytics/analytics';
 
 // What a launch of the iOS app got through, written to the device as it goes, so that a launch
 // that never finished (a throw, the web view killed for memory, a hot update the updater rolled
-// back) can be told about by a later one (main.ios.ts), after D:\standing's bootTrail. Each step
+// back) can be told about by a later one (src/shellMain.ts), after D:\standing's bootTrail. Each step
 // overwrites the record at once: nothing waits on the network, and a web view killed mid-boot
 // leaves its last step behind. A launch that finishes (or reloads into a downloaded bundle)
 // clears it. An unfinished record moves to a short pending list, which waits there until a

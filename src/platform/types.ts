@@ -50,8 +50,8 @@ export interface Platform {
   sessionProps?(): Record<string, string | boolean>;
   /** Puts `text` on the clipboard, from a tap; false when the host refused. Absent where there is none. */
   copyText?(text: string): Promise<boolean>;
-  /** A short buzz, `strong` for a big moment; absent where the device has none (desktops, iOS,
-   *  whose web view has no navigator.vibrate and whose app has no haptics plugin yet). */
+  /** A short buzz, `strong` for a big moment; absent where the device has none (desktops, iPhone
+   *  browsers; the apps buzz through Capacitor's Haptics plugin, platform/nativeHaptics.ts). */
   readonly vibrate?: (strong: boolean) => void;
   /** A newer game the player can be asked to take (the iOS app's hot updates); absent elsewhere. */
   readonly updates?: AppUpdates;

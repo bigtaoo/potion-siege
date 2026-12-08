@@ -1,6 +1,6 @@
 # 发布清单
 
-**常青。** 四个平台各一份。细节（表单字段、密钥、MCP 工具名）在各自的长文里，这里只列顺序和不能漏的项。
+**常青。** 每个平台一份。细节（表单字段、密钥、MCP 工具名）在各自的长文里，这里只列顺序和不能漏的项。
 发完一个平台，回 [STATUS.md](STATUS.md) 第 1 节写上构建的提交号和日期。
 
 ## 0. 每个平台都要先做的
@@ -84,3 +84,33 @@
 - [ ] 只改文档、笔记、商店文字的推送不部署（`scripts/deployNeeded.mjs`）
 - [ ] 服务器部署会保留被替换的模块，新收集器不健康时放回去；推送前仍要核对服务器文件
 - [ ] itch.io / Newgrounds：`npm run build:itch`、`npm run build:newgrounds` 出 zip，手动上传
+
+## 6. Android（Google Play）
+
+来源：[android.md](android.md)。截至 2026-12-08 只有调试包（S15），下面除第一组外都是负责人的步骤，按顺序做。
+
+每次出包：
+
+- [ ] `npm run android:debug -- --install` 出调试包并装到 A16；核对第一场战斗、一条测试广告、杀进程后重开存档还在
+- [ ] `cap` 命令都写平台名（`npx cap sync android`），否则 Android 拿到 iOS 的网页层
+
+账号和后台（负责人）：
+
+- [ ] 开 Google Play 开发者账号（一次性 25 美元，个人账号要身份验证；2023 年后新的个人账号要先找 12 个测试者封闭测试 14 天才能上正式版，以 Play 当时的规定为准）
+- [ ] AdMob 里建 Android 应用和激励、插屏两个单元；填进 `AndroidManifest.xml` 的 `APPLICATION_ID` 和 `AdMob.java` 的 `LIVE_*`，把 `LIVE` 改成 `true`。AdMob「隐私和消息」里给欧盟配 GDPR 同意表单。**不要自己点真广告**
+- [ ] 收集器的 `HOSTS`（`server/collector.mjs`）加上 `android`（服务器归 S12），否则 Android 的开页信标被丢掉；事件和排行榜已经收 `android`
+- [ ] 隐私政策 `public/privacy.html` 加上 Android：AdMob/UMP、SharedPreferences 里的存档镜像、本地提醒
+
+正式包（负责人）：
+
+- [ ] 生成上传密钥（`keytool -genkeypair ... -keystore upload.jks`），**放在仓库外**，不进 git；开 Play 应用签名
+- [ ] `android/app/build.gradle` 的 `versionCode` 每次加一，`versionName` 跟 `CHANGELOG.md`；签名配置从环境变量或仓库外的 `keystore.properties` 读，不写密码
+- [ ] `gradlew bundleRelease` 出 AAB（目标 API 每年 8 月前要跟上 Play 的要求，现在 36）
+- [ ] Play 管理中心：商店信息（`store/<lang>/` 的文字、截图、512 图标、1024×500 宣传图）、内容分级问卷、目标受众、**数据安全表单**（AdMob 收设备标识和诊断数据；我们的统计收什么见 [events.md](events.md)）、广告声明「含广告」
+- [ ] 先发内部测试轨道，核对真广告的同意弹窗、提醒权限、存档
+
+以后（要新壳）：
+
+- [ ] Play Games 登录当存档主人（像 Game Center，桥版本 3）
+- [ ] Play Billing 去广告卡（S21）
+- [ ] 热更新：`ota-android` 工作流把网页层发到 `https://ps-ota.gamestao.com/android/manifest.json`（工作流和托管归 S12/S13），规则照 iOS

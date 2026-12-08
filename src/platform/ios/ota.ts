@@ -107,11 +107,11 @@ export async function applyDownloaded(running = __PS_BUNDLE__, inShell = Capacit
   }
 }
 
-async function fetchManifest(running: string): Promise<Partial<OtaManifest> | null> {
+async function fetchManifest(running: string, url = MANIFEST_URL): Promise<Partial<OtaManifest> | null> {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), FETCH_TIMEOUT_MS);
   try {
-    const res = await fetch(`${MANIFEST_URL}?v=${encodeURIComponent(running)}`, { cache: 'no-store', signal: ctrl.signal });
+    const res = await fetch(`${url}?v=${encodeURIComponent(running)}`, { cache: 'no-store', signal: ctrl.signal });
     return res.ok ? ((await res.json()) as Partial<OtaManifest>) : null;
   } finally {
     clearTimeout(timer);
@@ -171,7 +171,7 @@ export const FAILED_KEY = 'ps.ota.failed';
 /**
  * Bundles the plugin rolled back (status 'error': switched to, never confirmed by readyOta in
  * time) that this device has not reported yet; they are marked reported on the way out. Never
- * throws: the report is a diagnosis (main.ios.ts sends each as an `ota_fail` anomaly).
+ * throws: the report is a diagnosis (shellMain.ts sends each as an `ota_fail` anomaly).
  */
 export async function failedOta(running = __PS_BUNDLE__, inShell = Capacitor.isNativePlatform(), updater = plugin, kv: KeyValueStore = localStorage): Promise<string[]> {
   if (!active(running, inShell)) return [];
@@ -192,11 +192,12 @@ export async function failedOta(running = __PS_BUNDLE__, inShell = Capacitor.isN
   }
 }
 
-/** The shell's hot updates, as the home screen's prompt asks for them. */
-export function otaUpdates(): AppUpdates {
+/** The shell's hot updates, as the home screen's prompt asks for them; Android reads its own
+ *  manifest (src/platform/android/AndroidPlatform.ts). */
+export function otaUpdates(manifestUrl = MANIFEST_URL): AppUpdates {
   return {
     check: async () => {
-      const m = await findOta();
+      const m = await findOta(undefined, undefined, undefined, (running) => fetchManifest(running, manifestUrl));
       return m && { version: m.version, install: (progress) => installOta(m, progress) };
     },
   };

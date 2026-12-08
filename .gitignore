@@ -6,6 +6,7 @@ dist-yandex/
 dist-itch/
 dist-newgrounds/
 dist-ios/
+dist-android/
 potion-siege-*.zip
 telemetry/
 *.local

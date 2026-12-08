@@ -2,7 +2,7 @@ import type { AdKind, AdState, PSNative } from './bridge';
 
 // AdMob through the shell's bridge (docs/ios.md "Ads: AdMob"). The shell keeps one ad of each kind
 // loaded. The game asks `rewardedAvailable` synchronously as it draws an offer, so an offer shows
-// only once a rewarded ad is loaded; `onChange` lets main.ios.ts redraw the home screen when that
+// only once a rewarded ad is loaded; `onChange` lets shellMain.ts redraw the home screen when that
 // changes. An interstitial that is not loaded is skipped, never waited for. Adapted from
 // D:\standing, whose game could wait for the first load.
 

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Potion Siege</string>
+    <string name="title_activity_main">Potion Siege</string>
+    <string name="package_name">com.gamestao.potionsiege</string>
+    <string name="custom_url_scheme">com.gamestao.potionsiege</string>
+</resources>

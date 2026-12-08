@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="AppTheme" parent="Theme.AppCompat.NoActionBar">
+        <item name="colorPrimary">#0e1a2b</item>
+        <item name="colorPrimaryDark">#0e1a2b</item>
+        <item name="colorAccent">#f2b544</item>
+        <item name="android:windowBackground">@drawable/splash</item>
+    </style>
+
+    <!-- the game's own page after launch: the window keeps its dark background behind the web view -->
+    <style name="AppTheme.NoActionBar" parent="Theme.AppCompat.NoActionBar">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+        <item name="android:background">@null</item>
+        <item name="android:windowBackground">@drawable/splash</item>
+    </style>
+
+    <!-- launch: Android 12+ shows the icon on the game's background, older ones the plain colour -->
+    <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
+        <item name="android:background">@drawable/splash</item>
+        <item name="windowSplashScreenBackground">#0e1a2b</item>
+        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
+    </style>
+</resources>

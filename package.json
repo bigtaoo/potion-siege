@@ -19,6 +19,9 @@
     "preview:yandex": "vite preview --config vite.yandex.config.js --port 4176 --strictPort",
     "dev:ios": "vite --config vite.ios.config.js",
     "build:ios": "tsc --noEmit && vite build --config vite.ios.config.js",
+    "dev:android": "vite --config vite.android.config.js",
+    "build:android": "tsc --noEmit && vite build --config vite.android.config.js",
+    "android:debug": "node scripts/androidDebug.mjs",
     "preview:crazygames": "vite preview --config vite.crazygames.config.js --port 4174 --strictPort",
     "build:itch": "tsc --noEmit && node scripts/build-zip.mjs itch",
     "build:newgrounds": "tsc --noEmit && node scripts/build-zip.mjs newgrounds",
@@ -26,7 +29,7 @@
     "test": "vitest run",
     "coverage": "vitest run --coverage",
     "balance": "vitest run --config scripts/vitest.balance.config.js",
-    "check": "npm run typecheck && npm run lint && npm run check:filelength && npm run check:linewidth && npm run check:gdd && npm run test && npm run check:balance:quick && npm run build:crazygames && npm run build:playgama && npm run build:yandex && npm run build:ios",
+    "check": "npm run typecheck && npm run lint && npm run check:filelength && npm run check:linewidth && npm run check:gdd && npm run test && npm run check:balance:quick && npm run build:crazygames && npm run build:playgama && npm run build:yandex && npm run build:ios && npm run build:android",
     "check:filelength": "node scripts/checkFileLength.mjs",
     "check:linewidth": "node scripts/checkLineWidth.mjs",
     "check:gdd": "vitest run --config scripts/vitest.gdd.config.js",
@@ -60,7 +63,9 @@
     "gdd": "vitest run --config scripts/vitest.gddWrite.config.js"
   },
   "dependencies": {
+    "@capacitor/android": "^8.5.3",
     "@capacitor/core": "^8.5.3",
+    "@capacitor/haptics": "^8.0.2",
     "@capacitor/ios": "^8.5.3",
     "@capgo/capacitor-updater": "8.52.1",
     "pixi.js": "^8.6.6"
