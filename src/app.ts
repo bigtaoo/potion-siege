@@ -40,6 +40,7 @@ import { wideMode, type WideMode } from './view/wideLayout';
 import { BoardPlacer } from './game/battleLayout';
 import { shakeOn } from './view/media';
 import { countDaily } from './game/countDaily';
+import { sceneTrack } from './game/musicScene';
 import { announceReactions } from './game/reactionNews';
 import { finish } from './game/ending';
 import { faultHandler } from './game/faultRecover';
@@ -256,8 +257,8 @@ export class Game {
     rewardFrame(this, m, dt);
     pauseFrame(this, dt, m);
     this.sides.update(this.battle, fit.x, m, this.root.visible, this.menu.visible, dt);
-    // the workshop tune on the menus and the title, the battle loop while a battle runs
-    this.audio.music(this.menu.visible || !this.session.tracker ? 'workshop' : this.session.ended ? null : 'battle');
+    // the workshop tune on the menus and the title, then battle, boss, victory or defeat (musicScene.ts)
+    this.audio.music(sceneTrack({ home: this.menu.visible || !this.session.tracker, battle: this.battle, ended: this.session.ended, runs: this.save.runs }));
     this.wipe.update(dt, this.menu.visible, this.app.screen.width, this.app.screen.height);
 
     if (this.menu.visible) {

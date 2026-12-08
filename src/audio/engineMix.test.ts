@@ -1,20 +1,30 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { answer, buses, FakeContext, FakeGain, FakeSource, FakeWorker, last, settle, setupAudio } from './fakeAudio';
+import type { GameAudio } from './engine';
+import type { TrackId } from './music';
+import { DUCK } from './musicDeck';
+import { answer, buses, FakeContext, FakeGain, FakeSource, FakeWorker, last, lastOf, settle, setupAudio } from './fakeAudio';
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
   FakeContext.made = [];
   FakeWorker.made = [];
 });
 
-/** A game audio past its first tap; the loops are rendered only when `loops` is set. */
-function ready(loops = true) {
+/** A game audio past its first tap, its effects rendered; loops render once asked for. */
+function ready() {
   const s = setupAudio();
   s.tap();
   const ctx = FakeContext.made[0];
   const worker = FakeWorker.made[0];
-  answer(worker, (j) => loops || j.kind === 'sfx');
+  answer(worker);
   return { ...s, ctx, worker, bus: buses(ctx) };
+}
+
+/** Asks for a loop and lets the worker render it and those that may follow. */
+function play(audio: GameAudio, id: TrackId): void {
+  audio.music(id);
+  answer();
 }
 
 /** The loops started so far, oldest first, with the gain each one goes through. */
@@ -26,6 +36,7 @@ describe('the music', () => {
     const { audio, ctx, bus } = ready();
     ctx.currentTime = 2;
     audio.music('workshop');
+    answer();
     const [{ src, gain }] = loops(ctx);
     expect(src.buffer!.length).toBe(4000);
     expect(src.started).toBe(2);
@@ -36,7 +47,7 @@ describe('the music', () => {
 
   it('a change crossfades: the old loop ramps out and stops, the new one ramps in', () => {
     const { audio, ctx } = ready();
-    audio.music('workshop');
+    play(audio, 'workshop');
     ctx.currentTime = 10;
     audio.music('battle');
     const [old, now] = loops(ctx);
@@ -47,16 +58,44 @@ describe('the music', () => {
     expect(audio.status().playing).toBe('battle');
   });
 
+  it('a boss cuts in quickly, and a result waits for the old loop to clear before it plays', () => {
+    const { audio, ctx } = ready();
+    play(audio, 'battle');
+    ctx.currentTime = 10;
+    audio.music('boss');
+    const [battle, boss] = loops(ctx);
+    expect(lastOf(battle.gain.gain.calls)).toEqual(['ramp', 0, 10.8]);
+    expect(boss.gain.gain.calls).toEqual([['set', 0, 10], ['ramp', 1, 10.6]]);
+    ctx.currentTime = 40;
+    audio.music('victory');
+    const [, , win] = loops(ctx);
+    expect(lastOf(boss.gain.gain.calls)).toEqual(['ramp', 0, 40.5]);
+    expect(win.src.started).toBe(41.7);
+    expect(win.gain.gain.calls).toEqual([['set', 0, 41.7], ['ramp', 1, 42.7]]);
+  });
+
+  it('a ramp cut short starts its fade from where the param stands, not from full', () => {
+    const { audio, ctx } = ready();
+    play(audio, 'battle');
+    const [first] = loops(ctx);
+    const held: number[] = [];
+    (first.gain.gain as unknown as { cancelAndHoldAtTime(t: number): void }).cancelAndHoldAtTime = (t) => held.push(t);
+    ctx.currentTime = 0.3;
+    audio.music('boss');
+    expect(held).toEqual([0.3]);
+    expect(lastOf(first.gain.gain.calls)).toEqual(['ramp', 0, 1.1]);
+  });
+
   it('asking for the loop already wanted changes nothing', () => {
     const { audio, ctx } = ready();
-    audio.music('battle');
+    play(audio, 'battle');
     audio.music('battle');
     expect(loops(ctx)).toHaveLength(1);
   });
 
   it('none fades the loop out and leaves silence', () => {
     const { audio, ctx } = ready();
-    audio.music('battle');
+    play(audio, 'battle');
     audio.music(null);
     const [only] = loops(ctx);
     expect(last(only.gain.gain)).toBe(0);
@@ -65,15 +104,16 @@ describe('the music', () => {
     expect(audio.status().playing).toBeNull();
   });
 
-  it('a loop not rendered yet comes in when it is ready; the other one arriving starts nothing', () => {
-    const { audio, ctx, worker } = ready(false);
-    audio.music('battle');
+  it('a loop not rendered yet comes in when it is ready; the others arriving start nothing', () => {
+    const { audio, ctx } = ready();
+    play(audio, 'workshop');
+    audio.music('defeat');
     expect(audio.status().playing).toBeNull();
-    answer(worker, (j) => j.kind === 'music' && j.id === 'workshop');
-    expect(loops(ctx)).toHaveLength(0);
-    answer(worker, (j) => j.kind === 'music' && j.id === 'battle');
-    expect(audio.status().playing).toBe('battle');
-    expect(loops(ctx)[0].src.buffer!.length).toBe(5000);
+    answer(undefined, (j) => j.kind === 'music' && j.id === 'defeat');
+    expect(audio.status().playing).toBe('defeat');
+    answer();
+    expect(loops(ctx)).toHaveLength(2);
+    expect(loops(ctx)[1].src.buffer!.length).toBe(5000);
   });
 
   it('the loop asked for before the first tap starts once rendered', () => {
@@ -82,6 +122,28 @@ describe('the music', () => {
     tap();
     answer(FakeWorker.made[0]);
     expect(audio.status().playing).toBe('workshop');
+  });
+});
+
+describe('the duck', () => {
+  it('a ducking cue pulls the music down for the sound and brings it back slowly', () => {
+    const { audio, ctx, bus } = ready();
+    play(audio, 'battle');
+    ctx.currentTime = 5;
+    // the pitch spread at its middle: the sound plays at its own length
+    vi.spyOn(Math, 'random').mockReturnValue(0.5);
+    audio.cue({ id: 'blast', duck: true });
+    const len = lastOf(ctx.of('source') as FakeSource[])!.buffer!.duration;
+    const back = 5 + DUCK.down + Math.min(DUCK.holdMax, len);
+    expect(bus.duck.gain.calls).toEqual([
+      ['cancel', 5], ['set', 1, 5], ['ramp', DUCK.depth, 5 + DUCK.down], ['set', DUCK.depth, back], ['ramp', 1, back + DUCK.up],
+    ]);
+  });
+
+  it('a cue without it leaves the music alone', () => {
+    const { audio, bus } = ready();
+    audio.cue({ id: 'kill' });
+    expect(bus.duck.gain.calls).toEqual([]);
   });
 });
 

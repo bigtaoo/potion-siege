@@ -10,10 +10,13 @@ import { fit as fitText, ink, LIGHT, lightPanel, lightTile, medal, modifierIcon,
 import { earlyNote, soundSwitches, switchIcon, switchOn, type SoundSwitch } from './soundSwitches';
 import { label } from './ui';
 import type { MenuFit } from './viewport';
+import { addVolume, type VolumeSet } from './volumeRow';
 
 export interface PauseActions {
   resume(): void;
   flip(which: SoundSwitch): void;
+  /** Sets the music or sound effects volume from its slider. */
+  volume: VolumeSet;
   /** Give up's first tap asks again; the second, within the wait, leaves the battle. */
   giveUp(): void;
 }
@@ -76,6 +79,7 @@ export function pausePanel(m: MetaSave, act: PauseActions, fit: MenuFit, vibrate
     const note = earlyNote(m, which, name, sw, 440);
     if (note) r.addChild(note);
     box.addChild(r);
+    addVolume(box, r, name, m, which, -268, 420, act.volume);
   });
   if (canGiveUp) {
     const give = new PillButton(t(confirming ? 'pause.confirm' : 'pause.giveUp'), confirming ? 640 : 420, 110, confirming ? 'red' : 'brass', act.giveUp, 44);

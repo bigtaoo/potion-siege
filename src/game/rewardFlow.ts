@@ -6,7 +6,7 @@
 
 import { Text, type Container } from 'pixi.js';
 import type { Game } from '../app';
-import type { SfxId } from '../audio/sfx';
+import { CHEST_OPEN, starCue, UNLOCK, type Cue } from '../audio/cues';
 import type { HeroKind } from '../sim/types';
 import { reducedMotion } from '../view/media';
 import { ChestShow } from '../view/reward/chestShow';
@@ -19,22 +19,22 @@ import { UnlockShow } from '../view/reward/unlockShow';
 export type RewardTaps = Pick<Game, 'reward' | 'menu' | 'save' | 'audio' | 'homeUi'>;
 
 /**
- * The sound each cue plays: the hook S06's audio fills. Its new cues (a chest opening, an
- * unlock, a star) are not in yet; until they are, the nearest sound there is, or none.
+ * The sound each cue plays (S06's cues in audio/cues.ts). The chest's shake and the count roll
+ * have no sound of their own: the open and the flying crystals carry them.
  */
-export const REWARD_SOUNDS: Record<RewardCue, SfxId | null> = {
+export const REWARD_SOUNDS: Record<RewardCue, Cue | null> = {
   chestShake: null,
-  chestOpen: 'chest',
-  gain: 'crystal',
-  unlock: 'levelup',
-  star: null,
+  chestOpen: CHEST_OPEN,
+  gain: { id: 'crystal' },
+  unlock: UNLOCK,
+  star: starCue(0),
   count: null,
 };
 
 /** Plays a show's cue. */
 export function rewardSound(g: Pick<Game, 'audio'>, cue: RewardCue): void {
-  const id = REWARD_SOUNDS[cue];
-  if (id) g.audio.play(id);
+  const c = REWARD_SOUNDS[cue];
+  if (c) g.audio.cue(c);
 }
 
 /** The chest a claimed item opens, if it is one. */
