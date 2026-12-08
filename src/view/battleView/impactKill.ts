@@ -6,8 +6,12 @@
 import type { Graphics } from 'pixi.js';
 import { gearBurst } from '../effects';
 import { P } from '../kit/palette';
+import { killBits, sparkBits } from './fxBits';
+import { CRIT, POP_SIZE } from './floaterPop';
+import type { Floaters } from './floaters';
 import type { FxLayer } from './fxLayer';
 import { particles } from './impactTier';
+import type { ShotAt } from './shots';
 
 export type KillTier = 'plain' | 'elite' | 'boss';
 
@@ -60,7 +64,14 @@ export function blast(g: Graphics, x: number, y: number, r: number, p: number): 
 /** The small spark of a hit landing; none on the saver quality level. */
 export function hitSpark(fx: FxLayer, x: number, y: number): void {
   if (!particles(1)) return;
-  fx.effect(SPARK_TIME, (g, life) => spark(g, x, y, 16, life));
+  if (fx.bits.ready) sparkBits(fx.bits, x, y);
+  else fx.effect(SPARK_TIME, (g, life) => spark(g, x, y, 16, life));
+}
+
+/** A shot landed at `at`: its spark, and what it dealt, gold and bouncing, when it was a crit. */
+export function shotLanded(fx: FxLayer, floaters: Floaters, at: ShotAt): void {
+  hitSpark(fx, at.x, at.y);
+  if (at.crit > 0) floaters.show(`-${at.crit}`, at.x, at.y - 40, CRIT, POP_SIZE, true);
 }
 
 /** A kill at (x, y), as loud as its tier. */
@@ -69,7 +80,8 @@ export function killBurst(fx: FxLayer, x: number, y: number, tier: KillTier): vo
   const k = boss ? 2.4 : tier === 'elite' ? 1.4 : 1;
   fx.paint(FLASH_TIME, (lv, life) => lv.disc(x, y - 20, 46 * k * (1.3 - life * 0.3), P.cream, life * 0.85));
   const n = particles(PIECES[tier]);
-  fx.effect(PIECES_TIME[tier], (g, life) => gearBurst(g, x, y, boss, 1 - life, n));
+  if (fx.bits.ready) killBits(fx.bits, x, y, tier, n, PIECES_TIME[tier]);
+  else fx.effect(PIECES_TIME[tier], (g, life) => gearBurst(g, x, y, boss, 1 - life, n));
   if (tier === 'plain') return;
   fx.effect(RING_TIME, (g, life) => shockRing(g, x, y - 20, 120 * k, 1 - life));
   if (!boss) return;
@@ -77,5 +89,6 @@ export function killBurst(fx: FxLayer, x: number, y: number, tier: KillTier): vo
   fx.effect(RING_TIME * 1.6, (g, life) => shockRing(g, x, y - 30, 420, 1 - life, 14));
   // a second spray of parts, the other way about, for the boss
   const m = particles(PIECES.boss - 4);
-  fx.effect(PIECES_TIME.boss * 0.9, (g, life) => gearBurst(g, x + 30, y - 60, true, 1 - life, m));
+  if (fx.bits.ready) killBits(fx.bits, x + 30, y - 60, 'boss', m, PIECES_TIME.boss * 0.9);
+  else fx.effect(PIECES_TIME.boss * 0.9, (g, life) => gearBurst(g, x + 30, y - 60, true, 1 - life, m));
 }

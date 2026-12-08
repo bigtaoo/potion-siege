@@ -7,7 +7,7 @@ import type { Projectile } from '../../sim/types';
 import { fakeArt } from '../fakeArt';
 import { P } from '../kit/palette';
 import { potionLook } from '../art';
-import { ShotLayer, TRAIL } from './shots';
+import { ShotLayer, TRAIL, critOf } from './shots';
 
 const LEAVE_HAND = 0.15;
 
@@ -35,11 +35,23 @@ describe('the heroes\' shots as drawn', () => {
     draw([shot(), shot({ id: 2, x: 600 * FP, px: 600 * FP })], 0);
     expect(shots.landed).toEqual([]);
     draw([shot({ id: 2, x: 600 * FP, px: 600 * FP })], 0.1);
-    expect(shots.landed).toEqual([{ x: 400, y: 900 }]);
+    expect(shots.landed).toEqual([{ x: 400, y: 900, crit: 0 }]);
     draw([], 0.2);
-    expect(shots.landed).toEqual([{ x: 600, y: 900 }]);
+    expect(shots.landed).toEqual([{ x: 600, y: 900, crit: 0 }]);
     draw([], 0.3);
     expect(shots.landed).toEqual([]);
+  });
+
+  it('hands out what a crit dealt where it lands, and nothing for a plain shot or a side bolt', () => {
+    const { shots, draw } = layer();
+    const b = new Battle(1, battleSetup(newMeta(), 1));
+    const plain = b.fixed.damage.fire[0];
+    expect(critOf(b, shot({ damage: plain }))).toBe(0);
+    expect(critOf(b, shot({ damage: Math.round(plain * 0.6) * 2 }))).toBe(0);
+    expect(critOf(b, shot({ damage: plain * 2 }))).toBe(Math.round((plain * 2) / FP));
+    draw([shot({ damage: plain * 2 })], 0);
+    draw([], 0.1);
+    expect(shots.landed[0].crit).toBe(Math.round((plain * 2) / FP));
   });
 
   it('draws placeholder shapes while there is no art', () => {

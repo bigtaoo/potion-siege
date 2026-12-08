@@ -11,6 +11,7 @@ import type { WeekTaskId } from '../../sim/week';
 import type { WorkshopId } from '../../sim/meta';
 import type { EnemyKind, HeroKind } from '../../sim/types';
 import type { SoundSwitch } from '../soundSwitches';
+import type { VolumeSet } from '../volumeRow';
 
 export type HomeTab = 'potions' | 'workshop' | 'battle' | 'codex' | 'shop';
 export const HOME_TABS: readonly HomeTab[] = ['potions', 'workshop', 'battle', 'codex', 'shop'];
@@ -64,6 +65,8 @@ export interface HomeActions {
   rack(at: Container): void;
   /** Flips a switch: music, sound effects, screen shake or vibration. */
   sound(which: SoundSwitch): void;
+  /** Sets the music or sound effects volume from its slider. */
+  volume: VolumeSet;
   /** A language picked on the language panel. */
   language(locale: Locale): void;
   /** The ad-free card: Apple's purchase sheet, and Restore. */

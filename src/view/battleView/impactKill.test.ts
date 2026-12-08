@@ -3,7 +3,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { P } from '../kit/palette';
 import { FxLayer } from './fxLayer';
 import { readFxTier } from './impactTier';
-import { BLAST_TIME, PIECES_TIME, RING_TIME, blast, hitSpark, killBurst, shockRing, spark } from './impactKill';
+import { CRIT, POP_SIZE } from './floaterPop';
+import type { Floaters } from './floaters';
+import { BLAST_TIME, PIECES_TIME, RING_TIME, blast, hitSpark, killBurst, shockRing, shotLanded, spark } from './impactKill';
 
 /** The effects a call adds to a fresh layer, by their times. */
 function added(run: (fx: FxLayer) => void): number[] {
@@ -54,5 +56,16 @@ describe('the drawn parts', () => {
     expect(strokes((g) => spark(g, 0, 0, 16, 1))).toContain(P.line);
     expect(strokes((g) => shockRing(g, 0, 0, 100, 0.3))).toEqual([P.line, P.brassLight]);
     expect(strokes((g) => blast(g, 0, 0, 100, 0.3))).toEqual([P.line]);
+  });
+});
+
+describe('a shot landing', () => {
+  it('sparks, and shows what a crit dealt in gold, bouncing', () => {
+    const show = vi.fn();
+    const floaters = { show } as unknown as Floaters;
+    expect(added((fx) => shotLanded(fx, floaters, { x: 100, y: 200, crit: 0 }))).toHaveLength(1);
+    expect(show).not.toHaveBeenCalled();
+    shotLanded(new FxLayer(), floaters, { x: 100, y: 200, crit: 48 });
+    expect(show).toHaveBeenCalledWith('-48', 100, 160, CRIT, POP_SIZE, true);
   });
 });

@@ -353,6 +353,43 @@ What was looked at and left:
 - **Potion arms** redraw while wind or recoil moves them (about 69 shapes per frame in endless).
   Kept frames would mean stepping the wind and recoil, a visual trade-off, so they stay as they are.
 
+## Field readability and particles (S09, 2026-12-08)
+
+- **Enemy outline**: normal enemies carry a dark outline in their baked looks, so they read on
+  grey stone. It is part of the bake, not a filter, so it costs nothing per frame. Elites stay brighter.
+- **Ground detail**: pebbles, worn stones, scuffs and a touch per chapter (tufts, snow,
+  splinters, soot, brass shavings) are baked with the road wear into the one ground texture per
+  chapter (`groundDetail.ts`, `groundBake.ts`). No per-frame cost and no extra display objects.
+- **Particle atlas** (`particleAtlas.ts`, `fxParticles.ts`, `fxBits.ts`): one canvas atlas of ten
+  bits (spark, glint, smoke, debris: gear, brass, screw, spring, shard, ember, chip) feeds a single
+  pooled `ParticleContainer` (at most 400 motes).
+  Hit sparks, kill smoke and parts, embers, ice and glass shards come from it rather than from
+  Graphics redrawn every frame. Without a canvas (tests) the effects fall back to the old shapes.
+- **Damage numbers**: a crit shot, or a bomb hit at least 1.5 times the middle of its hits, shows
+  a bigger gold number that bounces in (`floaterPop.ts`). Same BitmapText, so no new objects.
+
+`npm run framecost`, 390×844 at 3x, quality high, the two builds alternated (main before S09,
+then S09). The machine was heavily loaded that day, so the absolute numbers sit above the
+2026-12-04 entry. The comparison is between the two builds run the same hour.
+
+| horde opener, 2 runs | before | after |
+|---|---|---|
+| script ms per frame | 28.59 / 27.47 | 18.04 / 24.16 |
+| Graphics rebuild ms per frame | 5.77 / 5.63 | 2.65 / 3.53 |
+| shapes rebuilt per frame | 104–105 | 58–59 |
+| contexts rebuilt per frame | 15 | 14 |
+| visible objects, mean / max | 272 / 330, 271 / 329 | 271 / 335, 271 / 326 |
+
+| endless wave 20 | before | after |
+|---|---|---|
+| enemies at the time | 75 / 76 / 75 / 115 | 75 / 150 / 148 |
+| script ms per frame | 84.29 / 66.28 / 95.79 / 91.77 | 93.95 / 87.68 / 121.84 |
+| visible objects mean (at 75 enemies) | 1059 / 1068 / 1073 | 1055 |
+
+The autoplay pace depends on the frame rate, so the endless enemy count at wave 20 swings from
+75 to 150. At the same count (75) the two builds are level within the noise. The horde is clearly
+cheaper (fewer shapes rebuilt, since sparks and smoke are no longer Graphics), and the
+display-object count did not rise.
 ## S08 star forms and card icons (2026-12-08, 79b8e38 before, S08 branch after)
 
 What changed on the field: a 1-3★ cell draws one potion (bigger, crowned, glowing) instead of

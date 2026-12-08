@@ -37,7 +37,7 @@ describe('the reaction clips', () => {
   });
 
   it('cues a reaction with its own clip, panned to where it went off', () => {
-    expect(battleCues([{ type: 'reaction', id: 'steam', x: 0, y: 400, radius: 150 }])).toEqual([{ id: 'rx_steam', pan: -0.6 }]);
+    expect(battleCues([{ type: 'reaction', id: 'steam', x: 0, y: 400, radius: 150 }])).toEqual([{ id: 'rx_steam', pan: -0.6, duck: true }]);
   });
 
   it('fetches the clips after the first tap and plays one at its level', async () => {

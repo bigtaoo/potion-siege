@@ -2,36 +2,21 @@
 // per sound on first use and kept as an AudioBuffer.
 
 import { master, midi, noise, pluck, rng, tone } from './dsp';
+import { MORE_SFX, MORE_SFX_IDS } from './sfxMore';
+import { bell, bubble, type SfxSpec } from './sfxKit';
 
-export const SFX_IDS = [
+export type { SfxSpec } from './sfxKit';
+
+const FIRST_IDS = [
   'tap', 'summon', 'merge', 'levelup',
   'hitArcane', 'hitFire', 'hitIce', 'hitLightning', 'hitPoison', 'hitWind',
   'kill', 'blast', 'boss', 'wallHit', 'wave', 'horde', 'win', 'lose', 'crystal', 'chest',
 ] as const;
+/** Every effect: the first ones here, the later ones in sfxMore.ts. */
+export const SFX_IDS = [...FIRST_IDS, ...MORE_SFX_IDS] as const;
 export type SfxId = (typeof SFX_IDS)[number];
 
-export interface SfxSpec {
-  /** Seconds. */
-  len: number;
-  /** Mix level, 0..1. */
-  gain: number;
-  /** At most this many playing at once; more are dropped. */
-  limit: number;
-  /** Minimum seconds between two starts. */
-  gap: number;
-  /** Random pitch spread, as a fraction (0.08: ±8 %). */
-  vary: number;
-  draw(out: Float32Array, sr: number): void;
-}
-
-const bell = (out: Float32Array, sr: number, at: number, note: number, gain: number, dur = 0.6): void =>
-  tone(out, sr, { at, dur, freq: midi(note), gain, attack: 0.002, decay: dur / 3, partials: [[2.76, 0.35, 3], [5.4, 0.18, 6], [2, 0.2, 1.5]] });
-
-/** A bubble: a sine that rises quickly as it pops. */
-const bubble = (out: Float32Array, sr: number, at: number, f: number, gain: number, len = 0.07): void =>
-  tone(out, sr, { at, dur: len, freq: f, to: f * 2.2, gain, attack: 0.003, decay: len / 2.5 });
-
-export const SFX: Record<SfxId, SfxSpec> = {
+const FIRST: Record<(typeof FIRST_IDS)[number], SfxSpec> = {
   // a soft wooden knock
   tap: {
     len: 0.09, gain: 0.45, limit: 2, gap: 0.04, vary: 0.04,
@@ -239,6 +224,8 @@ export const SFX: Record<SfxId, SfxSpec> = {
     },
   },
 };
+
+export const SFX: Record<SfxId, SfxSpec> = { ...FIRST, ...MORE_SFX };
 
 /** Renders one sound effect at `sr` samples a second, peak-normalized to its mix level. */
 export function renderSfx(id: SfxId, sr: number): Float32Array {

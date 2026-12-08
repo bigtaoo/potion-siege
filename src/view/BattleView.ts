@@ -30,7 +30,8 @@ import { ReactionFx } from './battleView/reactionFx';
 import { FxLayer } from './battleView/fxLayer';
 import { layerGroup } from './battleView/layerGroups';
 import { HITSTOP, Impact, SHAKE_MAX } from './battleView/impact';
-import { hitSpark, killBurst } from './battleView/impactKill';
+import { hitFx } from './battleView/fxBits';
+import { killBurst, shotLanded } from './battleView/impactKill';
 import { SCAR_OF, Scars } from './battleView/impactScars';
 import { Finale } from './battleView/impactFinale';
 import type { BossShown } from './battleView/bannerStage';
@@ -111,7 +112,7 @@ export class BattleView extends Container {
     // commander; the words, the coins and a dragged potion over everything
     const ground = layerGroup('ground', this.field.ground, this.scars, this.wall, this.finale);
     const e = this.enemies;
-    const foes = layerGroup('foes', e.marks.shadows, this.under, this.fx.ground, e.dead, e.art, e.flash, this.world, this.tube, e.marks.bars, this.shots.art, this.fx.mid);
+    const foes = layerGroup('foes', e.marks.shadows, this.under, this.fx.ground, e.dead, e.art, e.flash, this.world, this.tube, e.marks.bars, this.shots.art, this.fx.mid, this.fx.bits.layer);
     const floor = this.cmd.floor;
     const heroes = layerGroup('heroes', this.grid, floor.circle, floor.glow, floor.shadow, this.heroArt, this.cmdArt, this.potions, this.heroes.badges, this.heroOver, this.cmdOver, this.fx.top, this.aim.g);
     const top = layerGroup('overlay', this.cmd.count, this.cmd.castTap, this.cmd.hints, this.wallText, this.kills, this.floaters, this.drag, this.dragArt, this.dragPotions);
@@ -196,8 +197,7 @@ export class BattleView extends Container {
         case 'hit':
           this.enemies.tracks.strike(ev.x, ev.y, ev.radius);
           if (SCAR_OF[ev.kind]) this.scars.add(SCAR_OF[ev.kind]!, ev.x, ev.y, Math.min(110, Math.max(36, ev.radius * 0.8)));
-          // the fire blast is wide, so it goes on the ground and the enemies in it stay visible
-          this.fx.effect(HIT_TIME[ev.kind], (g, life) => hitEffect(g, ev.kind, ev.x, ev.y, ev.radius, 1 - life), ev.kind === 'fire');
+          hitFx(this.fx, ev.kind, ev.x, ev.y, ev.radius);
           break;
         case 'beam': {
           const { x1, y1, x2, y2 } = ev;
@@ -376,7 +376,7 @@ export class BattleView extends Container {
     this.enemies.marks.now = t;
     this.enemies.draw(b, alpha, bt, t, w, u);
     this.shots.draw(b, alpha, t, w);
-    for (const at of this.shots.landed) hitSpark(this.fx, at.x, at.y);
+    for (const at of this.shots.landed) shotLanded(this.fx, this.floaters, at);
     this.cmd.drawThrown(w, t, this.shots.art);
     this.aim.draw(b);
     this.shots.art.end();

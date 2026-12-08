@@ -3,6 +3,7 @@
 
 import type { Graphics, Texture } from 'pixi.js';
 import { FxLevel } from './fxLevel';
+import { FxParticles } from './fxParticles';
 
 export interface Effect {
   ttl: number;
@@ -39,6 +40,8 @@ export class FxLayer {
   readonly mid: FxLevel;
   /** Over the heroes. */
   readonly top: FxLevel;
+  /** The flying bits, drawn over the enemies with `mid` (one container, see fxParticles.ts). */
+  readonly bits = new FxParticles();
   private list: Effect[] = [];
   private readonly spare: Burst[] = [];
 
@@ -51,6 +54,7 @@ export class FxLayer {
 
   clear(): void {
     this.list = [];
+    this.bits.clear();
   }
 
   push(e: Effect): void {
@@ -99,5 +103,6 @@ export class FxLayer {
     ground.end();
     mid.end();
     top.end();
+    this.bits.update(dt);
   }
 }

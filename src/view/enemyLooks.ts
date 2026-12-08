@@ -1,17 +1,19 @@
 // The enemies' art as the battle draws it: baked once per texture (see enemyBake.ts), an elite's
-// with its cream rim and the rest with only their own warm outline, in the chapter's metal or,
+// with its cream rim and the rest with a dark outline, in the chapter's metal or,
 // while something is on it (ice, a slow, a burn...), in its own grey so the tint of that reads as
 // plainly as ever. Made on first use, on a canvas; without one (tests, a browser that will not give
 // one) the art is drawn as it comes.
 
 import { CanvasSource, Rectangle, Texture } from 'pixi.js';
 import type { Enemy } from '../sim/types';
-import { METALS, metalled, rimmed, type Pixels } from './enemyBake';
+import { METALS, OUTLINE, RIM, metalled, rimmed, type Pixels } from './enemyBake';
 import { forgetRigs } from './rig/rigs';
 import { ENEMY_ART } from './shapes';
 
 /** How wide an elite's rim is, in design units, on an enemy of its kind's size. */
 export const RIM_WIDTH = 2.5;
+/** How wide every other enemy's dark outline is, in the same units. */
+export const OUTLINE_WIDTH = 2;
 /** Added to the chapter in a look's key for an elite's. */
 const ELITE = 10;
 
@@ -101,8 +103,8 @@ function textureOf(base: Texture, px: Pixels, pad: number): Texture | undefined 
   });
 }
 
-/** `base` (art of an enemy kind `radius` across its hit circle), rimmed if an `elite`, in the
- *  metal of `chapter` or with 0 in its own grey. `base` itself when it cannot be baked. */
+/** `base` (art of an enemy kind `radius` across its hit circle), rimmed in cream if an `elite` and
+ *  outlined dark if not, in the metal of `chapter` or with 0 in its own grey. `base` itself when it cannot be baked. */
 export function enemyLook(base: Texture, radius: number, chapter: number, elite = false): Texture {
   if (chapter > 0) keepOnly(chapter);
   let looks = baked.get(base);
@@ -120,9 +122,10 @@ function bake(base: Texture, radius: number, chapter: number, elite: boolean): T
   try {
     const px = pixelsOf(base);
     if (!px) return base;
-    const pad = elite ? Math.max(1, Math.round((RIM_WIDTH * base.height) / (radius * ENEMY_ART.height))) : 0;
+    const width = elite ? RIM_WIDTH : OUTLINE_WIDTH;
+    const pad = Math.max(1, Math.round((width * base.height) / (radius * ENEMY_ART.height)));
     if (chapter > 0) metalled(px, chapterMetal(chapter));
-    return textureOf(base, pad ? rimmed(px, pad) : px, pad) ?? base;
+    return textureOf(base, rimmed(px, pad, elite ? RIM : OUTLINE), pad) ?? base;
   } catch (err) {
     console.warn('enemy art: could not bake, drawing it as it comes', err);
     return base;

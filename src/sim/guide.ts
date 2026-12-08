@@ -19,10 +19,13 @@ export const GUIDE_CHAPTERS = [
  *  waits for them. */
 export const GUIDE_LATER = ['chapterChest', 'starChest', 'lineup', 'sieve', 'endless', 'hard'] as const;
 
+/** The card at the start of each chapter's first battle (game/storyBeats.ts), chapter 1's on battle 2. */
+export const CHAPTER_CARDS = ['chapter1', 'chapter2', 'chapter3', 'chapter4', 'chapter5'] as const;
+
 /** One-time words in battles: the first 强化, the stars on the first won result, the 推荐 tag on
  *  the first skill pick of battle 3, stage 1's boss card in the first battle; the commander's drag
- *  after an auto cast, the potions flyers fear, and the speed button on a replay. */
-export const GUIDE_ONCE = ['upgrade2', 'stars', 'pickTip', 'bossCard', 'castTip', 'flyerTip', 'speedTip'] as const;
+ *  after an auto cast, the potions flyers fear, the speed button on a replay; the chapter cards. */
+export const GUIDE_ONCE = ['upgrade2', 'stars', 'pickTip', 'bossCard', 'castTip', 'flyerTip', 'speedTip', ...CHAPTER_CARDS] as const;
 
 export type GuideStep = (typeof GUIDE_CHAPTERS)[number][number];
 export type GuideLater = (typeof GUIDE_LATER)[number];

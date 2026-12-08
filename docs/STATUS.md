@@ -55,11 +55,11 @@
 | 15 种语言 | 是 | 在 | `src/i18n/` | 术语表：[i18n.md](i18n.md) |
 | 隐私同意 | 是 | 在 | `src/view/home/consentPanel.ts` | Yandex 上不显示（bbb4a87，不在 da29a68） |
 | 遥测 | 是 | 在（`session_end` 带界面 e2518f7 不在） | `src/analytics/`、`server/collector.mjs` | 字典：[events.md](events.md) |
-| 美术：切图骨骼、药水性格、视觉打磨 A～E | 是 | 在 | `src/view/` | 12-05 ～ 07 的对比度和德语排版不在；战场可读性：S09 |
+| 美术：切图骨骼、药水性格、视觉打磨 A～E | 是 | 在 | `src/view/` | 12-05 ～ 07 的对比度和德语排版不在；战场可读性（普通敌人描边、地面细节烘焙、粒子贴图集、暴击和高额伤害金色弹跳数字）：S09，本地 `main`，未推 |
 | 宽屏横置战场 | 是 | 在 | `src/game/battleLayout.ts` | — |
-| 音频（合成音 + 反应音效） | 部分 | 在 | `src/audio/` | 首领、胜负音乐，新药水音效：S06。见 [audio.md](audio.md) |
-| 奖励演出 | 是（本地 `main`，未推） | 不在 | `src/view/reward/`、`src/game/rewardFlow.ts` | 提示音等 S06 |
-| 故事和角色 | 未做 | — | — | S11 |
+| 音频（合成音 + 反应音效） | 是（本地 `main`，未推） | 在 | `src/audio/` | 线上只有工坊、战斗两首和旧音效；七首曲、换场淡变、新音效、音量滑块、压低音乐在 S06。见 [audio.md](audio.md) |
+| 奖励演出 | 是（本地 `main`，未推） | 不在 | `src/view/reward/`、`src/game/rewardFlow.ts` | 开箱、解锁、星星用 S06 的提示音；晃动和滚动无声 |
+| 故事和角色（墨里克开场白、章节卡、首领台词） | 是 | **不在** | `src/game/storyBeats.ts`、`src/i18n/story/` | S11，本地 `main`，未推。见 [world.md](world.md) |
 | 远程配置和分组实验 | 未做 | — | — | S12 |
 | 屏幕状态机 | 未做（现在靠 `src/game` 里的流程函数） | — | — | S14 |
 | 社交 | 未做 | — | — | S22 |
