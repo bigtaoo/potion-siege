@@ -4,7 +4,7 @@
 // `loaded_*` once its first battle frame is up (app.ts loadedBeacon), with the same desktop/touch
 // test, so loaded / opened is the share of launches that got past loading.
 //
-// Both go to the collector's GET /b (scripts/collector.mjs) with no id, whatever the privacy
+// Both go to the collector's GET /b (server/collector.mjs) with no id, whatever the privacy
 // state. Besides the device kind they carry `n` (1 when this browser has no player record yet:
 // a new player's launch) and `r`, the acquisition source: the one in the player record, or for a
 // new player the same rule as src/analytics/source.ts sourceOf, written out in plain ES5 here

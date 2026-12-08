@@ -1,10 +1,10 @@
 // `npm run replays`: the players' battles played again from their replays (the collector's
-// data/replays, scripts/replayShelf.mjs; server/README.md says how to fetch them) and what they
+// data/replays, server/replayShelf.mjs; server/README.md says how to fetch them) and what they
 // show (src/sim/replayStats.ts): where the wall falls by stage and wave, what bites it, the merges
 // made, the skill cards picked and the commander's casts. REPLAYS=<dir> (default
 // telemetry/replays); DAYS=n counts only the last n days' uploads; BUILD=<prefix> only those builds.
 import { it } from 'vitest';
-import { readShelf } from './replayShelf.mjs';
+import { readShelf } from '../server/replayShelf.mjs';
 import { formatReport } from '../src/sim/replayReport';
 import { addReplay, newStats } from '../src/sim/replayStats';
 

@@ -4,7 +4,7 @@ import type { TrackedEvent } from './analytics';
 export const BATCH_EVENTS = 50;
 /**
  * Body bytes per request, at most. Beacons and keepalive fetches share about 64 KB in flight per
- * page, and the collector cuts a body off at 64 KB (scripts/collector.mjs MAX_BODY), so half that
+ * page, and the collector cuts a body off at 64 KB (server/collector.mjs MAX_BODY), so half that
  * leaves room for a second batch on the way out.
  */
 export const BATCH_BYTES = 32 * 1024;

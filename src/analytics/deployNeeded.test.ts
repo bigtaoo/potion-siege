@@ -27,7 +27,7 @@ function apiOf(runs: [string, string | null][]) {
 describe('deploy needed', () => {
   it('counts notes, docs and store texts as docs only', () => {
     expect(docsOnly(['docs/ios.md', 'ref/design/long-term-plan.md', 'store/de/description.txt', 'telemetry/x.ndjson', 'README.md', 'server/README.md', 'CLAUDE.md'])).toBe(true);
-    for (const f of ['src/app.ts', 'scripts/collector.mjs', 'server/Dockerfile', 'package.json', 'public/privacy.html', '.github/workflows/ci.yml', 'docs.ts', 'storefront/a.png']) {
+    for (const f of ['src/app.ts', 'server/collector.mjs', 'server/Dockerfile', 'package.json', 'public/privacy.html', '.github/workflows/ci.yml', 'docs.ts', 'storefront/a.png']) {
       expect(docsOnly(['docs/a.md', f]), f).toBe(false);
     }
     expect(docsOnly([])).toBe(false);

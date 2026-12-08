@@ -1,10 +1,10 @@
 # Telemetry collector (ps.gamestao.com)
 
-`scripts/collector.mjs` in a container on the box daydayup owns (Hetzner `blightbloom`,
+`server/collector.mjs` in a container on the box daydayup owns (Hetzner `blightbloom`,
 62.238.1.182; ssh alias `blightbloom`). It shares nothing with daydayup, Holy Kicker or fight but
 the machine: its own compose project in `/home/deploy/potion-siege` (this folder), its own
-network. Two containers: `ps-collector` (128 MB, no published port) and `ps-tunnel`
-(cloudflared). The box's ports 80/443 are daydayup's Caddy, so the way in is a Cloudflare
+network. Three containers: `ps-collector` (128 MB, no published port), `ps-tunnel`
+(cloudflared) and `ps-backup` (the nightly backup, "Backups" below). The box's ports 80/443 are daydayup's Caddy, so the way in is a Cloudflare
 Tunnel: `ps-tunnel` dials out to Cloudflare, which serves https://ps.gamestao.com and passes the
 requests down to `http://collector:8787`.
 
@@ -22,7 +22,7 @@ npm run report -- telemetry/events.ndjson
 While a player shares statistics the game also posts each battle's replay to `POST /r`
 (`src/analytics/replayUpload.ts`): at its end, when it is left, and when the page goes to the
 background mid-battle. The collector keeps one gzipped `<uid>-<run>.json.gz` per install and
-battle in `data/replays` (`scripts/replayShelf.mjs`), a later upload of the same battle over the
+battle in `data/replays` (`server/replayShelf.mjs`), a later upload of the same battle over the
 earlier, and deletes each 15 days after it came (`KEEP_DAYS`, privacy policy §8), or the oldest
 first once the shelf passes 1 GiB (`COLLECTOR_REPLAY_BYTES` in the compose file's environment
 changes that). To play them again and see where the wall falls, what bites it, the merges, the
@@ -45,7 +45,7 @@ ssh blightbloom 'rm -f /home/deploy/potion-siege/data/replays/<id>-*.json.gz'
 
 ## Limits and health
 
-`scripts/collectorLimits.mjs` charges each address from the request's headers, before a byte of
+`server/collectorLimits.mjs` charges each address from the request's headers, before a byte of
 the body is read: 240 event requests and 1 MB a minute, 20 replays and 4 MB a minute; bytes past
 the declared `Content-Length` are charged as they come. Bodies over 64 KB (events) or 256 KB (a
 replay) get 413, at most 32 replay bodies are read at once (503 with `Retry-After` past that), and
@@ -66,65 +66,170 @@ https://ps.gamestao.com/health (e.g. UptimeRobot, every 5 minutes, alert on anyt
 
 ## Backups
 
-The `ps-backup` container gzips each finished day's `events-YYYY-MM-DD.ndjson` into
-`/home/deploy/potion-siege/backups` at 03:00 UTC and deletes the copies older than
-`PS_BACKUP_DAYS` (30 unless set in `.env`). They sit on the same disk: they guard against a
-file deleted or broken by mistake, not against losing the box; copy them off now and then if that
-matters. Replays are not backed up. A deletion request must clean the backups too, or wait out
-the 30 days (privacy policy §8):
+`ps-backup` runs `server/backup.mjs` from the collector's own image (the same modules: a deploy
+that changes them recreates it). Every night at 03:00 UTC, and once at start when last night's
+pass is missing, it writes into `/home/deploy/potion-siege/backups`:
+
+- `events-YYYY-MM-DD.ndjson.gz`, each finished day's events, gzipped;
+- `state-YYYY-MM-DD.ndjson.gz`, a snapshot of every save copy (`data/saves`) and leaderboard
+  (`data/boards`): one line `{"path":"saves/<f>.json","mtime":<ms>,"body":"…"}` a file and a last
+  line `{"end":true,"files":<n>}`, so a snapshot cut short is told from a whole one;
+- `status.json`, how the last pass went.
+
+Then it sends every backup file the bucket lacks (or holds at another size) to the Cloudflare R2
+bucket `PS_R2_*` in `.env` names, under `potion-siege/`, and deletes what is older than
+`PS_BACKUP_DAYS` (30 unless set in `.env`) both here and there. The bucket is what survives the box
+(`server/s3.mjs` signs the requests; no SDK). Replays are not backed up. The container reads
+`./data` only. Its healthcheck turns `unhealthy` when the last pass is over 26 hours old, failed in
+any step or did not reach the bucket; `ci-deploy.sh` prints that state with each deploy (it does
+not fail the deploy).
+
+```bash
+ssh blightbloom 'docker inspect -f "{{.State.Health.Status}}" ps-backup; cat /home/deploy/potion-siege/backups/status.json; docker logs --tail 5 ps-backup'
+```
+
+### Setting up the bucket (once)
+
+1. Cloudflare dashboard → R2 → Create bucket: e.g. `potion-siege-backup`, jurisdiction **EU**
+   (the privacy policy, §7 and §8, says the copies stay in the EU), no public access, no custom
+   domain.
+2. R2 → Manage API tokens → Create API token: permission **Object Read & Write**, applied to
+   that bucket only. Keep the Access Key ID, the Secret Access Key and the account ID it shows
+   (the secret is shown once).
+3. Add them to the box's `.env` (never to the repo), then recreate the backup alone:
+
+```bash
+ssh blightbloom 'umask 077; cat >> /home/deploy/potion-siege/.env'
+# paste five lines and press Ctrl-D:
+#   PS_R2_ACCOUNT_ID=<account id>
+#   PS_R2_ACCESS_KEY_ID=<access key id>
+#   PS_R2_SECRET_ACCESS_KEY=<secret access key>
+#   PS_R2_BUCKET=potion-siege-backup
+#   PS_R2_ENDPOINT=https://<account id>.eu.r2.cloudflarestorage.com
+ssh blightbloom 'cd /home/deploy/potion-siege && docker compose up -d --no-deps backup && sleep 20 && docker logs --tail 5 ps-backup'
+```
+
+The log's first line names the bucket (`off-site <account>.r2.cloudflarestorage.com/<bucket>`, or
+`off-site off` when a key is missing); `docker exec ps-backup node backup.mjs --once` runs a pass
+at once. `PS_R2_ENDPOINT` (any S3 endpoint; an EU bucket needs the `.eu.` one above) and
+`PS_R2_REGION` (default `auto`) are optional.
+
+### Restoring, and the drill
+
+`server/restore.mjs` takes a snapshot (the latest, or `--day YYYY-MM-DD`) from the bucket, or from
+a folder of backups with `--from`, into an **empty** folder, opens it the way the collector does
+and says what it holds: the save copies, how many accounts hand back a playable save (with one as
+an example), each board's entries and a top row. It fails, saying why, when the snapshot is missing,
+cut short, names a path outside `saves/` and `boards/`, holds no playable save or only empty boards.
+It refuses the live data folder and anything inside it.
+
+The drill, run on the box inside the backup container (it has the bucket's keys), then cleaned:
+
+```bash
+ssh blightbloom 'docker exec ps-backup node restore.mjs /tmp/drill; docker exec ps-backup rm -rf /tmp/drill'
+```
+
+Run it after the bucket is set up and after any change to the backup, and note the date and result
+under "Drills" below. From a machine with the four `PS_R2_*` set in the shell,
+`node server/restore.mjs <empty dir>` does the same against the bucket.
+
+Putting a restored file live is a step by hand. A save copy is read from disk on each request, so
+copying `saves/<id>.json` and its `saves/acct-<…>.json` back is enough; the boards are read when
+the collector starts, so stop it around them:
+
+```bash
+ssh blightbloom 'cd /home/deploy/potion-siege && docker exec ps-backup node restore.mjs /tmp/r && docker compose stop collector \
+  && docker cp ps-backup:/tmp/r/boards/. data/boards/ && sudo chown -R deploy:deploy data/boards && docker compose start collector'
+```
+
+### Drills
+
+- 2026-12-08, before the push, on the box in a throwaway container (`docker run --rm`, the
+  modules of this change sent on stdin, `./data` mounted read-only, no network, so the local leg
+  only): `backup.mjs --once` wrote 2 event days and a snapshot of 20 save and board files into the
+  container's `/tmp`, and `restore.mjs /tmp/drill --from` it brought back 12 save copies and 4
+  accounts, all 4 serving a playable save, and the boards (endless 1, stars 11, daily 2, weekly 1
+  entries), exit 0. The leg through the R2 bucket is not drilled yet: it waits for the bucket.
+
+### Deletion requests
+
+A deletion request (privacy policy §9) must clean the event backups too, or wait out the 30 days
+(privacy policy §8). The command rewrites the local copies; the next pass sends each changed file
+to the bucket again (its size differs), so the bucket follows within a night:
 
 ```bash
 ssh blightbloom 'cd /home/deploy/potion-siege/backups && for f in events-*.ndjson.gz; do gzip -dc "$f" | grep -v "\"<id>\"" | gzip > "$f.new" && mv "$f.new" "$f"; done'
 ```
 
+A save copy deleted from `data/saves` is in no snapshot from the next night on; the older
+snapshots holding it go within 30 days, here and in the bucket.
+
 ## Save copies
 
 The game also keeps a copy of each player's save here, whatever their statistics choice
 (`src/save/`, privacy policy §2): `POST /s` replaces the copy a device made under its random id
-when it brings the same secret (`scripts/saveVault.mjs`). A signed-in account (`pg-`, `cg-`, `gc-`
+when it brings the same secret (`server/saveVault.mjs`). A signed-in account (`pg-`, `cg-`, `gc-`
 and the 16 hex digits the game hashes from the portal's user id) is bound to the device that first
 wrote a copy for it: only that device's copies become the account's, and `POST /s/get` with
 `{acct, id, token}` hands the account's copy back only to that device (any device gets its own
 copy back; 204 otherwise). A CrazyGames player may also bring the portal's signed user token
-(`cg`, `scripts/cgToken.mjs`): a valid token of that account reads it from any device and, on
+(`cg`, `server/cgToken.mjs`): a valid token of that account reads it from any device and, on
 `POST /s`, binds the account to the device that sent it. Tokens are taken only once
-`CG_GAME_ID` in `scripts/cgToken.mjs` holds the game's CrazyGames id (or the compose file sets
+`CG_GAME_ID` in `server/cgToken.mjs` holds the game's CrazyGames id (or the compose file sets
 `COLLECTOR_CG_GAME_ID`). Accounts named before the binding (`acct-<hash>.json`, no host) stay with
 the device whose copy they name; `GET /s?acct=` of the old games now answers 204. One
 `<id>.json` per device and owner and one `acct-<host>-<hash>.json` per account in `data/saves`,
-each deleted 14 months after its last change (`KEEP_MONTHS`). The nightly backup does not copy them.
+each deleted 14 months after its last change (`KEEP_MONTHS`). The nightly backup keeps them 30 days.
 
 ## Leaderboards
 
-The web, CrazyGames and iOS builds rank players here (`scripts/leaderboard.mjs`, `src/board/`;
+The web, CrazyGames and iOS builds rank players here (`server/leaderboard.mjs`, `src/board/`;
 Playgama ranks through Bridge when its SaaS leaderboards are set up): `POST /l` with a save copy's
 id and secret puts the scores of the copy the server already holds on the `endless` (best wave)
 and `stars` (total stars) boards, never a number from the request, and refuses (422) a save no one
 could have played. `GET /l?board=endless&n=10&me=<id>` hands back the top rows, each a short tag
 hashed from the id and the score, and the asking player's own row. One `<board>.json` per board in
-`data/boards`; an entry not posted for 14 months goes. The nightly backup does not copy them.
+`data/boards`; an entry not posted for 14 months goes. The nightly backup keeps them 30 days.
 
 ## Deploy from CI
 
-Every green push to `main` deploys it (`.github/workflows/ci.yml`, job `deploy-server`, before
-the web build goes out); a push that leaves the collector unchanged restarts nothing. CI sends
-the collector's modules (`collector.mjs` and every `scripts/*.mjs` it imports; the tar line in
-`ci.yml`, which `src/analytics/deploy.test.ts` keeps equal to that set) and nothing else: the
-`Dockerfile` and `docker-compose.yml` say what runs and what is mounted, so a leaked key that
-could send them could take the box. They are installed by hand, and `ci-deploy.sh` refuses to
-build unless both hash to the values written in it (`src/analytics/deploy.test.ts` keeps those
-equal to this folder's copies). The script takes from the archive only plain `<name>.mjs` files
-at its root (letters and digits, 32 at most, `collector.mjs` among them) and the `Dockerfile`
-copies `*.mjs`, so a new module needs no hand install.
+Every green push to `main` that touches more than docs deploys it (`.github/workflows/ci.yml`,
+job `deploy-server`, before the web build goes out); a push that leaves the server unchanged
+restarts nothing. CI sends the whole of `server/` the box runs: every `*.mjs` at its root and the
+three files installed by hand, `Dockerfile`, `docker-compose.yml` and `ci-deploy.sh`.
 
-A deploy first lays the new modules out in `/home/deploy/potion-siege/.next` and copies the ones
-they replace to `.prev`; a failure there (a full disk) stops it with the live modules and the
-`.prev` of before untouched. Then it moves the new ones into place (a module no longer sent goes),
-and rebuilds the collector alone
-(`docker compose up -d --build --no-deps collector`; the tunnel and the backup keep running, or
-start when they were not). When the new collector is not healthy within a minute, the old
-modules go back, the collector is rebuilt from them and the job fails
-(`src/analytics/deployScript.test.ts` runs the script against a stand-in `docker`).
+The three hand-installed files are only **checked**, never copied: they say what runs and what is
+mounted, so a leaked key that could change them could take the box. Root owns the `Dockerfile` and
+`docker-compose.yml` in `/home/deploy/potion-siege`; the live script is
+`/home/deploy/potion-siege-ci-deploy.sh`, outside the deploy target. Before it touches anything,
+the script compares each with the one sent and, when one differs, stops with both hashes:
+
+```
+Dockerfile: installed 3f2a…, this commit's 9c41…
+install by hand first, then rerun the job (server/README.md "Deploy from CI"): Dockerfile
+```
+
+So install them (below) before a push that changes them reaches `main`, or rerun the job
+(`gh run rerun --failed`) once they are in.
+
+The modules are the only thing CI changes. The script takes from the archive only plain
+`<name>.mjs` files at its root (letters and digits, 32 at most, `collector.mjs` among them), and
+the `Dockerfile` copies `*.mjs`, so a new module needs no hand install. A deploy first lays the new
+modules out in `/home/deploy/potion-siege/.next` and copies the ones they replace to `.prev`; a
+failure there (a full disk) stops it with the live modules untouched. Then it moves the new ones
+into place (a module no longer sent goes), rebuilds the collector alone (`docker compose up -d
+--build --no-deps collector`) and, once it is healthy, brings up the tunnel and the backup (which
+is recreated, as it runs the same image). When the new collector is not healthy within a minute,
+or its image does not hold exactly the modules sent (the 2026-12-04 outage), the old modules go
+back, the collector is rebuilt from them and the job fails.
+
+After every run, deploy or not, the script hashes each file sent where it now lives (the modules in
+the target, the three in their installed places) and prints `box-sha256 <sha256> <name>` for each;
+it fails itself when one differs or the running image's `/app/*.mjs` are not the modules. CI then
+looks for each file's line with **its own commit's** hash and fails the job, naming the file, when
+one is missing: a green deploy means the box holds this commit's `server/`, byte for byte.
+`server/test/deploy.test.ts` keeps the CI step, the compose file and the imports in line;
+`server/test/deployScript.test.ts` runs the script against a stand-in `docker`.
 
 CI holds an ssh key (`D:\cloud\potion_siege_ci_ed25519`, the only readable copy; the private
 half is the repo Secret `SERVER_DEPLOY_KEY`) that can do one thing on the box: it is registered
@@ -136,28 +241,33 @@ stdin, and `ssh -tt` gets `PTY allocation request failed`). Repo Variables:
 `SERVER_DEPLOY_ENABLED=true`, `SERVER_SSH_KNOWN_HOSTS` (the box's ed25519 host key line, checked
 against `/etc/ssh/ssh_host_ed25519_key.pub`).
 
-The live script sits outside the deploy target so a deploy cannot replace it; after editing
-`ci-deploy.sh`, install it again. The file goes through a temp file first: on the box `sudo`
-gets no stdin, so `sudo install … /dev/stdin` fails with `No such file or directory`.
+### Installing the hand files
+
+From the repo root, with the commit to be pushed checked out. `tr -d '\r'` makes the copy the same
+bytes CI sends (git on Windows checks out CRLF). Each file goes through a temp file: on the box
+`sudo` gets no stdin, so `sudo install … /dev/stdin` fails with `No such file or directory`.
+Installing changes nothing that runs: the next deploy starts what they describe. Do not run
+`docker compose up` by hand after a new compose file; let the deploy do it with the modules it
+needs (the backup runs `backup.mjs` from the collector's image).
 
 ```bash
 tr -d '\r' < server/ci-deploy.sh | ssh blightbloom 't=$(mktemp) && cat > $t && sudo install -o deploy -g deploy -m 700 $t /home/deploy/potion-siege-ci-deploy.sh; rm -f $t'
-```
-
-After editing the `Dockerfile` or `docker-compose.yml` (and so the hashes in `ci-deploy.sh`),
-install all three by hand before the push reaches `main`; root owns the two, so nothing running
-as `deploy` can change them. Installing them changes nothing that runs: the next deploy builds
-with them. An old script with the new `Dockerfile` refuses to deploy (hash), so install the
-script and the `Dockerfile` together. Then create the backup folder once:
-`ssh blightbloom 'sudo install -d -o deploy -g deploy /home/deploy/potion-siege/backups'`
-(`ci-deploy.sh` also makes it; `ps-backup` writes there as uid 1000, so not root-owned).
-
-```bash
 for f in Dockerfile docker-compose.yml; do
   tr -d '\r' < server/$f | ssh blightbloom "t=\$(mktemp) && cat > \$t && sudo install -o root -g root -m 644 \$t /home/deploy/potion-siege/$f; rm -f \$t"
 done
-ssh blightbloom 'cd /home/deploy/potion-siege && sha256sum Dockerfile docker-compose.yml'
 ```
+
+Then check, every time, that the box holds them (two outages came from a push before this held):
+the two lists must match line for line.
+
+```bash
+for f in Dockerfile docker-compose.yml ci-deploy.sh; do echo "$(tr -d '\r' < server/$f | sha256sum | cut -d' ' -f1) $f"; done
+ssh blightbloom 'cd /home/deploy && for f in potion-siege/Dockerfile potion-siege/docker-compose.yml potion-siege-ci-deploy.sh; do echo "$(sha256sum < $f | cut -d" " -f1) $f"; done'
+```
+
+The backup folder is made by `ci-deploy.sh` (`ps-backup` writes there as uid 1000, so it must not
+be root-owned): `ssh blightbloom 'sudo install -d -o deploy -g deploy /home/deploy/potion-siege/backups'`
+does it by hand.
 
 ## The tunnel
 
@@ -170,3 +280,63 @@ deploy never touches and refuses to run without:
 ssh blightbloom 'umask 077; cat > /home/deploy/potion-siege/.env; chown deploy:deploy /home/deploy/potion-siege/.env'
 # then paste one line, PS_TUNNEL_TOKEN=<the connector token>, and press Ctrl-D
 ```
+
+## When it is down
+
+https://ps.gamestao.com/health not answering 200 means the game's telemetry, save copies and
+leaderboards are off; the game itself plays on (its save stays on the device).
+Cloudflare answers **530** when the tunnel has no collector behind it, **502** when the collector
+is up but does not answer.
+
+1. Look, read-only:
+
+   ```bash
+   ssh blightbloom 'cd /home/deploy/potion-siege && docker compose ps && docker logs --tail 30 ps-collector && docker logs --tail 10 ps-tunnel && df -h .'
+   ```
+
+2. Find what changed. A deploy is the usual cause: the last `deploy-server` job's log (`gh run
+   list --workflow ci.yml -L 3`, then `gh run view <id> --log-failed`) shows what was sent and
+   each `box-sha256` line. Compare the box's hand files with `main`'s ("Installing the hand
+   files": the two lists).
+3. Mend by putting back what worked, not by fixing on the box: a hand file that differs is
+   installed from `main`, then `gh run rerun --failed`; a module that crashes the collector is
+   reverted on `main` and pushed (CI deploys the revert). Keep a copy of any file replaced on
+   the box (`sudo cp -a <f> /root/ps-prev-YYYYMMDD/`).
+4. Disk full: `/health` says `unhealthy` before writes fail (256 MB left). The usual growers are
+   `data/replays` (1 GiB cap), the event files (8 GiB cap) and `backups` (30 days); docker's own
+   (`docker system df`) is shared with daydayup's projects, so prune only `potion-siege` images.
+5. Lost or broken data: restore into an empty folder first ("Backups"), check what it holds, then
+   put the files back by hand.
+6. Write it down below: what broke, for how long, the cause, and what now stops it happening
+   again.
+
+### 2026-10-31: the image lacked leaderboard.mjs (about 20 minutes)
+
+A push carried the leaderboards (`leaderboard.mjs`, imported by `collector.mjs`) while the box
+still held the hand-installed `Dockerfile` of before, which copied a fixed list of modules. CI's
+deploy built an image without the new module; `ps-collector` crash-looped on the missing import and
+ps.gamestao.com answered 530 for about 20 minutes (telemetry, save copies and boards off). Mended by
+installing `Dockerfile`, `docker-compose.yml` and `ci-deploy.sh` by hand and rerunning the deploy.
+Cause: the hand install was a step to remember, and nothing compared the box with the commit
+before the push.
+
+### 2026-12-04: the image lacked cgToken.mjs and eventFiles.mjs (2 minutes)
+
+The push of 16c315b went out after "server installed", but the box still held the 2026-11-01
+`Dockerfile` and deploy script. The image built from it lacked `cgToken.mjs` and `eventFiles.mjs`;
+ps.gamestao.com answered 530 from 15:11 to 15:13 UTC. Mended by installing the three files by hand
+(the old ones kept in `/root/ps-prev-20261204`) and `gh run rerun --failed`. Since then the
+`Dockerfile` copies `*.mjs`, so a new module needs no hand install. Cause: the same as on 10-31;
+the word that the install was done stood in for a check of the box.
+
+### What stops them now (2026-12-08)
+
+- CI sends the hand-installed files with each deploy, and `ci-deploy.sh` refuses, before touching
+  anything, when the box's differ from the commit's: a push before the install fails the job and
+  leaves the running collector alone, instead of building a broken image.
+- The script checks that the running image holds exactly the modules sent and puts the old ones
+  back when not, so a `Dockerfile` that leaves a module out cannot stay live.
+- After each run CI compares the box's hash of every file with its own commit's and turns red on
+  any difference.
+- Before a push that changes a hand file: install, then compare the two hash lists yourself, even
+  when told the install is done.

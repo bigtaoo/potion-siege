@@ -1,5 +1,5 @@
 // The Countries block of `npm run report`: where players and page loads come from, by the
-// `country` the collector stamps on each line from Cloudflare (scripts/collectorLimits.mjs
+// `country` the collector stamps on each line from Cloudflare (server/collectorLimits.mjs
 // countryOf). Lines from before 2026-10-29 have none and count as '?'. A player belongs to the
 // first country seen for them; a session plays a minute once an `alive` beat or its `session_end`
 // counts 60 s on screen (`vis`).

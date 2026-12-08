@@ -1,0 +1,13 @@
+{
+  // The box's code (server/*.mjs, plain JavaScript that node runs as is) checked with its JSDoc
+  // types, and its tests. `npm run typecheck` runs this after the root project.
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["vite/client", "node"]
+  },
+  "include": ["*.mjs", "test"]
+}

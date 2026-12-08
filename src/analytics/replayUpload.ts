@@ -1,5 +1,5 @@
 // Each real battle's replay (src/sim/replay.ts: the setup, the seed and the player's commands)
-// to the collector's POST /r (scripts/collector.mjs), where `npm run replays` plays it again: what
+// to the collector's POST /r (server/collector.mjs), where `npm run replays` plays it again: what
 // the run events cannot say, such as where the wall's damage came from. Only while the player
 // shares statistics (privacy.ts), under the same player ID as the events, so a deletion request
 // covers both (public/privacy.html §2, §8). Ported from Holy Kicker (D:\standing 36dcc52).
@@ -14,7 +14,7 @@ import { takeReplay, type Replay } from '../sim/replay';
 
 export type ReplayEnd = 'won' | 'lost' | 'quit' | 'hidden';
 
-/** What POST /r takes (scripts/replayShelf.mjs cleanReplay). */
+/** What POST /r takes (server/replayShelf.mjs cleanReplay). */
 export interface ReplayPost {
   uid: string;
   /** The battle's number on this install (RunTracker's run). */
