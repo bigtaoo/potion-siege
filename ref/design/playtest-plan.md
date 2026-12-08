@@ -1,5 +1,7 @@
 # 上 CrazyGames 之前的小规模试玩（2026-10）
 
+> **快照**（2026-12-08 核对）。CrazyGames 已在 2026-11-04 提交、11-05 被拒，见 `docs/crazygames-retro.md`。本文的试玩有没有按计划在外部渠道发过帖，仓库里查不到。还在用的部分：CG 口径的指标（`scripts/playtestMetrics.mjs`，定义只写在 `docs/events.md` §6.2）、itch.io / Newgrounds 的压缩包（`docs/release.md` §5）。
+
 ## 一、目的
 
 Holy Kicker 在 CrazyGames Basic Launch 上因为**转化率**没过（8/15，9/15 才算过）。Potion Siege 提交之前，
