@@ -24,6 +24,11 @@ name: ci
 #
 # Both builds send telemetry to https://ps.gamestao.com/e (.env.production).
 #
+# Every build keeps its source maps out of the dist, in maps/<build id>/<target>/ (scripts/sourceMaps.mjs);
+# `check` and the web deploy keep them as artifacts maps-<build id> and maps-<build id>-web for 90
+# days, which scripts/symbolicate.mjs fetches. `check` also fails on a high or critical npm audit
+# advisory, and every build on a main chunk over its gzip budget (scripts/bundleBudget.mjs).
+#
 # Beside `check`, `smoke` builds the web, CrazyGames and iOS dists and plays each for 30 s in
 # headless Chrome (scripts/smoke.mjs, the runner's own Chrome): a page error, a console error, a
 # failed request or no fight fails it, and no deploy runs without it.
@@ -52,6 +57,8 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      - name: no known high or critical advisory in the dependencies
+        run: npm audit --audit-level=high
       - run: npm run check
       - name: balance guard, slow half
         run: npm run check:balance:slow
@@ -62,6 +69,15 @@ jobs:
           name: potion-siege-crazygames
           path: potion-siege-crazygames.zip
           retention-days: 7
+      - name: name the source maps' build
+        id: maps
+        run: echo "build=$(ls maps)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: maps-${{ steps.maps.outputs.build }}
+          path: maps/${{ steps.maps.outputs.build }}/
+          retention-days: 90
+          if-no-files-found: error
 
   smoke:
     runs-on: ubuntu-latest
@@ -163,6 +179,15 @@ jobs:
       - run: npm ci
       - name: build web
         run: npm run build
+      - name: name the source maps' build
+        id: maps
+        run: echo "build=$(ls maps)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: maps-${{ steps.maps.outputs.build }}-web
+          path: maps/${{ steps.maps.outputs.build }}/
+          retention-days: 90
+          if-no-files-found: error
       # checked last thing before the deploy: main may move while this builds
       - name: still main's tip?
         id: tip

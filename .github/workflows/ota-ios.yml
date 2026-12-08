@@ -94,6 +94,16 @@ jobs:
         env:
           PS_BUNDLE_VERSION: ${{ steps.ver.outputs.version }}
         run: npm run build:ios
+      - name: name the source maps' build
+        id: maps
+        run: echo "build=$(ls maps)" >> "$GITHUB_OUTPUT"
+      # kept for scripts/symbolicate.mjs (scripts/sourceMaps.mjs); never inside the bundle
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: maps-${{ steps.maps.outputs.build }}-ios
+          path: maps/${{ steps.maps.outputs.build }}/
+          retention-days: 90
+          if-no-files-found: error
       # the bundle about to ship, played for 30 s in the runner's Chrome (scripts/smoke.mjs)
       - name: Smoke the bundle
         run: npm run smoke -- ios

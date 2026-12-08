@@ -1,0 +1,126 @@
+# Changelog
+
+What each platform runs, and what changed between the builds players got. Newest first.
+
+## How a release is named
+
+- **Version.** `package.json`'s version is the release's name, starting at 1.0.0 (2026-12-08). Everything
+  before that shipped as 0.0.1, so a 0.0.1 build is told apart only by its commit. Bump it before a platform
+  upload: MINOR when the upload brings something new to play or see, PATCH for fixes only, MAJOR when a save
+  can no longer go back to an older build. Several platforms can share one version.
+- **Build id.** Every build bakes in `<version>+<commit>` (`-dirty` with uncommitted tracked changes,
+  scripts/buildId.mjs). Every telemetry event carries it as `build`, and the web page beacons it as `b=`.
+  Upload only clean builds.
+- **Tags.** Each platform upload gets an annotated tag on the commit it was built from:
+  `playgama-v<version>`, `cg-v<version>`, `yandex-v<version>`, and for iOS `ios-v<version>`. Pushing an
+  `ios-v*` tag *starts* a TestFlight build (release-ios.yml), so an iOS tag is pushed only when that build
+  is wanted. The web needs no tag: CI deploys every push to main (ci.yml) and the page names its build.
+  The 0.0.1 tags below are named `<platform>-v0.0.1+<commit>`. They were made locally on 2026-12-08 and
+  are not pushed. No `ios-v` tag was made for the old TestFlight builds, because pushing one would start
+  a new build of that commit.
+- **Source maps.** Every build writes hidden maps (no `sourceMappingURL` in the chunks) and moves them out
+  of the dist into `maps/<build id>/<target>/` (scripts/sourceMaps.mjs), so no upload carries them.
+  `maps/` is not in git: **keep the folder of every build that went to a portal** (it was built on this
+  machine). CI keeps its own builds' maps as artifacts `maps-<build id>` (the `check` builds),
+  `maps-<build id>-web` (the Cloudflare deploy) and `maps-<build id>-ios` (the iOS workflows), for 90 days.
+  An `anomaly` event's `build` and `src` go back to a source line with
+  `node scripts/symbolicate.mjs <build> <src>`, for example
+  `node scripts/symbolicate.mjs 1.0.0+abc1234 index-DxEFrbT0.js:412:10422`.
+- **Main chunk budget.** Every build fails when the entry chunk is over 310 KB gzipped
+  (scripts/bundleBudget.mjs; 288 KB on 2026-12-08). Raise it only on purpose, with a line in docs/perf.md.
+
+## Live now (2026-12-08)
+
+| Platform | Live commit | Build | Since | Source |
+| --- | --- | --- | --- | --- |
+| Web, p.gamestao.com | 89daf9f | 0.0.1+89daf9f | 2026-12-07 | the live page's beacon `b=` |
+| Playgama catalog | da29a68 | 0.0.1+da29a68 | 2026-12-03 12:33 UTC | Playgama console, release of archive `potion-siege-0.0.1-da29a68` |
+| Playgama sandbox | c5f65df | 0.0.1+c5f65df | 2026-10-28 | Playgama console (`get_publications`) |
+| CrazyGames | none: the Basic Launch was rejected on 2026-11-05 | 未知 (unknown) whether the build in review was e5dd0e2 or b2c38b7 | — | ref/store/crazygames/SUBMIT.md, telemetry |
+| Yandex Games | 未知 (unknown): no upload on record | — | — | ref/design/platforms-2026-12.md lists the upload as the owner's step |
+| iOS | not on the App Store; TestFlight 1.0 (18) | 0.0.1+828c7ed | 2026-10-22 | docs/ios.md |
+
+## 1.0.0 — not uploaded yet
+
+The version the next platform upload carries. Since da29a68, the Playgama build:
+
+- Visual polish: rigs and bar trims cost fewer sprites on a crowded field, fainter road marks, slower neck
+  marks.
+- Screens: the potions tab shows only the next milestone, locked slots are dark, contrast is raised on
+  every screen, and German texts fit their panels.
+- The recommended (推荐) tag and the guide hands pick the same potion, and the commander hint sits on the
+  walnut plate.
+- Store texts describe the casts as they are, in 15 languages.
+- Releases: hidden source maps kept per build, `scripts/symbolicate.mjs`, the main chunk's gzip budget,
+  Dependabot, and `npm audit` in CI. Most of this is already on the web as 0.0.1+89daf9f.
+
+## 0.0.1 builds that went out
+
+Commits are short hashes. "Playgama" means the catalog (playgama.com/game/potion-siege) unless the line
+says sandbox. Catalog builds are confirmed by our collector, which only the catalog build sends to (the
+sandbox's is off), and the dates are the first `playgama` event of each build.
+
+### da29a68 — Playgama, 2026-12-03 · tag `playgama-v0.0.1+da29a68`
+
+- The first four stages are 6 to 9 waves long, so the first boss comes sooner (stage 1: 233 s → 152 s).
+- Every potion bottle and every clockwork enemy moves as a cutout rig. The nine bottles each have a
+  temperament: they sway, hop and pull faces. The steam tank's wheels turn, its stacks puff steam and each
+  shot kicks the turret back.
+
+### a1e03c9 — Playgama, 2026-11-05 · tag `playgama-v0.0.1+a1e03c9`
+
+- Codex potions in two columns on a wide page, a hammer for the workshop, settings last in the top bar.
+
+### 31dc963 — Playgama, 2026-11-05 · tag `playgama-v0.0.1+31dc963`
+
+- Potion reactions: two potions on one enemy set each other off.
+- The long-term layer: lab, rack, rebrew, talents, tower catalysts and the weekly tower.
+- New potions by chapter: light at stage 20, quicksilver at 30, vine at 40. An older save gets the potions
+  it has already earned, at first-clear level.
+
+### e5dd0e2 — CrazyGames Basic Launch submission, 2026-11-04 · tag `cg-v0.0.1+e5dd0e2`
+
+- The zip in ref/store/crazygames/ (its page names 0.0.1+e5dd0e2). Rejected on 2026-11-05 for "quality".
+  b2c38b7 (the privacy policy names its address where the host allows no link out) also ran on CrazyGames
+  from 2026-11-04 08:40 to 2026-11-05 10:30 UTC. 未知 (unknown) whether that was a second upload or a local
+  `dev:crazygames` run, so it has no tag.
+
+### fc26014 — Playgama, 2026-11-03 · tag `playgama-v0.0.1+fc26014`
+
+- The commander's spells are aimed by hand: drag or tap where they land (bomb, frost, acid).
+- An onboarding guide through the first battles, and a hand that follows today's challenge into its panel.
+- Leaderboards, on the platform's boards and on our own.
+- The rest of the art loads after the first frame, so the game starts faster.
+
+### 3cfcacd — Playgama, 2026-10-31 · tag `playgama-v0.0.1+3cfcacd`
+
+- Save copies live in Bridge's store, not localStorage. An empty save, for example after signing in or out,
+  comes back from the furthest copy found for the account.
+
+### 851e0fd — Playgama, 2026-10-31 · tag `playgama-v0.0.1+851e0fd`
+
+- New players: idle hands show the next move (fuse, else Upgrade, else Summon) and point at the recommended
+  skill card.
+- First battle: the tutorial no longer covers the potions just summoned, and two free Summons come between
+  the first fusion and the first Upgrade.
+- Wide screens: large gold amounts fit beside Upgrade. Switching to another tab no longer counts as leaving
+  the battle.
+
+### ca9483f — Playgama, 2026-10-29 · tag `playgama-v0.0.1+ca9483f`
+
+- New covers. A 1.5× speed button on stages already won.
+- Wide screens: a boss on the top lane keeps its HP bar on screen.
+- No more start-up failure in browsers that block storage or BroadcastChannel.
+
+### c5f65df — Playgama catalog from 2026-10-28 (and the sandbox since) · tag `playgama-v0.0.1+c5f65df`
+
+- The platform's pause stops a battle under the game's own pause panel.
+- The Playgama port itself (Bridge init, saves, ads, pause and mute, Bridge telemetry) and wide screens
+  turned on their side (land battle, enemies in profile).
+
+### Earlier sandbox and TestFlight builds (no tag)
+
+- Playgama sandbox: 183a0a1 on 2026-10-26 (first upload: phones portrait only, wide screens upright) and
+  6ef34d7 on 2026-10-27.
+- iOS TestFlight: 1.0 (18) from 828c7ed on 2026-10-22 (WebP art, CG boot in parallel, pooled enemy
+  marks). Before it, 1.0 (13) from 9cd15d9 on 2026-10-19 (own AdMob id, ads off).
