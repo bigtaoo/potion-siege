@@ -26,13 +26,6 @@ export function playDuel(g: DuelGame, api: SocialApi, d: Duel, ended: (b: Battle
   const save = JSON.stringify(g.save);
   const was = activeRemote();
   applyRemote(d.remote as RemoteInEffect | null);
-  let b: Battle;
-  try {
-    b = new Battle(d.seed, weekSetup(endlessSetup(g.save), weekRule(d.week)));
-  } catch (e) {
-    applyRemote(was);
-    throw e;
-  }
   let done = false;
   const answer = (run: Battle): Promise<Answer<unknown>> | null => {
     if (done) return null;
@@ -48,7 +41,14 @@ export function playDuel(g: DuelGame, api: SocialApi, d: Duel, ended: (b: Battle
     },
     left: (r) => void answer(r),
   };
-  g.newBattle('duel', null, b);
+  // a battle that cannot be set up or started leaves the player's own overrides in effect
+  try {
+    const b = new Battle(d.seed, weekSetup(endlessSetup(g.save), weekRule(d.week)));
+    g.newBattle('duel', null, b, d.week);
+  } catch (e) {
+    applyRemote(was);
+    throw e;
+  }
   g.session.duel = run;
   g.platform.gameplayStart();
 }
@@ -61,9 +61,12 @@ export async function duelEnd(g: Game, d: Duel, b: Battle, sent: Promise<Answer<
   };
   const sheet = new Sheet(st('duels'), back, doc);
   const mine = { wave: b.wave, ticks: b.time };
-  const c = compareRuns(mine, d.a);
-  const verdict = sheet.el('h3', c > 0 ? 'ps-so-good' : c < 0 ? 'ps-so-bad' : '', st(c > 0 ? 'won' : c < 0 ? 'lost' : 'draw'));
-  const line = sheet.el('p', '', st('result', { a: b.wave, name: nameOf(d.a.name), b: d.a.wave ?? 0 }));
+  // the challenger's wave not known (yet): no verdict, as the friends panel says
+  const c = d.a.wave === undefined ? null : compareRuns(mine, d.a);
+  const verdict = c === null
+    ? sheet.el('h3', 'ps-so-soft', st('proving'))
+    : sheet.el('h3', c > 0 ? 'ps-so-good' : c < 0 ? 'ps-so-bad' : '', st(c > 0 ? 'won' : c < 0 ? 'lost' : 'draw'));
+  const line = sheet.el('p', '', st('result', { a: b.wave, name: nameOf(d.a.name), b: d.a.wave ?? '–' }));
   const note = sheet.el('p', 'ps-so-soft', '…');
   sheet.show([verdict, line, note, sheet.row('ps-so-row', sheet.button(st('back'), () => sheet.close(), 'ps-so-go'))]);
   const res = await sent;

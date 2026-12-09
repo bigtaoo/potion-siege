@@ -201,8 +201,8 @@ export class Game {
     if (this.battle && !this.battle.result) this.session.tracker?.reopen();
   }
 
-  /** `cause` null: an idle battle under the home screen, no run. */
-  newBattle(cause: RunCause | null, ch: Challenge | null = null, given: Battle | null = null): void {
+  /** `cause` null: an idle battle under the home screen, no run. `week`: a duel's week (its rule). */
+  newBattle(cause: RunCause | null, ch: Challenge | null = null, given: Battle | null = null, week: string | null = null): void {
     const s = this.session;
     // a friend duel given up, or broken off by any new battle (home's idle one too), is answered as it stood
     if (s.battle) s.duel?.left(s.battle);
@@ -213,7 +213,7 @@ export class Game {
     // `given`: a duel's battle, set up on the challenger's seed, week and remote overrides (social/duelPlay.ts)
     const tower = cause === 'endless' || cause === 'duel';
     const b = given ?? (ch ? new Battle(ch.seed, challengeSetup(this.save, ch)) : new Battle(seed, tower ? towerSetup(this.save, this.today()) : stageSetup(this.save)));
-    const endless = tower ? { result: null, week: this.save.alchemy.week.id } : null;
+    const endless = tower ? { result: null, week: week ?? this.save.alchemy.week.id } : null;
     s.begin(b, cause ? new RunTracker(this.analytics, b, this.save.runs + 1, cause) : null, endless);
     // `ready` runs from here (past any break ad) for the runs a tap started; a run also frees the
     // textures the menu's or result screen's texts gave back to Pixi's TexturePool, which keeps them

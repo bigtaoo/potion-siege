@@ -31,11 +31,11 @@ const duel = (over: Partial<Duel> = {}): Duel => ({
 });
 
 function game() {
-  const started: { cause: unknown; b: Battle }[] = [];
+  const started: { cause: unknown; b: Battle; week: unknown }[] = [];
   const tracked: [string, unknown][] = [];
   const g = {
     save: parseMeta(null),
-    newBattle: (cause: unknown, _ch: unknown, b: Battle) => void started.push({ cause, b }),
+    newBattle: (cause: unknown, _ch: unknown, b: Battle, week: unknown) => void started.push({ cause, b, week }),
     platform: { gameplayStart: vi.fn() },
     analytics: { track: (n: string, p: unknown) => void tracked.push([n, p]) },
     session: {},
@@ -59,6 +59,7 @@ describe('answering a duel', () => {
     playDuel(g, a, duel(), ended);
     expect(started).toHaveLength(1);
     expect(started[0]?.cause).toBe('duel');
+    expect(started[0]?.week).toBe('2026-W50');
     const d = duelOf();
     expect(d?.b.seed).toBe(4242);
     expect(activeRemote()?.id).toBe('theirs');
@@ -93,6 +94,17 @@ describe('answering a duel', () => {
     expect(() => playDuel(g, api().api, duel(), () => {})).toThrow();
     expect(activeRemote()).toBeNull();
   });
+  it('a battle that cannot be started puts the player’s own overrides back too', () => {
+    const mine = applyRemote({ id: 'mine', set: { 'waves.ramp': [9] } });
+    const { g } = game();
+    (g as { newBattle: unknown }).newBattle = () => {
+      throw new Error('no view');
+    };
+    expect(() => playDuel(g, api().api, duel(), () => {})).toThrow('no view');
+    expect(activeRemote()).toEqual(mine);
+    expect(g.session.duel).toBeUndefined();
+    expect(g.platform.gameplayStart).not.toHaveBeenCalled();
+  });
 });
 
 describe('the duel result card', () => {
@@ -119,5 +131,13 @@ describe('the duel result card', () => {
     await duelEnd(g(), duel(), b(6, 500), Promise.resolve({ ok: false, why: 'version' }), doc2.asDocument());
     expect(doc2.body.text()).toContain('Draw');
     expect(doc2.body.text()).toContain('did not work');
+  });
+  it('no verdict while the challenger’s wave is not known', async () => {
+    const doc = new FakeDoc();
+    const d = duel({ a: { tag: 'AAAAAA', name: [0, 0, 7], state: 'proving' } });
+    await duelEnd(g(), d, b(7, 10), Promise.resolve({ ok: true, doc: {} }), doc.asDocument());
+    expect(doc.body.text()).toContain('Checking');
+    expect(doc.body.text()).not.toContain('You won');
+    expect(doc.body.text()).toContain('reached wave –.');
   });
 });
