@@ -47,6 +47,8 @@ const LATER = [
   'enemy_winder',
   'enemy_flyer_side',
   'enemy_winder_side',
+  'enemy_mole',
+  'enemy_mole_side',
   'enemy_boss',
   'enemy_clock',
   'enemy_tripod',
