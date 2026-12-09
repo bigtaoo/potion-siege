@@ -457,3 +457,22 @@ The cell badges redraw on the same key as before, now carrying the kind and the 
 
 Three more shapes rebuilt a frame (the speed button), objects level; the time per frame is lower,
 mostly the machine's load between runs, and in any case not worse than the 10% the plan allows.
+
+## New potions, batch 1 (S18, 2026-12-09)
+
+Tide, stone and umbra ride the army's lazy chunk; the main chunk only gains hooks and lookups
+with a fallback (`Partial<Record<HeroKind, …>>`), which run on every hero cell and shot.
+
+`npm run framecost`, horde opener, 10 s, 390×844, dev builds of b7d9043 (before) and S18, alternated:
+
+| horde opener, 2 runs | before | after |
+|---|---|---|
+| script ms per frame | 8.70 / 8.67 | 8.62 / 8.54 |
+| Graphics rebuild ms per frame | 1.16 / 1.14 | 1.17 / 1.11 |
+| shapes rebuilt per frame | 46.9 / 46.9 | 47.0 / 46.9 |
+| contexts rebuilt per frame | 12.5 / 12.5 | 12.5 / 12.5 |
+| visible objects, mean / max | 271 / 325, 272 / 327 | 270 / 330, 272 / 328 |
+
+Level. The horde opener fields the starting four, so this measures what the lookups cost the
+battles every player sees, not a battle with the new potions in it (frameCost.mjs has no lineup
+switch). The S10 entry's 12–13 ms came from a busier machine; against it this is lower, not worse.
