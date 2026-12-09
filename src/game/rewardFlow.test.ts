@@ -57,7 +57,7 @@ describe('a claim’s show', () => {
     home(w.game);
     showClaim(w.game, 'gift', 0, { x: 0, y: 0 });
     expect(w.game.reward.playing).toBeNull();
-    w.game.menu.visible = false;
+    w.game.flow.go('battle');
     showClaim(w.game, 'gift', 30, { x: 0, y: 0 });
     expect(w.game.reward.playing).toBeNull();
   });
@@ -114,7 +114,7 @@ describe('a new potion’s reveal', () => {
     const show = w.game.reward.playing!;
     expect(show.label).toBe('unlockShow');
     expect(texts(show)).toContain(t('hero.ice'));
-    w.game.menu.visible = false;
+    w.game.flow.go('battle');
     showUnlock(w.game, 'fire');
     expect(w.game.reward.playing).toBe(show);
   });
@@ -133,7 +133,7 @@ describe('a new potion’s reveal', () => {
     // on the home screen already: they wait on, for the way back to it
     home(w.game);
     expect(w.game.reward.playing).toBeNull();
-    w.game.menu.visible = false;
+    w.game.flow.go('battle');
     home(w.game);
     const show = w.game.reward.playing!;
     expect(show.label).toBe('unlockShow');
@@ -150,7 +150,7 @@ describe('a new potion’s reveal', () => {
     w.game.save.reveal = ['vine'];
     home(w.game);
     w.game.reward.skip();
-    w.game.menu.visible = false;
+    w.game.flow.go('battle');
     home(w.game);
     expect(w.game.reward.playing).toBeNull();
     expect(w.game.save.reveal).toEqual([]);
@@ -167,7 +167,7 @@ describe('each frame', () => {
     rewardFrame(w.game, { scale: 0.5, w: 1200, h: 2000 }, 0.1);
     expect(w.game.reward.scale.x).toBe(0.5);
     expect(w.game.reward.playing).not.toBeNull();
-    w.game.menu.visible = false;
+    w.game.flow.go('battle');
     rewardFrame(w.game, { scale: 0.5, w: 1200, h: 2000 }, 0.1);
     expect(w.game.reward.playing).toBeNull();
   });
@@ -178,10 +178,10 @@ describe('each frame', () => {
     w.game.save.crystals += 30;
     showClaim(w.game, 'gift', 30, { x: 0, y: 0 });
     const show = w.game.reward.playing!;
-    w.game.pause.open = true;
+    const paused = vi.spyOn(w.game.pause, 'open', 'get').mockReturnValue(true);
     rewardFrame(w.game, { scale: 0.5, w: 1200, h: 2000 }, 0.1);
     expect(show.time).toBe(0);
-    w.game.pause.open = false;
+    paused.mockReturnValue(false);
     rewardFrame(w.game, { scale: 0.5, w: 1200, h: 2000 }, 0.1);
     expect(show.time).toBeCloseTo(0.1);
   });

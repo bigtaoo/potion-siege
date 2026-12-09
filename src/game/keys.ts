@@ -35,7 +35,7 @@ export function pressKey(g: Game, code: string): boolean {
     g.reward.skip();
     return true;
   }
-  if (g.menu.visible) return code === 'Escape' && closePanel(g.menu);
+  if (g.flow.home) return code === 'Escape' && closePanel(g.menu);
   const b = g.battle;
   if (!b || !g.root.visible || g.session.ended) return false;
   const digit = DIGITS.indexOf(code);

@@ -9,7 +9,15 @@ import type { Game } from '../app';
 import type { Battle } from '../sim/battle';
 import { englishPage, play, texts, world, type World } from './testWorld';
 import { CARD_SECS, chapterIntro, storyOnResult } from './storyBeats';
+import { ScreenFlow } from './screen';
 import type { RunCause } from './runSession';
+
+/** A screen flow on a run, as newBattle leaves it before the chapter card. */
+function inBattle(): ScreenFlow {
+  const f = new ScreenFlow(() => {});
+  f.go('battle');
+  return f;
+}
 
 beforeAll(englishPage);
 
@@ -72,7 +80,7 @@ describe('the chapter card in the game', () => {
 describe('chapterIntro', () => {
   function fake(m: MetaSave, autoplay = false) {
     const showCard = vi.fn();
-    const g = { save: m, autoplay, overlay: { showCard }, analytics: { track: vi.fn() }, store: vi.fn() } as unknown as Game;
+    const g = { save: m, autoplay, flow: inBattle(), overlay: { showCard }, analytics: { track: vi.fn() }, store: vi.fn() } as unknown as Game;
     return { g, showCard };
   }
   const battle = (stage: number, hard = false) => ({ setup: { stage, hard } }) as unknown as Battle;

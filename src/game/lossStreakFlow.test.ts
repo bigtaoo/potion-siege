@@ -16,7 +16,7 @@ function lose(w: World): void {
     g['tick'](0.1);
   }
   expect(g['battle']!.result).toBe('lost');
-  g['menu'].visible = true;
+  g.flow.go('home');
 }
 
 describe('losses in a row on an early stage', () => {
