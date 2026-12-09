@@ -14,7 +14,8 @@ import { story } from './story/es';
 import { tempers } from './temper/es';
 import { comfort } from './comfort/es';
 import { sweep } from './sweep/es';
+import { cards } from './cards/es';
 
 // Spanish (neutral, informal "tú").
 export const es: Table = { ...home, ...battle, ...onboarding, ...result, ...daily, ...modes, ...collection,
-  ...skills, ...settings, ...story, ...reveal, ...tempers, ...comfort, ...sweep, alchemy };
+  ...skills, ...settings, ...story, ...reveal, ...tempers, ...comfort, ...sweep, ...cards, alchemy };

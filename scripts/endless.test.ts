@@ -7,7 +7,7 @@
 // SEEDS (default 30); MAXSEC, the longest a run plays (default 7200 s).
 import { it } from 'vitest';
 import { playOut } from '../src/sim/bot';
-import { buyHero, buyWorkshop, heroCost, newMeta, workshopCost, type MetaSave, type WorkshopId } from '../src/sim/meta';
+import { raiseHero, buyWorkshop, heroCost, newMeta, workshopCost, type MetaSave, type WorkshopId } from '../src/sim/meta';
 import { endlessSetup, milestonesOf } from '../src/sim/endless';
 import { BALANCE, HERO_KINDS, LINEUP, type HeroKind } from '../src/sim/types';
 import { overrideBalance } from './balOverride';
@@ -29,7 +29,7 @@ function saveFor(budget: number, lineup: readonly HeroKind[]): MetaSave {
     let best: { cost: number; buy: () => boolean } | null = null;
     for (const k of m.lineup) {
       const c = heroCost(m.heroes[k]);
-      if (c !== null && (!best || c < best.cost)) best = { cost: c, buy: () => buyHero(m, k) };
+      if (c !== null && (!best || c < best.cost)) best = { cost: c, buy: () => raiseHero(m, k) };
     }
     for (const id of ['wall', 'startGold', 'crystals'] as WorkshopId[]) {
       const c = workshopCost(id, m.workshop[id]);

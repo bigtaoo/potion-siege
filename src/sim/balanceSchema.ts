@@ -4,7 +4,7 @@
 // chapters' twists) are checked as it loads (types.ts), the JSON import knowing them only as
 // strings. Overrides for tuning runs (BAL='{...}' in scripts/) are typed as BalanceOverride.
 
-import type { EnemyKind, HeroKind } from './types';
+import type { ArmyKind, EnemyKind, HeroKind } from './types';
 
 /** Every potion: its damage and seconds between shots, and the stage that unlocks it (absent:
  *  open from the start or by the shop alone). */
@@ -20,7 +20,14 @@ export interface HeroTable {
   ice: Potion & { slow: number; slowTime: number };
   lightning: Potion & { chains: number; chainRange: number; chainFalloff: number };
   poison: Potion & { poisonDps: number; poisonTime: number; rustStep: number; rustMax: number; rustTime: number };
-  wind: Potion & { push: number; pushStar: number[]; pushTime: number; weight: Record<EnemyKind, number>; bossSlow: number; bossSlowTime: number };
+  wind: Potion & {
+    push: number;
+    pushStar: number[];
+    pushTime: number;
+    weight: Record<Exclude<EnemyKind, ArmyKind>, number>;
+    bossSlow: number;
+    bossSlowTime: number;
+  };
   light: Potion & { pierce: number; beamWidth: number; beamReach: number };
   metal: Potion;
   vine: Potion & { rootTime: number; bossSlow: number; tangleTime: number };
@@ -116,7 +123,8 @@ export interface BalanceSchema {
   critMultiplier: number;
   targeting: { wallNear: number };
   heroes: HeroTable;
-  enemies: Record<EnemyKind, EnemyStats>;
+  /** The new army's (ARMY_KINDS) come with its lazy chunk (sim/army/army.json), added on load. */
+  enemies: Record<Exclude<EnemyKind, ArmyKind>, EnemyStats>;
   bosses: {
     chapter: number;
     clock: { every: number; first: number; mice: number; hp: number; gold: number; spread: number };
@@ -210,6 +218,23 @@ export interface BalanceSchema {
   shop: {
     chest: number; ad: number; adsPerDay: number; doublesPerDay: number;
     sweeps: number; sweepAds: number; sweepShare: number; unlock: Partial<Record<HeroKind, number>>;
+  };
+  /** The potion cards a level costs besides crystals, and the chests that drop them (cards.ts, chests.ts). */
+  cards: {
+    /** Cards a common potion's level costs, by band of five levels; the last band runs to the top. */
+    bands: number[];
+    /** Per rarity: the bands divided by `div` (rounded up), shards one overflow card turns into and shards that buy one card. */
+    tiers: Record<'common' | 'rare' | 'epic' | 'legendary', { div: number; shard: number; price: number }>;
+    /** A potion's pile holds a chest's cards up to what this many next levels cost; the rest turns to shards. */
+    capLevels: number;
+    /** A won battle's pouch holds one card more every this many stages. */
+    pouchStep: number;
+    /** Cards each of the starting four gets from stage 1's first clear. */
+    starter: number;
+    /** Cards per chest and odds per rarity, common to legendary, in percent. */
+    chests: Record<'pouch' | 'wood' | 'silver' | 'gold' | 'chapter', { cards: number; odds: number[] }>;
+    /** Chests (wood and up) until the last card of one is sure to be epic, or legendary. */
+    pity: { epic: number; legendary: number };
   };
 }
 

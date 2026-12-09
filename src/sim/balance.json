@@ -495,5 +495,25 @@
     "sweepAds": 3,
     "sweepShare": 0.5,
     "unlock": { "poison": 800, "wind": 1200, "light": 1600, "metal": 2000, "vine": 2400 }
+  },
+  "cards": {
+    "bands": [3, 6, 9, 12, 15, 18, 23, 30],
+    "tiers": {
+      "common": { "div": 1, "shard": 1, "price": 2 },
+      "rare": { "div": 2, "shard": 2, "price": 4 },
+      "epic": { "div": 4, "shard": 4, "price": 8 },
+      "legendary": { "div": 8, "shard": 8, "price": 16 }
+    },
+    "capLevels": 2,
+    "pouchStep": 10,
+    "starter": 3,
+    "chests": {
+      "pouch": { "cards": 2, "odds": [75, 20, 4.5, 0.5] },
+      "wood": { "cards": 8, "odds": [75, 20, 4.5, 0.5] },
+      "silver": { "cards": 20, "odds": [68, 24, 7, 1] },
+      "gold": { "cards": 50, "odds": [60, 27, 11, 2] },
+      "chapter": { "cards": 100, "odds": [55, 28, 14, 3] }
+    },
+    "pity": { "epic": 10, "legendary": 30 }
   }
 }

@@ -66,6 +66,8 @@ export function showEnd(g: Game, b: Battle): void {
     doubled: g.session.purse.bonus > 0,
     doublesLeft: canDouble || capped ? doublesLeft(g.save) : undefined,
     dealt,
+    // an escort lost with the wall still up: the cart was what fell
+    lostAs: b.result === 'lost' && b.goal?.id === 'escort' && !b.goal.hp ? t('goal.cartLost') : undefined,
     onTip: b.result === 'lost' ? (tab) => leaveResult(g, 'tip', tab) : null,
     tipTabs: lossTips(g.save),
     ready: b.result === 'lost' ? lossStep(g.save) : null,

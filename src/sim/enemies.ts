@@ -8,7 +8,7 @@ import { ownStage, ownWave, waveHp } from './waves';
 /** Damage taken from each element as a multiplier; an element not listed deals 1×. Corrosion
  *  eats into tin, springs and brass alike; only the boiler, built to hold acid-hot water,
  *  shrugs it off. */
-export const RESIST: Record<EnemyKind, Partial<Record<HeroKind, number>>> = {
+export const RESIST = {
   // tin conducts: lightning arcs right through it
   // (the late potions: the beam blinds the glass-eyed, quicksilver slugs crack the heavy iron and
   // miss the quick, roots trip what runs and only hold on to the heavy)
@@ -37,7 +37,8 @@ export const RESIST: Record<EnemyKind, Partial<Record<HeroKind, number>>> = {
   // the iron rim holds the heat and grounds the sparks, but acid eats into it (once the rim is
   // gone, GEAR_CORE)
   gear: { fire: 0.5, lightning: 0.5, arcane: 0.75, poison: 1.5, metal: 1.25 },
-};
+  // the new army's come with its chunk (sim/army/army.json)
+} as Record<EnemyKind, Partial<Record<HeroKind, number>>>;
 
 /** The gear king's crowned core once the rim is gone: bare brass that magic and sparks go
  *  through, and acid barely marks. */

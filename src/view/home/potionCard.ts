@@ -1,8 +1,9 @@
-// One potion's card on the potions tab. An open potion shows its name, what it does, the bottle,
-// its level with the next milestone and the level-up button; the full milestone list lives on its
-// panel (heroPanel.ts). A locked one is an empty slot on the shelf: its name, a padlock and the
-// stage that opens it. The fielded four are framed, the rest dimmed; the one worth levelling
-// first wears a corner badge.
+// One potion's card on the potions tab. An open potion shows its name, what it does, the bottle
+// with its cards towards the next level in a bar across its foot, its level with the next
+// milestone and the level-up button; the full milestone list lives on its panel (heroPanel.ts).
+// A rare potion or rarer wears its rarity's colour as a ring. A locked one is an empty slot on
+// the shelf: its name, a padlock and the stage that opens it. The fielded four are framed, the
+// rest dimmed; the one worth levelling first wears a corner badge.
 
 import { Container, Graphics, type Text } from 'pixi.js';
 import { t } from '../../i18n';
@@ -12,7 +13,9 @@ import { bottle, fit as fitText, ink, inkWrapped, LIGHT, lock, P, paperCard, Pil
 import { HERO_COLORS, label } from '../ui';
 import { perkText } from './perkText';
 import { nextMilestone } from './potionPick';
-import { pricedBuy } from './shared';
+import { cardsShort } from '../../sim/cards';
+import { cardBar, rarityRing } from './cardBar';
+import { pricedBuy } from './priced';
 import type { HomeActions } from './types';
 
 /** How a benched potion's card fades next to the fielded four. */
@@ -32,6 +35,8 @@ export function heroCard(m: MetaSave, act: HomeActions, kind: HeroKind, cw: numb
   const top = -ch / 2;
   const bottom = ch / 2;
   c.addChild(paperCard(cw, ch));
+  const ring = rarityRing(kind, cw, ch);
+  if (ring) c.addChild(ring);
   if (fielded) c.addChild(new Graphics().roundRect(-cw / 2 - 6, top - 6, cw + 12, ch + 12, 32).stroke({ width: 8, color: P.brass }));
   c.addChild(namePlate(cw, top, HERO_COLORS[kind]));
   const name = fitText(label(t(`hero.${kind}`), 42, { stroke: { color: P.line, width: 7 } }), cw - 40);
@@ -44,6 +49,12 @@ export function heroCard(m: MetaSave, act: HomeActions, kind: HeroKind, cw: numb
   bt.y = top + 250;
   bt.label = 'potionBottle';
   c.addChild(name, role, glow, bt);
+  // its cards towards the next level, across the bottle's foot
+  const bar = cardBar(m, kind, Math.min(cw - 60, 300));
+  if (bar) {
+    bar.y = top + 250 + size * 0.4;
+    c.addChild(bar);
+  }
   // the level and the one milestone ahead, sat on the button; every milestone is on the panel.
   // A long milestone takes two lines rather than shrinking to a size nobody reads
   const next = nextMilestone(m, kind);
@@ -68,7 +79,7 @@ export function heroCard(m: MetaSave, act: HomeActions, kind: HeroKind, cw: numb
     max.y = bottom - 64;
     c.addChild(max);
   } else {
-    const b = pricedBuy(new PillButton(String(cost), cw - 90, 84, 'purple', () => act.hero(kind), 42, true), m, cost);
+    const b = pricedBuy(new PillButton(String(cost), cw - 90, 84, 'purple', () => act.hero(kind), 42, true), m, cost, cardsShort(m, kind));
     b.y = bottom - 54;
     b.label = `price_${kind}`;
     c.addChild(b);

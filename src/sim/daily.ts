@@ -11,6 +11,7 @@ import { int } from './parse';
 import { hash, Rng } from './rng';
 import { BALANCE, REACTION_IDS } from './types';
 import { rollWeek } from './week';
+import { queueChest } from './cardSave';
 import { earnCrystals } from './economy';
 
 const D = BALANCE.daily;
@@ -150,6 +151,7 @@ export function claimBonus(m: MetaSave): number {
   if (!bonusReady(m)) return 0;
   m.daily.bonus = true;
   earnCrystals(m, D.allDone);
+  queueChest(m, 'wood');
   return D.allDone;
 }
 

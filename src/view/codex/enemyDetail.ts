@@ -25,12 +25,20 @@ export function traitLine(kind: EnemyKind): string {
   }
 }
 
+/** How to beat the brass egg (i18n/army codex.counter), a line under what it does; null for the
+ *  rest, whose trait line already says how (the mole, the tortoise and the mortar). */
+function counterLine(kind: EnemyKind): string | null {
+  return kind === 'egg' ? t('codex.counter.egg') : null;
+}
+
 /** One enemy over the page: the big art, what it is, its numbers on the picked stage, what it
  *  does, and every element's damage. `frame` is the home's panel frame. */
 export function enemyPanel(m: MetaSave, kind: EnemyKind, frame: (title: string, h: number) => { panel: Container; box: Container }): Container {
   meet(m);
   const stage = m.stage;
-  const long = inkWrapped(traitLine(kind), 32, 820, { fill: P.ink, lineHeight: 42 });
+  const counter = counterLine(kind);
+  const long = inkWrapped(counter ? `${traitLine(kind)}
+${counter}` : traitLine(kind), 32, 820, { fill: P.ink, lineHeight: 42 });
   const table = chips(kind, 3);
   table.scale.set(2);
   // the chips' rows hang under the heading, however many elements there are

@@ -8,7 +8,9 @@ import { BALANCE, isBoss } from './types';
 export function doRevive(b: Battle): boolean {
   if (b.result !== 'lost') return false;
   b.wall = b.wallMax;
-  b.enemies = b.enemies.filter((e) => isBoss(e.kind));
+  // a goal stage's beacon stays, and its cart comes back whole with the wall
+  b.enemies = b.enemies.filter((e) => isBoss(e.kind) || e.kind === 'beacon');
+  if (b.goal?.max) b.goal.hp = b.goal.max;
   b.charge = BALANCE.commander.charge;
   b.chargedFor = 0;
   b.result = null;

@@ -34,6 +34,7 @@ import { uiSound } from './view/kit';
 import { Overlay } from './view/Overlay';
 import { RewardLayer } from './view/reward/layer';
 import { rewardFrame, rewardSound } from './game/rewardFlow';
+import { loadArmyAll, waitsForArmy } from './game/armyLoad';
 import { TutorialLayer } from './view/Tutorial';
 import { topPick } from './view/nudges';
 import { fitMenu } from './view/viewport';
@@ -212,7 +213,11 @@ export class Game {
     const seed = fixed ?? (Math.random() * 2 ** 32) >>> 0;
     // `given`: a duel's battle, set up on the challenger's seed, week and remote overrides (social/duelPlay.ts)
     const tower = cause === 'endless' || cause === 'duel';
-    const b = given ?? (ch ? new Battle(ch.seed, challengeSetup(this.save, ch)) : new Battle(seed, tower ? towerSetup(this.save, this.today()) : stageSetup(this.save)));
+    const setup = ch ? challengeSetup(this.save, ch) : tower ? towerSetup(this.save, this.today()) : stageSetup(this.save);
+    // the army's chunk is in by now but on the slowest of loads (armyLoad.ts): the battle waits for it
+    // (a duel waits before its battle is set up: social/open.ts)
+    if (!given && waitsForArmy(setup)) return void loadArmyAll().then(() => this.newBattle(cause, ch), () => {});
+    const b = given ?? new Battle(ch ? ch.seed : seed, setup);
     const endless = tower ? { result: null, week: week ?? this.save.alchemy.week.id } : null;
     s.begin(b, cause ? new RunTracker(this.analytics, b, this.save.runs + 1, cause) : null, endless);
     // `ready` runs from here (past any break ad) for the runs a tap started; a run also frees the

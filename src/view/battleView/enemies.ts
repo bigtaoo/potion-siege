@@ -92,7 +92,8 @@ export class EnemyLayer {
     for (const e of depth) {
       const track = this.tracks.see(e, isBoss(e.kind));
       const fade = hordeFade(e);
-      if (fade <= 0) continue;
+      // a mole under the road and the beacon are the army's view's to draw (armyView.ts)
+      if (fade <= 0 || e.under || e.kind === 'beacon') continue;
       const art = enemyTexture(e.kind, e);
       if (!art) {
         drawEnemy(w, e);

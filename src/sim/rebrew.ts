@@ -8,8 +8,9 @@
 
 import { resetWorkshop } from './economy';
 import { restartClimb, type MetaSave } from './metaSchema';
+import { cardsTo } from './cards';
 import { resetHeroes } from './roster';
-import { BALANCE } from './types';
+import { BALANCE, HERO_KINDS } from './types';
 
 const R = BALANCE.alchemy.rebrew;
 
@@ -76,6 +77,13 @@ export function rebrew(m: MetaSave, fresh: MetaSave): number {
   r.peak = reach(m);
   r.stars = Math.max(r.stars, starsHeld(m));
   restartClimb(m);
+  // every card the lost levels took goes back to its pile, past the cap; shards stay as they are.
+  // Only cards paid: levels bought before cards, or given with an unlock, took none
+  for (const k of HERO_KINDS) {
+    const back = Math.min(m.cards.paid[k], Math.max(0, cardsTo(k, m.heroes[k]) - cardsTo(k, fresh.heroes[k])));
+    m.cards.pile[k] += back;
+    m.cards.paid[k] -= back;
+  }
   resetHeroes(m, fresh);
   resetWorkshop(m, R.keepLab);
   m.alchemy.stuck = { stage: 0, n: 0 };

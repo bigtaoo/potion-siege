@@ -47,6 +47,9 @@ const LATER = [
   'enemy_winder',
   'enemy_flyer_side',
   'enemy_winder_side',
+  // the army of chapters 2-5 (sim/army) and the goal stages' cart, top and side, and the beacon
+  ...['mole', 'shield', 'mortar', 'egg', 'mite', 'cart'].flatMap((k) => [`enemy_${k}`, `enemy_${k}_side`]),
+  'enemy_beacon',
   'enemy_boss',
   'enemy_clock',
   'enemy_tripod',

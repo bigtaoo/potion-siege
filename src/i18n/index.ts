@@ -1,5 +1,6 @@
 import { en, type Table } from './en';
 import { MORE, MORE_NAMES } from './more';
+import type { ArmyTable } from './army/en';
 
 // English is the source: every other table is typed as Table, so a missing or extra key is a
 // compile error. English ships in the main bundle; the other languages are their own chunks
@@ -29,18 +30,34 @@ export function detectLocale(candidates: readonly (string | null | undefined)[])
   return 'en';
 }
 
-/** Fetches `locale`'s table if it is not in hand yet; false when the fetch failed (offline), and
- *  the caller stays in the language it had. */
+/** Fetches `locale`'s table if it is not in hand yet, and a later part's words once one is in;
+ *  false when the table's fetch failed (offline), and the caller stays in the language it had. */
 export async function loadLocale(locale: Locale): Promise<boolean> {
-  if (TABLES[locale]) return true;
   const load = MORE[locale];
-  if (!load) return false;
-  try {
-    TABLES[locale] = await load();
-    return true;
-  } catch {
-    return false;
+  if (!TABLES[locale]) {
+    if (!load) return false;
+    try {
+      TABLES[locale] = await load();
+    } catch {
+      return false;
+    }
   }
+  await later?.(locale);
+  return true;
+}
+
+/** Words of a part fetched later than the table (the army of chapters 2-5: i18n/army), by language;
+ *  t() reads a key there when the table has none, the current language's first, then English's. */
+const PARTS: Partial<Record<Locale, object>> = {};
+let later: ((locale: Locale) => Promise<void>) | null = null;
+
+export function addPart(locale: Locale, words: object): void {
+  PARTS[locale] = words;
+}
+
+/** What fetches a part's words for a language the player switches to (loadLocale waits for it). */
+export function onLocale(fetch: (locale: Locale) => Promise<void>): void {
+  later = fetch;
 }
 
 /** Switches to `locale`, if its table is in hand (loadLocale first); English otherwise. */
@@ -60,7 +77,9 @@ export function localeName(locale: Locale): string {
 }
 
 type Paths<T> = { [K in keyof T & string]: T[K] extends string ? K : `${K}.${Paths<T[K]>}` }[keyof T & string];
-export type TextKey = Paths<Table>;
+export type TextKey = Paths<Table> | Paths<ArmyTable>;
+
+const walk = (from: unknown, key: string) => key.split('.').reduce<unknown>((v, part) => (v as Record<string, unknown> | undefined)?.[part], from);
 
 /**
  * The string for a dotted key, with {name} placeholders filled in; {n|one:day|other:days} picks
@@ -68,8 +87,7 @@ export type TextKey = Paths<Table>;
  * Russian; a missing form reads `other`).
  */
 export function t(key: TextKey, params: Record<string, string | number> = {}): string {
-  let v: unknown = table;
-  for (const part of key.split('.')) v = (v as Record<string, unknown>)[part];
+  const v = walk(table, key) ?? walk(PARTS[current], key) ?? walk(PARTS.en, key) ?? key;
   return String(v)
     .replace(/\{(\w+)\|([^{}]+)\}/g, (whole, name: string, forms: string) => (name in params ? pluralForm(forms, Number(params[name]), current) : whole))
     .replace(/\{(\w+)\}/g, (_, name: string) => String(params[name] ?? `{${name}}`));

@@ -123,6 +123,8 @@ export function challengeSetup(m: MetaSave, c: Challenge): BattleSetup {
   };
   return {
     ...s,
+    // a challenge plays its stage's waves to the end, whatever goal the stage has
+    goal: undefined,
     enemyHp: s.enemyHp * (has('critDay') ? X.critDay.hp : 1) * (has('swift') ? X.swift.hp : 1),
     wallHp: s.wallHp * (has('ironWall') ? X.ironWall.wall : 1),
     // the rain replaces the base purse, not the workshop's bonus on top of it

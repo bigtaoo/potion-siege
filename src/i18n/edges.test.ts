@@ -7,6 +7,8 @@ vi.mock('./more', () => ({
   MORE_NAMES: {},
 }));
 
+// The test setup has the i18n table in already (the army chunk brings it): a fresh copy reads the mock.
+vi.resetModules();
 const { loadLocale, localeName, setLocale, t } = await import('./index');
 
 describe('i18n edges', () => {

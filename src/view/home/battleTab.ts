@@ -20,6 +20,7 @@ import { hardToggle, plateStars, TOGGLE_ROOM, TOGGLE_W, toggleShown } from './ha
 import { NEXT_H, nextCard, nextThing } from './nextCard';
 import { weekClaimable } from '../../sim/week';
 import { caption, chapterTitle, type Area } from './shared';
+import { ARMY_VIEW } from '../armyView';
 import { SWEEP_W, sweepButton, sweepShown } from './sweepButton';
 
 /** The main line, top to bottom: the stage between its arrows and what it sends, the commander
@@ -145,9 +146,12 @@ function stageCard(root: Container, m: MetaSave, act: HomeActions, x: number, y:
   });
   card.addChild(row);
   const twists = stageTwists(m.stage);
-  if (twists.length > 0) {
+  // a goal stage says its goal (view/army) in the tag, before its twists' names
+  const goal = ARMY_VIEW.on?.goal(m.stage);
+  if (twists.length > 0 || goal) {
     // one twist says what it does; two only name themselves, in one tag
-    const text = twists.length === 1 ? `${t(`twist.${twists[0]}.name`)} · ${t(`twist.${twists[0]}.desc`)}` : twists.map((id) => t(`twist.${id}.name`)).join(' · ');
+    const one = twists.length === 1 ? `${t(`twist.${twists[0]}.name`)} · ${t(`twist.${twists[0]}.desc`)}` : twists.map((id) => t(`twist.${id}.name`)).join(' · ');
+    const text = goal ? [goal, ...twists.map((id) => t(`twist.${id}.name`))].join(' · ') : one;
     const tag = twistTag(text, twists.some((id) => id === 'finale' || id === 'elite') ? P.red : P.brassDark, cw - 40);
     tag.y = CARD_BOTTOM - 20;
     card.addChild(tag);

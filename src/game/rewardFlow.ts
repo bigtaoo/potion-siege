@@ -84,7 +84,7 @@ export function showClaim(g: RewardTaps, item: string, crystals: number, from: {
 
 /** The layer in the menu's units now (each frame keeps it so, rewardFrame), for a show from a
  *  point of the menu's. */
-function fitLayer(g: Pick<Game, 'reward' | 'menu' | 'homeUi'>): void {
+export function fitLayer(g: Pick<Game, 'reward' | 'menu' | 'homeUi'>): void {
   g.reward.scale.copyFrom(g.menu.scale);
   const fit = g.homeUi.menuFit;
   if (fit) g.reward.layout(fit.w, fit.h);
