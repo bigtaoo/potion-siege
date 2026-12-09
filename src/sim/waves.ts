@@ -5,7 +5,7 @@ import { FP, ticks } from './math/fixed';
 import type { Prng } from './math/prng';
 import { DEBUT, debutsIn, firstElites, flock } from './debuts';
 import { isHordeWave, joinHorde, rankAndFile } from './horde';
-import { BALANCE, BOSS_KINDS, isBoss, type BossKind, type EnemyKind } from './types';
+import { BALANCE, BOSS_KINDS, isBoss, type ArmyKind, type BossKind, type EnemyKind } from './types';
 
 export interface Spawn {
   /** Ticks after the wave starts. */
@@ -67,12 +67,9 @@ export const FIRST_STAGE: Record<EnemyKind, number> = {
   tripod: bossStage('tripod'),
   anvil: bossStage('anvil'),
   gear: bossStage('gear'),
-  mole: ARMY_FROM.mole!.debut,
-  shield: ARMY_FROM.shield!.debut,
-  mortar: ARMY_FROM.mortar!.debut,
-  egg: ARMY_FROM.egg!.debut,
-  mite: ARMY_FROM.mite!.debut,
   beacon: 25,
+  // the army of chapters 2-5 debuts where sim/armyHooks.ts says
+  ...(Object.fromEntries(Object.entries(ARMY_FROM).map(([k, v]) => [k, v.debut])) as Record<Exclude<ArmyKind, 'beacon'>, number>),
 };
 
 /** The first wave each kind can turn up in, on the stages it is on. */
@@ -95,12 +92,7 @@ export const FIRST_WAVE: Record<EnemyKind, number> = {
   tripod: firstBossWave('tripod'),
   anvil: firstBossWave('anvil'),
   gear: firstBossWave('gear'),
-  mole: 2,
-  shield: 2,
-  mortar: 2,
-  egg: 2,
-  mite: 2,
-  beacon: 1,
+  mole: 2, shield: 2, mortar: 2, egg: 2, mite: 2, beacon: 1,
 };
 
 /** The stage `kind` comes on for good, from then on: its debut aside. */

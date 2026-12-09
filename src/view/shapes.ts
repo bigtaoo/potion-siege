@@ -1,7 +1,7 @@
 // Placeholder art: every hero and enemy is drawn from plain shapes until real art arrives.
 
 import type { Graphics } from 'pixi.js';
-import { isBoss, type Enemy, type HeroKind } from '../sim/types';
+import { isBoss, type Enemy, type EnemyKind, type HeroKind } from '../sim/types';
 import { COLORS, HERO_COLORS } from './ui';
 import { LIGHT } from './kit/palette';
 import { drawUpright, isLand } from './landView';
@@ -56,8 +56,10 @@ export function heroShadow(g: Graphics, x: number, y: number, w: number, alpha =
   drawUpright(g, x, y, (ox, oy) => g.ellipse(ox, oy, w / 2, w * 0.16).fill({ color: 0x000000, alpha: 0.3 * alpha }));
 }
 
-const ENEMY_COLORS = { grunt: 0x4f8a8b, runner: 0x7aa6c2, brute: 0x6b5b95, boss: 0x3d2c5e, flyer: 0xc9a24a, winder: 0x3f9a96, clock: 0x7a3b22, tripod: 0x3fa7b5, anvil: 0xd2602a, gear: 0x6a3d9a,
-  mole: 0x7a5a3a, shield: 0x5f7180, mortar: 0x8a4b2a, egg: 0xb08a3e, mite: 0x9a6b3a, beacon: 0xffb347 } as const;
+/** The body's colour when its art is not in yet: one brass for the army of chapters 2-5. */
+const ENEMY_COLORS: Partial<Record<EnemyKind, number>> = {
+  grunt: 0x4f8a8b, runner: 0x7aa6c2, brute: 0x6b5b95, boss: 0x3d2c5e, flyer: 0xc9a24a, winder: 0x3f9a96, clock: 0x7a3b22, tripod: 0x3fa7b5, anvil: 0xd2602a, gear: 0x6a3d9a,
+};
 
 /** The halo round an elite's core: hot orange, it reads on every chapter's metal and field. */
 export const ELITE_GLOW = 0xff7a1a;
@@ -85,7 +87,7 @@ export function drawEnemy(g: Graphics, e: Enemy, art: 'under' | 'over' | null = 
   else if (e.kind === 'brute') g.roundRect(x - r, y - r, r * 2, r * 2, r * 0.4);
   else g.circle(x, y, r);
   const frozen = e.freezeTime > 0;
-  g.fill(frozen ? 0xbfefff : ENEMY_COLORS[e.kind]).stroke({ width: isBoss(e.kind) ? 9 : 6, color: 0x0a1320 });
+  g.fill(frozen ? 0xbfefff : (ENEMY_COLORS[e.kind] ?? 0x8a6b3a)).stroke({ width: isBoss(e.kind) ? 9 : 6, color: 0x0a1320 });
   if (isBoss(e.kind)) {
     g.poly([x - r * 0.6, y - r * 0.8, x - r * 0.6, y - r * 1.25, x - r * 0.3, y - r * 1.0, x, y - r * 1.35, x + r * 0.3, y - r * 1.0, x + r * 0.6, y - r * 1.25, x + r * 0.6, y - r * 0.8])
       .fill(COLORS.gold)

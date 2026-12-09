@@ -6,7 +6,7 @@ import { t } from '../../i18n';
 import { extremes } from '../../sim/enemies';
 import type { MetaSave } from '../../sim/meta';
 import { ARMY as ARMY_ON } from '../../sim/armyHooks';
-import { BOSS_KINDS, ENEMY_KINDS, isBoss, type BossKind, type EnemyKind, type HeroKind } from '../../sim/types';
+import { ARMY_KINDS, BOSS_KINDS, ENEMY_KINDS, isBoss, type BossKind, type EnemyKind, type HeroKind } from '../../sim/types';
 import { endlessBossesMet, FIRST_STAGE } from '../../sim/waves';
 import { bossTag, bottle, enemySprite, fit, ink, lightTile, P, tappable } from '../kit';
 import { INK } from '../potion';
@@ -17,9 +17,8 @@ import { board, FOOT, HEAD, STRONG, WEAK, type CodexArea } from './common';
  *  2-5 once its chunk is in (its numbers come with it, sim/armyHooks.ts), then the bosses (the
  *  last row of a landscape page). */
 function army(): readonly EnemyKind[] {
-  return ['grunt', 'runner', 'brute', 'flyer', 'winder', ...(ARMY_ON.on ? NEW_ARMY : []), ...BOSS_KINDS];
+  return ['grunt', 'runner', 'brute', 'flyer', 'winder', ...(ARMY_ON.on ? ARMY_KINDS.filter((k) => k !== 'beacon') : []), ...BOSS_KINDS];
 }
-const NEW_ARMY = ['mole', 'shield', 'mortar', 'egg', 'mite'] as const;
 /** The bosses the best endless run has met: shown in full, whatever stage is picked. */
 let met: readonly EnemyKind[] = [];
 

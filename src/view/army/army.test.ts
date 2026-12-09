@@ -8,8 +8,9 @@ import { Battle } from '../../sim/battle';
 import { baseSetup } from '../../sim/battleSetup';
 import { TICK_RATE, toFp } from '../../sim/math/fixed';
 import { spawn } from '../../sim/spawn';
-import type { BattleEvent, Enemy, EnemyKind } from '../../sim/types';
+import { ARMY_KINDS, type BattleEvent, type Enemy, type EnemyKind } from '../../sim/types';
 import { ARMY_VIEW } from '../armyView';
+import { BASH_EVERY } from '../enemyGait';
 import { FxLayer } from '../battleView/fxLayer';
 import { clock, goal } from './index';
 
@@ -41,6 +42,8 @@ beforeAll(async () => {
 describe('the army view', () => {
   it('fills in its hook as it loads', () => {
     expect(ARMY_VIEW.on).not.toBeNull();
+    // and its kinds' pace on the wall (view/enemyGait.ts)
+    for (const k of ARMY_KINDS) expect(BASH_EVERY[k], k).toBeGreaterThan(0);
   });
 
   it('writes seconds as m:ss', () => {

@@ -10,6 +10,7 @@ import { K } from '../../sim/field';
 import { FP, TICK_RATE } from '../../sim/math/fixed';
 import { enemyTexture } from '../art';
 import { ARMY_VIEW } from '../armyView';
+import { BASH_EVERY } from '../enemyGait';
 import { lerpX, lerpY } from '../fixedStep';
 import { artBarTop, enemyBarBox } from '../shapes';
 import { armyEvent } from './fx';
@@ -92,4 +93,5 @@ function draw(b: Battle, alpha: number, now: number, w: Graphics, u: Graphics): 
   }
 }
 
+Object.assign(BASH_EVERY, { mole: 0.75, shield: 1, mortar: 1.2, egg: 1.1, mite: 0.45, beacon: 1 });
 ARMY_VIEW.on = { event: armyEvent, draw, wave, goal };

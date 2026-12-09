@@ -301,7 +301,7 @@ hp 乘法和现有敌人一样：`waveHp(wave) × hp × stageHp(stage)`，再乘
 ### 8.3 经济、体积、帧
 
 - 经济（`npm run economy`）：休闲玩家到第 20 关第 9 天（main 第 11 天）；全满第 159 天（main 162）。在 10% 内。
-- 主包（gzip，预算 318 KB）：CrazyGames 306.6、Playgama 308.2、Yandex 307.5、iOS 314.2、Android 317.8 KB。Android 是最紧的一个，main 上 316.4，S16 加了 1.4 KB（新敌人和目标的模拟规则在主包，画和 HUD 在 `army` 懒加载块里）。剩 0.2 KB，下一个往主包加东西的任务要先挪出空间。
+- 主包（gzip，预算 318 KB）：CrazyGames 306.6、Playgama 308.2、Yandex 307.5、iOS 314.2、Android 317.8 KB。Android 是最紧的一个，main 上 316.4，S16 加了 1.4 KB（新敌人和目标的模拟规则在主包，画和 HUD 在 `army` 懒加载块里）。剩 0.2 KB，下一个往主包加东西的任务要先挪出空间。合进 main 后（main 已有 S22，+0.2 KB）Android 到 318.05 KB，超了 54 B；于是把新兵种在主包里剩下的几张表挪进 `army` 块或收紧（敲墙节奏 `BASH_EVERY` 由 `view/army` 补上，无图时的身体颜色新兵种共用一种黄铜色，`FIRST_STAGE` 从 `ARMY_FROM` 生成，图名单用循环生成，图鉴的新兵种名单复用 `ARMY_KINDS`），合并后 Android 主包 317.96 KB（317957 B），剩 43 B。
 - 帧开销（`npm run framecost`，4× CPU，开发版构建，main 7f2f289 和本分支轮流跑，每次 20 秒，机器上同时还有别的会话在跑，单次波动 ±15%）：
   - horde（第一关开局，没有新敌人，看有没有拖慢老东西）：脚本 ms/帧 本分支 27.7（4 次）、main 26.2（5 次），+6%；同一轮配对 +7%、−2%、−6%。重建图形数一样（约 59/帧）。在 10% 内。
   - endless 第 20 波（第 2 章，有鼹鼠）：本分支 83.4 ms/帧（4 次，平均 112 个敌人），main 96.3（3 次，121 个）；按每个敌人算 0.75 vs 0.80 ms。重建图形 235 vs 218/帧（+8%）。在 10% 内。
