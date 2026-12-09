@@ -36,7 +36,8 @@
 // `npm run replays` plays them again. POST /s keeps a player's save copy and POST /s/get hands a
 // signed-in account's back to the device it is bound to (server/saveVault.mjs). POST /l puts a save copy's scores on the leaderboards and
 // GET /l?board=<endless|stars> reads one (server/leaderboard.mjs); POST /p brings the replay that proves a tower run's score
-// for the endless and weekly boards' top rows (server/proofDesk.mjs). Every route but /health is charged to a per-address budget
+// for the endless and weekly boards' top rows (server/proofDesk.mjs). POST /f answers the friends panel (codes, adds, the list:
+// server/friends.mjs) and POST /d friend duels (server/duels.mjs), all under <dir>/social. Every route but /health is charged to a per-address budget
 // before its body is read (server/collectorLimits.mjs). GET /c serves the signed remote config table
 // from <dir>/remote.json (server/remoteConfig.mjs).
 
@@ -52,6 +53,9 @@ import { EventFiles } from './eventFiles.mjs';
 import { CONFIG_FILE, RemoteConfig } from './remoteConfig.mjs';
 import { BUCKETS } from './remoteKeys.mjs';
 import { ProofBook, ProofDesk } from './proofDesk.mjs';
+import { SocialStore } from './socialStore.mjs';
+import { Friends, MAX_FRIEND_POST } from './friends.mjs';
+import { Duels } from './duels.mjs';
 
 /** @typedef {import('node:http').IncomingMessage} Req */
 /** @typedef {import('node:http').ServerResponse} Res */
@@ -81,6 +85,10 @@ const boards = new Leaderboards(join(dir ?? dirname(single), 'boards'), console.
 const book = new ProofBook(join(dir ?? dirname(single), 'boards'));
 if (book.fresh) book.seed(boards.boards, Date.now());
 const desk = new ProofDesk(join(dir ?? dirname(single), 'proofs'), { book, boards, vault });
+const social = new SocialStore(join(dir ?? dirname(single), 'social'), { heldAt: (id) => vault.heldAt(id) });
+const friends = new Friends({ store: social, vault });
+const duels = new Duels(join(dir ?? dirname(single), 'social'), { store: social, vault, desk });
+desk.duels = duels;
 const remote = new RemoteConfig(join(dir ?? dirname(single), CONFIG_FILE));
 let replaysPrunedAt = -1;
 /** Drops the replays past their days and the save copies and board entries past their months, once an hour. @param {number} now */
@@ -92,6 +100,8 @@ function pruneReplays(now) {
   vault.prune(now);
   boards.prune(now);
   book.prune(now);
+  social.prune(now);
+  duels.tick(now);
 }
 
 /** @type {(string | null)[]} */
@@ -348,6 +358,12 @@ function failed(res, err) {
   }
 }
 
+/** Writes a social route's answer: its status, and its JSON when it has one. @param {Res} res @param {{ status: number, doc?: unknown }} a */
+function answered(res, a) {
+  if (a.doc === undefined) return res.writeHead(a.status, cors).end();
+  res.writeHead(a.status, { ...cors, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }).end(JSON.stringify(a.doc));
+}
+
 /** @param {Req} req @param {Res} res */
 function handle(req, res) {
   const now = Date.now();
@@ -376,8 +392,8 @@ function handle(req, res) {
     eventFiles.append(now, JSON.stringify(line) + '\n');
     return res.writeHead(204, cors).end();
   }
-  const big = rate === 'replays' || rate === 'proofs';
-  const limit = big ? MAX_REPLAY : rate === 'boards' ? MAX_POST : MAX_BODY;
+  const big = rate === 'replays' || rate === 'proofs' || rate === 'duels';
+  const limit = big ? MAX_REPLAY : rate === 'boards' ? MAX_POST : rate === 'friends' ? MAX_FRIEND_POST : MAX_BODY;
   if (length > limit) return refuse(res, 413);
   if (big && !bigReads.take()) return refuse(res, 503, { 'Retry-After': '5' });
   readBody(req, { limit, over: (n) => limits.spend(rate, ip, n) }, (err, text = '') => {
@@ -386,6 +402,7 @@ function handle(req, res) {
       if (err) return err in STATUS ? refuse(res, STATUS[err]) : undefined;
       let out = null;
       if (rate === 'proofs') res.writeHead(desk.take(text), cors).end();
+      else if (rate === 'friends' || rate === 'duels') answered(res, rate === 'friends' ? friends.answer(text, ip) : duels.answer(text));
       else if (big) replay(text, res);
       else if (rate === 'saves') out = req.url === '/s/get' ? accountCopy(text, res) : saveCopy(text, res, ip);
       else if (rate === 'boards') boardPost(text, res);

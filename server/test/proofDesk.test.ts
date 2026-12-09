@@ -28,7 +28,7 @@ function body(over: Record<string, unknown> = {}, seed = 7): Record<string, unkn
 const text = (over: Record<string, unknown> = {}, seed = 7) => JSON.stringify(body(over, seed));
 
 /** A desk whose check answers from `answer` (each call waits for the test to settle it when `hold`). */
-function desk({ answer = (): Verdict => ({ ok: true, wave: 40 }), hold = false, now = NOW } = {}) {
+function desk({ answer = (): Verdict => ({ ok: true, wave: 40, ticks: 900 }), hold = false, now = NOW } = {}) {
   const posts: string[] = [];
   const lines: string[] = [];
   const book = new ProofBook(join(dir, 'boards'), () => {});
@@ -138,7 +138,7 @@ describe('the proof desk', () => {
       order.push((job.replay as { seed: number }).seed);
       await new Promise((r) => setTimeout(r, 5));
       playing--;
-      return { ok: true, wave: 1 };
+      return { ok: true, wave: 1, ticks: 0 };
     };
     for (const s of [3, 1, 2]) d.take(text({}, s));
     await d.idle;
@@ -173,6 +173,19 @@ describe('the proof desk', () => {
     expect(readdirSync(proofs)).toEqual([]);
     // a restart remembers what it took, so the same proof is not queued twice
     expect(again.d.seen.size).toBe(1);
+  });
+
+  it('hands a duel run’s verdict to the duels, never to the book or the boards', async () => {
+    const { d, book, posts } = desk();
+    const settled: string[] = [];
+    d.duels = { settled: (job, v) => settled.push(`${job.cid} ${'ok' in v && v.ok ? v.ticks : '-'}`) };
+    const job = { id: ID, platform: 'web', week: WEEK, save: '{}', replay: { seed: 1, hash: 2 }, at: NOW, kind: 'duel' as const, cid: 'c1', side: ID };
+    expect(d.enqueue(`${ID}-dc1.json`, job)).toBe(202);
+    expect(d.enqueue(`${ID}-dc1.json`, job)).toBe(202);
+    await d.idle;
+    expect(settled).toEqual(['c1 900']);
+    expect(posts).toEqual([]);
+    expect(book.proven(ID, 'endless', '')).toBe(0);
   });
 });
 
