@@ -85,6 +85,7 @@ export const modes: Widen<typeof en> = {
     offline: '순위표에 연결할 수 없어요',
     offlineWhy: '순위표는 인터넷이 필요해요. 연결을 확인하고 다시 시도해 주세요.',
     retry: '다시 시도',
+    friends: '⚔ 친구와 대결',
     empty: '아직 아무도 없어요. 첫 번째가 되어 보세요!',
     wave: '{n} 웨이브',
     starCount: '별 {n}개',

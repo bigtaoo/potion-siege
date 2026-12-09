@@ -85,6 +85,7 @@ export const modes: Widen<typeof en> = {
     offline: 'Papan peringkat tak terjangkau',
     offlineWhy: 'Papan peringkat butuh internet: periksa koneksimu, lalu coba lagi.',
     retry: 'Coba lagi',
+    friends: '⚔ Teman & duel',
     empty: 'Belum ada siapa pun. Jadilah yang pertama!',
     wave: 'Gelombang {n}',
     starCount: '{n} bintang',

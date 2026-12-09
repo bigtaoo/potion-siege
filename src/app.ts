@@ -202,20 +202,24 @@ export class Game {
   }
 
   /** `cause` null: an idle battle under the home screen, no run. */
-  newBattle(cause: RunCause | null, ch: Challenge | null = null): void {
+  newBattle(cause: RunCause | null, ch: Challenge | null = null, given: Battle | null = null): void {
     const s = this.session;
+    // a friend duel given up, or broken off by any new battle (home's idle one too), is answered as it stood
+    if (s.battle) s.duel?.left(s.battle);
     s.tracker?.close('again');
     // a new player's runs on stage 1 share one seed until the first win, for comparable telemetry
     const fixed = cause === 'first' || cause === 'again' ? firstSeed(this.save) : null;
     const seed = fixed ?? (Math.random() * 2 ** 32) >>> 0;
-    const b = ch ? new Battle(ch.seed, challengeSetup(this.save, ch)) : new Battle(seed, cause === 'endless' ? towerSetup(this.save, this.today()) : stageSetup(this.save));
-    const endless = cause === 'endless' ? { result: null, week: this.save.alchemy.week.id } : null;
+    // `given`: a duel's battle, set up on the challenger's seed, week and remote overrides (social/duelPlay.ts)
+    const tower = cause === 'endless' || cause === 'duel';
+    const b = given ?? (ch ? new Battle(ch.seed, challengeSetup(this.save, ch)) : new Battle(seed, tower ? towerSetup(this.save, this.today()) : stageSetup(this.save)));
+    const endless = tower ? { result: null, week: this.save.alchemy.week.id } : null;
     s.begin(b, cause ? new RunTracker(this.analytics, b, this.save.runs + 1, cause) : null, endless);
     // `ready` runs from here (past any break ad) for the runs a tap started; a run also frees the
     // textures the menu's or result screen's texts gave back to Pixi's TexturePool, which keeps them
     // on the GPU for good, after the caller has torn that screen down (docs/perf.md)
     if (s.tracker) {
-      this.perf.start(ch || cause === 'endless' ? 0 : chapterOf(b.setup.stage), cause === 'first' || cause === 'autoplay' ? null : performance.now());
+      this.perf.start(ch || tower ? 0 : chapterOf(b.setup.stage), cause === 'first' || cause === 'autoplay' ? null : performance.now());
       queueMicrotask(() => TexturePool.clear());
     }
     if (cause) this.flow.go('battle');
@@ -225,7 +229,7 @@ export class Game {
     this.hud.veteran = this.save.achievements.stats.merges >= VETERAN_MERGES;
     this.hud.offerSpeed(!!s.tracker && canHurry(this.save), !this.autoplay && topPick(this.save));
     this.view.attach(b);
-    this.view.starMark = () => !ch && cause !== 'endless' && !s.revived;
+    this.view.starMark = () => !ch && !tower && !s.revived;
     this.hud.attach(b);
     this.banners.clear();
     // today's tasks exist before the first battle counts toward them (a fresh save has none)

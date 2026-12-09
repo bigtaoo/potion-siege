@@ -85,6 +85,7 @@ export const modes: Widen<typeof en> = {
     offline: '连不上排行榜',
     offlineWhy: '排行榜需要联网：请检查网络连接，然后重试。',
     retry: '重试',
+    friends: '⚔ 好友与对决',
     empty: '还没有人上榜，来当第一个！',
     wave: '第 {n} 波',
     starCount: '{n} 星',

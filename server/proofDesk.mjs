@@ -8,7 +8,9 @@
 // below the proven rows. A run that plays back proves its wave for the endless board and, in its
 // week, the weekly board (the book, boards/proofs.json), and the copy's scores are posted again.
 // A save is still the player's file: a forged one with stronger potions than it earned that
-// plays a real run proves that run (no economy check).
+// plays a real run proves that run (no economy check). A friend duel's run (server/duels.mjs) waits
+// in the same queue (kind 'duel', with the seed and remote overrides the duel was set on) and its
+// verdict goes back to the duels, not to the boards.
 
 import { appendFileSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -32,7 +34,11 @@ const DAY = /^\d{4}-\d{2}-\d{2}$/;
 /** @typedef {import('./proofCheck.mjs').Verdict} Verdict */
 /** One copy's proven scores: the endless board's best wave, and the weekly board's for a week. @typedef {{
  *   at: number, endless?: number, weekly?: { day: string, score: number } }} Proof */
-/** A queued proof. @typedef {{ id: string, platform: string, week: string, save: string, replay: unknown, at: number }} Job */
+/** What a duel's run must have been set on. @typedef {{ seed: number, remote: unknown }} Want */
+/** A queued proof: a board's, or a duel's (`cid`, the `side` that played it, and what it must match).
+ *  @typedef {{ id: string, platform: string, week: string, save: string, replay: unknown, at: number,
+ *   kind?: 'duel', cid?: string, side?: string, want?: Want }} Job */
+/** Where a duel's verdict goes. @typedef {{ settled: (job: Job, v: Verdict) => void }} DuelDesk */
 
 /** @param {unknown} v @returns {v is Record<string, unknown>} */
 const isObject = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -145,6 +151,8 @@ export class ProofDesk {
     this.check = check;
     this.log = log;
     this.now = now;
+    /** Where duels' verdicts go (collector.mjs sets it). @type {DuelDesk | null} */
+    this.duels = null;
     /** Why the checks cannot run here (no sim bundle), or null while they can. @type {string | null} */
     this.down = null;
     this.busy = false;
@@ -194,13 +202,17 @@ export class ProofDesk {
     }
     if (!proof) return 400;
     if (!this.vault.copyOf(proof.id, proof.token)) return 404;
-    if (this.down) return 503;
-    const name = `${proof.id}-${proof.key}.json`;
-    if (this.seen.has(name)) return 202;
-    if (this.queue.filter((q) => q.job.id === proof.id).length >= PER_ID) return 429;
-    if (this.queue.length >= MAX_QUEUE) return 503;
-    /** @type {Job} */
     const job = { id: proof.id, platform: proof.platform, week: proof.week, save: proof.save, replay: proof.replay, at: now };
+    return this.enqueue(`${proof.id}-${proof.key}.json`, job);
+  }
+
+  /** Queues `job` as the file `name`: 202 queued (or already), 429 too many for its copy, 503 the
+   *  checks down or the queue full. The duels queue theirs here. @param {string} name @param {Job} job @returns {number} */
+  enqueue(name, job) {
+    if (this.down) return 503;
+    if (this.seen.has(name)) return 202;
+    if (this.queue.filter((q) => q.job.id === job.id).length >= PER_ID) return 429;
+    if (this.queue.length >= MAX_QUEUE) return 503;
     const file = join(this.dir, name);
     writeFileSync(`${file}.tmp`, JSON.stringify(job));
     renameSync(`${file}.tmp`, file);
@@ -251,6 +263,7 @@ export class ProofDesk {
     this.queue.shift();
     this.unlink(q.file);
     const now = this.now();
+    if (job.kind === 'duel') return this.duels?.settled(job, v);
     if (v.ok) {
       this.book.record(job.id, job.week, v.wave, now);
       this.log(`collector: proof of ${job.id.slice(0, 6)} holds: wave ${v.wave} in week ${job.week}`);

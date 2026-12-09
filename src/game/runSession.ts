@@ -14,7 +14,15 @@ import type { FeedbackAsk } from '../view/feedback';
 import { FixedStep } from '../view/fixedStep';
 
 /** What started a battle; null (no run) is the idle battle under the home screen. */
-export type RunCause = 'first' | 'again' | 'next' | 'autoplay' | 'challenge' | 'endless';
+export type RunCause = 'first' | 'again' | 'next' | 'autoplay' | 'challenge' | 'endless' | 'duel';
+
+/** A friend duel's run (social/duelPlay.ts, which sets it on the session after `newBattle`): `end`
+ *  takes over the battle's end, `left` a new battle started before it ended (both answer the duel
+ *  with the run as it stood). */
+export interface DuelRun {
+  end(b: Battle): void;
+  left(b: Battle): void;
+}
 
 /** Today's challenge on: which one, the streak bonus its start paid and, once it ended, what it booked. */
 export interface ChallengeRun {
@@ -44,6 +52,8 @@ export class RunSession {
   purse = new Purse();
   challenge: ChallengeRun | null = null;
   endless: EndlessRun | null = null;
+  /** Unset before the first battle (begin sets it). */
+  duel?: DuelRun | null;
   revived = false;
   /** The stars a won stage booked, for the result screen. */
   stars: StarsResult | null = null;
@@ -60,6 +70,8 @@ export class RunSession {
   resultAt = 0;
   /** The one-time rating question on the result screen after run 3 (web only), while it is up. */
   ask: FeedbackAsk | null = null;
+  /** The share and duel strip on the result screen (social/endStrip.ts), while it is up. */
+  strip?: { close(): void } | null;
   /** Turns frame time into battle ticks and says how far into the next tick the view is. */
   loop = new FixedStep();
   /** The first battle's tutorial, while it runs (game/tutorialFlow.ts), and its step's log. */
@@ -73,6 +85,7 @@ export class RunSession {
     this.tracker = tracker;
     this.challenge = null;
     this.endless = endless;
+    this.duel = null;
     this.purse = new Purse();
     this.revived = false;
     this.stars = null;

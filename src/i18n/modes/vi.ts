@@ -85,6 +85,7 @@ export const modes: Widen<typeof en> = {
     offline: 'Không kết nối được bảng xếp hạng',
     offlineWhy: 'Bảng xếp hạng cần internet: hãy kiểm tra kết nối rồi thử lại.',
     retry: 'Thử lại',
+    friends: '⚔ Bạn bè & đấu',
     empty: 'Chưa có ai. Hãy là người đầu tiên!',
     wave: 'Đợt {n}',
     starCount: '{n} sao',

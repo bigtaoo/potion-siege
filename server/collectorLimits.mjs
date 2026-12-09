@@ -9,7 +9,7 @@ export const MAX_BODY = 64 * 1024;
 /** A battle's replay (POST /r), or a proof's with its save (POST /p): a long endless run's commands come to well under this. */
 export const MAX_REPLAY = 256 * 1024;
 
-/** @typedef {'events' | 'replays' | 'saves' | 'boards' | 'config' | 'proofs'} Rate */
+/** @typedef {'events' | 'replays' | 'saves' | 'boards' | 'config' | 'proofs' | 'friends' | 'duels'} Rate */
 /** @typedef {{ requests: number, bytes: number }} Budget */
 /** @typedef {import('node:http').IncomingMessage} Req */
 
@@ -21,7 +21,8 @@ export const MAX_REPLAY = 256 * 1024;
  * page is hidden, and is read once per launch of a signed-in player. A leaderboard is posted after
  * a battle and read when its panel opens or switches board. The remote config is read once per
  * launch. A proof (a tower run's replay and its save) goes after a record run, and again on a
- * launch while one waits.
+ * launch while one waits. The friends panel asks for its list when it opens and once per add,
+ * remove or rename; a duel goes with its run (a replay and a save), its inbox when the panel opens.
  * @type {Record<Rate, Budget>}
  */
 export const RATES = {
@@ -31,6 +32,8 @@ export const RATES = {
   boards: { requests: 30, bytes: 32 * 1024 },
   config: { requests: 30, bytes: 0 },
   proofs: { requests: 20, bytes: 4 * 1024 * 1024 },
+  friends: { requests: 30, bytes: 32 * 1024 },
+  duels: { requests: 20, bytes: 4 * 1024 * 1024 },
 };
 
 /** The budget a request is charged to, from its method and path alone, or null for none. @param {string | undefined} method @param {string | undefined} url
@@ -43,6 +46,8 @@ export function rateOf(method, url) {
   if ((method === 'POST' && url === '/l') || (method === 'GET' && url?.startsWith('/l?'))) return 'boards';
   if (method === 'GET' && (url === '/c' || url?.startsWith('/c?'))) return 'config';
   if (method === 'POST' && url === '/p') return 'proofs';
+  if (method === 'POST' && url === '/f') return 'friends';
+  if (method === 'POST' && url === '/d') return 'duels';
   return null;
 }
 

@@ -202,6 +202,15 @@ export class SaveVault {
     return doc && typeof doc.save === 'string' ? doc.save : null;
   }
 
+  /** When the copy `id` was last written, or null when there is none (social records go with it). @param {string} id */
+  heldAt(id) {
+    try {
+      return ID.test(id) ? statSync(join(this.dir, `${id}.json`)).mtimeMs : null;
+    } catch {
+      return null;
+    }
+  }
+
   /** The bytes of all save files on disk. */
   count() {
     let n = 0;

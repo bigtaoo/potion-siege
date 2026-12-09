@@ -45,6 +45,8 @@
 | `crystals` | 一局结算拿到水晶：`gain`、`total`、`stage`、`first`、`share`；×2 广告时 `double` |
 | `daily_claim` | 领每日登录、任务、欢迎礼或扫荡（item 为 sweep / sweep_ad）：`item`、`crystals`、`total` |
 | `dialog` | 弹窗：`id`（login/welcome/remind…）、`action`（open/claim/yes/no）、`auto` |
+| `duel_answer` | 应战对决打完：`wave`、`secs`、`whole`（打到结束而不是中途离开） |
+| `duel_send` | 无尽结果发对决给好友（S22）：`to`（人数）、`wave` |
 | `endless_end` | 无尽结束：`wave`、`best`、`record`、`gain`、`milestones`、`revived` |
 | `endless_start` | 无尽开始：`best`、`runs` |
 | `feedback` | 评分提交：`rating`、`text` |
@@ -57,6 +59,7 @@
 | `first_ultimate` | 第一次出现终极卡（offer 的 reason=ultimate）：`t`、`wave` |
 | `first_upgrade` | 第一次出现升级卡（战中 offer 的 reason=upgrade）：`t`、`wave` |
 | `first_win` | 第一次胜利：`run` |
+| `friend_add` | 加好友（S22）：`how`（code 输入好友码 / invite 邀请链接）、`friends`（加后人数） |
 | `guide_step` | 主页引导手每一步：`id`、`chapter`、`waitS`、`result`、`run` |
 | `hint_upgrade_button` | 第一次在药水页看到升级提示 |
 | `hint_upgrade_done` | 按提示升级了：`bought` |
@@ -78,6 +81,7 @@
 | `run_start` | 开战：`run`、`cause`、`stage`、`seed`、`lineup`、`levels` |
 | `session_end` | 页面隐藏或关闭：`secs`、可见秒数 `vis`、`runs`、`best`、当时所在界面 `screen` |
 | `session_start` | 页面启动：`loadMs`、`lang`、视口 `w`/`h`、`touch`、`device`（desktop/touch）、`gpu`（`software` 为机器人过滤依据）、平台附加字段 |
+| `share` | 结果条分享图（S22）：`how`（shared / cancelled / shown 长按图）、`tower`、`wave`、`stage` |
 | `skill_pick` | 战中选技能卡：`id`、`offered`、`reason`、`upgrades`、`wave` |
 | `stars` | 关卡星级结算：`stage`、`hard`、`stars`、`before` |
 | `stuck_exit` | 卡关出口被点：`kind`、`stage`、`run` |

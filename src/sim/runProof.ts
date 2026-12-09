@@ -39,16 +39,25 @@ function shaped(r: unknown): r is Replay {
   return true;
 }
 
+/** What a friend duel's run must have been set on (server/duels.mjs): the challenger's seed and remote overrides. */
+export interface DuelWant {
+  seed: number;
+  remote: unknown;
+}
+
 /**
  * Plays `replay` again on the save `saveText` (the save the run was set up from) as a tower run in `week`
- * (its Monday): the wave it reached, or why it proves nothing.
+ * (its Monday): the wave it reached, or why it proves nothing. A duel's run (`want`) must also be on
+ * the duel's seed and remote overrides, whatever the save would set.
  */
-export function proveRun(saveText: string, replay: unknown, week: string): RunVerdict {
+export function proveRun(saveText: string, replay: unknown, week: string, want?: DuelWant): RunVerdict {
   if (!shaped(replay)) return { ok: false, why: 'shape' };
   if (replay.version !== REPLAY_VERSION) return { ok: false, why: `version ${String(replay.version)}` };
+  if (want && replay.seed !== want.seed) return { ok: false, why: 'seed' };
+  if (want && !sameJson(replay.setup.remote ?? null, want.remote ?? null)) return { ok: false, why: 'remote' };
   const m = parseMeta(saveText);
-  const want = withRemote(replay.setup.remote, () => weekSetup(endlessSetup(m), weekRule(week)));
-  if (!sameJson(want, replay.setup)) return { ok: false, why: 'setup' };
+  const setup = withRemote(replay.setup.remote, () => weekSetup(endlessSetup(m), weekRule(week)));
+  if (!sameJson(setup, replay.setup)) return { ok: false, why: 'setup' };
   let b;
   try {
     b = playReplay(replay);

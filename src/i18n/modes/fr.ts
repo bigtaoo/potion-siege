@@ -85,6 +85,7 @@ export const modes: Widen<typeof en> = {
     offline: 'Classement injoignable',
     offlineWhy: "Le classement a besoin d'Internet : vérifie ta connexion et réessaie.",
     retry: 'Réessayer',
+    friends: '⚔ Amis et duels',
     empty: "Personne pour l'instant. Sois le premier !",
     wave: 'Vague {n}',
     starCount: '{n} étoiles',
