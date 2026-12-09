@@ -7,6 +7,7 @@ import type { Answer, Duel, SocialApi } from './api';
 import { duelEnd, playDuel, type DuelGame } from './duelPlay';
 import type { DuelRun } from '../game/runSession';
 import type { Game } from '../app';
+import { REPLAY_VERSION } from '../sim/replay';
 
 const home = vi.hoisted(() => vi.fn());
 vi.mock('../game/homeScreen', () => ({ home }));
@@ -23,7 +24,7 @@ const duel = (over: Partial<Duel> = {}): Duel => ({
   week: '2026-W50',
   seed: 4242,
   remote: theirs,
-  version: 9,
+  version: REPLAY_VERSION,
   expires: 0,
   a: { tag: 'AAAAAA', name: [0, 0, 7], state: 'ok', wave: 6, ticks: 500 },
   to: [{ tag: 'ME0000', name: [1, 1, 1], state: 'open' }],

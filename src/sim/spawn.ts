@@ -1,6 +1,7 @@
 // The waves coming in: each wave's plan and bonus, the next wave once this one is out and its
 // boss is down, and each enemy brought onto the field with its place, speed and boss timers.
 
+import { ARMY } from './armyHooks';
 import type { Battle } from './battle';
 import { K } from './field';
 import { laneSpan } from './horde';
@@ -26,6 +27,7 @@ export function startWave(b: Battle, wave: number): void {
  *  next one starts without waiting out `spawnWindow + gap`. Only the times move: the plans and the
  *  spawns draw from the enemies' dice in the same order as before. */
 export function stepWaves(b: Battle): void {
+  if (b.goal) return ARMY.on!.waves(b);
   b.waveTime++;
   const w = B.waves;
   const thin = b.enemies.length <= w.callAt;
@@ -96,5 +98,6 @@ export function spawn(b: Battle, s: Spawn, at?: { x: number; y: number }): void 
     e.hopTime = ticks(B.bosses.anvil.every);
     e.leapTime = 0;
   }
+  ARMY.on?.spawn(b, e);
   b.enemies.push(e);
 }

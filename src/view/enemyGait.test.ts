@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BALANCE, ENEMY_KINDS, type Enemy } from '../sim/types';
+import { ARMY_KINDS, BALANCE, ENEMY_KINDS, type Enemy } from '../sim/types';
 import { TICK_RATE, ticks } from '../sim/math/fixed';
 import { anvilSpring, BASH_EVERY, BASH_IMPACT, bash, bashPhase, flyerBeat, standPhase, stepPhase, strideRate, walk, winderJolt } from './enemyGait';
 
@@ -38,7 +38,8 @@ describe('enemyGait', () => {
   });
 
   it('beats each kind on the wall at its pace, wrapping round', () => {
-    for (const k of ENEMY_KINDS) expect(BASH_EVERY[k], k).toBeGreaterThan(0);
+    // the army of chapters 2-5 brings its own with its chunk (view/army/army.test.ts)
+    for (const k of ENEMY_KINDS.filter((k) => !(ARMY_KINDS as readonly string[]).includes(k))) expect(BASH_EVERY[k], k).toBeGreaterThan(0);
     const e = enemy({});
     expect(bashPhase(e, 0)).toBe(0);
     expect(bashPhase(e, BASH_EVERY.grunt * 0.25)).toBeCloseTo(0.25);

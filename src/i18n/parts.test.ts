@@ -12,7 +12,7 @@ const FILES = import.meta.glob<Record<string, object>>('./*/*.ts', { eager: true
 const PARTS = new Map<string, Map<string, object>>();
 for (const [path, mod] of Object.entries(FILES)) {
   const [, folder, lang] = /^\.\/(\w+)\/(\w+)\.ts$/.exec(path) ?? [];
-  if (!folder || lang.endsWith('test')) continue;
+  if (!folder || lang.endsWith('test') || lang === 'index') continue;
   const tables = Object.values(mod);
   expect(tables, path).toHaveLength(1);
   if (!PARTS.has(folder)) PARTS.set(folder, new Map());
@@ -40,8 +40,9 @@ describe('locale parts', () => {
   });
 
   it("the screen parts share no key and add up to English's table", () => {
-    // potions/ and alchemy/ sit inside other keys; the rest spread into the table's top level
-    const spread = [...PARTS].filter(([folder]) => folder !== 'potions' && folder !== 'alchemy');
+    // potions/ and alchemy/ sit inside other keys, army/ is fetched later (i18n/army); the rest
+    // spread into the table's top level
+    const spread = [...PARTS].filter(([folder]) => folder !== 'potions' && folder !== 'alchemy' && folder !== 'army');
     const top = spread.flatMap(([, parts]) => Object.keys(parts.get('en')!));
     expect(top.length).toBe(new Set(top).size);
     expect([...top, 'alchemy'].sort()).toEqual(Object.keys(en).sort());

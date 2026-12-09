@@ -1,0 +1,36 @@
+{
+  "enemies": {
+    "mole": { "hp": 0.8, "speed": 90, "radius": 36, "wallDps": 14, "gold": 10 },
+    "shield": { "hp": 1.0, "speed": 60, "radius": 44, "wallDps": 16, "gold": 12 },
+    "mortar": { "hp": 0.5, "speed": 55, "radius": 40, "wallDps": 0, "gold": 14 },
+    "egg": { "hp": 0.5, "speed": 55, "radius": 46, "wallDps": 14, "gold": 6 },
+    "mite": { "hp": 0.25, "speed": 130, "radius": 20, "wallDps": 5, "gold": 2 },
+    "beacon": { "hp": 1, "speed": 0, "radius": 100, "wallDps": 0, "gold": 60 }
+  },
+  "push": { "mole": 0.75, "shield": 0.6, "mortar": 1, "egg": 0.5, "mite": 1.5, "beacon": 0 },
+  "resist": {
+    "mole": { "ice": 1.25, "lightning": 0.75 },
+    "shield": { "poison": 1.25, "fire": 0.75 },
+    "mortar": { "wind": 1.25, "light": 1.25, "ice": 0.75 },
+    "egg": { "lightning": 1.25, "poison": 0.75 },
+    "mite": { "fire": 1.25 },
+    "beacon": {}
+  },
+  "mole": { "dive": 0.3, "surface": 0.75, "underSpeed": 150, "stun": 1 },
+  "shield": { "plate": 0.5, "ice": 2, "acid": 3, "bare": 75, "bypass": ["poison", "lightning", "light"] },
+  "mortar": { "stand": 0.45, "slack": 0.02, "every": 4, "flight": 1.2, "blast": 12, "setup": 1.5, "at": [0.4, 0.25, 0.65] },
+  "egg": { "mites": 2, "spread": 30, "heft": 333 },
+  "every": 6,
+  "shares": [
+    {},
+    { "mole": [0.06, 0.1, 13] },
+    { "shield": [0.06, 0.1, 23], "mole": [0.05, 0.05, 21] },
+    { "mole": [0.04, 0.04, 31], "shield": [0.06, 0.06, 31] },
+    { "egg": [0.05, 0.08, 43], "mole": [0.04, 0.04, 41], "shield": [0.05, 0.05, 41] }
+  ],
+  "mortars": [0, 0, 0, 1, 1],
+  "mortarsTwoFrom": 37,
+  "hold": { "time": [0, 215, 205, 210, 210], "every": 18, "grow": 0.08 },
+  "escort": { "hp": [400, 450, 400, 500, 350], "radius": 60, "x": 540, "time": [200, 200, 200, 170, 200], "fromWave": 2 },
+  "beacon": { "hp": [1, 1, 0.75, 0.5, 0.5], "radius": 100, "pulseEvery": 8, "pulseRadius": 320, "spur": 1.25, "spurTime": 3, "callEvery": 10, "calls": 2, "replayEvery": 20, "grow": 0.1, "lower": 0.45 }
+}

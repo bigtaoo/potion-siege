@@ -4,6 +4,7 @@
 import type { Game } from '../app';
 import { adPaid, beginAttempt, todaysChallenge } from '../sim/challenge';
 import { beginEndless } from '../sim/endless';
+import { armyIn, loadArmyAll } from './armyLoad';
 
 /** What starting a mode uses of the game. */
 export type ModeStart = Pick<Game, 'save' | 'store' | 'analytics' | 'platform' | 'newBattle' | 'menu' | 'flow' | 'hud' | 'session' | 'today' | 'mute' | 'showHome'>;
@@ -19,6 +20,9 @@ export function playEndless(g: ModeStart): void {
 
 /** Starts today's challenge (`ad`: the retry a rewarded ad bought). */
 export function playChallenge(g: ModeStart, ad: boolean): void {
+  // its stage may be past chapter 1: the go is taken and its mods shown once the army is in
+  // (armyLoad.ts), not before newBattle would wait for it and start the run under them
+  if (!armyIn()) return void loadArmyAll().then(() => playChallenge(g, ad), () => {});
   const today = g.today();
   const ch = todaysChallenge(g.save, today);
   const bonus = beginAttempt(g.save, today, ad);

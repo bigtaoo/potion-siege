@@ -1,3 +1,3 @@
 import { defineConfig } from 'vite';
 
-export default defineConfig({ test: { include: ['scripts/stars.test.ts'], disableConsoleIntercept: true } });
+export default defineConfig({ test: { include: ['scripts/stars.test.ts'], setupFiles: ['src/sim/army/index.ts'], disableConsoleIntercept: true } });

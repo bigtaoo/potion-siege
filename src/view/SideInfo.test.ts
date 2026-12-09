@@ -394,7 +394,8 @@ describe('the waves board', () => {
     const s = shown(b);
     const all = words(sides(s).right);
     expect(all).not.toContain('Final wave');
-    for (let i = 0; i < 4; i++) expect(all).toContain(`Wave ${b.wave + i}`);
+    // as many waves on as fit: endless brings the new army in too, so its rows can run taller
+    for (let i = 0; i < 3; i++) expect(all).toContain(`Wave ${b.wave + i}`);
     const every = BALANCE.endless.bossEvery;
     const left = Math.ceil(b.wave / every) * every - b.wave;
     expect(all).toContain(left === 0 ? 'Boss this wave' : left === 1 ? 'Boss next wave' : `Boss in ${left} waves`);

@@ -1,6 +1,7 @@
 // The enemies' tick: poison and burns, statuses wearing off, the flyer's weave, the whirlwinds'
 // pull, the winder's and the bosses' timers, the march down to the wall and the bite out of it.
 
+import { ARMY } from './armyHooks';
 import type { Battle } from './battle';
 import { brood, hop, rewind, slam } from './bosses';
 import { harm } from './damage';
@@ -22,11 +23,11 @@ export function stepEnemies(b: Battle): void {
   b.vortices = b.vortices.filter((v) => v.time > 0);
   for (const e of b.enemies) {
     if (e.poisonTime > 0) {
-      harm(b, e, Math.trunc(e.poisonDps / TICK_RATE), 'poison');
+      harm(b, e, Math.trunc(e.poisonDps / TICK_RATE), 'poison', true);
       if (--e.poisonTime <= 0) e.poisonDps = 0;
     }
     if (e.burnTime > 0) {
-      harm(b, e, Math.trunc(e.burnDps / TICK_RATE), e.burnBy);
+      harm(b, e, Math.trunc(e.burnDps / TICK_RATE), e.burnBy, true);
       if (--e.burnTime <= 0) e.burnDps = 0;
     }
     e.scorchTime = Math.max(0, e.scorchTime - 1);
@@ -65,6 +66,8 @@ export function stepEnemies(b: Battle): void {
       b.events.push({ type: 'jar', x: e.x / FP, y: e.y / FP, up: true });
     }
     if (e.guardTime) e.guardTime--;
+    // the new army's own ways (the mole's dig, the mortar's stand) and a goal battle's cart
+    if ((e.army || b.goal) && ARMY.on!.tick(b, e)) continue;
     const wall = b.wallFront(e.x) - e.radius;
     // a winder keeps behind the crowd it winds, and waits for it
     const stop = e.kind === 'winder' && front > -Infinity ? Math.min(wall, Math.max(e.y, front - toFp(B.winder.gap))) : wall;

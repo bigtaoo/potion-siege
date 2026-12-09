@@ -12,6 +12,8 @@
 // against the tank (49/51% before, 47/48% after), the gear too (37/45%, 39/47%).
 // Re-pinned for the potion reactions (src/sim/reactions.ts): their splash clears the clock's mice,
 // so its hit points went 42 -> 49 to put it back under the tank (it was 13 points over with 42).
+// Re-pinned for the stage goals (ref/design/s16-enemies-goals.md): a chapter's fifth and ninth
+// stages are goal stages now, so the guard plays its first, fourth and eighth instead.
 import { describe, it } from 'vitest';
 import { playOut } from '../../src/sim/bot';
 import { battleSetup } from '../../src/sim/meta';
@@ -29,7 +31,8 @@ describe('chapter bosses', () => {
       const idx = slots.indexOf(bossForStage(first));
       const tank: number[] = [];
       const own: number[] = [];
-      for (const stage of [first, first + 4, first + BALANCE.bosses.chapter - 2]) {
+      // the chapter's first stage, and its fourth and eighth: its fifth and ninth are goal stages
+      for (const stage of [first, first + 3, first + BALANCE.bosses.chapter - 3]) {
         const setup = battleSetup(saveFor(ARRIVE[stage]), stage);
         const wins = () => winRate(Array.from({ length: 20 }, (_, i) => playOut(i + 1, 1200, setup)));
         own.push(wins());
@@ -41,10 +44,10 @@ describe('chapter bosses', () => {
       delta[`${kind} - tank`] = 100 * (mean(own) - mean(tank));
     }
     expectNear('boss win % and its edge over the tank (20 seeds, 3 stages)', delta, {
-      'clock win %': 73.3, 'clock - tank': -1.7,
-      'tripod win %': 88.3, 'tripod - tank': 13.3,
-      'anvil win %': 71.7, 'anvil - tank': 8.3,
-      'gear win %': 53.3, 'gear - tank': 0,
+      'clock win %': 86.7, 'clock - tank': 1.7,
+      'tripod win %': 83.3, 'tripod - tank': 15,
+      'anvil win %': 73.3, 'anvil - tank': -1.7,
+      'gear win %': 58.3, 'gear - tank': 5,
     }, 15);
   }, 300_000);
 });

@@ -2,6 +2,7 @@
 // by level and the lab, the workshop's wall and start gold, and what the stage's chapter, the
 // reactions' mastery, the talents and the rebrew perks bring.
 
+import { GOAL_STAGES, type GoalId } from './armyHooks';
 import { stageModifiers } from './chapters';
 import { workshopValue } from './economy';
 import { newMeta, type MetaSave } from './metaSchema';
@@ -46,6 +47,8 @@ export interface BattleSetup {
   /** The remote config's overrides this battle ran with (remote.ts); absent on the built-in numbers.
    *  A replay plays with them again. */
   remote?: RemoteInEffect;
+  /** The stage's goal in place of beating the waves (armyHooks.ts GOAL_STAGES); absent on most. */
+  goal?: GoalId;
 }
 
 /** What a daily challenge or a stage's chapter changes inside the battle (the wall, enemy hit
@@ -105,6 +108,7 @@ export function battleSetup(m: MetaSave, stage = m.stage): BattleSetup {
     ...(talents && { talents }),
     ...(reactionScale > 1 && { reactionScale }),
     ...(remote && { remote }),
+    ...(GOAL_STAGES[stage] && { goal: GOAL_STAGES[stage] }),
   };
 }
 

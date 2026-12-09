@@ -66,6 +66,14 @@ const files = Object.entries(sources)
   .filter((f) => !f.rel.endsWith('.test.ts'))
   .map((f) => ({ ...f, code: strip(f.text) }));
 
+/** Whether `spec`, imported by the sim file `rel`, stays inside src/sim (a sub-folder may step up). */
+function inSim(rel: string, spec: string): boolean {
+  const depth = rel.split('/').length - 1;
+  const ups = /^(\.\.\/)*/.exec(spec)![0].length / 3;
+  if (spec.startsWith('./')) return true;
+  return ups > 0 && (ups <= depth || (ups === depth + 1 && spec.slice(ups * 3).startsWith('sim/')));
+}
+
 describe('determinism lint', () => {
   it('scans every sim source, tests aside', () => {
     const rels = files.map((f) => f.rel);
@@ -88,7 +96,7 @@ describe('determinism lint', () => {
 
   it('imports nothing from outside the sim (no Pixi, no view code)', () => {
     const outside = files.flatMap((f) =>
-      [...f.text.matchAll(/\bfrom\s+['"]([^'"]+)['"]/g)].map((m) => m[1]).filter((m) => !m.startsWith('./') && !m.startsWith('../sim/') && !SHARED.some((s) => s.file === f.rel && s.spec === m))
+      [...f.text.matchAll(/\bfrom\s+['"]([^'"]+)['"]/g)].map((m) => m[1]).filter((m) => !inSim(f.rel, m) && !SHARED.some((s) => s.file === f.rel && s.spec === m))
         .map((m) => `${f.rel}: ${m}`),
     );
     expect(outside).toEqual([]);

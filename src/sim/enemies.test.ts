@@ -19,8 +19,9 @@ describe('enemy resistances', () => {
     }
   });
 
-  it('lets only the boiler golem and the wooden clock shrug off corrosion, and the winder, the bare tripod and the iron-rimmed gear king fear it most', () => {
-    for (const kind of ENEMY_KINDS) expect(resist(kind, 'poison')).toBe(kind === 'brute' ? 0.5 : kind === 'winder' || kind === 'tripod' || kind === 'gear' ? 1.5 : kind === 'clock' ? 0.75 : 1);
+  it('lets only the boiler golem, the wooden clock and the brass egg shrug off corrosion, and the winder, the bare tripod and the iron-rimmed gear king fear it most', () => {
+    const fear: Partial<Record<string, number>> = { brute: 0.5, clock: 0.75, egg: 0.75, shield: 1.25, winder: 1.5, tripod: 1.5, gear: 1.5 };
+    for (const kind of ENEMY_KINDS) expect(resist(kind, 'poison')).toBe(fear[kind] ?? 1);
   });
 
   it('lets the gale tear at the ornithopter and the winder, and the heavy ones stand in it', () => {
@@ -78,7 +79,8 @@ describe('enemy stats', () => {
       for (let seed = 1; seed < 40; seed++) for (const s of planWave(wave, new Prng(seed), stage)) seen.add(s.kind);
       return seen;
     };
-    for (const kind of ENEMY_KINDS) {
+    // a gear mite is never planned: it hatches from a brass egg, on the egg's first wave
+    for (const kind of ENEMY_KINDS.filter((k) => k !== 'mite')) {
       const wave = FIRST_WAVE[kind];
       const stage = FIRST_STAGE[kind];
       expect(kinds(wave, stage).has(kind)).toBe(true);

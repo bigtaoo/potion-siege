@@ -24,6 +24,7 @@ import { SpeedButton } from './speedButton';
 import { nextSpeed, type Speed } from '../sim/battleSpeed';
 import { summonLook, upgradeLook } from './summonPrice';
 import { label } from './ui';
+import { ARMY_VIEW } from './armyView';
 import { DESIGN_H, DESIGN_W } from './viewport';
 import { BAND_BUTTON } from './wideLayout';
 
@@ -288,7 +289,9 @@ export class Hud extends Container {
       this.sizeCoin();
     }
     const wave = this.waveLabel(b.wave);
-    if (wave !== this.waveText.text) {
+    // a goal battle may put its own line there (armyView.ts)
+    const own = ARMY_VIEW.on?.wave(b, this.waveText, (s, n) => this.note(s, n));
+    if (!own && wave !== this.waveText.text) {
       if (this.waveText.text !== '') this.waveBump.kick();
       this.waveText.text = wave;
     }

@@ -6,12 +6,13 @@
 //  ice        the fastest not slowed yet
 //  lightning  the front-most one the chain jumps on from the furthest
 //  poison     the front-most not poisoned yet
-//  wind       what it can catch: the flyer or the winder
+//  wind       what it can catch: the flyer, the winder or the stilt mortar
 //  light      the front: its beam runs on through the ones behind
 //  metal      the toughest on the field: the slug is wasted on a grunt
 //  vine       the fastest not tangled yet
-// Any enemy at the wall or about to reach it comes first for every potion but the wind.
+// Any enemy at the wall or about to reach it (or biting the escort's cart) comes first for every potion but the wind.
 
+import { ARMY } from './armyHooks';
 import type { Battle } from './battle';
 import { K } from './field';
 import { toFp } from './math/fixed';
@@ -36,12 +37,13 @@ export class TargetPick {
 
   constructor(b: Battle) {
     this.b = b;
-    this.front = aliveFrontFirst(b);
+    // a goal battle orders them its own way: the cart's biters first, the beacon last or alone
+    this.front = b.goal ? ARMY.on!.front(b, aliveFrontFirst(b)) : aliveFrontFirst(b);
   }
 
   /** The enemy a `kind` potion throws its (first) shot at. Only call with enemies left. */
   pick(kind: HeroKind): Enemy {
-    if (kind === 'wind') return this.front.find((e) => e.kind === 'flyer' || e.kind === 'winder') ?? this.front[0];
+    if (kind === 'wind') return this.front.find((e) => e.kind === 'flyer' || e.kind === 'winder' || e.kind === 'mortar') ?? this.front[0];
     if (kind === 'arcane' || kind === 'light') return this.front[0];
     const danger = this.atWall();
     if (danger) return danger;
@@ -66,7 +68,7 @@ export class TargetPick {
     if (this.danger !== undefined) return this.danger;
     const e = this.front[0];
     const near = toFp(B.targeting.wallNear);
-    return (this.danger = e && (e.atWall || e.y + e.radius + near >= this.b.wallFront(e.x)) ? e : null);
+    return (this.danger = e && (e.atWall || e.bite || e.y + e.radius + near >= this.b.wallFront(e.x)) ? e : null);
   }
 
   private densest(): Enemy {

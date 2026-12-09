@@ -77,7 +77,7 @@ export function stepProjectiles(b: Battle): void {
   const reach = K.reach;
   const live: Projectile[] = [];
   for (const p of b.projectiles) {
-    const t = b.enemies.find((e) => e.id === p.targetId && e.hp > 0);
+    const t = b.enemies.find((e) => e.id === p.targetId && e.hp > 0 && !e.under);
     if (t) {
       p.tx = t.x;
       p.ty = t.y;

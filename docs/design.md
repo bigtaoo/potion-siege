@@ -55,7 +55,7 @@
 | `ice` | 是 | — | — | 11.9 | 1 | slow 0.4, slowTime 1.5 |
 | `lightning` | 是 | — | — | 11.05 | 1.1 | chains 2, chainRange 260, chainFalloff 0.8 |
 | `poison` |  | 5 | 800 | 3.75 | 0.9 | poisonDps 8.25, poisonTime 3, rustStep 0.1, rustMax 3, rustTime 4 |
-| `wind` |  | 10 | 1200 | 8.5 | 0.7 | push 45, pushStar 1 / 1.3 / 1.6 / 2, pushTime 1.5, weight {grunt 0.75, runner 1, brute 0.4, boss 0, flyer 1.5, winder 1, clock 0, tripod 0, anvil 0, gear 0}, bossSlow 0.3, bossSlowTime 0.5 |
+| `wind` |  | 10 | 1200 | 8.5 | 0.7 | push 45, pushStar 1 / 1.3 / 1.6 / 2, pushTime 1.5, weight {grunt 0.75, runner 1, brute 0.4, boss 0, flyer 1.5, winder 1, clock 0, tripod 0, anvil 0, gear 0, mole 0.75, shield 0.6, mortar 1, egg 0.5, mite 1.5, beacon 0}, bossSlow 0.3, bossSlowTime 0.5 |
 | `light` |  | 20 | 1600 | 10 | 1 | pierce 0.6, beamWidth 36, beamReach 500 |
 | `metal` |  | 30 | 2000 | 24 | 1.6 |  |
 | `vine` |  | 40 | 2400 | 7 | 0.9 | rootTime 0.7, bossSlow 0.5, tangleTime 2.5 |
@@ -136,6 +136,11 @@
 | `tripod` | 28 | 30 | 90 | 150 | 150 | 21 | poison ×1.5, ice ×1.25, fire ×0.75, light ×1.25 |
 | `anvil` | 34 | 22 | 90 | 130 | 150 | 31 | ice ×1.25, wind ×1.25, lightning ×0.5, arcane ×0.75, metal ×1.25 |
 | `gear` | 51 | 26 | 90 | 160 | 200 | 41 | fire ×0.5, lightning ×0.5, arcane ×0.75, poison ×1.5, metal ×1.25 |
+| `mole` | 0.8 | 90 | 36 | 14 | 10 | 12 | ice ×1.25, lightning ×0.75 |
+| `shield` | 1 | 60 | 44 | 16 | 12 | 22 | poison ×1.25, fire ×0.75 |
+| `mortar` | 0.5 | 55 | 40 | 0 | 14 | 32 | wind ×1.25, light ×1.25, ice ×0.75 |
+| `egg` | 0.5 | 55 | 46 | 14 | 6 | 42 | lightning ×1.25, poison ×0.75 |
+| `mite` | 0.25 | 130 | 20 | 5 | 2 | 42 | fire ×1.25 |
 
 精英：hp 2.5, gold 2.5, radius 1.15。
 <!-- gdd:end enemies -->
