@@ -1,5 +1,5 @@
 import balanceJson from './balance.json';
-import type { AsJson, BalanceSchema, NoExtraKeys } from './balanceSchema';
+import type { AsJson, BalanceSchema, EnemyStats, NoExtraKeys } from './balanceSchema';
 
 /** What two potions' elements do when they meet on one enemy (reactions.ts). */
 export const REACTION_IDS = ['steam', 'superconduct', 'overload', 'electrolysis', 'combustion', 'firestorm', 'blizzard', 'resonance', 'prism', 'flare', 'magnetize', 'molten', 'spores', 'bramble'] as const;
@@ -26,8 +26,9 @@ function idsKnown(b: AsJson<BalanceSchema>): b is BalanceSchema {
 const table = balanceJson satisfies AsJson<BalanceSchema> & NoExtraKeys<typeof balanceJson, BalanceSchema>;
 if (!idsKnown(table)) throw new Error('balance.json names a potion or a twist that does not exist');
 
-export type Balance = BalanceSchema;
-export const BALANCE: Balance = table;
+/** The table as the battles read it: the new army's stats are in once its chunk is (sim/army). */
+export type Balance = Omit<BalanceSchema, 'enemies'> & { enemies: Record<EnemyKind, EnemyStats> };
+export const BALANCE = table as unknown as Balance;
 
 /** The four heroes a new save brings into battle; the player can swap one for another unlocked
  *  potion (MetaSave.lineup), and every summon and merge rolls one of the four. */
@@ -36,9 +37,17 @@ export const LINEUP: readonly HeroKind[] = BALANCE.lineup;
 export type OfferReason = 'upgrade' | 'ultimate' | 'boss' | 'catalyst';
 
 /** The clockwork army: the first four from stage 1, weakest first, then the two that join on
- *  later stages, then the bosses of the later chapters. */
-export const ENEMY_KINDS = ['grunt', 'runner', 'brute', 'boss', 'flyer', 'winder', 'clock', 'tripod', 'anvil', 'gear'] as const;
-export type EnemyKind = (typeof ENEMY_KINDS)[number];
+ *  later stages, then the bosses of the later chapters, then the ones that join in chapters 2-5
+ *  (ARMY_KINDS, sim/army). */
+export const ENEMY_KINDS = [
+  'grunt', 'runner', 'brute', 'boss', 'flyer', 'winder', 'clock', 'tripod', 'anvil', 'gear', 'mole', 'shield', 'mortar', 'egg', 'mite',
+] as const;
+/** The beacon of a beacon stage (sim/goals) is an enemy to the potions, not one of the army. */
+export type EnemyKind = (typeof ENEMY_KINDS)[number] | 'beacon';
+
+/** The kinds whose ways live in the lazy sim/army chunk (armyHooks.ts). */
+export const ARMY_KINDS = ['mole', 'shield', 'mortar', 'egg', 'mite', 'beacon'] as const satisfies readonly EnemyKind[];
+export type ArmyKind = (typeof ARMY_KINDS)[number];
 
 /** The boss of each chapter of ten stages, in order: the steam tank leads the first. */
 export const BOSS_KINDS = ['boss', 'clock', 'tripod', 'anvil', 'gear'] as const satisfies readonly EnemyKind[];
@@ -157,6 +166,21 @@ export interface Enemy {
   core?: boolean;
   /** Ticks it takes no damage while the rim flies apart. */
   guardTime?: number;
+  /** One of ARMY_KINDS, or any enemy on a goal stage: its tick goes through the lazy hooks. */
+  army?: boolean;
+  /** A mole under the road: no shot, blast or chain finds it. */
+  under?: boolean;
+  /** A shield-bearer's iron shield (FP), which takes the hits before it, and its full strength. */
+  plate?: number;
+  plateMax?: number;
+  /** Biting the escort's cart: as urgent to the potions as one at the wall. */
+  bite?: boolean;
+  /** The army's own state (sim/army): which step of its ways it is on (the mole's dive, the
+   *  mortar's set-up) and the ticks left of it. */
+  step?: number;
+  timer?: number;
+  /** Ticks left of a beacon's spur (sim/goals), its speed up till then. */
+  spur?: number;
 }
 
 export interface Projectile {
@@ -263,4 +287,18 @@ export type BattleEvent =
   | { type: 'reaction'; id: ReactionId; x: number; y: number; radius: number }
   /** A wind hit knocked an enemy back from (x, y). */
   | { type: 'push'; x: number; y: number; id: number }
+  /** A mole dug in (down) or came up (up false) at (x, y). */
+  | { type: 'dig'; x: number; y: number; down: boolean }
+  /** A shield-bearer's shield broke and fell at (x, y). */
+  | { type: 'plate'; x: number; y: number }
+  /** A mortar fired from (x, y) at (tx, ty) on the wall; the shell lands `flight` ticks later. */
+  | { type: 'shell'; x: number; y: number; tx: number; ty: number; flight: number }
+  /** A mortar's shell came down on the wall at (x, y). */
+  | { type: 'blast'; x: number; y: number }
+  /** An egg cracked at (x, y), letting out its mites. */
+  | { type: 'split'; x: number; y: number }
+  /** The beacon spurred the enemies within `radius` of (x, y). */
+  | { type: 'pulse'; x: number; y: number; radius: number }
+  /** A goal stage's end: the enemies left on the field fell apart (escort, hold, beacon). */
+  | { type: 'crumble'; at: { x: number; y: number }[] }
   | { type: 'end'; won: boolean };

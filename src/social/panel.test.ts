@@ -6,6 +6,8 @@ import type { Answer, Duel, FriendList, Inbox, SocialApi } from './api';
 import { FriendNotes } from './notes';
 import { openSocial, SocialPanel } from './open';
 import { Sheet } from './sheet';
+import { REPLAY_VERSION } from '../sim/replay';
+import { ARMY_VIEW } from '../view/armyView';
 
 const played = vi.hoisted(() => vi.fn());
 vi.mock('./duelPlay', () => ({ playDuel: played, duelEnd: vi.fn() }));
@@ -37,7 +39,7 @@ const duel: Duel = {
   week: 'w',
   seed: 1,
   remote: null,
-  version: 9,
+  version: REPLAY_VERSION,
   expires: 3 * 86_400_000,
   a: { tag: 'F00000', name: [0, 0, 0], state: 'ok', wave: 8 },
   to: [{ tag: 'ME0000', name: null, state: 'open' }],
@@ -86,6 +88,19 @@ describe('the friends panel', () => {
     tap(doc, 'Play');
     expect(played).toHaveBeenCalledTimes(1);
     expect(p.sheet.open).toBe(false);
+  });
+  it('sets a duel up only once the army is in', async () => {
+    const { doc, p } = panel();
+    await p.load();
+    const was = ARMY_VIEW.on;
+    ARMY_VIEW.on = null;
+    try {
+      tap(doc, 'Play');
+      expect(played).not.toHaveBeenCalled();
+    } finally {
+      ARMY_VIEW.on = was;
+    }
+    await vi.waitFor(() => expect(played).toHaveBeenCalledTimes(1));
   });
   it('adds by code, and says when a code is wrong', async () => {
     const { doc, p, tracked, calls } = panel();

@@ -3,6 +3,7 @@
 // tower first) and the duels, sent and received. Its own chunk, with its words.
 
 import type { Game } from '../app';
+import { armyIn, loadArmyAll } from '../game/armyLoad';
 import { t } from '../i18n';
 import { REPLAY_VERSION } from '../sim/replay';
 import { socialOf, type Duel, type Friend, type FriendList, type Inbox, type SocialApi } from './api';
@@ -176,6 +177,9 @@ export class SocialPanel {
 
   private play(d: Duel): void {
     this.sheet.close();
-    playDuel(this.g, this.api, d, (b, sent) => void duelEnd(this.g, d, b, sent));
+    const go = (): void => playDuel(this.g, this.api, d, (b, sent) => void duelEnd(this.g, d, b, sent));
+    // a duel is an endless run: its battle is set up only once the army's chunk is in (game/armyLoad.ts)
+    if (armyIn()) go();
+    else void loadArmyAll().then(go, () => {});
   }
 }

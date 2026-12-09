@@ -82,6 +82,8 @@ interface Run {
   reached: Record<EnemyKind, number>;
 }
 
+// a goal stage's beacon counts too
+const KINDS: readonly EnemyKind[] = [...ENEMY_KINDS, 'beacon'];
 const zero = <K extends string>(keys: readonly K[]) => Object.fromEntries(keys.map((k) => [k, 0])) as Record<K, number>;
 
 function play(seed: number, setup: BattleSetup, skill?: SkillId): Run {
@@ -90,9 +92,9 @@ function play(seed: number, setup: BattleSetup, skill?: SkillId): Run {
     b.choices = [skill];
     b.choose(skill);
   }
-  const wallBy = zero(ENEMY_KINDS);
-  const spawned = zero(ENEMY_KINDS);
-  const reached = zero(ENEMY_KINDS);
+  const wallBy = zero<EnemyKind>(KINDS);
+  const spawned = zero<EnemyKind>(KINDS);
+  const reached = zero<EnemyKind>(KINDS);
   const seen = new Set<number>();
   const atWall = new Set<number>();
   for (let t = 0; t < 1200 * TICK_RATE && b.result === null; t++) {

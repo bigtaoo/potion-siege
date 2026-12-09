@@ -33,7 +33,7 @@ export function onBeam(b: Battle, target: Enemy, fromX: number, fromY: number, r
   }
   const out: Enemy[] = [];
   for (const o of b.enemies) {
-    if (o === target || o.hp <= 0) continue;
+    if (o === target || o.hp <= 0 || o.under) continue;
     const ox = o.x - target.x;
     const oy = o.y - target.y;
     const along = muldiv(ox, dx, d) + muldiv(oy, dy, d);

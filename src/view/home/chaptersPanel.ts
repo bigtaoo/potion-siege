@@ -6,6 +6,7 @@ import { t } from '../../i18n';
 import {
   CHAPTER_COUNT, chapterChest, CHAPTER_SIZE, chapterOpen, chapterStages, chestWaiting, isFinale, stageTwists,
 } from '../../sim/chapters';
+import { GOAL_STAGES } from '../../sim/armyHooks';
 import type { MetaSave } from '../../sim/meta';
 import { starChestsWaiting } from '../../sim/starChest';
 import { chapterStars, hardOpen, STARS, stageOpen, stageStars } from '../../sim/stars';
@@ -39,7 +40,7 @@ export function scrollChapters(): void {
 
 /** The five chapters, a row each: the name, the one-time chest (its button once every stage is
  *  cleared) and a tile a stage - cleared ones brass, the finale red, the chosen one ringed, a dot
- *  on a stage with a twist; a chapter not open yet says what opens it. Tapping an open stage
+ *  on a stage with a twist (a green one on a goal stage); a chapter not open yet says what opens it. Tapping an open stage
  *  picks it. Each stage shows its stars; on hard mode the tiles are the hard stages, and a
  *  chapter whose hard mode is not open yet says what opens it. Under the stages of an open
  *  chapter, its star chests (starChestBar.ts). */
@@ -118,7 +119,9 @@ export function chaptersPanel(m: MetaSave, act: HomeActions, fit: MenuFit): Cont
       const row = starRow(won, 8, hard);
       row.y = 19;
       tile.addChild(g, n, row);
-      if (stageTwists(stage).length > 0) tile.addChild(new Graphics().circle(26, -26, 9).fill(finale ? P.red : P.brassDark).stroke({ width: 3, color: P.line }));
+      // a goal stage's dot is green and bigger (sim/armyHooks.ts GOAL_STAGES)
+      if (GOAL_STAGES[stage]) tile.addChild(new Graphics().circle(26, -26, 11).fill(P.greenOn).stroke({ width: 3, color: P.line }));
+      else if (stageTwists(stage).length > 0) tile.addChild(new Graphics().circle(26, -26, 9).fill(finale ? P.red : P.brassDark).stroke({ width: 3, color: P.line }));
       // a stage not reached yet fades its tile and stars, not its number
       if (!can) {
         g.alpha = 0.5;

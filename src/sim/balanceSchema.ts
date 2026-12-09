@@ -4,7 +4,7 @@
 // chapters' twists) are checked as it loads (types.ts), the JSON import knowing them only as
 // strings. Overrides for tuning runs (BAL='{...}' in scripts/) are typed as BalanceOverride.
 
-import type { EnemyKind, HeroKind } from './types';
+import type { ArmyKind, EnemyKind, HeroKind } from './types';
 
 /** Every potion: its damage and seconds between shots, and the stage that unlocks it (absent:
  *  open from the start or by the shop alone). */
@@ -20,7 +20,14 @@ export interface HeroTable {
   ice: Potion & { slow: number; slowTime: number };
   lightning: Potion & { chains: number; chainRange: number; chainFalloff: number };
   poison: Potion & { poisonDps: number; poisonTime: number; rustStep: number; rustMax: number; rustTime: number };
-  wind: Potion & { push: number; pushStar: number[]; pushTime: number; weight: Record<EnemyKind, number>; bossSlow: number; bossSlowTime: number };
+  wind: Potion & {
+    push: number;
+    pushStar: number[];
+    pushTime: number;
+    weight: Record<Exclude<EnemyKind, ArmyKind>, number>;
+    bossSlow: number;
+    bossSlowTime: number;
+  };
   light: Potion & { pierce: number; beamWidth: number; beamReach: number };
   metal: Potion;
   vine: Potion & { rootTime: number; bossSlow: number; tangleTime: number };
@@ -116,7 +123,8 @@ export interface BalanceSchema {
   critMultiplier: number;
   targeting: { wallNear: number };
   heroes: HeroTable;
-  enemies: Record<EnemyKind, EnemyStats>;
+  /** The new army's (ARMY_KINDS) come with its lazy chunk (sim/army/army.json), added on load. */
+  enemies: Record<Exclude<EnemyKind, ArmyKind>, EnemyStats>;
   bosses: {
     chapter: number;
     clock: { every: number; first: number; mice: number; hp: number; gold: number; spread: number };

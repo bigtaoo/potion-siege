@@ -42,6 +42,7 @@ import { BAR_H, BAR_Y, WALL_TOP, drawWallTop } from './battleView/wall';
 import { reducedMotion } from './media';
 import { WallLoss } from './wallLoss';
 import { aside, isLand, keepUpright } from './landView';
+import { ARMY_VIEW } from './armyView';
 
 const F = BALANCE.field;
 const G = BALANCE.grid;
@@ -349,7 +350,9 @@ export class BattleView extends Container {
           break;
         }
         default:
-          // the offer and the wall hit are the panels', the sound's and the haptics' (src/game, src/audio)
+          // the offer and the wall hit are the panels', the sound's and the haptics' (src/game,
+          // src/audio); the army's own are its view's (armyView.ts)
+          ARMY_VIEW.on?.event(this.fx, ev);
           break;
       }
     }
@@ -375,6 +378,7 @@ export class BattleView extends Container {
     this.enemies.soft = reducedMotion();
     this.enemies.marks.now = t;
     this.enemies.draw(b, alpha, bt, t, w, u);
+    ARMY_VIEW.on?.draw(b, alpha, t, w, u);
     this.shots.draw(b, alpha, t, w);
     for (const at of this.shots.landed) shotLanded(this.fx, this.floaters, at);
     this.cmd.drawThrown(w, t, this.shots.art);

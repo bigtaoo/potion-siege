@@ -9,7 +9,7 @@ import { dist, FP, pm, ticks, times, toFp } from './math/fixed';
 import { lateHit } from './lateHits';
 import { react } from './reactions';
 import { nearest, within } from './targets';
-import { BALANCE, isBoss, type Enemy, type Projectile, type Vortex } from './types';
+import { BALANCE, isBoss, type Enemy, type EnemyKind, type Projectile, type Vortex } from './types';
 
 const B = BALANCE;
 
@@ -70,7 +70,7 @@ export function impact(b: Battle, p: Projectile, target: Enemy | null): void {
       // the gust: a wall of wind across the whole field, as deep as the target's front and back
       const depth = toFp(S.gustDepth);
       for (const e of b.enemies) {
-        if (e.hp <= 0 || Math.abs(e.y - p.ty) > depth + e.radius) continue;
+        if (e.hp <= 0 || e.under || Math.abs(e.y - p.ty) > depth + e.radius) continue;
         const dealt = times(p.damage, pm(S.gust));
         harm(b, e, dealt, by);
         discharge(b, e);
@@ -157,7 +157,8 @@ export function push(b: Battle, e: Enemy, star: number): void {
     return;
   }
   if (e.pushTime > 0 || e.hp <= 0) return;
-  let weight = W.weight[e.kind];
+  // the new army's weights come with its chunk (sim/army)
+  let weight = (W.weight as Record<EnemyKind, number>)[e.kind];
   if (e.kind === 'brute' && (b.mods.pushHeavy || e.freezeTime > 0)) weight = W.weight.grunt;
   const d = times(times(times(toFp(W.push), pm(W.pushStar[star - 1])), b.fixed.push), pm(weight));
   // one of a rush still behind the top edge is not pushed forward onto it
