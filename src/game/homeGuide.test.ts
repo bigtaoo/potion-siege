@@ -28,7 +28,7 @@ function fresh(runs: number, edit: (m: MetaSave) => void = () => {}): World {
   m.crystals = 0;
   m.daily.lastClaim = gameDay(m, new Date());
   m.welcome.gifts = 99;
-  // stage 1's first clear gave the starting four their starter cards (sim/cardSave.ts grantStarter)
+  // the first battle gave the starting four their starter cards (sim/cardSave.ts grantStarter)
   if (runs > 0) for (const k of LINEUP) m.cards.pile[k] = chestCards('starter');
   edit(m);
   const w = world(m);

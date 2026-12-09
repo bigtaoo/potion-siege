@@ -22,7 +22,7 @@ import { fitMenu } from '../view/viewport';
 import { boardView, fetchBoard, submitScores } from './boardFlow';
 import { buy, buyAdFree, claimed, hintDone, language, lineup, restoreAdFree, shopAd } from './homeActions';
 import { drawGuide, guideActs, guideAim, guideSkip } from './homeGuide';
-import { idleActs, idleHome } from './homeIdle';
+import { homeFrame as idleFrame, idleActs, idleHome } from './homeIdle';
 import { challengeAd, playChallenge, playEndless } from './modes';
 import { reminderBook } from './reminderBook';
 import { claimWelcomeGift, enterHome, remindAnswer, welcomePops, welcomeVisit } from './returnHooks';
@@ -74,10 +74,9 @@ export function home(g: Game, panel: HomePanel = null): void {
   g.homeUi.menuFit = fit;
   g.menu.scale.set(fit.scale);
   g.flow.go(panel ? 'panel' : 'home');
-  // a potion a stage unlocked: its reveal over the page, coming home; else the card chests
-  // waiting, with their code (chestFlow.ts, out of the main chunk)
+  // a potion a stage unlocked: its reveal over the page, coming home (the card chests waiting
+  // open once it is over, homeFrame)
   if (entering) revealWaiting(g);
-  if (entering && g.save.cards.pending.length > 0) void chests().then((f) => f.openWaiting(g));
   g.menu.removeChildren().forEach((c) => c.destroy({ children: true }));
   // what the open tab offers puts its red dot out (view/nudges.ts)
   if (g.homeUi.tab !== 'battle' && markSeen(g.save, g.homeUi.tab, today)) g.store();
@@ -251,10 +250,24 @@ export function home(g: Game, panel: HomePanel = null): void {
   idleHome(g, root, !!aim?.target || !!hint);
 }
 
-export { homeFrame } from './homeIdle';
-
 /** The card chests' flow, fetched once. */
 const chests = () => import('./chestFlow');
+
+/** The chests' flow is on its way for the chests waiting. */
+let opening = false;
+
+/** A home frame `dt` seconds on: the idle hand (homeIdle.ts), and the card chests waiting opened
+ *  as soon as no other show plays: those a battle queued, coming home (after a new potion's
+ *  reveal), and those a claim on the page queued (a daily, task, star or chapter chest, a sweep),
+ *  after its crystals. Their code is out of the main chunk (chestFlow.ts). */
+export function homeFrame(g: Game, dt: number): void {
+  idleFrame(g, dt);
+  if (opening || g.save.cards.pending.length === 0 || g.reward.playing || g.pause.open || !g.flow.home) return;
+  opening = true;
+  void chests()
+    .then((f) => f.openWaiting(g))
+    .finally(() => (opening = false));
+}
 
 /** The ad-free card and the ad privacy options, where the host has them (iOS), the link to
  *  our privacy policy (everywhere but CrazyGames), and the play statistics switch with the

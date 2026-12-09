@@ -119,12 +119,13 @@ export class Purse {
     applyRun(m, r, { ...reward, crystals: gain });
     const chest = reward.firstClear && isFinale(r.stage) ? openChapterChest(m, chapterOf(r.stage)) : 0;
     this.chest += chest;
-    // cards: a pouch for every win, a wood chest for a first clear (stage 1's fixed one, a
-    // finale's chapter chest instead), all opened later by the screens that show them
+    // cards: the starter's from the first battle (stage 1), won or lost; a pouch for every win; a
+    // wood chest for a first clear past the furthest stage before a rebrew (not stage 1, which had
+    // the starter, nor a finale, whose chapter chest has cards); the home screen opens them
+    if (r.stage === 1) grantStarter(m);
     if (r.won && !this.pouch) queueChest(m, 'pouch', chestCards('pouch', r.stage));
     this.pouch ||= r.won;
-    if (reward.firstClear && r.stage === 1) grantStarter(m);
-    else if (reward.firstClear && !isFinale(r.stage)) queueChest(m, 'wood');
+    if (reward.firstClear && r.stage > 1 && r.stage > m.alchemy.rebrew.peak && !isFinale(r.stage)) queueChest(m, 'wood');
     return { ...reward, crystals: gain, ...(chest > 0 && { chest }) };
   }
 

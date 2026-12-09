@@ -1,7 +1,7 @@
 // The save's potion cards (save v3): each potion's pile, the shards, the pity counts, the seed the
 // draws come from and the chests earned but not opened yet. Chests are queued here when a battle
-// or a claim earns them, and opened by chests.ts (a lazy chunk) when the home screen or the result
-// screen shows them, so earning one costs the main chunk nothing more than this file.
+// or a claim earns them, and opened by chests.ts (a lazy chunk) once the home screen has no other
+// show up (game/chestFlow.ts), so earning one costs the main chunk nothing more than this file.
 
 import { cardsFor } from './cards';
 import { hash } from './rng';
@@ -33,21 +33,27 @@ export interface CardSave {
   pending: PendingChest[];
   /** The day the shop's ad chest was last opened. */
   adDay: string;
+  /** The starter's cards are given (once a save's life: a rebrew does not give them again). */
+  starter: boolean;
+  /** Cards each potion's levels took from its pile this climb: what a rebrew gives back (rebrew.ts). */
+  paid: Record<HeroKind, number>;
 }
 
 /** Pending chests a save keeps at most (pouches share one, so only a long absence reaches it). */
 const PENDING_MAX = 64;
 
 export function newCardSave(): CardSave {
-  return { pile: zeroByKind(), shards: 0, sinceEpic: 0, sinceLeg: 0, seed: 0, n: 0, pending: [], adDay: '' };
+  return { pile: zeroByKind(), shards: 0, sinceEpic: 0, sinceLeg: 0, seed: 0, n: 0, pending: [], adDay: '', starter: false, paid: zeroByKind() };
 }
 
 /** What a save from before cards starts with: every open potion below the top gets the cards for
- *  its next level, so the first upgrade after the update can be bought as before. */
+ *  its next level, so the first upgrade after the update can be bought as before. Those stand in
+ *  for the starter's; the levels it already has took no cards, so a rebrew gives none back. */
 export function migrateCards(m: MetaSave, unlocked: (k: HeroKind) => boolean): CardSave {
   const out = newCardSave();
   for (const k of HERO_KINDS) if (unlocked(k)) out.pile[k] = cardsFor(k, m.heroes[k]);
   out.seed = cardSeed(m);
+  out.starter = true;
   return out;
 }
 
@@ -63,7 +69,11 @@ export function parseCards(v: unknown, m: MetaSave, unlocked: (k: HeroKind) => b
   const d = v as Record<string, unknown>;
   const out = newCardSave();
   const pile = (d.pile ?? {}) as Record<string, unknown>;
-  for (const k of HERO_KINDS) out.pile[k] = int(pile[k], 0, 1e6, 0);
+  const paid = (d.paid ?? {}) as Record<string, unknown>;
+  for (const k of HERO_KINDS) {
+    out.pile[k] = int(pile[k], 0, 1e6, 0);
+    out.paid[k] = int(paid[k], 0, 1e6, 0);
+  }
   out.shards = int(d.shards, 0, 1e9, 0);
   out.sinceEpic = int(d.sinceEpic, 0, 1e6, 0);
   out.sinceLeg = int(d.sinceLeg, 0, 1e6, 0);
@@ -77,6 +87,8 @@ export function parseCards(v: unknown, m: MetaSave, unlocked: (k: HeroKind) => b
     if (id && n > 0) out.pending.push({ id, n });
   }
   if (typeof d.adDay === 'string') out.adDay = d.adDay;
+  // stored before the flag: a save past stage 1 has had its starter
+  out.starter = typeof d.starter === 'boolean' ? d.starter : m.cleared > 0;
   return out;
 }
 
@@ -97,10 +109,14 @@ export function queueChest(m: MetaSave, id: ChestId, n = chestCards(id)): void {
   else if (q.length < PENDING_MAX) q.push({ id, n });
 }
 
-/** Stage 1's first-clear chest: the same few cards for each of the starting four, in their piles at
- *  once (the result screen and the guide's three upgrades count on them); only its show waits. */
-export function grantStarter(m: MetaSave): void {
+/** The first battle's chest, won or lost (a loss on stage 1 still leaves levels to buy): the same
+ *  few cards for each of the starting four, in their piles at once (the guide's three upgrades
+ *  count on them); only its show waits. Once a save's life; false when it was given before. */
+export function grantStarter(m: MetaSave): boolean {
+  if (m.cards.starter) return false;
+  m.cards.starter = true;
   const n = chestCards('starter');
   for (const k of LINEUP) m.cards.pile[k] += n;
   queueChest(m, 'starter', n);
+  return true;
 }

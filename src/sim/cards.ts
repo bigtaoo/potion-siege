@@ -42,9 +42,12 @@ export function cardsShort(m: MetaSave, kind: HeroKind): number {
   return Math.max(0, cardsFor(kind, m.heroes[kind]) - m.cards.pile[kind]);
 }
 
-/** Takes the next level's cards from `kind`'s pile; false (nothing taken) when it is short. */
+/** Takes the next level's cards from `kind`'s pile, booked as paid (a rebrew gives them back);
+ *  false (nothing taken) when it is short. */
 export function payCards(m: MetaSave, kind: HeroKind): boolean {
   if (cardsShort(m, kind) > 0) return false;
-  m.cards.pile[kind] -= cardsFor(kind, m.heroes[kind]);
+  const n = cardsFor(kind, m.heroes[kind]);
+  m.cards.pile[kind] -= n;
+  m.cards.paid[kind] += n;
   return true;
 }

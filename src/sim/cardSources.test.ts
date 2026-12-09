@@ -33,7 +33,7 @@ describe('chest sources', () => {
   it('give stage 1 its starter at once, a wood chest for a first clear, the chapter chest for a finale', () => {
     const m = newMeta();
     new Purse().settle(m, win(1));
-    expect(ids(m)).toEqual(['pouch:2', 'starter:3']);
+    expect(ids(m)).toEqual(['starter:3', 'pouch:2']);
     for (const k of LINEUP) expect(m.cards.pile[k]).toBe(BALANCE.cards.starter);
     m.cards.pending = [];
     m.cleared = 1;
@@ -43,6 +43,30 @@ describe('chest sources', () => {
     m.cleared = 9;
     new Purse().settle(m, win(10));
     expect(ids(m)).toEqual(['chapter:100', 'pouch:2']);
+  });
+
+  it('give the starter on a lost first battle too, and never twice', () => {
+    const m = newMeta();
+    new Purse().settle(m, { stage: 1, won: false, wave: 3, kills: 0 });
+    expect(ids(m)).toEqual(['starter:3']);
+    for (const k of LINEUP) expect(m.cards.pile[k]).toBe(BALANCE.cards.starter);
+    m.cards.pending = [];
+    new Purse().settle(m, win(1));
+    expect(ids(m)).toEqual(['pouch:2']);
+    for (const k of LINEUP) expect(m.cards.pile[k]).toBe(BALANCE.cards.starter);
+  });
+
+  it('give no first-clear wood chest again for the stages a rebrew cleared before', () => {
+    const m = newMeta();
+    m.cards.starter = true;
+    m.alchemy.rebrew.peak = 24;
+    m.cleared = 1;
+    new Purse().settle(m, win(2));
+    expect(ids(m)).toEqual(['pouch:2']);
+    m.cards.pending = [];
+    m.cleared = 24;
+    new Purse().settle(m, win(25));
+    expect(ids(m)).toEqual([`pouch:${chestCards('pouch', 25)}`, 'wood:8']);
   });
 
   it('put a silver chest with the shop daily chest and with the ad chest, once a day each', () => {
@@ -80,9 +104,22 @@ describe('rebrew', () => {
     const m = SAVES.maxed();
     m.cleared = Math.max(m.cleared, BALANCE.alchemy.rebrew.from);
     const levels = { ...m.heroes };
-    const before = { ...m.cards.pile };
     const fresh = newMeta();
+    for (const k of HERO_KINDS) m.cards.paid[k] = cardsTo(k, levels[k]) - cardsTo(k, fresh.heroes[k]);
+    const before = { ...m.cards.pile };
     rebrew(m, fresh);
-    for (const k of HERO_KINDS) expect(m.cards.pile[k] - before[k]).toBe(cardsTo(k, levels[k]) - cardsTo(k, fresh.heroes[k]));
+    for (const k of HERO_KINDS) {
+      expect(m.cards.pile[k] - before[k]).toBe(cardsTo(k, levels[k]) - cardsTo(k, fresh.heroes[k]));
+      expect(m.cards.paid[k]).toBe(0);
+    }
+  });
+
+  it('gives none back for levels that took no cards (bought before cards)', () => {
+    const m = SAVES.maxed();
+    m.cleared = Math.max(m.cleared, BALANCE.alchemy.rebrew.from);
+    m.cards.paid.fire = 12;
+    const before = { ...m.cards.pile };
+    rebrew(m, newMeta());
+    for (const k of HERO_KINDS) expect(m.cards.pile[k] - before[k]).toBe(k === 'fire' ? 12 : 0);
   });
 });

@@ -1,5 +1,5 @@
 // The card chests as the player meets them (chestFlow.ts): the chests waiting open as one show
-// coming home, the chests panel's daily ad chest, and the shards' fill on a potion's panel; the
+// once home has no other show up, the chests panel's daily ad chest, and the shards' fill on a potion's panel; the
 // real game over a stand-in Pixi app and a host whose ads answer as each test scripts them.
 import '../view/layout/measure';
 import { beforeAll, describe, expect, it } from 'vitest';
@@ -13,6 +13,7 @@ import { HERO_KINDS } from '../sim/types';
 import { CardShow } from '../view/reward/cardShow';
 import { adChest, fillCards, openWaiting } from './chestFlow';
 import { home } from './homeScreen';
+import { showClaim } from './rewardFlow';
 import { englishPage, flush, veteran, world, type Host, type World } from './testWorld';
 
 beforeAll(englishPage);
@@ -25,8 +26,14 @@ async function homeWith(edit: (m: MetaSave) => void = () => {}, setup?: (h: Host
   const w = world(m, setup);
   w.game.homeUi.tab = 'battle';
   home(w.game);
-  for (let i = 0; i < 5; i++) await flush();
+  await frame(w);
   return w;
+}
+
+/** A home frame, and the chests' chunk it may fetch. */
+async function frame(w: World): Promise<void> {
+  w.game['tick'](0);
+  for (let i = 0; i < 5; i++) await flush();
 }
 
 const pileSum = (m: MetaSave) => HERO_KINDS.reduce((a, k) => a + m.cards.pile[k], 0);
@@ -47,7 +54,7 @@ describe('the card chests', () => {
     expect(m.cards.n).toBe(2);
   });
 
-  it('leaves the chests for the next visit while a potion is revealed', async () => {
+  it("opens the chests once a potion's reveal coming home is over", async () => {
     const w = await homeWith((m) => {
       m.unlocked.push('poison');
       m.reveal = ['poison'];
@@ -56,8 +63,20 @@ describe('the card chests', () => {
     expect(playing(w)).not.toBeInstanceOf(CardShow);
     expect(w.save().cards.pending).toHaveLength(1);
     w.game['reward'].skip();
-    expect(openWaiting(w.game)).toBe(true);
+    await frame(w);
     expect(playing(w)).toBeInstanceOf(CardShow);
+    expect(w.save().cards.pending).toEqual([]);
+  });
+
+  it('opens a chest a claim on the page queued, once its crystals have flown', async () => {
+    const w = await homeWith();
+    showClaim(w.game, 'task_kills', 50, { x: 100, y: 100 });
+    queueChest(w.game.save, 'wood');
+    await frame(w);
+    expect(playing(w)).not.toBeInstanceOf(CardShow);
+    w.game['reward'].skip();
+    await frame(w);
+    expect((playing(w) as CardShow).haul.id).toBe('wood');
   });
 
   it('plays nothing with no chest waiting, or away from home', async () => {
@@ -82,12 +101,21 @@ describe('the card chests', () => {
     expect((playing(w) as CardShow).haul.id).toBe('silver');
     expect(w.game.homeUi.panel).toBe('chests');
     expect(w.events('ad_result')).toEqual([
-      { placement: 'chest', ok: false },
-      { placement: 'chest', ok: true },
+      { placement: 'chest', ok: false, run: w.game.save.runs },
+      { placement: 'chest', ok: true, run: w.game.save.runs },
     ]);
     // today's is opened: no more ads asked for
     await adChest(w.game);
     expect(w.host.rewardedCalls).toBe(2);
+  });
+
+  it("keeps a watched ad's chest in the save when another show holds its own back", async () => {
+    const w = await homeWith(undefined, (h) => (h.answers = ['watched']));
+    showClaim(w.game, 'task_kills', 50, { x: 100, y: 100 });
+    await adChest(w.game);
+    expect(playing(w)).not.toBeInstanceOf(CardShow);
+    expect(w.save().cards.adDay).toBe(w.game.today());
+    expect(w.save().cards.pending.map((p) => p.id)).toEqual(['silver']);
   });
 
   it('takes no taps while the ad plays, and an ad that broke opens nothing', async () => {

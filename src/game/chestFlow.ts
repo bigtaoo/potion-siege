@@ -1,8 +1,8 @@
 // The potion cards' chests on the home screen, a chunk of its own with the chests' draws
 // (sim/chests.ts) and their show (view/reward/cardShow.ts), fetched with the first chest to open
 // or the first tap that needs it: the chests a battle or a claim queued (sim/cardSave.ts) open
-// as one show when the player comes home, the shop's daily ad chest, and a potion's missing
-// cards bought with shards.
+// as one show once the home screen has no other show up (homeScreen.ts homeFrame), the shop's
+// daily ad chest, and a potion's missing cards bought with shards.
 
 import type { Game } from '../app';
 import { adChestReady, claimAdChest } from '../sim/meta';
@@ -15,7 +15,7 @@ import { calm, fitLayer } from './rewardFlow';
 /**
  * Opens every chest waiting and plays them as one show over the home screen, its page drawn
  * again first (the piles grew). Not while another show plays (a new potion's reveal coming
- * home): the chests then wait for the next visit. Whether a show began.
+ * home): the chests then wait until it is over (homeFrame). Whether a show began.
  */
 export function openWaiting(g: HomeTaps): boolean {
   if (!g.flow.home || g.save.cards.pending.length === 0 || g.reward.playing) return false;
@@ -42,8 +42,11 @@ export async function adChest(g: HomeTaps): Promise<void> {
     g.menu.interactiveChildren = true;
     g.mute(false);
   }
-  g.analytics.track('ad_result', { placement: 'chest', ok });
-  if (ok && claimAdChest(g.save, g.today()) && openWaiting(g)) return;
+  g.analytics.track('ad_result', { placement: 'chest', ok, run: g.save.runs });
+  // the watched chest is kept at once, whether its show can start now or waits (homeFrame)
+  const won = ok && claimAdChest(g.save, g.today());
+  if (won) g.store();
+  if (won && openWaiting(g)) return;
   if (g.flow.home) g.showHome(g.homeUi.panel);
 }
 
