@@ -14,6 +14,9 @@ interface Potion {
   unlockStage?: number;
 }
 
+/** A new potion as the battles read it once its chunk filled it in (sim/kinds2/kinds2.json). */
+export type Potion2 = Potion & Record<string, number>;
+
 export interface HeroTable {
   arcane: Potion;
   fire: Potion & { splash: number };
@@ -31,6 +34,10 @@ export interface HeroTable {
   light: Potion & { pierce: number; beamWidth: number; beamReach: number };
   metal: Potion;
   vine: Potion & { rootTime: number; bossSlow: number; tangleTime: number };
+  /** The new potions: only their unlock here, the rest in their chunk (sim/kinds2). */
+  tide: { unlockStage: number };
+  stone: { unlockStage: number };
+  umbra: { unlockStage: number };
 }
 
 export interface EnemyStats {

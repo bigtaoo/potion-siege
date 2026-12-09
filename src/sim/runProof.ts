@@ -5,8 +5,9 @@
 // remote overrides it names, and play back to its hash; the wave it ends on is the proven score.
 // A replay set up by hand (a stronger wall, harder hits) does not match the save and proves nothing.
 
-// the army of chapters 2-5 rides along: an endless run meets it from its second band
+// the army of chapters 2-5 rides along (an endless run meets it from its second band), and S18's potions
 import './army';
+import './kinds2';
 import { endlessSetup } from './endless';
 import { hashBattle } from './hash';
 import { parseMeta } from './metaSchema';

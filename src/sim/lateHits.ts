@@ -52,7 +52,9 @@ function beam(b: Battle, p: Projectile, target: Enemy): void {
   const others = onBeam(b, target, p.px, p.py, reach, toFp(L.beamWidth * m.beamWidth));
   const share = m.focus ? 1000 : pm(L.pierce);
   for (const e of [target, ...others]) {
-    const dealt = e === target ? p.damage : times(p.damage, share);
+    // the twilight card: a hexed one (sim/kinds2) takes the beam whole
+    const whole = e === target || (b.skills.umbraTwilight > 0 && (e.k2?.hexTime ?? 0) > 0);
+    const dealt = whole ? p.damage : times(p.damage, share);
     if (m.sunfire) {
       // a fire's scorch already on it flares before the beam leaves its own in its place
       react(b, e, 'light', dealt);

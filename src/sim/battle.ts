@@ -40,7 +40,7 @@ import { applyTalents } from './talents';
 import { emptySkills, mods, perksFor, rollChoices, type Mods, type PerkId, type SkillId, type SkillLevels } from './skills';
 import { startWave, stepWaves } from './spawn';
 import { stepFlasks } from './spells';
-import { BALANCE, type BattleEvent, type CommanderSkill, type Enemy, type Flask, type Hero, type HeroKind, type OfferReason, type Pool, type Projectile, type Vortex, zeroByKind } from './types';
+import { BALANCE, type BattleEvent, type CommanderSkill, type Enemy, type Flask, type Hero, type HeroKind, type K2Battle, type OfferReason, type Pool, type Projectile, type Vortex, zeroByKind } from './types';
 import type { Spawn } from './waves';
 
 /** Battle seconds from the first merge to the first of the setup's free summons, and between
@@ -130,8 +130,7 @@ export class Battle {
   rerolled = false;
   result: 'won' | 'lost' | null = null;
   readonly slots: (Hero | null)[] = new Array(SLOT_COUNT).fill(null);
-  /** The damage each potion has dealt, overkill left out (the commander's flask is not counted), in FP:
-   *  the result screen's MVP. */
+  /** The damage each potion has dealt, overkill left out (the commander's flask is not counted), in FP: the result screen's MVP. */
   readonly dealt: Record<HeroKind, number> = zeroByKind();
   /** What each potion's hits had past the enemy's last hit points, and its shots that landed on
    *  nothing (the target was dead by then), in FP: the overkill, for the balance tools. */
@@ -144,6 +143,8 @@ export class Battle {
   projectiles: Projectile[] = [];
   /** Whirlwinds of the wind vortex skill still turning. */
   vortices: Vortex[] = [];
+  /** The new potions' ground and later quakes (sim/kinds2), once one of them made some. */
+  k2?: K2Battle;
   /** How often each reaction went off (reactions.ts); `reacting` off only for tests that pin one effect. */
   readonly reactions = noReactions();
   reacting = true;

@@ -51,7 +51,8 @@ export function harm(b: Battle, e: Enemy, damage: number, by: HeroKind | undefin
   }
   let dealt = by ? times(damage, pm(resistOf(e, by))) : damage;
   if (e.markTime > 0) dealt = times(dealt, 1000 + b.fixed.mark);
-  dealt = times(dealt, 1000 + b.fixed.rustStep * e.rust);
+  // the umbra's hex and the rust do not stack: the stronger counts (sim/kinds2 caps the hex as the rust)
+  dealt = times(dealt, 1000 + Math.max(b.fixed.rustStep * e.rust, e.k2 && e.k2.hexTime > 0 ? e.k2.hex : 0));
   if (e.brittleTime > 0) dealt = times(dealt, 1000 + pm(B.skills.brittle));
   if (by && e.hp > 0) {
     b.dealt[by] += Math.min(e.hp, dealt);

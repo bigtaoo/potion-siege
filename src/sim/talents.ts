@@ -16,6 +16,8 @@ export type TalentPicks = Partial<Record<HeroKind, TalentPick[]>>;
 /** What one talent gives: skill cards and how many of each. */
 export type Grant = readonly (readonly [SkillId, number])[];
 
+const NO_CARDS = [[[], []], [[], []]] as const;
+
 /** Lv 10's two and Lv 20's two of each potion. */
 export const TALENTS: Record<HeroKind, readonly [readonly [Grant, Grant], readonly [Grant, Grant]]> = {
   arcane: [
@@ -54,6 +56,10 @@ export const TALENTS: Record<HeroKind, readonly [readonly [Grant, Grant], readon
     [[['vineThorns', 1]], [['vineRoot', 2]]],
     [[['vineSpread', 1]], [['vinePoison', 1]]],
   ],
+  // the new potions' talents are their own effects, not cards: sim/kinds2 reads the picks itself
+  tide: NO_CARDS,
+  stone: NO_CARDS,
+  umbra: NO_CARDS,
 };
 
 /** What option `pick` of `tier` (0, 1, 2 for Lv 10, 20, 30) gives `kind`. */

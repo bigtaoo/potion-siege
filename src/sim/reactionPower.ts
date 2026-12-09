@@ -30,6 +30,14 @@ export const REACTION_LEGENDS: Record<ReactionId, readonly SkillId[]> = {
   molten: ['metalFire'],
   spores: ['vinePoison'],
   bramble: [],
+  conduct: ['tideStorm'],
+  flashFreeze: [],
+  overgrow: [],
+  mud: [],
+  magma: ['stoneVolcano'],
+  sandstorm: [],
+  eclipse: ['umbraTwilight'],
+  blight: [],
 };
 
 /** The reaction a legend recipe boosts; null for every other skill. */

@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ARMY } from '../sim/armyHooks';
+import { KINDS2 } from '../sim/kinds2Hooks';
 
 describe('armyLoad', () => {
   afterEach(() => {
@@ -15,6 +16,14 @@ describe('armyLoad', () => {
       expect(waitsForArmy({ stage: 10 })).toBe(false);
       expect(waitsForArmy({ stage: 11 })).toBe(true);
       expect(waitsForArmy({ stage: 1, endless: true })).toBe(true);
+      // a lineup with one of S18's potions waits for theirs
+      const k2 = KINDS2.on;
+      KINDS2.on = null;
+      ARMY.on = on;
+      expect(waitsForArmy({ stage: 1, lineup: ['fire', 'ice', 'lightning', 'tide'] })).toBe(true);
+      expect(waitsForArmy({ stage: 1, lineup: ['fire', 'ice', 'lightning', 'arcane'] })).toBe(false);
+      KINDS2.on = k2;
+      ARMY.on = null;
       ARMY.on = on;
       expect(waitsForArmy({ stage: 11 })).toBe(false);
     } finally {

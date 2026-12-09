@@ -7,6 +7,7 @@ import { brood, hop, rewind, slam } from './bosses';
 import { harm } from './damage';
 import { K } from './field';
 import { pull } from './hits';
+import { KINDS2 } from './kinds2Hooks';
 import { wearReactions } from './reactions';
 import { FP, muldiv, TICK_RATE, ticks, times, toFp } from './math/fixed';
 import { sinB, TRIG_ONE } from './math/trig';
@@ -18,6 +19,7 @@ const B = BALANCE;
 
 export function stepEnemies(b: Battle): void {
   let hitWall = false;
+  if (b.k2) KINDS2.on!.step(b);
   const front = frontY(b);
   for (const v of b.vortices) v.time--;
   b.vortices = b.vortices.filter((v) => v.time > 0);
@@ -42,10 +44,13 @@ export function stepEnemies(b: Battle): void {
     e.slowTime = Math.max(0, e.slowTime - 1);
     e.pushTime = Math.max(0, e.pushTime - 1);
     wearReactions(e);
+    // the new potions' statuses wear off; a stunned one stands (sim/kinds2)
+    const stands = !!e.k2 && KINDS2.on!.tick(b, e);
     if (e.freezeTime > 0) {
       e.freezeTime--;
       continue;
     }
+    if (stands) continue;
     if (e.kind === 'flyer' && !e.atWall) {
       // weaves from side to side on the way down; at the wall it hovers where it stopped
       e.x = e.x0! + muldiv(K.weave, sinB(e.phase! + muldiv(b.time, K.weaveRate, TICK_RATE)), TRIG_ONE);
@@ -84,8 +89,11 @@ export function stepEnemies(b: Battle): void {
         e.hopTime = ticks(B.bosses.anvil.slamFirst);
       }
       e.atWall = true;
-      b.wall -= times(K.wallDps[e.kind], e.heft);
-      hitWall = true;
+      // blinded by the sandstorm or the eclipse it gropes at the wall and misses
+      if (!e.k2?.blind) {
+        b.wall -= times(K.wallDps[e.kind], e.heft);
+        hitWall = true;
+      }
       if (e.kind === 'anvil' && --e.hopTime! <= 0) {
         e.hopTime = ticks(B.bosses.anvil.slamEvery);
         slam(b, e);

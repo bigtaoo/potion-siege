@@ -52,7 +52,8 @@ describe('opening a chest', () => {
     expect(oddsNow(newMeta(), 'silver')).toEqual([100, 0, 0, 0]);
     const m = newMeta();
     unlockHero(m, 'poison');
-    expect(oddsNow(m, 'silver')).toEqual([68, 32, 0, 0]);
+    const common = BALANCE.cards.chests.silver.odds[0];
+    expect(oddsNow(m, 'silver')).toEqual([common, 100 - common, 0, 0]);
     expect(oddsNow(allOpen(), 'silver')).toEqual(BALANCE.cards.chests.silver.odds);
   });
 
@@ -82,7 +83,7 @@ describe('opening a chest', () => {
     }
     m.cards.sinceLeg = BALANCE.cards.pity.legendary - 1;
     const o = openChest(m, 'wood', 8);
-    expect(o.cards.vine + o.burst.vine).toBeGreaterThan(0);
+    expect(o.cards.vine + o.burst.vine + o.cards.umbra + o.burst.umbra).toBeGreaterThan(0);
     expect(m.cards.sinceLeg).toBe(0);
   });
 

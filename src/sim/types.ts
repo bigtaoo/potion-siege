@@ -1,11 +1,15 @@
 import balanceJson from './balance.json';
-import type { AsJson, BalanceSchema, EnemyStats, NoExtraKeys } from './balanceSchema';
+import type { AsJson, BalanceSchema, EnemyStats, NoExtraKeys, Potion2 } from './balanceSchema';
+import type { K2State, Kind2 } from './kinds2Hooks';
+export type { K2Battle } from './kinds2Hooks';
 
 /** What two potions' elements do when they meet on one enemy (reactions.ts). */
-export const REACTION_IDS = ['steam', 'superconduct', 'overload', 'electrolysis', 'combustion', 'firestorm', 'blizzard', 'resonance', 'prism', 'flare', 'magnetize', 'molten', 'spores', 'bramble'] as const;
+export const REACTION_IDS = ['steam', 'superconduct', 'overload', 'electrolysis', 'combustion', 'firestorm', 'blizzard', 'resonance', 'prism', 'flare', 'magnetize', 'molten', 'spores', 'bramble',
+  // the new potions' (sim/kinds2): tide with lightning, ice, vine and stone; stone with fire and wind; umbra with light and poison
+  'conduct', 'flashFreeze', 'overgrow', 'mud', 'magma', 'sandstorm', 'eclipse', 'blight'] as const;
 export type ReactionId = (typeof REACTION_IDS)[number];
 
-export const HERO_KINDS = ['arcane', 'fire', 'ice', 'lightning', 'poison', 'wind', 'light', 'metal', 'vine'] as const;
+export const HERO_KINDS = ['arcane', 'fire', 'ice', 'lightning', 'poison', 'wind', 'light', 'metal', 'vine', 'tide', 'stone', 'umbra'] as const;
 export type HeroKind = (typeof HERO_KINDS)[number];
 
 /** A count per potion kind, all at zero. */
@@ -26,8 +30,12 @@ function idsKnown(b: AsJson<BalanceSchema>): b is BalanceSchema {
 const table = balanceJson satisfies AsJson<BalanceSchema> & NoExtraKeys<typeof balanceJson, BalanceSchema>;
 if (!idsKnown(table)) throw new Error('balance.json names a potion or a twist that does not exist');
 
-/** The table as the battles read it: the new army's stats are in once its chunk is (sim/army). */
-export type Balance = Omit<BalanceSchema, 'enemies'> & { enemies: Record<EnemyKind, EnemyStats> };
+/** The table as the battles read it: the new army's stats are in once its chunk is (sim/army), the
+ *  new potions' once theirs is (sim/kinds2; balance.json has only the stage that unlocks them). */
+export type Balance = Omit<BalanceSchema, 'enemies' | 'heroes'> & {
+  enemies: Record<EnemyKind, EnemyStats>;
+  heroes: Omit<BalanceSchema['heroes'], Kind2> & Record<Kind2, Potion2>;
+};
 export const BALANCE = table as unknown as Balance;
 
 /** The four heroes a new save brings into battle; the player can swap one for another unlocked
@@ -181,6 +189,8 @@ export interface Enemy {
   timer?: number;
   /** Ticks left of a beacon's spur (sim/goals), its speed up till then. */
   spur?: number;
+  /** What the new potions left on it (sim/kinds2): set by their first hit. */
+  k2?: K2State;
 }
 
 export interface Projectile {
@@ -203,6 +213,8 @@ export interface Projectile {
   strike?: boolean;
   /** A wind shot that lands as a gust: a wall of wind across the whole field. */
   gust?: boolean;
+  /** A new potion's big throw (sim/kinds2): tide's surge, stone's boulder. */
+  k2?: number;
 }
 
 /** The commander's three spells, cast in turn, each a flask thrown where the player drags it:
@@ -285,6 +297,8 @@ export type BattleEvent =
   | { type: 'beam'; x1: number; y1: number; x2: number; y2: number }
   /** Two potions' elements met on an enemy at (x, y): a reaction reaching `radius` (0: only it). */
   | { type: 'reaction'; id: ReactionId; x: number; y: number; radius: number }
+  /** The umbra finished off a weak one (sim/kinds2). */
+  | { type: 'reap'; x: number; y: number }
   /** A wind hit knocked an enemy back from (x, y). */
   | { type: 'push'; x: number; y: number; id: number }
   /** A mole dug in (down) or came up (up false) at (x, y). */

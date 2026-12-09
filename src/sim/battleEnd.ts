@@ -4,12 +4,14 @@
 
 import { ARMY, needsArmy, type GoalState } from './armyHooks';
 import type { Battle } from './battle';
+import { KINDS2, needsKinds2 } from './kinds2Hooks';
 import { waveCount } from './waves';
 
 /** The goal of `b`'s setup, set up; throws when the battle could meet the new army and its chunk
  *  is not loaded, as it would play another battle than the one its replay names. */
 export function armyStart(b: Battle): GoalState | null {
   if (needsArmy(b.setup) && !ARMY.on) throw new Error(`stage ${b.setup.stage}: the army chunk (sim/army) is not loaded`);
+  if (needsKinds2(b.setup) && !KINDS2.on) throw new Error('the chunk of the new potions (sim/kinds2) is not loaded');
   return b.setup.goal ? ARMY.on!.goal(b) : null;
 }
 

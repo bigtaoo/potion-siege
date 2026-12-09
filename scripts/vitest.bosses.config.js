@@ -1,3 +1,9 @@
 import { defineConfig } from 'vite';
 
-export default defineConfig({ test: { include: ['scripts/bosses.test.ts'], setupFiles: ['src/sim/army/index.ts'], disableConsoleIntercept: true } });
+export default defineConfig({
+  test: {
+    include: ['scripts/bosses.test.ts'],
+    setupFiles: ['src/sim/army/index.ts', 'src/sim/kinds2/index.ts'],
+    disableConsoleIntercept: true,
+  },
+});

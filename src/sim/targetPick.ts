@@ -10,9 +10,11 @@
 //  light      the front: its beam runs on through the ones behind
 //  metal      the toughest on the field: the slug is wasted on a grunt
 //  vine       the fastest not tangled yet
+//  tide, stone, umbra  their own (sim/kinds2/pick.ts): the thickest dry crowd, the front crowd, the weakest
 // Any enemy at the wall or about to reach it (or biting the escort's cart) comes first for every potion but the wind.
 
 import { ARMY } from './armyHooks';
+import { KINDS2 } from './kinds2Hooks';
 import type { Battle } from './battle';
 import { K } from './field';
 import { toFp } from './math/fixed';
@@ -60,7 +62,11 @@ export class TargetPick {
         return this.claim(kind, this.toughest(kind));
       case 'poison':
         return this.claim(kind, this.front.find((e) => onField(e) && e.poisonTime <= 0 && !this.taken(kind, e)));
+      default:
+        // S18's tide, stone and umbra: their chunk's picks (sim/kinds2/pick.ts)
+        break;
     }
+    return KINDS2.on!.pick(this, this.b, kind);
   }
 
   /** The front-most enemy at the wall or within a step of reaching it, if any: it may not wait. */
@@ -128,7 +134,8 @@ export class TargetPick {
     return best;
   }
 
-  private taken(kind: HeroKind, e: Enemy): boolean {
+  /** Whether a shot of `kind` is already flying at `e` (or was booked for it this tick). */
+  taken(kind: HeroKind, e: Enemy): boolean {
     let ids = this.aimed.get(kind);
     if (!ids) {
       ids = new Set();
@@ -140,14 +147,15 @@ export class TargetPick {
 
   /** `e`, booked for the potion so the next one of its kind this tick looks elsewhere, or the
    *  front one without it. */
-  private claim(kind: HeroKind, e: Enemy | undefined): Enemy {
+  claim(kind: HeroKind, e: Enemy | undefined): Enemy {
     if (!e) return this.front[0];
+    if (!this.aimed.has(kind)) this.taken(kind, e);
     this.aimed.get(kind)!.add(e.id);
     return e;
   }
 }
 
 /** Down past the top edge, where the player can see it. */
-function onField(e: Enemy): boolean {
+export function onField(e: Enemy): boolean {
   return e.y + e.radius >= K.top;
 }

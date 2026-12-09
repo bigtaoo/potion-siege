@@ -59,6 +59,22 @@ export const SKILL_IDS = [
   'vineThorns',
   'vineSpread',
   'vinePoison',
+  // the new potions' (sim/kinds2), last so the older ones keep their order in the rolls
+  'tideDamage',
+  'tideReach',
+  'tideSurge',
+  'tideRiptide',
+  'tideStorm',
+  'stoneDamage',
+  'stoneReach',
+  'stoneTremor',
+  'stoneShatter',
+  'stoneVolcano',
+  'umbraDamage',
+  'umbraHex',
+  'umbraReap',
+  'umbraNight',
+  'umbraTwilight',
 ] as const;
 export type SkillId = (typeof SKILL_IDS)[number];
 
@@ -129,6 +145,21 @@ const DEFS: Record<SkillId, SkillDef> = {
   vineThorns: { max: 2, hero: 'vine', rarity: 'rare' },
   vineSpread: { max: 1, hero: 'vine', rarity: 'epic' },
   vinePoison: { max: 1, hero: 'vine', with: 'poison', rarity: 'legend' },
+  tideDamage: { max: 3, hero: 'tide', rarity: 'common' },
+  tideReach: { max: 3, hero: 'tide', rarity: 'common' },
+  tideSurge: { max: 1, hero: 'tide', rarity: 'rare' },
+  tideRiptide: { max: 1, hero: 'tide', rarity: 'epic' },
+  tideStorm: { max: 1, hero: 'tide', with: 'lightning', rarity: 'legend' },
+  stoneDamage: { max: 3, hero: 'stone', rarity: 'common' },
+  stoneReach: { max: 3, hero: 'stone', rarity: 'common' },
+  stoneTremor: { max: 1, hero: 'stone', rarity: 'rare' },
+  stoneShatter: { max: 1, hero: 'stone', rarity: 'epic' },
+  stoneVolcano: { max: 1, hero: 'stone', with: 'fire', rarity: 'legend' },
+  umbraDamage: { max: 3, hero: 'umbra', rarity: 'common' },
+  umbraHex: { max: 3, hero: 'umbra', rarity: 'common' },
+  umbraReap: { max: 2, hero: 'umbra', rarity: 'rare' },
+  umbraNight: { max: 1, hero: 'umbra', rarity: 'epic' },
+  umbraTwilight: { max: 1, hero: 'umbra', with: 'light', rarity: 'legend' },
 };
 
 /** The hero a skill belongs to and, for a recipe, the second one it needs. */
@@ -148,7 +179,13 @@ export function skillMax(id: SkillId): number {
 
 /** Passive boosts a milestone gives to a skill the hero already has, and past Lv 20 the late
  *  perks (latePerks.ts). */
-export const PERK_IDS = ['fireBurnPlus', 'arcaneMarkPlus', 'iceFreezePlus', 'lightningStaticPlus', 'poisonRustPlus', 'windPushPlus', 'lightGlarePlus', 'metalCrushPlus', 'vineThornsPlus'] as const;
+/** The umbra's Lv 10 perk: its damage up this much (the other new perks are read in sim/kinds2). */
+const K2_UMBRA_PLUS = 0.15;
+
+export const PERK_IDS = [
+  'fireBurnPlus', 'arcaneMarkPlus', 'iceFreezePlus', 'lightningStaticPlus', 'poisonRustPlus', 'windPushPlus', 'lightGlarePlus', 'metalCrushPlus',
+  'vineThornsPlus', 'tidePlus', 'stonePlus', 'umbraPlus',
+] as const;
 export type PerkId = (typeof PERK_IDS)[number] | LatePerkId;
 
 /** What levelling a hero opens up: a new card in the pool, or a perk. */
@@ -219,6 +256,18 @@ export const MILESTONES: Record<HeroKind, Milestone[]> = {
     { level: 15, skill: 'vineSpread' },
     { level: 20, skill: 'vinePoison' },
     ...late('vine'),
+  ],
+  // the new potions' perks: tide's soak slows more, stone's stun holds longer, umbra hits harder
+  tide: [
+    { level: 5, skill: 'tideSurge' }, { level: 10, perk: 'tidePlus' }, { level: 15, skill: 'tideRiptide' }, { level: 20, skill: 'tideStorm' }, ...late('tide'),
+  ],
+  stone: [
+    { level: 5, skill: 'stoneTremor' }, { level: 10, perk: 'stonePlus' }, { level: 15, skill: 'stoneShatter' }, { level: 20, skill: 'stoneVolcano' },
+    ...late('stone'),
+  ],
+  umbra: [
+    { level: 5, skill: 'umbraReap' }, { level: 10, perk: 'umbraPlus' }, { level: 15, skill: 'umbraNight' }, { level: 20, skill: 'umbraTwilight' },
+    ...late('umbra'),
   ],
 };
 
@@ -371,6 +420,9 @@ export function mods(levels: SkillLevels, perks: ReadonlySet<PerkId> = new Set()
     light: 1 + s.classDamage * levels.lightDamage,
     metal: 1 + s.classDamage * levels.metalDamage,
     vine: 1 + s.classDamage * levels.vineDamage,
+    tide: 1 + s.classDamage * levels.tideDamage,
+    stone: 1 + s.classDamage * levels.stoneDamage,
+    umbra: (1 + s.classDamage * levels.umbraDamage) * (perks.has('umbraPlus') ? 1 + K2_UMBRA_PLUS * perkWeight(perks, 'umbraPlus', 'umbra') : 1),
   };
   const p = BALANCE.heroes.poison;
   const w = (base: PerkId, kind: HeroKind) => perkWeight(perks, base, kind);

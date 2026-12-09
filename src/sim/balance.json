@@ -102,7 +102,10 @@
       "bossSlow": 0.5,
       "tangleTime": 2.5,
       "unlockStage": 40
-    }
+    },
+    "tide": { "unlockStage": 15 },
+    "stone": { "unlockStage": 25 },
+    "umbra": { "unlockStage": 35 }
   },
   "enemies": {
     "grunt": {
@@ -494,7 +497,7 @@
     "sweeps": 3,
     "sweepAds": 3,
     "sweepShare": 0.5,
-    "unlock": { "poison": 800, "wind": 1200, "light": 1600, "metal": 2000, "vine": 2400 }
+    "unlock": { "poison": 800, "wind": 1200, "light": 1600, "metal": 2000, "vine": 2400, "tide": 1400, "stone": 1800, "umbra": 2200 }
   },
   "cards": {
     "bands": [3, 6, 9, 12, 15, 18, 23, 30],
@@ -508,11 +511,11 @@
     "pouchStep": 10,
     "starter": 3,
     "chests": {
-      "pouch": { "cards": 2, "odds": [75, 20, 4.5, 0.5] },
-      "wood": { "cards": 8, "odds": [75, 20, 4.5, 0.5] },
-      "silver": { "cards": 20, "odds": [68, 24, 7, 1] },
-      "gold": { "cards": 50, "odds": [60, 27, 11, 2] },
-      "chapter": { "cards": 100, "odds": [55, 28, 14, 3] }
+      "pouch": { "cards": 2, "odds": [71.5, 22.8, 4.9, 0.8] },
+      "wood": { "cards": 8, "odds": [71.5, 22.8, 4.9, 0.8] },
+      "silver": { "cards": 20, "odds": [64, 27, 7.5, 1.5] },
+      "gold": { "cards": 50, "odds": [55.6, 29.9, 11.6, 2.9] },
+      "chapter": { "cards": 100, "odds": [50.4, 30.6, 14.6, 4.4] }
     },
     "pity": { "epic": 10, "legendary": 30 }
   }
