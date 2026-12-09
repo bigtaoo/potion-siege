@@ -5,16 +5,21 @@ import { Container, Graphics, Sprite } from 'pixi.js';
 import { t } from '../../i18n';
 import { extremes } from '../../sim/enemies';
 import type { MetaSave } from '../../sim/meta';
-import { BOSS_KINDS, ENEMY_KINDS, isBoss, type EnemyKind, type HeroKind } from '../../sim/types';
+import { ARMY as ARMY_ON } from '../../sim/armyHooks';
+import { BOSS_KINDS, ENEMY_KINDS, isBoss, type BossKind, type EnemyKind, type HeroKind } from '../../sim/types';
 import { endlessBossesMet, FIRST_STAGE } from '../../sim/waves';
 import { bossTag, bottle, enemySprite, fit, ink, lightTile, P, tappable } from '../kit';
 import { INK } from '../potion';
 import { HERO_COLORS, label } from '../ui';
 import { board, FOOT, HEAD, STRONG, WEAK, type CodexArea } from './common';
 
-/** The army in the order of the cards: the rank and file as they join, then the bosses (the
- *  second row of a landscape page). */
-const ARMY: readonly EnemyKind[] = ['grunt', 'runner', 'brute', 'flyer', 'winder', ...BOSS_KINDS];
+/** The army in the order of the cards: the rank and file as they join, the new army of chapters
+ *  2-5 once its chunk is in (its numbers come with it, sim/armyHooks.ts), then the bosses (the
+ *  last row of a landscape page). */
+function army(): readonly EnemyKind[] {
+  return ['grunt', 'runner', 'brute', 'flyer', 'winder', ...(ARMY_ON.on ? NEW_ARMY : []), ...BOSS_KINDS];
+}
+const NEW_ARMY = ['mole', 'shield', 'mortar', 'egg', 'mite'] as const;
 /** The bosses the best endless run has met: shown in full, whatever stage is picked. */
 let met: readonly EnemyKind[] = [];
 
@@ -30,17 +35,19 @@ export function isEnemy(p: string | null): p is EnemyKind {
 
 /** What the enemy is in a word; every boss just says so. */
 export function tag(kind: EnemyKind): string {
-  return isBoss(kind) ? t('codex.tag.boss') : t(`codex.tag.${kind as 'grunt' | 'runner' | 'brute' | 'flyer' | 'winder'}`);
+  return isBoss(kind) ? t('codex.tag.boss') : t(`codex.tag.${kind as Exclude<EnemyKind, BossKind | 'beacon'>}`);
 }
 
-/** Every kind as a card, two to a row on a portrait page, five on a landscape one. */
+/** Every kind as a card, two to a row on a portrait page (three once the new army is in), five
+ *  on a landscape one. */
 export function enemiesPage(root: Container, m: MetaSave, a: CodexArea, top: number, open: (kind: EnemyKind) => void): void {
   meet(m);
   const w = a.wide ? a.w - 80 : Math.min(1000, a.w - 60);
   const h = a.y + a.h - 24 - top;
   const c = board(t('codex.monsters'), w, h);
   c.position.set(a.x + a.w / 2, top + h / 2);
-  const cols = a.wide ? 5 : 2;
+  const ARMY = army();
+  const cols = a.wide ? 5 : ARMY.length > 10 ? 3 : 2;
   const rows = Math.ceil(ARMY.length / cols);
   const gap = 18;
   const cw = (w - 80 - gap * (cols - 1)) / cols;

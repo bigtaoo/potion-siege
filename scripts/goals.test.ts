@@ -34,7 +34,8 @@ it('prints each goal stage against its neighbours', () => {
     const win = (side[0].win + side[1].win) / 2;
     const secs = (side[0].secs + side[1].secs) / 2;
     const f = (n: number) => n.toFixed(1);
-    rows.push(`| ${stage} | ${id} | ${f(own.win)} | ${f(win)} | ${f(own.win - win)} | ${f(own.secs)} | ${f(secs)} | ${(own.secs / secs).toFixed(2)} | ${own.carts} |`);
+    const cells = [stage, id, f(own.win), f(win), f(own.win - win), f(own.secs), f(secs), (own.secs / secs).toFixed(2), own.carts];
+    rows.push(`| ${cells.join(' | ')} |`);
   }
   console.log(`\n${SEEDS} seeds a stage, the arrival save (scripts/guard/saves.ts)\n\n${rows.join('\n')}\n`);
 }, 0);

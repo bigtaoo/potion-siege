@@ -215,6 +215,8 @@ describe('the result screen', () => {
       await tw.englishPage();
       const w = tw.world();
       Object.defineProperty(w.host, 'name', { value: 'web' });
+      // the modules are fresh: the army of chapters 2-5 has to come in again before stage 20
+      await (await import('./armyLoad')).loadArmyAll();
       tw.play(w);
       tw.playToEnd(w);
       expect(w.game.session.ask).toMatchObject({ run: 9 });

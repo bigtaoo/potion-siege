@@ -227,7 +227,7 @@ export class Overlay extends Container {
     const cw = W - 120;
     const ch = more.challenge;
     const en = more.endless;
-    const left: Section[] = [en ? endlessHeader(en) : header(won, ch, more.stars?.stars, more.stars?.hard), statTiles(stats, cw)];
+    const left: Section[] = [en ? endlessHeader(en) : header(won, ch, more.stars?.stars, more.stars?.hard, more.lostAs), statTiles(stats, cw)];
     if (more.intro) left.push(introNote(cw));
     if (ch) left.push(challengeTrack(ch, cw));
     if (en) left.push(endlessTrack(en, cw));

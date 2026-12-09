@@ -14,6 +14,8 @@ export interface EndExtras {
   /** Today's ×2s left, shown under the ×2 (greyed out at 0); undefined hides the line. */
   doublesLeft?: number;
   dealt: { kind: HeroKind; damage: number }[];
+  /** A loss's title other than the wall's: the escort's cart destroyed. */
+  lostAs?: string;
   onTip: ((tab: TipTab) => void) | null;
   /** After a loss, the tips in order (view/nudges.ts lossTips) and the one the player can act
    *  on right now (lossStep), lit green. */

@@ -39,7 +39,9 @@ export type OfferReason = 'upgrade' | 'ultimate' | 'boss' | 'catalyst';
 /** The clockwork army: the first four from stage 1, weakest first, then the two that join on
  *  later stages, then the bosses of the later chapters, then the ones that join in chapters 2-5
  *  (ARMY_KINDS, sim/army). */
-export const ENEMY_KINDS = ['grunt', 'runner', 'brute', 'boss', 'flyer', 'winder', 'clock', 'tripod', 'anvil', 'gear', 'mole', 'shield', 'mortar', 'egg', 'mite'] as const;
+export const ENEMY_KINDS = [
+  'grunt', 'runner', 'brute', 'boss', 'flyer', 'winder', 'clock', 'tripod', 'anvil', 'gear', 'mole', 'shield', 'mortar', 'egg', 'mite',
+] as const;
 /** The beacon of a beacon stage (sim/goals) is an enemy to the potions, not one of the army. */
 export type EnemyKind = (typeof ENEMY_KINDS)[number] | 'beacon';
 

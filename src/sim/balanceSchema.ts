@@ -20,7 +20,14 @@ export interface HeroTable {
   ice: Potion & { slow: number; slowTime: number };
   lightning: Potion & { chains: number; chainRange: number; chainFalloff: number };
   poison: Potion & { poisonDps: number; poisonTime: number; rustStep: number; rustMax: number; rustTime: number };
-  wind: Potion & { push: number; pushStar: number[]; pushTime: number; weight: Record<Exclude<EnemyKind, ArmyKind>, number>; bossSlow: number; bossSlowTime: number };
+  wind: Potion & {
+    push: number;
+    pushStar: number[];
+    pushTime: number;
+    weight: Record<Exclude<EnemyKind, ArmyKind>, number>;
+    bossSlow: number;
+    bossSlowTime: number;
+  };
   light: Potion & { pierce: number; beamWidth: number; beamReach: number };
   metal: Potion;
   vine: Potion & { rootTime: number; bossSlow: number; tangleTime: number };

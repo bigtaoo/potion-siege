@@ -24,8 +24,8 @@ describe('chapterFoes', () => {
     expect(chapterFoes(1)).toEqual(['flyer', 'winder', 'boss']);
   });
 
-  it("brings in each later chapter's boss", () => {
-    expect([2, 3, 4, 5].map(chapterFoes)).toEqual([['clock'], ['tripod'], ['anvil'], ['gear']]);
+  it("brings in each later chapter's new kind and boss", () => {
+    expect([2, 3, 4, 5].map(chapterFoes)).toEqual([['mole', 'clock'], ['shield', 'tripod'], ['mortar', 'anvil'], ['egg', 'mite', 'gear']]);
   });
 });
 
