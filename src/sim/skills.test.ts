@@ -192,7 +192,7 @@ describe('the corrosion line', () => {
     hit(b, 'poison', e, 0);
     hit(b, 'poison', e, 0);
     hit(b, 'arcane', e, 100);
-    expect(near.rust).toBe(2);
+    expect(near.rust).toBe(Math.min(2, BALANCE.heroes.poison.rustMax));
   });
 
   it('rusts with lightning under the corrosion-and-lightning recipe', () => {
@@ -200,10 +200,10 @@ describe('the corrosion line', () => {
     const e = enemy(b, 500, 600, 1e6);
     hit(b, 'lightning', e, 1);
     expect(e.rust).toBe(1);
-    // only up to its own cap, below the poison's
+    // only up to its own cap, not past the poison's
     for (let i = 0; i < 5; i++) hit(b, 'lightning', e, 1);
     expect(e.rust).toBe(BALANCE.skills.electrolysisRust);
-    expect(BALANCE.skills.electrolysisRust).toBeLessThan(BALANCE.heroes.poison.rustMax);
+    expect(BALANCE.skills.electrolysisRust).toBeLessThanOrEqual(BALANCE.heroes.poison.rustMax);
     const plain = withSkills([]);
     const f = enemy(plain, 500, 600, 1e6);
     hit(plain, 'lightning', f, 1);

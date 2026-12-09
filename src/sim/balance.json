@@ -67,7 +67,7 @@
       "poisonDps": 8.25,
       "poisonTime": 3,
       "rustStep": 0.1,
-      "rustMax": 3,
+      "rustMax": 1,
       "rustTime": 4,
       "unlockStage": 5
     },
@@ -96,11 +96,11 @@
       "unlockStage": 30
     },
     "vine": {
-      "damage": 7,
+      "damage": 10,
       "interval": 0.9,
       "rootTime": 0.7,
       "bossSlow": 0.5,
-      "tangleTime": 2.5,
+      "tangleTime": 4,
       "unlockStage": 40
     },
     "tide": { "unlockStage": 15 },
@@ -330,7 +330,7 @@
     "plasmaBurn": 0.5,
     "rustExtra": 2,
     "rustPlus": 0.5,
-    "electrolysisRust": 2,
+    "electrolysisRust": 1,
     "acidRadius": 90,
     "meltRadius": 120,
     "windPush": 0.35,
