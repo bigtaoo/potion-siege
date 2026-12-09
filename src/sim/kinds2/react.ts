@@ -26,7 +26,7 @@ type Mine = 'water' | 'earth' | 'hex';
 type Theirs = 'fire' | 'ice' | 'lightning' | 'poison' | 'light' | 'vine';
 
 /** The reaction of a hit by `by` with an element `on` carries (one of the new or an old one). */
-function pairOf(by: HeroKind, on: Mine | Theirs): ReactionId | null {
+export function pairOf(by: HeroKind, on: Mine | Theirs): ReactionId | null {
   const a = by === 'tide' ? 'water' : by === 'stone' ? 'earth' : by === 'umbra' ? 'hex' : by;
   if (a === on) return null;
   if (by === 'arcane') return on === 'water' || on === 'earth' || on === 'hex' ? 'resonance' : null;

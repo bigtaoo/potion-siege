@@ -54,11 +54,14 @@
 | `fire` | 是 | — | — | 8.8 | 1.2 | splash 110 |
 | `ice` | 是 | — | — | 11.9 | 1 | slow 0.4, slowTime 1.5 |
 | `lightning` | 是 | — | — | 11.05 | 1.1 | chains 2, chainRange 260, chainFalloff 0.8 |
-| `poison` |  | 5 | 800 | 3.75 | 0.9 | poisonDps 8.25, poisonTime 3, rustStep 0.1, rustMax 3, rustTime 4 |
+| `poison` |  | 5 | 800 | 3.75 | 0.9 | poisonDps 8.25, poisonTime 3, rustStep 0.1, rustMax 1, rustTime 4 |
 | `wind` |  | 10 | 1200 | 8.5 | 0.7 | push 45, pushStar 1 / 1.3 / 1.6 / 2, pushTime 1.5, weight {grunt 0.75, runner 1, brute 0.4, boss 0, flyer 1.5, winder 1, clock 0, tripod 0, anvil 0, gear 0, mole 0.75, shield 0.6, mortar 1, egg 0.5, mite 1.5, beacon 0}, bossSlow 0.3, bossSlowTime 0.5 |
 | `light` |  | 20 | 1600 | 10 | 1 | pierce 0.6, beamWidth 36, beamReach 500 |
 | `metal` |  | 30 | 2000 | 24 | 1.6 |  |
-| `vine` |  | 40 | 2400 | 7 | 0.9 | rootTime 0.7, bossSlow 0.5, tangleTime 2.5 |
+| `vine` |  | 40 | 2400 | 10 | 0.9 | rootTime 0.7, bossSlow 0.5, tangleTime 4 |
+| `tide` |  | 15 | 1400 | 5.5 | 1 | radius 120, splash 0.6, soakTime 3, soakSlow 0.15, bossSoakSlow 0.08 |
+| `stone` |  | 25 | 1800 | 14 | 1.8 | radius 90, stun 0.35, eliteStun 0.15, earthTime 2, popStun 0.8 |
+| `umbra` |  | 35 | 2200 | 14 | 1.2 | hex 0.12, hexMax 0.3, hexTime 3, execute 0.1 |
 
 | 星级 | ★1 | ★2 | ★3 | ★4 |
 | --- | --- | --- | --- | --- |
@@ -91,7 +94,7 @@
 | `lightningStatic` | 0.4 | `lightningStaticPlus` | 0.5 | `staticTime` | 3 |
 | `thunderEvery` | 4 | `thunderstrike` | 1.5 | `thunderRadius` | 120 |
 | `plasmaBurn` | 0.5 | `rustExtra` | 2 | `rustPlus` | 0.5 |
-| `electrolysisRust` | 2 | `acidRadius` | 90 | `meltRadius` | 120 |
+| `electrolysisRust` | 1 | `acidRadius` | 90 | `meltRadius` | 120 |
 | `windPush` | 0.35 | `windHaste` | 0.2 | `windPushPlus` | 0.5 |
 | `gustEvery` | 4 | `gust` | 0.55 | `gustDepth` | 160 |
 | `vortexTime` | 2 | `vortexRadius` | 160 | `vortexPull` | 90 |
@@ -233,6 +236,14 @@
 | lightning + poison | `electrolysis` | radius 90, rust 1 |
 | lightning + metal | `magnetize` | damage 0.4, radius 150, pull 60 |
 | poison + vine | `spores` | radius 100 |
+| tide + ice | `flashFreeze` | time 1.2, bossSlow 0.5 |
+| tide + lightning | `conduct` | damage 0.5, radius 160, max 8, stormMax 12 |
+| tide + vine | `overgrow` | hold 1.5, radius 90, max 4 |
+| tide + stone | `mud` | radius 90, time 3, slow 0.4 |
+| stone + fire | `magma` | radius 80, time 2, burn 0.3 |
+| stone + wind | `sandstorm` | radius 110, blind 1 |
+| umbra + poison | `blight` | radius 90 |
+| umbra + light | `eclipse` | radius 100, blind 1, bossBlind 0.3, damage 0.4, twilightStop 1 |
 | arcane + 任一元素 | `resonance` | damage 0.3 |
 
 通用：cooldown 1.2, hpScale 1.08, frostTime 2.5, shockTime 2, glareTime 2.5, magnetTime 2.5, masteryStep 0.05, legendPower 1.5, legendReach 1.3, findReward 100。留下元素的药水：fire, ice, lightning, poison, light, metal, vine。
@@ -254,6 +265,9 @@
 | `light` | lightGlare ×1 | lightWide ×2 | lightFocus ×1 | lightFire ×1 |
 | `metal` | metalCrush ×1 | metalShrapnel ×2 | metalBreak ×1 | metalCrush ×2 |
 | `vine` | vineThorns ×1 | vineRoot ×2 | vineSpread ×1 | vinePoison ×1 |
+| `tide` | farWave 0.25 | longSoak 2 | ebbHeal 0.003, ebbMin 5 | undertow 20 |
+| `stone` | aftershock 0.5, aftershockPower 0.4 | fault 0.2 | guardHeal 0.002 | boulderEvery 5, boulderLane 45 |
+| `umbra` | reap 0.04 | longHex 3 | nightCharge 1 | splitEvery 6, splitTargets 3 |
 
 Lv 30 取 Lv 10 的两个或 Lv 20 的两个。
 <!-- gdd:end talents -->
@@ -385,6 +399,9 @@ Lv 30 取 Lv 10 的两个或 Lv 20 的两个。
 | `shop.unlock.light` | 1600 |
 | `shop.unlock.metal` | 2000 |
 | `shop.unlock.vine` | 2400 |
+| `shop.unlock.tide` | 1400 |
+| `shop.unlock.stone` | 1800 |
+| `shop.unlock.umbra` | 2200 |
 | `welcome.gifts` | 200 / 300 / 300 / 400 / 400 / 500 / 600 |
 | `welcome.potion` | poison |
 | `reminders.dailyHour` | 19 |
