@@ -139,6 +139,7 @@
     <li><code>mb.proof</code>: the proofs of your best endless runs (§2, record-run proof), at most three, until our server has them.</li>
     <li><code>ps.copies</code>: the game's own copy of your progress, one for each of the last few players on the device (a guest and the Playgama, CrazyGames or Game Center accounts signed in there, each by the short code of §2), with the random ID and secret of its save backup. It brings progress back when the site's save is lost, and keeps one account's progress from going to another.</li>
     <li><code>ps.social</code>: notes you write on your friends (such as "my brother"), at most 40 letters each. They stay on this device and are never sent.</li>
+    <li><code>ps.invite</code>: the friend code of the last invite link you answered, so the game does not ask about the same invite again. It stays on this device.</li>
     <li><code>ps.adFree</code> (iPhone app only): whether you own the Ad-free card, as the App Store last told the app.</li>
   </ul>
   <p>In the iPhone app these items are also copied into the app's own storage, so iOS clearing the web storage loses nothing, and the app downloads game updates from our server at <code>ps-ota.gamestao.com</code>. Clearing the site's data in your browser, or deleting the app, removes all of it; the game then starts over with a new install ID.</p>
@@ -292,6 +293,7 @@
     <li><code>mb.proof</code>：你最好几局无尽模式的证明（见第 2 节“纪录回放证明”），最多三份，在我们的服务器收到之前保存。</li>
     <li><code>ps.copies</code>：游戏自己保存的进度副本，设备上最近几位玩家各一份（游客，以及在这里登录过的 Playgama、CrazyGames 或 Game Center 账号，各以第 2 节所说的短代码区分），附带其存档备份的随机 ID 和密钥。网站的存档丢失时用它找回进度，并保证一个账号的进度不会给到另一个账号。</li>
     <li><code>ps.social</code>：你给好友写的备注（例如“我弟弟”），每条最多 40 个字。只保存在这台设备上，从不发送。</li>
+    <li><code>ps.invite</code>：你最近一次回应过的邀请链接里的好友码，这样同一个邀请不会再问一遍。只保存在这台设备上。</li>
     <li><code>ps.adFree</code>（仅 iPhone 应用）：你是否拥有“免广告”卡，以 App Store 最近一次告诉应用的为准。</li>
   </ul>
   <p>在 iPhone 应用里，这些内容还会复制一份到应用自己的存储中，即使 iOS 清掉网页存储也不会丢失；应用还会从我们的服务器 <code>ps-ota.gamestao.com</code> 下载游戏更新。在浏览器里清除本站数据，或删除应用，就会把这些全部删掉；之后游戏会以新的安装 ID 重新开始。</p>
