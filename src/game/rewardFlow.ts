@@ -16,7 +16,7 @@ import { calmShow, type PurseTarget, type RewardCue } from '../view/reward/show'
 import { UnlockShow } from '../view/reward/unlockShow';
 
 /** What the shows use of the game. */
-export type RewardTaps = Pick<Game, 'reward' | 'menu' | 'save' | 'audio' | 'homeUi'>;
+export type RewardTaps = Pick<Game, 'reward' | 'menu' | 'flow' | 'save' | 'audio' | 'homeUi'>;
 
 /**
  * The sound each cue plays (S06's cues in audio/cues.ts). The chest's shake and the count roll
@@ -75,7 +75,7 @@ function purseOf(g: Pick<Game, 'menu' | 'save'>, crystals: number): PurseTarget 
  * units) for a button's crystals. Lands any show playing first. Only over the home screen.
  */
 export function showClaim(g: RewardTaps, item: string, crystals: number, from: { x: number; y: number }): void {
-  if (!g.menu.visible || crystals <= 0) return;
+  if (!g.flow.home || crystals <= 0) return;
   const target = purseOf(g, crystals);
   const kind = chestOf(item);
   fitLayer(g);
@@ -92,7 +92,7 @@ function fitLayer(g: Pick<Game, 'reward' | 'menu' | 'homeUi'>): void {
 
 /** A new potion's reveal, over the home screen. */
 export function showUnlock(g: RewardTaps, kind: HeroKind): void {
-  if (!g.menu.visible) return;
+  if (!g.flow.home) return;
   fitLayer(g);
   g.reward.play(new UnlockShow(kind, calm(g)));
 }
@@ -129,9 +129,9 @@ export function claimFrom(g: Pick<Game, 'homeUi' | 'menu'>, at?: Container): { x
 /** Each frame: the shows' layer scaled and laid out as the menu, its show on; a show still up
  *  when the home screen goes (a battle starts) lands at once, and one under the pause panel
  *  holds still until the pause closes. */
-export function rewardFrame(g: Pick<Game, 'reward' | 'menu' | 'pause'>, m: { scale: number; w: number; h: number }, dt: number): void {
+export function rewardFrame(g: Pick<Game, 'reward' | 'flow' | 'pause'>, m: { scale: number; w: number; h: number }, dt: number): void {
   g.reward.scale.set(m.scale);
   g.reward.layout(m.w, m.h);
-  if (!g.menu.visible) g.reward.skip();
+  if (!g.flow.home) g.reward.skip();
   if (!g.pause.open) g.reward.update(dt);
 }

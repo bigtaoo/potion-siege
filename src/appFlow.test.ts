@@ -42,7 +42,7 @@ describe('a frame through the ticker', () => {
     const w = liveWorld();
     play(w);
     const b = w.game.battle!;
-    w.game.tutorial = new Tutorial();
+    w.game.session.tutorial = new Tutorial();
     expect(pace(w.game, b)).toBe(1);
     while (pace(w.game, b) > 0) b.step();
     expect(w.game.calm()).toBe(false);
@@ -70,7 +70,7 @@ describe('where the player is', () => {
   it('reads title for an idle battle, home under the menu and results once a battle ended', () => {
     const w = world();
     expect(w.game.place()).toEqual({ place: 'home' });
-    w.game.menu.visible = false;
+    w.game.flow['at'] = 'boot';
     w.game.newBattle(null);
     expect(w.game.place()).toEqual({ place: 'title' });
     expect(w.game.calm()).toBe(true);
@@ -157,7 +157,7 @@ describe('the home screen in frames', () => {
     const menu = w.game.menu.children[0];
     w.game.artIn();
     expect(w.game.menu.children[0]).not.toBe(menu);
-    w.game.menu.visible = false;
+    w.game.flow.go('battle');
     w.game.refresh();
   });
 });
@@ -243,11 +243,11 @@ describe('a new player', () => {
   it('lands in the first battle with the tutorial, which the skip button ends on a second tap', () => {
     const w = liveWorld(newMeta());
     expect(w.game.menu.visible).toBe(false);
-    expect(w.game.tutorial).not.toBeNull();
+    expect(w.game.session.tutorial).not.toBeNull();
     w.frame();
     tap(w.stage, `${t('tutorial.skip')} ›`);
     w.frame();
     tap(w.stage, t('tutorial.skipSure'));
-    expect(w.game.tutorial).toBeNull();
+    expect(w.game.session.tutorial).toBeNull();
   });
 });

@@ -140,7 +140,7 @@ describe('giving up', () => {
 
   it('is not offered in a new player first battle, even with the tutorial skipped', () => {
     const w = world(newMeta());
-    expect(w.game['tutorial']).not.toBeNull();
+    expect(w.game.session.tutorial).not.toBeNull();
     openPause(w.game);
     expect(buttons(w.stage, t('pause.resume'))).toHaveLength(1);
     expect(giveUpShown(w)).toBe(false);
@@ -155,7 +155,7 @@ describe('giving up', () => {
     save.runs = 2;
     const w = world(save);
     play(w);
-    expect(w.game['tutorial']).not.toBeNull();
+    expect(w.game.session.tutorial).not.toBeNull();
     openPause(w.game);
     expect(giveUpShown(w)).toBe(false);
   });

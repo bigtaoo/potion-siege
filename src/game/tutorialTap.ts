@@ -12,7 +12,7 @@ import { DESIGN_W } from '../view/viewport';
 /** Whether the summon step points right now, with nothing over the battle. */
 export function summonStep(g: Game): boolean {
   const b = g.battle;
-  return !!b && !!g.tutorial && g.root.visible && !g.overlay.visible && !g.pause.open && g.tutorial.showing(b) === 'summon';
+  return !!b && !!g.session.tutorial && g.root.visible && !g.overlay.visible && !g.pause.open && g.session.tutorial.showing(b) === 'summon';
 }
 
 /** A point in the battle view's own units is on the field: the ground and the wall, down to the

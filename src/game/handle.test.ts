@@ -17,7 +17,7 @@ const settle = () => new Promise((r) => setTimeout(r, 0));
 function homeWith(updates?: AppUpdates) {
   const w = world(veteran());
   const g = w.game;
-  g['menu'].visible = false;
+  g.flow.go('battle');
   home(g);
   const ticks: (() => void)[] = [];
   (g.app as unknown as { ticker: unknown }).ticker = { add: (fn: () => void) => ticks.push(fn) };

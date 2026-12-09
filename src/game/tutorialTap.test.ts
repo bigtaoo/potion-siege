@@ -60,9 +60,9 @@ describe('summonStep', () => {
   it.each([
     ['the board is hidden', (g: Game) => (g.root.visible = false)],
     ['the skill cards are up', (g: Game) => (g['overlay'].visible = true)],
-    ['the pause is open', (g: Game) => (g.pause.open = true)],
-    ['the tutorial is over', (g: Game) => (g.tutorial = null)],
-    ['the step moved on', (g: Game) => (g.tutorial!.step = 'merge')],
+    ['the pause is open', (g: Game) => g.flow.go('paused')],
+    ['the tutorial is over', (g: Game) => (g.session.tutorial = null)],
+    ['the step moved on', (g: Game) => (g.session.tutorial!.step = 'merge')],
   ])('is down when %s', (_, change) => {
     const { g } = first();
     change(g);
@@ -95,7 +95,7 @@ describe('tapToSummon', () => {
 
   it('does nothing once the step is done', () => {
     const { g, tap, key, summons } = first();
-    g.tutorial!.step = 'merge';
+    g.session.tutorial!.step = 'merge';
     tap(540, 600);
     expect(key('Space')).toBe(false);
     expect(summons()).toBe(0);

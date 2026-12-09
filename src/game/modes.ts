@@ -6,7 +6,7 @@ import { adPaid, beginAttempt, todaysChallenge } from '../sim/challenge';
 import { beginEndless } from '../sim/endless';
 
 /** What starting a mode uses of the game. */
-export type ModeStart = Pick<Game, 'save' | 'store' | 'analytics' | 'platform' | 'newBattle' | 'menu' | 'root' | 'hud' | 'session' | 'today' | 'mute' | 'showHome'>;
+export type ModeStart = Pick<Game, 'save' | 'store' | 'analytics' | 'platform' | 'newBattle' | 'menu' | 'flow' | 'hud' | 'session' | 'today' | 'mute' | 'showHome'>;
 
 /** Starts an endless run from the battle tab. */
 export function playEndless(g: ModeStart): void {
@@ -14,9 +14,6 @@ export function playEndless(g: ModeStart): void {
   g.store();
   g.analytics.track('endless_start', { best: g.save.endless.best, runs: g.save.endless.runs });
   g.newBattle('endless');
-  g.menu.visible = false;
-  g.menu.removeChildren().forEach((c) => c.destroy({ children: true }));
-  g.root.visible = true;
   g.platform.gameplayStart();
 }
 
@@ -31,9 +28,6 @@ export function playChallenge(g: ModeStart, ad: boolean): void {
   g.newBattle('challenge', ch);
   g.hud.showMods(ch.mods, ch.trial);
   g.session.challenge = { ch, streakBonus: bonus, result: null };
-  g.menu.visible = false;
-  g.menu.removeChildren().forEach((c) => c.destroy({ children: true }));
-  g.root.visible = true;
   g.platform.gameplayStart();
 }
 
@@ -53,5 +47,5 @@ export async function challengeAd(g: ModeStart): Promise<void> {
   }
   g.analytics.track('ad_challenge', { ok });
   if (ok) playChallenge(g, true);
-  else if (g.menu.visible) g.showHome();
+  else if (g.flow.home) g.showHome();
 }

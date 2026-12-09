@@ -28,5 +28,5 @@ export async function sweepTap(g: HomeTaps, at: Container): Promise<void> {
   g.analytics.track('ad_result', { placement: 'sweep', ok, stage });
   const n = ok ? sweepByAd(m, stage, g.today()) : 0;
   if (n > 0) claimed(g, 'sweep_ad', n, null, at);
-  else if (g.menu.visible) g.showHome();
+  else if (g.flow.home) g.showHome();
 }

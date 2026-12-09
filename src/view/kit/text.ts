@@ -74,17 +74,13 @@ function wrapTokens(text: string): string[] {
   return out;
 }
 
-/** Ink text wrapped to `width`: words and numbers stay whole, Chinese breaks between
- *  words (or characters, without a word breaker) but never before closing punctuation, which
- *  Pixi's own wrap does. */
-export function inkWrapped(text: string, size: number, width: number, style: TextStyleOptions = {}): Text {
-  const out = ink(text, size, style);
-  const tokens = wrapTokens(text);
+/** The lines `text` wraps into at `width`, `measure` giving a line's width. */
+function wrapLines(text: string, width: number, measure: (line: string) => number): string {
   const lines: string[] = [];
   let line = '';
-  for (const tok of tokens) {
+  for (const tok of wrapTokens(text)) {
     const next = line + tok;
-    if (line.trim() && !NO_START.test(tok) && CanvasTextMetrics.measureText(next, out.style).width > width) {
+    if (line.trim() && !NO_START.test(tok) && measure(next) > width) {
       lines.push(line.trimEnd());
       line = tok.trimStart();
     } else {
@@ -92,32 +88,48 @@ export function inkWrapped(text: string, size: number, width: number, style: Tex
     }
   }
   lines.push(line);
-  out.text = lines.join('\n');
+  return lines.join('\n');
+}
+
+/** Ink text wrapped to `width`: words and numbers stay whole, Chinese breaks between
+ *  words (or characters, without a word breaker) but never before closing punctuation, which
+ *  Pixi's own wrap does. */
+export function inkWrapped(text: string, size: number, width: number, style: TextStyleOptions = {}): Text {
+  const out = ink(text, size, style);
+  out.text = wrapLines(text, width, (line) => CanvasTextMetrics.measureText(line, out.style).width);
   return out;
 }
 
 /** Wrapped text whose lines come out even: the narrowest width that still needs no more lines,
- *  so no single character is left alone on the last line. */
+ *  so no single character is left alone on the last line. The widths it tries share their
+ *  measures: the same first words come up at every width, and measuring is most of the time a
+ *  home screen takes to build. */
 export function balanced(text: string, size: number, width: number, style: TextStyleOptions): Text {
-  const lines = (w: number) => inkWrapped(text, size, w, style);
-  let best = lines(width);
-  const count = best.text.split('\n').length;
-  if (count < 2) return best;
-  let lo = width / 2;
-  let hi = width;
-  while (hi - lo > 8) {
-    const mid = (lo + hi) / 2;
-    const tryText = lines(mid);
-    if (tryText.text.split('\n').length <= count) {
-      best.destroy();
-      best = tryText;
-      hi = mid;
-    } else {
-      tryText.destroy();
-      lo = mid;
+  const out = ink(text, size, style);
+  const known = new Map<string, number>();
+  const measure = (line: string) => {
+    let w = known.get(line);
+    if (w === undefined) known.set(line, (w = CanvasTextMetrics.measureText(line, out.style).width));
+    return w;
+  };
+  let best = wrapLines(text, width, measure);
+  const count = best.split('\n').length;
+  if (count >= 2) {
+    let lo = width / 2;
+    let hi = width;
+    while (hi - lo > 8) {
+      const mid = (lo + hi) / 2;
+      const tryText = wrapLines(text, mid, measure);
+      if (tryText.split('\n').length <= count) {
+        best = tryText;
+        hi = mid;
+      } else {
+        lo = mid;
+      }
     }
   }
-  return best;
+  out.text = best;
+  return out;
 }
 
 /** Shrinks a text to fit `w` across. */

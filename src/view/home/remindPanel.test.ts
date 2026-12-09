@@ -34,7 +34,7 @@ function card(answer: 'on' | 'off' = 'on') {
   const w = world(veteran(), (h) => Object.assign(h, { notify }));
   const g = w.game;
   g.save.runs++;
-  g['menu'].visible = false;
+  g.flow.go('battle');
   home(g);
   expect(g.homeUi.panel).toBe('remind');
   return { w, notify };
@@ -46,7 +46,7 @@ describe('the reminders card', () => {
   it('comes up once after a battle, never on the launch', () => {
     const { w } = card();
     expect(texts(w.stage).map((s) => s.replace(/\n/g, ' '))).toContain(t('remind.offer'));
-    w.game['menu'].visible = false;
+    w.game.flow.go('battle');
     home(w.game);
     expect(w.game.homeUi.panel).toBeNull();
   });
@@ -54,7 +54,7 @@ describe('the reminders card', () => {
   it('stays away where the host has no notifications', () => {
     const w = world();
     w.game.save.runs++;
-    w.game['menu'].visible = false;
+    w.game.flow.go('battle');
     home(w.game);
     expect(w.game.homeUi.panel).toBeNull();
   });
@@ -88,7 +88,7 @@ describe('the reminders card', () => {
     await flush();
     const again = world(w.game.save, (h) => Object.assign(h, { notify: notifier(), storage: w.host.storage }));
     again.game.save.runs++;
-    again.game['menu'].visible = false;
+    again.game.flow.go('battle');
     home(again.game);
     expect(again.game.homeUi.panel).toBeNull();
   });

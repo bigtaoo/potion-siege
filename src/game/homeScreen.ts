@@ -40,7 +40,7 @@ export function home(g: Game, panel: HomePanel = null): void {
   rollDay(g.save, today);
   // the brewing rack starts brewing the first time it is open (and again after the clock went back)
   if (startRack(g.save, g.now().getTime())) g.store();
-  const entering = !g.menu.visible;
+  const entering = !g.flow.home;
   if (entering) {
     g.homeUi.consentVisit = false;
     enterHome(g);
@@ -70,11 +70,10 @@ export function home(g: Game, panel: HomePanel = null): void {
   g.newBattle(null);
   g.homeUi.panel = panel;
   g.overlay.hide();
-  g.root.visible = false;
   const fit = fitMenu(g.app.screen.width, g.app.screen.height);
   g.homeUi.menuFit = fit;
   g.menu.scale.set(fit.scale);
-  g.menu.visible = true;
+  g.flow.go(panel ? 'panel' : 'home');
   // a potion a stage unlocked: its reveal over the page, coming home
   if (entering) revealWaiting(g);
   g.menu.removeChildren().forEach((c) => c.destroy({ children: true }));
@@ -221,7 +220,7 @@ export function home(g: Game, panel: HomePanel = null): void {
       if (!id || !g.platform.copyText) return;
       void g.platform.copyText(id).then((ok) => {
         g.homeUi.idNote = ok ? 'copied' : 'failed';
-        if (g.menu.visible && g.homeUi.panel === 'settings') home(g, 'settings');
+        if (g.flow.is('panel') && g.homeUi.panel === 'settings') home(g, 'settings');
       });
     },
     play: () => {
@@ -229,9 +228,6 @@ export function home(g: Game, panel: HomePanel = null): void {
       g.analytics.track('battle_start_tap', { stage: g.save.stage, from: 'home', run: g.save.runs + 1 });
       g.newBattle('again');
       beginTutorial(g);
-      g.menu.visible = false;
-      g.menu.removeChildren().forEach((c) => c.destroy({ children: true }));
-      g.root.visible = true;
       g.platform.gameplayStart();
     },
   }, aim)), g.homeUi.tab, panel, today, fit, g.homeUi.picked, !g.autoplay && g.platform.rewardedAvailable(), hint,

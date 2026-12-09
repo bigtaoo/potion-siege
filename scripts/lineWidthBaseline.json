@@ -41,7 +41,7 @@
   "src/analytics/playtest.test.ts": 1,
   "src/analytics/sessionReport.test.ts": 1,
   "src/analytics/source.test.ts": 2,
-  "src/app.ts": 4,
+  "src/app.ts": 3,
   "src/appBoot.test.ts": 1,
   "src/audio/sfx.ts": 2,
   "src/board/bridgeBoard.ts": 1,
