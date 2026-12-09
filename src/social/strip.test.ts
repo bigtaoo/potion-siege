@@ -1,11 +1,11 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FakeDoc, type FakeEl } from '../view/feedbackDom';
 import { ServerBoard } from '../board/serverBoard';
 import type { Battle } from '../sim/battle';
 import type { Game } from '../app';
 import type { Answer, FriendList, SocialApi } from './api';
 import { endStrip, MAX_TO, pickFriends } from './endStrip';
-import { invited, inviteAsk, resetInvite } from './invite';
+import { INVITE_KEY, invited, inviteAsk, resetInvite } from './invite';
 import { portalInvite } from './portal';
 
 const shared = vi.hoisted(() => ({ png: null as Blob | null, out: vi.fn((..._a: unknown[]) => Promise.resolve('shown')) }));
@@ -66,6 +66,18 @@ describe('the result strip', () => {
     expect(buttons(doc)).toHaveLength(0);
     expect(session.strip).toBeNull();
   });
+  it('a run sent as a duel loses its Challenge button', async () => {
+    vi.stubGlobal('fetch', () => Promise.resolve({ status: 200, json: () => Promise.resolve({ ...friends, cid: 'c' }) }));
+    const doc = new FakeDoc();
+    const { g } = game({ endless: true });
+    await endStrip(g, battle, doc.asDocument());
+    tap(doc, 'Challenge');
+    await flush();
+    tap(doc, 'Brave');
+    tap(doc, 'Send');
+    await flush();
+    expect(buttons(doc).map((b) => b.textContent)).toEqual(['↗ Share']);
+  });
   it('a stage, a revived run or Yandex shares only', async () => {
     for (const over of [{}, { endless: true, revived: true }, { endless: true, name: 'yandex' }]) {
       const doc = new FakeDoc();
@@ -120,7 +132,8 @@ describe('sending a duel', () => {
     const doc = new FakeDoc();
     const { g, tracked } = game({ endless: true });
     const { api: a, send } = api({ ok: true, doc: friends });
-    const sheet = await pickFriends(g, a, battle, '2026-W50', '{"s":1}', doc.asDocument());
+    const sent = vi.fn();
+    const sheet = await pickFriends(g, a, battle, '2026-W50', '{"s":1}', doc.asDocument(), sent);
     expect(buttons(doc).find((b) => b.textContent === 'Send')).toMatchObject({ disabled: true });
     for (const n of ['Brave', 'Bubbly', 'Clever', 'Cosmic', 'Crimson', 'Dizzy']) tap(doc, n);
     expect(buttons(doc).filter((b) => b.textContent?.startsWith('☑'))).toHaveLength(MAX_TO);
@@ -131,17 +144,20 @@ describe('sending a duel', () => {
     expect(send).toHaveBeenCalledWith(['A00000', 'C00000', 'D00000', 'E00000'], '2026-W50', { save: '{"s":1}', replay: { v: 9 }, wave: 12, ticks: 900 });
     expect(tracked).toEqual(['duel_send']);
     expect(sheet.open).toBe(false);
+    expect(sent).toHaveBeenCalledTimes(1);
   });
   it('says why it failed and lets the player try again', async () => {
     const doc = new FakeDoc();
     const { api: a } = api({ ok: true, doc: friends }, { ok: false, why: 'busy' });
-    const sheet = await pickFriends(game().g, a, battle, 'w', '{}', doc.asDocument());
+    const sent = vi.fn();
+    const sheet = await pickFriends(game().g, a, battle, 'w', '{}', doc.asDocument(), sent);
     tap(doc, 'Brave');
     tap(doc, 'Send');
     await flush();
     expect(doc.body.find('ps-so-oops')?.textContent).toBe('Too many tries today. Try again tomorrow.');
     expect(sheet.open).toBe(true);
     expect(buttons(doc).find((b) => b.textContent === 'Send')).toMatchObject({ disabled: false });
+    expect(sent).not.toHaveBeenCalled();
   });
   it('with no friends, or no list', async () => {
     const doc = new FakeDoc();
@@ -154,6 +170,11 @@ describe('sending a duel', () => {
 });
 
 describe('an invite link', () => {
+  const kept = new Map<string, string>();
+  beforeEach(() => {
+    kept.clear();
+    vi.stubGlobal('localStorage', { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => void kept.set(k, v) });
+  });
   const portal = (param: string | null) => vi.stubGlobal('CrazyGames', { SDK: { game: { getInviteParam: () => param } } });
   const host = (param: string | null) => {
     portal(param);
@@ -192,6 +213,22 @@ describe('an invite link', () => {
     expect(tracked).toEqual(['friend_add']);
     await inviteAsk(g, new FakeDoc().asDocument());
     expect(add).toHaveBeenCalledTimes(1);
+  });
+  it('a code answered is not asked again on a later visit (the portal keeps its parameter)', async () => {
+    const { g } = game();
+    invite(g);
+    const doc = new FakeDoc();
+    await inviteAsk(g, doc.asDocument());
+    tap(doc, 'Cancel');
+    expect(kept.get(INVITE_KEY)).toBe('ABCDEF12');
+    resetInvite(); // a new page
+    const again = new FakeDoc();
+    await inviteAsk(g, again.asDocument());
+    expect(again.body.children).toHaveLength(0);
+    // another friend's code is asked
+    invite(g, 'f-ZZZZ1234');
+    await inviteAsk(g, again.asDocument());
+    expect(again.body.text()).toContain('ZZZZ-1234');
   });
   it('waits for a saved copy and a real player', async () => {
     const doc = new FakeDoc();

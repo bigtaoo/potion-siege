@@ -1,6 +1,8 @@
 // A friend's invite: a link with ?payload=f-CODE (the web build) or the portal's invite parameter
 // (CrazyGames), which asks before it adds (owner's call: a link alone never adds anyone). Asked
-// once a page: the answer, or a closed card, takes the parameter off the address.
+// once a page: the answer, or a closed card, takes the parameter off the address. The portal's
+// parameter cannot be taken off, so the code answered is also kept (localStorage ps.invite) and
+// not asked again on later visits.
 
 import type { Game } from '../app';
 import { socialOf } from './api';
@@ -12,6 +14,25 @@ import { loadSocialText, st } from './text';
 
 let asked = false;
 
+/** Where the last invite code answered is kept. */
+export const INVITE_KEY = 'ps.invite';
+
+const shelf = (): Pick<Storage, 'getItem' | 'setItem'> | null => {
+  try {
+    return globalThis.localStorage ?? null;
+  } catch {
+    return null;
+  }
+};
+
+const answered = (code: string): boolean => {
+  try {
+    return shelf()?.getItem(INVITE_KEY) === code;
+  } catch {
+    return false;
+  }
+};
+
 /** The friend code the game was opened with, if any. */
 export function invited(g: Pick<Game, 'platform'>, search: string): string | null {
   const web = new URLSearchParams(search).get('payload');
@@ -22,10 +43,15 @@ export function invited(g: Pick<Game, 'platform'>, search: string): string | nul
 export async function inviteAsk(g: Game, doc: Document = document): Promise<void> {
   const code = invited(g, globalThis.location?.search ?? '');
   const api = socialOf(g.platform.leaderboard, g.platform.name);
-  if (asked || !code || !api || g.autoplay || !api.ready()) return;
+  if (asked || !code || !api || g.autoplay || !api.ready() || answered(code)) return;
   asked = true;
   await loadSocialText();
   const forget = (): void => {
+    try {
+      shelf()?.setItem(INVITE_KEY, code);
+    } catch {
+      // a full or blocked shelf: asked again on the next visit
+    }
     try {
       const url = new URL(location.href);
       url.searchParams.delete('payload');

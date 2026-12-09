@@ -49,7 +49,11 @@ export async function endStrip(g: Game, b: Battle, doc: Document = document): Pr
   };
   root.append(button(`↗ ${st('share')}`, () => void share(g, b, tower, stars)));
   const api = duel ? socialOf(g.platform.leaderboard, g.platform.name) : null;
-  if (api) root.append(button(`⚔ ${st('challenge')}`, () => void pickFriends(g, api, b, week, save, doc)));
+  if (api) {
+    // one run goes out once: sent, its button goes
+    const dare = button(`⚔ ${st('challenge')}`, () => void pickFriends(g, api, b, week, save, doc, () => dare.remove()));
+    root.append(dare);
+  }
   doc.body.appendChild(root);
   s.strip = {
     close: () => {
@@ -67,8 +71,16 @@ async function share(g: Game, b: Battle, tower: boolean, stars: number | null): 
   g.analytics.track('share', { how, tower, wave: b.wave, stage: b.setup.stage });
 }
 
-/** The picker: the friends, up to MAX_TO ticked, then Send. */
-export async function pickFriends(g: Game, api: SocialApi, b: Battle, week: string, save: string, doc: Document = document): Promise<Sheet> {
+/** The picker: the friends, up to MAX_TO ticked, then Send (`sent` once it went out). */
+export async function pickFriends(
+  g: Game,
+  api: SocialApi,
+  b: Battle,
+  week: string,
+  save: string,
+  doc: Document = document,
+  sent: () => void = () => {},
+): Promise<Sheet> {
   const sheet = new Sheet(st('challenge'), () => {}, doc);
   sheet.show([sheet.el('p', 'ps-so-soft', '…')]);
   const list = await api.friends('list');
@@ -101,6 +113,7 @@ export async function pickFriends(g: Game, api: SocialApi, b: Battle, week: stri
     g.analytics.track('duel_send', { to: picked.size, wave: b.wave });
     sheet.toast(st('sent'));
     sheet.close();
+    sent();
   };
   draw();
   return sheet;
