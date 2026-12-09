@@ -23,6 +23,7 @@
 
 import type { Battle } from './battle';
 import { corrode, harm, shift, slow, splash } from './damage';
+import { isKind2, KINDS2 } from './kinds2Hooks';
 import { root } from './lateHits';
 import { dist, FP, pm, TICK_RATE, ticks, times, toFp } from './math/fixed';
 import { reactionPower } from './reactionPower';
@@ -93,6 +94,8 @@ export function reactionOf(by: HeroKind, on: Element): ReactionId | null {
  *  poison's the hit itself left). */
 export function react(b: Battle, e: Enemy, by: HeroKind, damage: number): void {
   if (!b.reacting) return;
+  // the new potions' elements and reactions (sim/kinds2): all of theirs, or one it set off
+  if ((e.k2 || isKind2(by)) && KINDS2.on!.react(b, e, by, damage)) return;
   if (e.hp > 0 && (e.reactTime ?? 0) <= 0) {
     for (const on of elementsOn(e)) {
       // a potion never sets off what it left itself: the light's sunfire scorch is no fire for it
@@ -243,6 +246,9 @@ function setOff(b: Battle, e: Enemy, id: ReactionId, on: Element, by: HeroKind, 
     }
     case 'resonance':
       harm(b, e, times(damage, P(C.resonance.damage)), by);
+      break;
+    default:
+      // S18's eight are their chunk's (sim/kinds2/react.ts), which never hands them here
       break;
   }
   b.reactions[id]++;

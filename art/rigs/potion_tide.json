@@ -1,0 +1,120 @@
+{
+  "src": "art/web/potion_tide_body.png",
+  "data": "src/view/rig/potionTide.json",
+  "feet": [
+    143,
+    292
+  ],
+  "parts": [
+    {
+      "name": "bulb",
+      "box": [
+        0,
+        88,
+        300,
+        292
+      ],
+      "also": [
+        [
+          190,
+          0,
+          300,
+          88
+        ]
+      ],
+      "pivot": [
+        143,
+        292
+      ],
+      "parent": null
+    },
+    {
+      "name": "neck",
+      "box": [
+        60,
+        36,
+        190,
+        88
+      ],
+      "pivot": [
+        131,
+        86
+      ],
+      "parent": "bulb",
+      "grow": {
+        "bottom": 20
+      }
+    },
+    {
+      "name": "lip",
+      "box": [
+        60,
+        0,
+        190,
+        36
+      ],
+      "pivot": [
+        131,
+        34
+      ],
+      "parent": "neck",
+      "grow": {
+        "bottom": 12
+      }
+    },
+    {
+      "name": "eyeL",
+      "box": [
+        60,
+        158,
+        122,
+        210
+      ],
+      "pivot": [
+        92,
+        184
+      ],
+      "parent": "bulb",
+      "over": true
+    },
+    {
+      "name": "eyeR",
+      "box": [
+        175,
+        158,
+        218,
+        210
+      ],
+      "pivot": [
+        196,
+        184
+      ],
+      "parent": "bulb",
+      "over": true
+    },
+    {
+      "name": "mouth",
+      "box": [
+        122,
+        198,
+        175,
+        234
+      ],
+      "pivot": [
+        148,
+        214
+      ],
+      "parent": "bulb",
+      "over": true
+    }
+  ],
+  "order": [
+    "lip",
+    "neck",
+    "bulb",
+    "mouth",
+    "eyeL",
+    "eyeR"
+  ],
+  "art": "potion_tide_body"
+}

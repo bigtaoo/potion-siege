@@ -1,0 +1,50 @@
+{
+  "heroes": {
+    "tide": { "damage": 5.5, "interval": 1.0, "unlockStage": 15, "radius": 120, "splash": 0.6, "soakTime": 3, "soakSlow": 0.15, "bossSoakSlow": 0.08 },
+    "stone": { "damage": 14, "interval": 1.8, "unlockStage": 25, "radius": 90, "stun": 0.35, "eliteStun": 0.15, "earthTime": 2, "popStun": 0.8 },
+    "umbra": { "damage": 14, "interval": 1.2, "unlockStage": 35, "hex": 0.12, "hexMax": 0.3, "hexTime": 3, "execute": 0.1 }
+  },
+  "cards": {
+    "reach": 0.15,
+    "surgeEvery": 4,
+    "surgeSize": 1.41,
+    "riptide": 90,
+    "tremorStun": 0.2,
+    "tremorEvery": 4,
+    "shatterElite": 0.5,
+    "volcanoRadius": 1.5,
+    "volcanoTime": 2,
+    "hexPlus": 0.04,
+    "reapPlus": 0.03,
+    "night": 90
+  },
+  "perks": { "tidePlus": 0.05, "stonePlus": 0.1 },
+  "talents": {
+    "farWave": 0.25,
+    "longSoak": 2,
+    "ebbHeal": 0.003,
+    "ebbMin": 5,
+    "undertow": 20,
+    "aftershock": 0.5,
+    "aftershockPower": 0.4,
+    "fault": 0.2,
+    "guardHeal": 0.002,
+    "boulderEvery": 5,
+    "boulderLane": 45,
+    "reap": 0.04,
+    "longHex": 3,
+    "nightCharge": 1,
+    "splitEvery": 6,
+    "splitTargets": 3
+  },
+  "reactions": {
+    "conduct": { "damage": 0.5, "radius": 160, "max": 8, "stormMax": 12 },
+    "flashFreeze": { "time": 1.2, "bossSlow": 0.5 },
+    "overgrow": { "hold": 1.5, "radius": 90, "max": 4 },
+    "mud": { "radius": 90, "time": 3, "slow": 0.4 },
+    "magma": { "radius": 80, "time": 2, "burn": 0.3 },
+    "sandstorm": { "radius": 110, "blind": 1 },
+    "eclipse": { "radius": 100, "blind": 1, "bossBlind": 0.3, "damage": 0.4, "twilightStop": 1 },
+    "blight": { "radius": 90 }
+  }
+}

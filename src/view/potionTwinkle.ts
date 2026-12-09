@@ -3,6 +3,7 @@
 // figure to its own beat. A baked star, placed and scaled; not drawn afresh each frame.
 
 import { type Sprite, Texture } from 'pixi.js';
+import type { ByKind } from '../sim/kinds2Hooks';
 import type { HeroKind } from '../sim/types';
 import { bakeCanvas } from './bakeCanvas';
 import type { Rig } from './rig/rig';
@@ -16,7 +17,7 @@ export const TWINKLE_TINT = 0xfffdf4;
 
 /** Where the window of light is on each kind's bottle and on its ultimate, as fractions of the
  *  picture, as tools/glass_potions.py lays them (the bottles' on the bulb). */
-export const SHINE: Record<HeroKind, { x: number; y: number }> = {
+export const SHINE: ByKind<{ x: number; y: number }> = {
   arcane: { x: 0.23, y: 0.694 },
   fire: { x: 0.311, y: 0.44 },
   ice: { x: 0.334, y: 0.437 },

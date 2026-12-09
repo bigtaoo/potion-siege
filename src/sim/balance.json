@@ -67,7 +67,7 @@
       "poisonDps": 8.25,
       "poisonTime": 3,
       "rustStep": 0.1,
-      "rustMax": 3,
+      "rustMax": 1,
       "rustTime": 4,
       "unlockStage": 5
     },
@@ -96,13 +96,16 @@
       "unlockStage": 30
     },
     "vine": {
-      "damage": 7,
+      "damage": 10,
       "interval": 0.9,
       "rootTime": 0.7,
       "bossSlow": 0.5,
-      "tangleTime": 2.5,
+      "tangleTime": 4,
       "unlockStage": 40
-    }
+    },
+    "tide": { "unlockStage": 15 },
+    "stone": { "unlockStage": 25 },
+    "umbra": { "unlockStage": 35 }
   },
   "enemies": {
     "grunt": {
@@ -327,7 +330,7 @@
     "plasmaBurn": 0.5,
     "rustExtra": 2,
     "rustPlus": 0.5,
-    "electrolysisRust": 2,
+    "electrolysisRust": 1,
     "acidRadius": 90,
     "meltRadius": 120,
     "windPush": 0.35,
@@ -494,7 +497,7 @@
     "sweeps": 3,
     "sweepAds": 3,
     "sweepShare": 0.5,
-    "unlock": { "poison": 800, "wind": 1200, "light": 1600, "metal": 2000, "vine": 2400 }
+    "unlock": { "poison": 800, "wind": 1200, "light": 1600, "metal": 2000, "vine": 2400, "tide": 1400, "stone": 1800, "umbra": 2200 }
   },
   "cards": {
     "bands": [3, 6, 9, 12, 15, 18, 23, 30],
@@ -508,11 +511,11 @@
     "pouchStep": 10,
     "starter": 3,
     "chests": {
-      "pouch": { "cards": 2, "odds": [75, 20, 4.5, 0.5] },
-      "wood": { "cards": 8, "odds": [75, 20, 4.5, 0.5] },
-      "silver": { "cards": 20, "odds": [68, 24, 7, 1] },
-      "gold": { "cards": 50, "odds": [60, 27, 11, 2] },
-      "chapter": { "cards": 100, "odds": [55, 28, 14, 3] }
+      "pouch": { "cards": 2, "odds": [75, 20, 4.3, 0.7] },
+      "wood": { "cards": 8, "odds": [75, 20, 4.3, 0.7] },
+      "silver": { "cards": 20, "odds": [68, 24, 6.7, 1.3] },
+      "gold": { "cards": 50, "odds": [60, 26.9, 10.5, 2.6] },
+      "chapter": { "cards": 100, "odds": [55, 27.8, 13.2, 4] }
     },
     "pity": { "epic": 10, "legendary": 30 }
   }

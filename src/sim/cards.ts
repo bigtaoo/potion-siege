@@ -20,6 +20,9 @@ export const RARITY: Record<HeroKind, Rarity> = {
   light: 'epic',
   metal: 'epic',
   vine: 'legendary',
+  tide: 'rare',
+  stone: 'epic',
+  umbra: 'legendary',
 };
 
 /** Cards `kind` needs to go from `level` to the next; 0 at the top. */

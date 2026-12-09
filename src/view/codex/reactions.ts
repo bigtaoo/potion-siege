@@ -10,7 +10,7 @@ import type { MetaSave } from '../../sim/meta';
 import { BALANCE, REACTION_IDS, type HeroKind, type ReactionId } from '../../sim/types';
 import { bottle, fit, ink, lightTile, P } from '../kit';
 import { INK, star } from '../potion';
-import { REACTION_COLORS } from '../battleView/reactionFx';
+import { reactionColors } from '../battleView/reactionFx';
 import { HERO_COLORS, label } from '../ui';
 import { board, FOOT, GAP, GREY, HEAD, type CodexArea } from './common';
 
@@ -30,6 +30,14 @@ export const REACTION_PAIRS: Record<ReactionId, readonly [HeroKind, HeroKind | n
   molten: ['metal', 'fire'],
   spores: ['vine', 'poison'],
   bramble: ['vine', 'ice'],
+  conduct: ['tide', 'lightning'],
+  flashFreeze: ['tide', 'ice'],
+  overgrow: ['tide', 'vine'],
+  mud: ['tide', 'stone'],
+  magma: ['stone', 'fire'],
+  sandstorm: ['stone', 'wind'],
+  eclipse: ['umbra', 'light'],
+  blight: ['umbra', 'poison'],
 };
 
 export { masteryStars };
@@ -62,7 +70,7 @@ function reactionRow(id: ReactionId, count: number, rw: number, rh: number): Con
   const pw = Math.min(rh * 1.7, rw * 0.3);
   const ph = rh - 20;
   const px = -rw / 2 + 10 + pw / 2;
-  r.addChild(new Graphics().roundRect(-rw / 2 + 10, -ph / 2, pw, ph, 16).fill(known ? REACTION_COLORS[id][0] : P.paperDark));
+  r.addChild(new Graphics().roundRect(-rw / 2 + 10, -ph / 2, pw, ph, 16).fill(known ? reactionColors(id)[0] : P.paperDark));
   const [one, two] = REACTION_PAIRS[id];
   const bh = Math.min(ph * 0.8, pw * 0.42);
   const left = bottle(one, bh);
@@ -83,7 +91,8 @@ function reactionRow(id: ReactionId, count: number, rw: number, rh: number): Con
   if (known) {
     const g = new Graphics();
     const got = masteryStars(count);
-    const sr = Math.min(22, sw / 7);
+    // a short row (S18's eight make 22 on a portrait page) keeps its stars clear of the count under them
+    const sr = Math.min(22, sw / 7, rh * 0.1);
     for (let s = 0; s < REACTION_MASTERY.length; s++) {
       const glow: [number, number, number] = s < got ? [P.brass, P.brass, P.brassLight] : [GREY, GREY, GREY];
       star(g, sx + (s - 1) * sr * 2.3, -rh * 0.14, sr, 0, glow, 3);

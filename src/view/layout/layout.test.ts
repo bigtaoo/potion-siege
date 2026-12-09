@@ -5,6 +5,7 @@ import './measure';
 import { describe, expect, it } from 'vitest';
 import type { Container } from 'pixi.js';
 import { LOCALES, loadLocale, setLocale, t } from '../../i18n';
+import { fetchWords } from '../../i18n/army';
 import { battleSetup, newMeta, type MetaSave } from '../../sim/meta';
 import { endlessSetup } from '../../sim/endless';
 import { MODIFIER_IDS } from '../../sim/challenge';
@@ -43,8 +44,8 @@ function rich(): MetaSave {
   m.unlocked = ['poison', 'wind'];
   for (const k of HERO_KINDS) m.heroes[k] = 23;
   m.workshop = { wall: 7, startGold: 5, crystals: 4, lab: 0 };
-  // every reaction found but resonance, the count of the longest a big one
-  for (const [i, id] of REACTION_IDS.entries()) if (id !== 'resonance') m.achievements.stats.reactions[id] = 7 * 10 ** i;
+  // every reaction found but resonance, the count of the longest a big one (S18's eight start over)
+  for (const [i, id] of REACTION_IDS.entries()) if (id !== 'resonance') m.achievements.stats.reactions[id] = 7 * 10 ** (i % 14);
   return m;
 }
 
@@ -240,6 +241,7 @@ describe('every language fits its boxes', () => {
   for (const l of LOCALES) {
     it(l, async () => {
       expect(await loadLocale(l)).toBe(true);
+      await fetchWords(l);
       setLocale(l);
       const found: string[] = [];
       for (const s of [...homeScreens(), ...overlayScreens(), ...hudScreens(), ...pauseScreens()]) {

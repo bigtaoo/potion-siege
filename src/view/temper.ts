@@ -8,6 +8,7 @@
 // smug (levitating, lids low, glancing aside). What the numbers do is mood.ts and moves.ts; CALM
 // is the shared idle every potion had before.
 
+import type { ByKind } from '../sim/kinds2Hooks';
 import type { HeroKind } from '../sim/types';
 
 /** A short move of the whole bottle (moves.ts): a few hops, a shiver, a stomp and nod, a rock
@@ -318,9 +319,11 @@ const ARCANE: Temper = {
   win: { move: 'rock', every: 1.8, len: 1.8, amp: 1, happy: true },
 };
 
-const TEMPERS: Record<HeroKind, Temper> = { fire: FIRE, ice: ICE, metal: METAL, lightning: LIGHTNING, poison: POISON, wind: WIND, light: LIGHT, vine: VINE, arcane: ARCANE };
+/** S18's three come with their chunk (view/kinds2); till then they carry themselves as arcane
+ *  (CALM would put its numbers in the main chunk for those few frames). */
+export const TEMPERS: ByKind<Temper> = { fire: FIRE, ice: ICE, metal: METAL, lightning: LIGHTNING, poison: POISON, wind: WIND, light: LIGHT, vine: VINE, arcane: ARCANE };
 
 /** How `kind` carries itself. */
 export function temper(kind: HeroKind): Temper {
-  return TEMPERS[kind];
+  return TEMPERS[kind] ?? ARCANE;
 }

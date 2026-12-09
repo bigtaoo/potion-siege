@@ -13,6 +13,7 @@ export type LaterCut =
   | 'potionLight'
   | 'potionMetal'
   | 'potionPoison'
+  | 'potionTide'
   | 'potionVine'
   | 'potionWind'
   | 'runner'

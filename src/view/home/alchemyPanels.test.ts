@@ -83,6 +83,15 @@ describe('the talent panel', () => {
     const words = texts(talentPanel(m, loggedActions().act, 'fire', PHONE));
     expect(words.join(' ')).toContain(t('alchemy.talents.free'));
   });
+
+  it("names S18's potions' own talents, not cards", () => {
+    const m = done();
+    m.heroes.tide = 30;
+    const words = texts(talentPanel(m, loggedActions().act, 'tide', PHONE)).join(' ');
+    for (const k of ['a', 'b', 'c', 'd'] as const) expect(words).toContain(t(`talent.tide.${k}.name`));
+    expect(words.replace(/\s+/g, ' ')).toContain(t('talent.tide.a.desc'));
+    expect(words).not.toContain('talent.');
+  });
 });
 
 describe('the next thing', () => {

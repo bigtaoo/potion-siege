@@ -14,27 +14,24 @@ import { catalystReaction } from './tower';
 /** How many times it takes for each mastery star of a reaction. */
 export const REACTION_MASTERY = [100, 1000, 10000] as const;
 
-/** The legend recipes that boost each reaction. */
-export const REACTION_LEGENDS: Record<ReactionId, readonly SkillId[]> = {
-  steam: [],
+/** The legend recipes that boost a reaction; the rest have none. */
+export const REACTION_LEGENDS: Partial<Record<ReactionId, readonly SkillId[]>> = {
   superconduct: ['iceLightning'],
   overload: ['lightningFire'],
   electrolysis: ['poisonLightning'],
-  combustion: [],
   firestorm: ['windFire'],
-  blizzard: [],
   resonance: ['arcaneIce', 'fireArcane'],
-  prism: [],
   flare: ['lightFire'],
-  magnetize: [],
   molten: ['metalFire'],
   spores: ['vinePoison'],
-  bramble: [],
+  conduct: ['tideStorm'],
+  magma: ['stoneVolcano'],
+  eclipse: ['umbraTwilight'],
 };
 
 /** The reaction a legend recipe boosts; null for every other skill. */
 export function boostedBy(skill: SkillId): ReactionId | null {
-  return REACTION_IDS.find((id) => REACTION_LEGENDS[id].includes(skill)) ?? null;
+  return REACTION_IDS.find((id) => REACTION_LEGENDS[id]?.includes(skill)) ?? null;
 }
 
 /** The stars a reaction set off `n` times has earned. */
@@ -54,7 +51,7 @@ export function masteryOf(m: MetaSave): Partial<Record<ReactionId, number>> | un
 
 /** Whether a legend recipe that boosts `id` is taken in `b`. */
 export function legendBoosted(b: Battle, id: ReactionId): boolean {
-  return REACTION_LEGENDS[id].some((s) => b.skills[s] > 0);
+  return !!REACTION_LEGENDS[id]?.some((s) => b.skills[s] > 0);
 }
 
 /** What multiplies `id`'s damage, burn and slow time in `b` (power) and its radius (reach). */

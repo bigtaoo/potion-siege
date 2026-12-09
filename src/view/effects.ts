@@ -3,6 +3,7 @@
 // the effect's life.
 
 import type { Graphics } from 'pixi.js';
+import type { ByKind } from '../sim/kinds2Hooks';
 import type { HeroKind } from '../sim/types';
 import { P } from './kit/palette';
 import { snowflake, star } from './potion';
@@ -18,8 +19,12 @@ const BOLT_FILL = 0xffe94a;
 const WIND: [number, number] = [0x8fe3c8, 0xeafff8];
 const LEAF = 0x7cc35a;
 
+/** S18's potions' hits: (x, y), `radius`, `p` 0..1 through, `a` its fade, `e` its swell, `seed` its turn. */
+export type HitDraw = (g: Graphics, x: number, y: number, radius: number, p: number, a: number, e: number, seed: number) => void;
+export const MORE_HITS: Partial<Record<HeroKind, HitDraw>> = {};
+
 /** How long each kind's hit effect lasts, in seconds. */
-export const HIT_TIME: Record<HeroKind | 'poison', number> = { fire: 0.4, ice: 0.35, lightning: 0.3, arcane: 0.35, poison: 0.3, wind: 0.3, light: 0.3, metal: 0.35, vine: 0.4 };
+export const HIT_TIME: ByKind<number> = { fire: 0.4, ice: 0.35, lightning: 0.3, arcane: 0.35, poison: 0.3, wind: 0.3, light: 0.3, metal: 0.35, vine: 0.4 };
 
 const easeOut = (p: number): number => 1 - (1 - p) * (1 - p);
 /** Full strength for most of the life, then fading out. */
@@ -155,6 +160,9 @@ export function hitEffect(g: Graphics, kind: HeroKind | 'poison', x: number, y: 
       }
       break;
     }
+    default:
+      // S18's potions draw their own (view/kinds2), once their chunk is in
+      MORE_HITS[kind]?.(g, x, y, radius, p, a, e, seed);
   }
 }
 

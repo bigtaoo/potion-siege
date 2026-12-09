@@ -2,6 +2,8 @@
 // chunk calls (armyHooks.ts). The game loads it before a battle past chapter 1 or an endless run.
 
 import { ARMY } from '../armyHooks';
+// S18's potions (tide, stone, umbra) ride in this chunk: it fills their hooks (kinds2Hooks.ts)
+import '../kinds2';
 import { RESIST } from '../enemies';
 import { K } from '../field';
 import { perTick } from '../math/fixed';

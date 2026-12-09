@@ -200,6 +200,8 @@ export async function englishPage(): Promise<void> {
   (globalThis as { document?: unknown }).document ??= doc;
   await loadLocale('en');
   setLocale('en');
+  // and the army's words, which carry S18's potions' names (i18n/army)
+  await (await import('../i18n/army')).fetchWords('en');
 }
 
 export function texts(root: Container): string[] {

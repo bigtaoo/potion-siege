@@ -3,9 +3,11 @@
 // is shown, and the rig cuts past the first battle's (rig/later.ts), loaded before the art they
 // cut. Every test that imports either, also after vi.resetModules(), gets it already in, as the
 // game has it by then. So is the army of chapters 2-5 (sim/army), which the game loads before any
-// battle that meets it, and its drawing (view/army).
+// battle that meets it, and its drawing (view/army); and the new potions (sim/kinds2), loaded before
+// any battle that fields one.
 import { vi } from 'vitest';
 import '../sim/army';
+import '../sim/kinds2';
 import './army';
 
 vi.mock('./Home', async (actual) => {

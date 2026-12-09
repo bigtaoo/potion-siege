@@ -4,6 +4,7 @@
 import { ARMY } from './armyHooks';
 import type { Battle } from './battle';
 import { corrode, harm, slow, splash } from './damage';
+import { KINDS2 } from './kinds2Hooks';
 import { FP, pm, ticks, times, toFp } from './math/fixed';
 import { within } from './targets';
 import { BALANCE, isBoss } from './types';
@@ -24,6 +25,7 @@ export function reapDead(b: Battle): void {
   all.length = n;
   for (const e of dead) {
     if (e.army) ARMY.on!.died(b, e);
+    if (e.k2) KINDS2.on!.died(b, e);
     const def = B.enemies[e.kind];
     const gold = b.shares.gold((def.gold + b.mods.goldPerKill) * (b.setup.modifiers?.killGold ?? 1) * e.gold, e.heft);
     b.gold += gold;

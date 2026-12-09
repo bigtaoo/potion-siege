@@ -315,7 +315,7 @@ it('late game', () => {
     };
     const needs = (id: SkillId) => {
       const hero = skillHeroes(id).hero;
-      const m = hero && MILESTONES[hero].find((s) => 'skill' in s && s.skill === id);
+      const m = hero && MILESTONES[hero]!.find((s) => 'skill' in s && s.skill === id);
       return m ? m.level : 1;
     };
     const forcedWin = (stage: number, lineup: HeroKind[], id?: SkillId) => {

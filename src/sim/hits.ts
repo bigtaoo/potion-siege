@@ -6,6 +6,7 @@ import type { Battle } from './battle';
 import { corrode, discharge, freeze, harm, scorch, shift, shock, slow, splash } from './damage';
 import { K } from './field';
 import { dist, FP, pm, ticks, times, toFp } from './math/fixed';
+import { isKind2, KINDS2 } from './kinds2Hooks';
 import { lateHit } from './lateHits';
 import { react } from './reactions';
 import { nearest, within } from './targets';
@@ -17,6 +18,7 @@ export function impact(b: Battle, p: Projectile, target: Enemy | null): void {
   const h = B.heroes;
   const S = B.skills;
   const by = p.kind;
+  if (isKind2(by)) return KINDS2.on!.hit(b, p, target);
   switch (p.kind) {
     case 'fire': {
       const radius = b.fixed.fireRadius;

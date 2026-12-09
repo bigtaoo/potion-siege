@@ -25,14 +25,14 @@ describe("the potions tab's pick", () => {
     const [a, b] = m.lineup;
     m.heroes[a] = 2;
     expect(recommendedHero(m)).toBe(b);
-    m.heroes[a] = MILESTONES[a][0].level - 1;
+    m.heroes[a] = MILESTONES[a]![0].level - 1;
     expect(recommendedHero(m)).toBe(a);
   });
 
   it('keeps to what the crystals pay for while any of the four is affordable', () => {
     const m = stocked();
     const [a, b] = m.lineup;
-    m.heroes[a] = MILESTONES[a][0].level - 1;
+    m.heroes[a] = MILESTONES[a]![0].level - 1;
     m.heroes[b] = 2;
     // the milestone one costs more than the crystals at hand, a cheaper one does not
     m.crystals = heroCost(m.heroes[a])! - 1;

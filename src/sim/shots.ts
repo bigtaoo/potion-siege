@@ -4,6 +4,7 @@
 import type { Battle } from './battle';
 import { K, slotCenter } from './field';
 import { impact } from './hits';
+import { isKind2, KINDS2 } from './kinds2Hooks';
 import { dist, muldiv, pm, times, toFp } from './math/fixed';
 import { TargetPick } from './targetPick';
 import { BALANCE, type Enemy, type Hero, type HeroKind, type Projectile } from './types';
@@ -29,6 +30,11 @@ export function stepHeroes(b: Battle): void {
       continue;
     }
     h.cooldown += K.interval[h.kind][h.star - 1];
+    if (isKind2(h.kind)) {
+      // the new potions throw their own way (sim/kinds2)
+      KINDS2.on!.fire(b, h, pick.pick(h.kind), pick);
+      continue;
+    }
     if (h.kind !== 'arcane') {
       // each potion its own pick (targetPick.ts)
       fire(b, h, pick.pick(h.kind));

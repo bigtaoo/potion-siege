@@ -92,7 +92,7 @@ export function glassBits(bits: FxParticles, x: number, y: number): void {
  *  the enemies in it stay visible. */
 export function hitFx(fx: FxLayer, kind: HeroKind | 'poison', x: number, y: number, radius: number): void {
   const thrown = fx.bits.ready && (kind === 'fire' || kind === 'ice');
-  fx.effect(HIT_TIME[kind], (g, life) => hitEffect(g, kind, x, y, radius, 1 - life, !thrown), kind === 'fire');
+  fx.effect(HIT_TIME[kind] ?? 0.35, (g, life) => hitEffect(g, kind, x, y, radius, 1 - life, !thrown), kind === 'fire');
   if (!thrown) return;
   if (kind === 'fire') emberBits(fx.bits, x, y, radius, HIT_TIME.fire);
   else iceBits(fx.bits, x, y, HIT_TIME.ice);

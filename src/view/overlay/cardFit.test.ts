@@ -5,6 +5,7 @@ import '../layout/measure';
 import { Text } from 'pixi.js';
 import { afterAll, describe, expect, it } from 'vitest';
 import { LOCALES, loadLocale, setLocale, t } from '../../i18n';
+import { fetchWords } from '../../i18n/army';
 import { SKILL_IDS, type SkillId } from '../../sim/skills';
 import { cardLook, DESC_SIZES } from './cardFit';
 import { skillCard } from './skillCard';
@@ -38,6 +39,8 @@ describe('a row of skill cards', () => {
     const small: string[] = [];
     for (const lang of LOCALES) {
       await loadLocale(lang);
+      // S18's cards' words ride in the army's chunk
+      await fetchWords(lang);
       setLocale(lang);
       for (const id of SKILL_IDS) {
         const d = desc(id);

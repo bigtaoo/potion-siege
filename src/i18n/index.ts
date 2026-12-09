@@ -1,6 +1,7 @@
 import { en, type Table } from './en';
 import { MORE, MORE_NAMES } from './more';
 import type { ArmyTable } from './army/en';
+import type { Kinds2Table } from './kinds2/en';
 
 // English is the source: every other table is typed as Table, so a missing or extra key is a
 // compile error. English ships in the main bundle; the other languages are their own chunks
@@ -46,8 +47,9 @@ export async function loadLocale(locale: Locale): Promise<boolean> {
   return true;
 }
 
-/** Words of a part fetched later than the table (the army of chapters 2-5: i18n/army), by language;
- *  t() reads a key there when the table has none, the current language's first, then English's. */
+/** Words of a part fetched later than the table (the army of chapters 2-5 and S18's potions:
+ *  i18n/army), by language; t() reads a key there when the table has none, the current language's
+ *  first, then English's. */
 const PARTS: Partial<Record<Locale, object>> = {};
 let later: ((locale: Locale) => Promise<void>) | null = null;
 
@@ -77,7 +79,7 @@ export function localeName(locale: Locale): string {
 }
 
 type Paths<T> = { [K in keyof T & string]: T[K] extends string ? K : `${K}.${Paths<T[K]>}` }[keyof T & string];
-export type TextKey = Paths<Table> | Paths<ArmyTable>;
+export type TextKey = Paths<Table> | Paths<ArmyTable> | Paths<Kinds2Table>;
 
 const walk = (from: unknown, key: string) => key.split('.').reduce<unknown>((v, part) => (v as Record<string, unknown> | undefined)?.[part], from);
 
@@ -87,7 +89,9 @@ const walk = (from: unknown, key: string) => key.split('.').reduce<unknown>((v, 
  * Russian; a missing form reads `other`).
  */
 export function t(key: TextKey, params: Record<string, string | number> = {}): string {
-  const v = walk(table, key) ?? walk(PARTS[current], key) ?? walk(PARTS.en, key) ?? key;
+  // a word of a lazy part not in yet (S18's potions before the army's chunk) reads "…" to a player;
+  // a build for work shows the key
+  const v = walk(table, key) ?? walk(PARTS[current], key) ?? walk(PARTS.en, key) ?? (import.meta.env.DEV ? key : '…');
   return String(v)
     .replace(/\{(\w+)\|([^{}]+)\}/g, (whole, name: string, forms: string) => (name in params ? pluralForm(forms, Number(params[name]), current) : whole))
     .replace(/\{(\w+)\}/g, (_, name: string) => String(params[name] ?? `{${name}}`));

@@ -62,7 +62,7 @@ export function heroPanel(m: MetaSave, act: HomeActions, kind: HeroKind, fit: Me
   box.addChild(head, cards);
 
   let y = top + 554;
-  MILESTONES[kind].filter((ms) => !('perk' in ms && lateStepOf(ms.perk))).forEach((ms) => {
+  (MILESTONES[kind] ?? []).filter((ms) => !('perk' in ms && lateStepOf(ms.perk))).forEach((ms) => {
     const on = lv >= ms.level;
     const r = new Container();
     const lvTag = ink(t('level', { n: ms.level }), 38, { fill: on ? P.brassDark : P.inkSoft });

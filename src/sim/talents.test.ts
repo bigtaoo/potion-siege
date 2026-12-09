@@ -3,6 +3,7 @@ import { Battle } from './battle';
 import { battleSetup, newMeta, parseMeta } from './meta';
 import { emptySkills, skillMax } from './skills';
 import { applyTalents, battleTalents, parseTalents, setTalent, talentGrant, TALENTS, talentsToPick, talentTiers } from './talents';
+import { isKind2 } from './kinds2Hooks';
 import { HERO_KINDS } from './types';
 
 describe('talents', () => {
@@ -11,7 +12,8 @@ describe('talents', () => {
   });
 
   it('gives each potion two different picks a tier, Lv 30 both of a tier below', () => {
-    for (const k of HERO_KINDS) {
+    // the new potions' talents are no cards: their chunk reads the picks (sim/kinds2/state.ts)
+    for (const k of HERO_KINDS.filter((k) => !isKind2(k))) {
       for (const tier of [0, 1]) expect(JSON.stringify(TALENTS[k][tier]![0])).not.toBe(JSON.stringify(TALENTS[k][tier]![1]));
       expect(talentGrant(k, 2, 0)).toEqual([...TALENTS[k][0][0], ...TALENTS[k][0][1]]);
       expect(talentGrant(k, 2, 1)).toEqual([...TALENTS[k][1][0], ...TALENTS[k][1][1]]);
@@ -29,7 +31,7 @@ describe('talents', () => {
   });
 
   it('goes into a battle only for the lineup, only as far as its level reached', () => {
-    const levels = { arcane: 12, fire: 25, ice: 5, lightning: 1, poison: 30, wind: 30, light: 1, metal: 1, vine: 1 };
+    const levels = { arcane: 12, fire: 25, ice: 5, lightning: 1, poison: 30, wind: 30, light: 1, metal: 1, vine: 1, tide: 1, stone: 1, umbra: 1 };
     expect(battleTalents({ fire: [0, 1, 0], ice: [1], poison: [0] }, ['fire', 'ice', 'arcane', 'wind'], levels)).toEqual({ fire: [0, 1] });
     expect(battleTalents({}, ['fire'], levels)).toBeUndefined();
   });

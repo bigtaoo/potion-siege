@@ -7,6 +7,8 @@ import { STARS } from '../../src/sim/stars';
 import { TALENT_LEVELS, TALENTS, type Grant } from '../../src/sim/talents';
 import { BALANCE, BOSS_KINDS, ENEMY_KINDS, HERO_KINDS, type HeroKind } from '../../src/sim/types';
 import { bossForStage, FIRST_STAGE } from '../../src/sim/waves';
+import N from '../../src/sim/kinds2/kinds2.json';
+import { pairOf } from '../../src/sim/kinds2/react';
 import { cell, flatRows, num, pairs, settings, table } from './markdown';
 
 type Obj = Record<string, unknown>;
@@ -99,14 +101,37 @@ function reactions(): string {
       rows.push([`${a} + ${b}`, `\`${id}\``, R[id] ? pairs(R[id] as Obj) : '—']);
     }
   }
+  const NEW: Partial<Record<HeroKind, 'water' | 'earth' | 'hex'>> = { tide: 'water', stone: 'earth', umbra: 'hex' };
+  const X = N.reactions as Record<string, Obj>;
+  const seen = new Set<string>();
+  for (const a of HERO_KINDS) {
+    if (!NEW[a]) continue;
+    for (const b of kinds) {
+      const id = pairOf(a, (NEW[b] ?? b) as never);
+      if (!id || seen.has(id)) continue;
+      seen.add(id);
+      rows.push([`${a} + ${b}`, `\`${id}\``, X[id] ? pairs(X[id]) : '—']);
+    }
+  }
   rows.push(['arcane + 任一元素', '`resonance`', pairs(R.resonance as Obj)]);
   const general = Object.fromEntries(Object.entries(R).filter(([, v]) => typeof v !== 'object'));
   return `${table(['相遇的两种药水', '反应', '参数'], rows)}\n\n通用：${pairs(general)}。留下元素的药水：${ELEMENTS.join(', ')}。`;
 }
 
+/** S18's potions' talents are effects, not cards: the kinds2.json `talents` keys each pick reads
+ *  (Lv 10 甲, 乙, Lv 20 甲, 乙), as `talent(b, kind, tier, opt)` in src/sim/kinds2 tests them. */
+const EFFECTS: Partial<Record<HeroKind, string[][]>> = {
+  tide: [['farWave'], ['longSoak'], ['ebbHeal', 'ebbMin'], ['undertow']],
+  stone: [['aftershock', 'aftershockPower'], ['fault'], ['guardHeal'], ['boulderEvery', 'boulderLane']],
+  umbra: [['reap'], ['longHex'], ['nightCharge'], ['splitEvery', 'splitTargets']],
+};
+
 function talents(): string {
   const grant = (g: Grant) => g.map(([id, n]) => `${id} ×${n}`).join(' + ');
+  const T = N.talents as Record<string, number>;
   const rows = HERO_KINDS.map((k) => {
+    const effects = EFFECTS[k];
+    if (effects) return [`\`${k}\``, ...effects.map((keys) => keys.map((key) => `${key} ${num(T[key])}`).join(', '))];
     const [t10, t20] = TALENTS[k];
     return [`\`${k}\``, grant(t10[0]), grant(t10[1]), grant(t20[0]), grant(t20[1])];
   });

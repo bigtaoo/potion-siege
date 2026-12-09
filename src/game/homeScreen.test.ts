@@ -245,7 +245,7 @@ describe('the claims and switches on the home screen', () => {
     const w = at('potions', (m) => (m.heroes.fire = BALANCE.meta.heroMax));
     expect(texts(w.stage)).toContain(t('maxed'));
     const bench = buttons(w.stage, t('bench'));
-    expect(bench).toHaveLength(2); // poison and wind, earned by stage 19
+    expect(bench).toHaveLength(3); // poison, wind and tide, earned by stage 19
     bench[0].emit('pointertap', { stopPropagation() {} } as never);
     expect(w.game.homeUi.picked).toBe('poison');
   });

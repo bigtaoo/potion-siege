@@ -64,7 +64,7 @@ describe('the legend recipes as reaction boosts', () => {
     expect(boostedBy('iceLightning')).toBe('superconduct');
     expect(boostedBy('fireArcane')).toBe('resonance');
     expect(boostedBy('allDamage')).toBeNull();
-    for (const id of REACTION_IDS) for (const s of REACTION_LEGENDS[id]) expect(boostedBy(s)).toBe(id);
+    for (const id of REACTION_IDS) for (const s of REACTION_LEGENDS[id] ?? []) expect(boostedBy(s)).toBe(id);
   });
 
   it('makes the boosted reaction stronger and wider while taken', () => {

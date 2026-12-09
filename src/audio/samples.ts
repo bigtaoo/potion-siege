@@ -19,22 +19,19 @@ export interface SampleSpec extends Limit {
 /** The reactions go off often in a busy battle: one of a kind at a time, a little apart. */
 const RX: SampleSpec = { gain: 0.55, limit: 1, gap: 0.25, vary: 0.06 };
 
-export const SAMPLES: Record<SampleId, SampleSpec> = {
-  rx_steam: RX,
-  rx_superconduct: RX,
-  rx_overload: { ...RX, gain: 0.5 },
-  rx_electrolysis: RX,
-  rx_combustion: { ...RX, gain: 0.5 },
-  rx_firestorm: RX,
-  rx_blizzard: RX,
-  rx_resonance: { ...RX, gain: 0.45, limit: 2, gap: 0.15 },
-  rx_prism: { ...RX, gain: 0.45 },
-  rx_flare: RX,
-  rx_magnetize: RX,
-  rx_molten: { ...RX, gain: 0.5 },
-  rx_spores: RX,
-  rx_bramble: RX,
+/** The heavier clips a little softer; resonance's also comes twice at a time, closer. */
+const SOFT: Partial<Record<ReactionId, Partial<SampleSpec>>> = {
+  overload: { gain: 0.5 },
+  combustion: { gain: 0.5 },
+  resonance: { gain: 0.45, limit: 2, gap: 0.15 },
+  prism: { gain: 0.45 },
+  molten: { gain: 0.5 },
+  mud: { gain: 0.5 },
+  magma: { gain: 0.5 },
+  eclipse: { gain: 0.5 },
 };
+
+export const SAMPLES = Object.fromEntries(REACTION_IDS.map((id) => [`rx_${id}`, { ...RX, ...SOFT[id] }])) as Record<SampleId, SampleSpec>;
 
 export const isSample = (id: string): id is SampleId => id in SAMPLES;
 

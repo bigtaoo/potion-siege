@@ -99,7 +99,8 @@ describe('the fire chain', () => {
 describe('the melt', () => {
   it('needs the skill', () => {
     const b = withSkills([]);
-    victim(b).rust = 3;
+    const most = BALANCE.heroes.poison.rustMax;
+    victim(b).rust = most;
     const near = enemy(b, 560, 600, 1e6);
     reapDead(b);
     expect(near.rust).toBe(0);
@@ -113,14 +114,15 @@ describe('the melt', () => {
     expect(n.rust).toBe(0);
 
     const b = withSkills(['poisonMelt']);
-    victim(b).rust = 3;
+    const most = BALANCE.heroes.poison.rustMax;
+    victim(b).rust = most;
     const near = enemy(b, 560, 600, 1e6);
     const flyer = enemy(b, 440, 600, 1e6);
     flyer.kind = 'flyer';
     const far = enemy(b, 1500, 600, 1e6);
     reapDead(b);
-    expect(near.rust).toBe(3);
-    expect(flyer.rust).toBe(Math.ceil(3 * BALANCE.flyer.splash));
+    expect(near.rust).toBe(most);
+    expect(flyer.rust).toBe(Math.ceil(most * BALANCE.flyer.splash));
     expect(far.rust).toBe(0);
   });
 });

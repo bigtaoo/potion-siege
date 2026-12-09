@@ -11,8 +11,9 @@ import { INK } from '../potion';
 import type { Floaters } from './floaters';
 import type { FxLayer } from './fxLayer';
 
-/** Each reaction's colours: the main one (its ring and name), and the one of its sparks. */
-export const REACTION_COLORS: Record<ReactionId, readonly [number, number]> = {
+/** Each reaction's colours: the main one (its ring and name), and the one of its sparks; S18's
+ *  eight come with their chunk (view/kinds2), grey till then. */
+export const REACTION_COLORS: Partial<Record<ReactionId, readonly [number, number]>> = {
   steam: [0xf2f6ff, 0xff8a5c],
   superconduct: [0x8fe4ff, 0xfff07a],
   overload: [0xff9a2e, 0xffe14d],
@@ -29,6 +30,9 @@ export const REACTION_COLORS: Record<ReactionId, readonly [number, number]> = {
   bramble: [0xbfeaff, 0x4caf50],
 };
 
+/** `id`'s colours. */
+export const reactionColors = (id: ReactionId): readonly [number, number] => REACTION_COLORS[id] ?? [0xd8dde2, 0xffffff];
+
 /** Seconds a reaction's ring takes to run out and fade. */
 export const REACTION_TIME = 0.55;
 
@@ -40,7 +44,7 @@ export const MASTER_GOLD = 0xffd84a;
 /** A reaction `p` (0..1) of the way through, at (x, y), reaching `radius`; `master`: its third
  *  mastery star is earned. */
 export function reactionRing(g: Graphics, id: ReactionId, x: number, y: number, radius: number, p: number, master = false): void {
-  const [main, own] = REACTION_COLORS[id];
+  const [main, own] = reactionColors(id);
   const spark = master ? MASTER_GOLD : own;
   const a = 1 - p;
   const r = Math.max(30, radius) * (0.35 + 0.75 * easeOut(p));
@@ -71,6 +75,6 @@ export class ReactionFx {
     fx.effect(REACTION_TIME, (g, life) => reactionRing(g, id, x, y, radius, 1 - life, master));
     if (this.named.has(id)) return;
     this.named.add(id);
-    floaters.show(t('codex.rxShout', { name: t(`codex.rx.${id}`) }), x, y - 70, REACTION_COLORS[id][0], 1.25);
+    floaters.show(t('codex.rxShout', { name: t(`codex.rx.${id}`) }), x, y - 70, reactionColors(id)[0], 1.25);
   }
 }
