@@ -32,6 +32,7 @@ import { doClaimWeek, doPerk, doRebrew } from './alchemyActions';
 import { revealWaiting } from './rewardFlow';
 import { pointerKind } from './startup';
 import { applyAccess } from '../view/access';
+import { social } from '../social/lazy';
 
 /** The home screen over an idle battle of the chosen stage; the login reward opens by itself
  *  the first time each day it can be claimed. */
@@ -42,6 +43,10 @@ export function home(g: Game, panel: HomePanel = null): void {
   if (startRack(g.save, g.now().getTime())) g.store();
   const entering = !g.flow.home;
   if (entering) {
+    // a friend's invite link (?payload=f-CODE, or CrazyGames', which its chunk reads) asks once a copy of the save is on our server
+    if (/payload=f-/.test(String(globalThis.location)) || g.platform.name === 'crazygames') {
+      social((m) => m.inviteAsk(g));
+    }
     g.homeUi.consentVisit = false;
     enterHome(g);
     reminderBook(g)?.sync();
@@ -110,6 +115,11 @@ export function home(g: Game, panel: HomePanel = null): void {
       fetchBoard(g, b, () => home(g, 'board'));
       home(g, 'board');
     },
+    // friends and duels (S22): not on Yandex, and only where the collector keeps the save's copy
+    social:
+      g.platform.name === 'yandex' || !g.platform.leaderboard
+        ? undefined
+        : () => social((m) => m.openSocial(g)),
     claimLogin: (at) => {
       const n = claimLogin(g.save, today);
       if (n === 0) return;

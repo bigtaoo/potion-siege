@@ -7,7 +7,8 @@ import type { BoardId, BoardPage, Leaderboard, Scores } from './types';
 export class BackedBoard implements Leaderboard {
   constructor(
     private readonly shown: Leaderboard,
-    private readonly backup: Leaderboard,
+    /** Ours (social/api.ts finds the collector through it). */
+    readonly backup: Leaderboard,
   ) {}
 
   submit(scores: Scores): void {

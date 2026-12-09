@@ -5,8 +5,8 @@
 import { parentPort, workerData } from 'node:worker_threads';
 import { pathToFileURL } from 'node:url';
 
-const { sim, save, replay, week } = /** @type {{ sim: string, save: string, replay: unknown, week: string }} */ (workerData);
-/** @type {{ proveRun: (save: string, replay: unknown, week: string) => unknown } | null} */
+const { sim, save, replay, week, want } = /** @type {{ sim: string, save: string, replay: unknown, week: string, want?: unknown }} */ (workerData);
+/** @type {{ proveRun: (save: string, replay: unknown, week: string, want?: unknown) => unknown } | null} */
 let mod = null;
 try {
   mod = await import(pathToFileURL(sim).href);
@@ -17,7 +17,7 @@ try {
 if (mod) {
   let verdict;
   try {
-    verdict = mod.proveRun(save, replay, week);
+    verdict = want ? mod.proveRun(save, replay, week, want) : mod.proveRun(save, replay, week);
   } catch (err) {
     verdict = { ok: false, why: `threw: ${err instanceof Error ? err.message : err}` };
   }

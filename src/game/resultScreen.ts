@@ -16,6 +16,7 @@ import { starsTip } from './battleTips';
 import { home } from './homeScreen';
 import { exitsFor, takeExit } from './stuckExits';
 import { storyOnResult } from './storyBeats';
+import { social } from '../social/lazy';
 
 export function showEnd(g: Game, b: Battle): void {
   const secs = Math.round(b.seconds);
@@ -30,6 +31,8 @@ export function showEnd(g: Game, b: Battle): void {
     if (g.save.runs >= FEEDBACK_RUN && g.platform.name === 'web' && !g.autoplay && g.analytics.sending && g.analytics.first('feedback_shown', { run: g.save.runs })) {
       g.session.ask = new FeedbackAsk((name, props) => g.analytics.track(name, props), g.save.runs);
     }
+    // share the result, or send a tower run to friends as a duel (social/endStrip.ts, its own chunk, which says when)
+    social((m) => m.endStrip(g, b));
   }
   if (run?.result) {
     const dealt = HERO_KINDS.flatMap((kind) => (b.dealt[kind] > 0 ? [{ kind, damage: Math.round(b.dealt[kind] / FP) }] : []));
@@ -87,6 +90,7 @@ export function resultAction(g: Game, action: 'next' | 'home' | 'tip' | 'revive'
   if (action !== 'double') {
     g.session.ask?.close('left');
     g.session.ask = null;
+    g.session.strip?.close();
   }
 }
 

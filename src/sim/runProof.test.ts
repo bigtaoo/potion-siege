@@ -48,6 +48,13 @@ describe('proveRun', () => {
     expect(proveRun(run.save, { ...run.replay, commands: run.replay.commands.slice(2) }, run.week).ok).toBe(false);
   });
 
+  it('proves a duel answer on the duel’s seed and overrides, whatever save it was played with', () => {
+    const answer = towerRun({ seed: 41, meta: towerSave(14) });
+    expect(proveRun(answer.save, answer.replay, answer.week, { seed: 41, remote: null })).toMatchObject({ ok: true, wave: answer.wave });
+    expect(proveRun(answer.save, answer.replay, answer.week, { seed: 42, remote: null })).toEqual({ ok: false, why: 'seed' });
+    expect(proveRun(answer.save, answer.replay, answer.week, { seed: 41, remote: { id: 't', set: {} } })).toEqual({ ok: false, why: 'remote' });
+  });
+
   it('turns down an old version and a malformed replay', () => {
     expect(proveRun(run.save, { ...run.replay, version: REPLAY_VERSION - 1 }, run.week)).toEqual({ ok: false, why: `version ${REPLAY_VERSION - 1}` });
     expect(proveRun(run.save, null, run.week)).toEqual({ ok: false, why: 'shape' });

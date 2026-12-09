@@ -29,6 +29,8 @@ export function finish(g: Game, b: Battle): void {
   g.flow.go('result');
   s.rewardedSinceEnd = false;
   g.platform.gameplayStop();
+  // a friend duel books nothing: its chunk answers the duel and shows the result (social/duelPlay.ts)
+  if (s.duel) return s.duel.end(b);
   const stage = !s.challenge && !s.endless;
   if (s.challenge) bookChallenge(g, b, s.challenge);
   else if (s.endless) bookEndlessRun(g, b, s.endless);

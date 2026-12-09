@@ -217,6 +217,35 @@ has no proofs.
 when it gained more than 3 stars per run since its last post, or more runs than one per 20 s since
 then (`collector: stars post of … held (<why>)`, the latest 1000 in `data/boards/held.json`).
 
+## Friends and duels (S22, 2026-12-09)
+
+`POST /f` keeps friend codes and friend lists (`server/friends.mjs`), `POST /d` friend duels
+(`server/duels.mjs`); both name the save copy by id and secret, as `POST /l` does, and answer 400
+malformed, 404 no such copy, 409 refused (`{why}`), 429 over a budget. The records live in
+`data/social` (one file per copy that asked for a code, `server/socialStore.mjs`): the code, the
+generated name, the friends, the blocked and the duels. A record goes 14 months after it was last
+touched, and with its save copy (a deletion request). A duel's file is `data/social/duels/<cid>.json`
+and goes 30 days after the duel closed; its runs wait in the proof queue (kind `duel`,
+`server/proofDesk.mjs`) or, while the server's sim cannot play them, in `data/social/held/` for up to
+2 days, and are deleted once checked. Codes are guessed against 20 adds a day per copy and 50 misses a
+day per subscriber address.
+
+S22 changes no hand-installed file: CI deploys the modules on the next green push to `main`, and
+builds `runCheck.mjs` (not in git) as before. To check the box after that deploy, compare its
+`box-sha256` lines with these (LF line ends, `tr -d '\r' < f | sha256sum`):
+
+```
+c53381b55c37f05c2855f8edd4e93dae166071ece6e9a88fa26cc763a06ae48e  socialStore.mjs  (new)
+c30ac0d3df0ea2614c5778df613fbe1808f0d6691cd1fcf0afb35f42ad45b483  friends.mjs  (new)
+f56b98ee6d023a884518d2947edfcddb4c65e187226f7f6514ed397c507c1034  duels.mjs  (new)
+e508378a8b0aca5dacdec524b2875185dcb8f5fa9f1acf5d2725893c5d9ffdae  collector.mjs  (4 event names)
+2bc2f76d3612ed7a9de6ba5b74d60c2fcc9fd132b99559e12089be399c13f496  collectorLimits.mjs
+15c692e9988b380a306538b7c46fce1cb3eabe6ee8f4d5b62fb4ec1a42bcf6ba  proofDesk.mjs
+c368b1f39897d4670742cf637f3e235f19b0af59de974a91cf4b66e2269b7467  proofCheck.mjs
+768086df299b035fd28da11c71a496ab90c4d3c6fee630b870e7ab30a09480ba  proofWorker.mjs
+f4edf1315bf8df301bf3de2a605ebb71c3fbd91b9ea0db30885d1c16f2339db0  saveVault.mjs
+```
+
 ## Remote config
 
 `GET /c` hands out a signed table of overrides (`server/remoteConfig.mjs`; the rules in

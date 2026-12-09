@@ -21,7 +21,12 @@ afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
 describe('a proof played in a worker', () => {
   it('proves the wave of a real run', async () => {
-    expect(await checkRun(run, { sim })).toEqual({ ok: true, wave: run.wave });
+    expect(await checkRun(run, { sim })).toEqual({ ok: true, wave: run.wave, ticks: run.replay.ticks });
+  });
+
+  it('holds a duel run to the duel’s seed', async () => {
+    expect(await checkRun({ ...run, want: { seed: run.replay.seed, remote: null } }, { sim })).toMatchObject({ ok: true });
+    expect(await checkRun({ ...run, want: { seed: run.replay.seed + 1, remote: null } }, { sim })).toEqual({ ok: false, why: 'seed' });
   });
 
   it('says why a tampered run proves nothing', async () => {

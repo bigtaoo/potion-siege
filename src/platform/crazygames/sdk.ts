@@ -37,6 +37,9 @@ export interface CgSdkShape {
     /** The portal's own toggles; muteAudio is set when the player muted the game there. */
     settings?: { muteAudio?: unknown };
     addSettingsChangeListener?: (listener: (settings: unknown) => void) => unknown;
+    /** Invite links (read by social/portal.ts): one carrying `params`, and the parameter a link opened the game with. */
+    inviteLink?: (params: Record<string, string>) => unknown;
+    getInviteParam?: (key: string) => unknown;
   };
   ad?: {
     requestAd?: (type: CgAdType, callbacks: CgAdCallbacks) => unknown;

@@ -90,6 +90,8 @@ export interface HomeActions {
   remind(on: boolean): void;
   /** The leaderboard panel's endless / stars switch. */
   boardTab(board: BoardId): void;
+  /** The leaderboard panel's friends and duels; absent where there are none (Yandex, no collector). */
+  social?(): void;
 }
 
 /** The iOS app's reminders: 'blocked' when refused in the phone's settings. */

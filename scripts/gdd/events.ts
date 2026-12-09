@@ -65,6 +65,10 @@ export const EVENT_NOTES: Record<string, string> = {
   feedback_shown: '网页版第 3 局后的一次性评分问题出现',
   feedback: '评分提交：`rating`、`text`',
   feedback_skip: '评分被关掉：`how`',
+  share: '结果条分享图（S22）：`how`（shared / cancelled / shown 长按图）、`tower`、`wave`、`stage`',
+  friend_add: '加好友（S22）：`how`（code 输入好友码 / invite 邀请链接）、`friends`（加后人数）',
+  duel_send: '无尽结果发对决给好友（S22）：`to`（人数）、`wave`',
+  duel_answer: '应战对决打完：`wave`、`secs`、`whole`（打到结束而不是中途离开）',
 };
 
 /** `body` (the inside of an array literal) without its line and block comments. */

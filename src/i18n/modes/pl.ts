@@ -85,6 +85,7 @@ export const modes: Widen<typeof en> = {
     offline: 'Brak połączenia z rankingiem',
     offlineWhy: 'Ranking wymaga internetu: sprawdź połączenie i spróbuj ponownie.',
     retry: 'Spróbuj ponownie',
+    friends: '⚔ Znajomi i pojedynki',
     empty: 'Jeszcze nikogo. Bądź pierwszy!',
     wave: 'Fala {n}',
     starCount: 'Gwiazdki: {n}',
