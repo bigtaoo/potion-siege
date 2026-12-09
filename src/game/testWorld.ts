@@ -10,7 +10,8 @@ import { PrivacyChoice } from '../analytics/privacy';
 import { loadLocale, setLocale, t } from '../i18n';
 import { SafeStore, type Platform, type Store } from '../platform/types';
 import { CHAPTER_CARDS, GUIDE_LATER } from '../sim/guide';
-import { newMeta, type MetaSave } from '../sim/meta';
+import { migrateCards } from '../sim/cardSave';
+import { heroUnlocked, newMeta, type MetaSave } from '../sim/meta';
 import { WELCOME_GIFTS } from '../sim/welcome';
 import { home } from './homeScreen';
 import { pickSkill } from './skillOffer';
@@ -107,6 +108,8 @@ export function veteran(): MetaSave {
   m.welcome.gifts = WELCOME_GIFTS.length;
   // and has had the home guide's one-time pointers and the chapter cards
   m.guide = [...GUIDE_LATER, ...CHAPTER_CARDS];
+  // and the cards for each open potion's next level (the save v3 migration, sim/cardSave.ts)
+  m.cards = migrateCards(m, (k) => heroUnlocked(m, k));
   return m;
 }
 

@@ -14,7 +14,8 @@ import { story } from './story/ja';
 import { tempers } from './temper/ja';
 import { comfort } from './comfort/ja';
 import { sweep } from './sweep/ja';
+import { cards } from './cards/ja';
 
 // Japanese.
 export const ja: Table = { ...home, ...battle, ...onboarding, ...result, ...daily, ...modes, ...collection,
-  ...skills, ...settings, ...story, ...reveal, ...tempers, ...comfort, ...sweep, alchemy };
+  ...skills, ...settings, ...story, ...reveal, ...tempers, ...comfort, ...sweep, ...cards, alchemy };

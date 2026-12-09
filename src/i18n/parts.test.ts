@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { en } from './en';
+import './cardsText';
 import { LOCALES } from './index';
 
 // Each language's table is spread together from parts, one folder per screen (home/, battle/…).

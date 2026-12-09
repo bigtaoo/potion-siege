@@ -3,15 +3,16 @@
 // each chapter is and opens the ones waiting.
 
 import { CHAPTER_COUNT } from './chapters';
+import { queueChest } from './cardSave';
 import type { MetaSave } from './metaSchema';
 import { chapterStars } from './stars';
 import { earnCrystals } from './economy';
 
-/** The tiers a chapter pays at, by stars (of 30) and crystals; tuned with `npm run economy`. */
+/** The tiers a chapter pays at, by stars (of 30), crystals and a chest of cards; tuned with `npm run economy`. */
 export const STAR_CHESTS = [
-  { stars: 10, reward: 80 },
-  { stars: 20, reward: 150 },
-  { stars: 30, reward: 250 },
+  { stars: 10, reward: 80, chest: 'wood' },
+  { stars: 20, reward: 150, chest: 'silver' },
+  { stars: 30, reward: 250, chest: 'gold' },
 ] as const;
 
 /** Tiers opened per chapter (index chapter - 1), 0 to 3, for a fresh save. */
@@ -55,7 +56,9 @@ export function openStarChests(m: MetaSave, chapter: number): number {
   if (chapter < 1 || chapter > CHAPTER_COUNT) return 0;
   let n = 0;
   while (starChestsWaiting(m, chapter) > 0) {
-    n += STAR_CHESTS[starChestsOpened(m, chapter)].reward;
+    const tier = STAR_CHESTS[starChestsOpened(m, chapter)];
+    n += tier.reward;
+    queueChest(m, tier.chest);
     m.starChests[chapter - 1] = starChestsOpened(m, chapter) + 1;
   }
   earnCrystals(m, n);

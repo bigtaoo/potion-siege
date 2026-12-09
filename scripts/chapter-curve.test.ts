@@ -8,7 +8,7 @@
 import { it } from 'vitest';
 import { playOut } from '../src/sim/bot';
 import { chapterOf, stageTwists } from '../src/sim/chapters';
-import { battleSetup, buyHero, buyWorkshop, heroCost, newMeta, workshopCost, type MetaSave, type WorkshopId } from '../src/sim/meta';
+import { battleSetup, raiseHero, buyWorkshop, heroCost, newMeta, workshopCost, type MetaSave, type WorkshopId } from '../src/sim/meta';
 import { overrideBalance } from './balOverride';
 
 interface Fs {
@@ -31,7 +31,7 @@ function saveFor(budget: number): MetaSave {
     let best: { cost: number; buy: () => boolean } | null = null;
     for (const k of m.lineup) {
       const c = heroCost(m.heroes[k]);
-      if (c !== null && (!best || c < best.cost)) best = { cost: c, buy: () => buyHero(m, k) };
+      if (c !== null && (!best || c < best.cost)) best = { cost: c, buy: () => raiseHero(m, k) };
     }
     for (const id of ['wall', 'startGold', 'crystals'] as WorkshopId[]) {
       const c = workshopCost(id, m.workshop[id]);

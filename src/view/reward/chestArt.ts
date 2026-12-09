@@ -1,15 +1,25 @@
 // The chests of the reward show, drawn in parts so the lid can open: the shop's free chest in
 // plain wood, the chapter chest in dark wood and much brass, the star chest in midnight blue
-// with a gold star. The same show plays all three. Also the light rays behind an opening chest
-// and a new potion.
+// with a gold star. The same show plays all three. The card chests (cardShow.ts) bring their own
+// colours: a silver chest, a gold one and the small leather pouch a won battle gives. Also the
+// light rays behind an opening chest and a new potion.
 
 import { Container, Graphics } from 'pixi.js';
 import { starShape } from '../kit/stageStars';
 import { P } from '../kit/palette';
 
 export type ChestKind = 'free' | 'chapter' | 'star';
+/** A chest's colours: its wood, its lid, its bands and its lock. */
+export interface ChestColours {
+  body: number;
+  lid: number;
+  band: number;
+  lock: number;
+}
+/** Every chest's look: one of the three above, or a card chest's own colours. */
+export type ChestLook = ChestKind | ChestColours;
 
-const LOOK: Record<ChestKind, { body: number; lid: number; band: number; lock: number }> = {
+const LOOK: Record<ChestKind, ChestColours> = {
   free: { body: P.woodLight, lid: 0x9a6a3e, band: P.brass, lock: P.brassLight },
   chapter: { body: P.woodDark, lid: P.wood, band: P.brassLight, lock: 0xfff1a8 },
   star: { body: 0x23306b, lid: 0x34479a, band: P.brass, lock: P.brassLight },
@@ -28,8 +38,8 @@ export interface ChestParts {
   glow: Graphics;
 }
 
-export function chestParts(kind: ChestKind): ChestParts {
-  const k = LOOK[kind];
+export function chestParts(kind: ChestLook): ChestParts {
+  const k = typeof kind === 'string' ? LOOK[kind] : kind;
   const { w, body: bh, lid: lh } = CHEST;
   const root = new Container();
   const shadow = new Graphics().ellipse(0, bh + 8, w * 1.05, 22).fill({ color: P.shade, alpha: 0.45 });

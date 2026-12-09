@@ -1,5 +1,7 @@
-// The shop's free crystals: the daily chest and the rewarded ads, counted per day on the save.
+// The shop's free crystals: the daily chest and the rewarded ads, counted per day on the save; the
+// daily chest and the ad chest also bring a silver chest of cards.
 
+import { queueChest } from './cardSave';
 import type { MetaSave } from './metaSchema';
 import { BALANCE } from './types';
 import { earnCrystals } from './economy';
@@ -21,7 +23,21 @@ export function claimChest(m: MetaSave, today: string): number {
   if (!chestReady(m, today)) return 0;
   m.shop.chestDay = today;
   earnCrystals(m, S.chest);
+  queueChest(m, 'silver');
   return S.chest;
+}
+
+/** The shop's ad chest of cards (a silver one) is on offer: once a day. */
+export function adChestReady(m: MetaSave, today: string): boolean {
+  return today > m.cards.adDay;
+}
+
+/** Queues the ad chest after its rewarded ad was watched to the end; false when today's is opened already. */
+export function claimAdChest(m: MetaSave, today: string): boolean {
+  if (!adChestReady(m, today)) return false;
+  m.cards.adDay = today;
+  queueChest(m, 'silver');
+  return true;
 }
 
 /** Rewarded ads for crystals still on offer today. */

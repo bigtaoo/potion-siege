@@ -1,6 +1,7 @@
 // The crystals: what the workshop's upgrades cost and give, what a battle pays (more on later
 // stages, a bonus for a win and for a first clear) and the result screen's ×2 ad on top.
 
+import { chestCards, grantStarter, queueChest } from './cardSave';
 import { chapterOf, isFinale, openChapterChest } from './chapters';
 import { clearStage, type MetaSave, type WorkshopId } from './metaSchema';
 import { perkOf } from './rebrew';
@@ -105,6 +106,8 @@ export class Purse {
   unlocked: HeroKind[] = [];
   /** Crystals of the chapter chest this battle opened. */
   chest = 0;
+  /** The win's pouch of cards is queued (once per battle). */
+  pouch = false;
 
   /** Books a result screen's reward (a stage's, unless another mode passes its own); returns
    *  the crystals to pay now. */
@@ -116,6 +119,13 @@ export class Purse {
     applyRun(m, r, { ...reward, crystals: gain });
     const chest = reward.firstClear && isFinale(r.stage) ? openChapterChest(m, chapterOf(r.stage)) : 0;
     this.chest += chest;
+    // cards: the starter's from the first battle (stage 1), won or lost; a pouch for every win; a
+    // wood chest for a first clear past the furthest stage before a rebrew (not stage 1, which had
+    // the starter, nor a finale, whose chapter chest has cards); the home screen opens them
+    if (r.stage === 1) grantStarter(m);
+    if (r.won && !this.pouch) queueChest(m, 'pouch', chestCards('pouch', r.stage));
+    this.pouch ||= r.won;
+    if (reward.firstClear && r.stage > 1 && r.stage > m.alchemy.rebrew.peak && !isFinale(r.stage)) queueChest(m, 'wood');
     return { ...reward, crystals: gain, ...(chest > 0 && { chest }) };
   }
 

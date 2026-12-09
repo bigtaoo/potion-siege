@@ -14,7 +14,8 @@ import { story } from './story/pt';
 import { tempers } from './temper/pt';
 import { comfort } from './comfort/pt';
 import { sweep } from './sweep/pt';
+import { cards } from './cards/pt';
 
 // Portuguese (Brazilian).
 export const pt: Table = { ...home, ...battle, ...onboarding, ...result, ...daily, ...modes, ...collection,
-  ...skills, ...settings, ...story, ...reveal, ...tempers, ...comfort, ...sweep, alchemy };
+  ...skills, ...settings, ...story, ...reveal, ...tempers, ...comfort, ...sweep, ...cards, alchemy };

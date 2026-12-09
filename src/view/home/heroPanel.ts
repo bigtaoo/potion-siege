@@ -1,6 +1,7 @@
-// A potion's panel over the home screen: its level, its starting cards, its milestones and the
-// level-up button.
+// A potion's panel over the home screen: its level, its starting cards, its milestones, its
+// potion cards towards the next level (with shards to buy the ones missing) and the level-up button.
 
+import '../../i18n/cardsText';
 import { Container, Graphics } from 'pixi.js';
 import { t } from '../../i18n';
 import { heroCost, heroDamage, heroUnlocked, type MetaSave } from '../../sim/meta';
@@ -14,13 +15,16 @@ import type { MenuFit } from '../viewport';
 import { frame } from './frame';
 import { GAP, lateTiles, TILE_H } from './lateTiles';
 import { perkText } from './perkText';
-import { pricedBuy } from './shared';
+import { cardsShort } from '../../sim/cards';
+import { fillPrice } from '../../sim/chests';
+import { cardBar, fillButton } from './cardBar';
+import { pricedBuy } from './priced';
 import type { HomeActions } from './types';
 
 /** The panel's height at least; a language with long milestone lines makes it taller. */
 const MIN_H = 1700;
-/** From the last tile's foot to the panel's foot: the next level's line and the buy button. */
-const FOOT_ROOM = 186;
+/** From the last tile's foot to the panel's foot: the cards row, the next level's line and the buy button. */
+const FOOT_ROOM = 300;
 
 /** One hero: its level, the skill cards it starts with and what each milestone unlocks, the
  *  four past Lv 20 as small tiles two by two under the rest. The body is laid out from its top
@@ -142,8 +146,29 @@ export function heroPanel(m: MetaSave, act: HomeActions, kind: HeroKind, fit: Me
     }, 48, true),
     m,
     cost,
+    cardsShort(m, kind),
   );
   b.position.set(250, foot - 4);
   framed.addChild(next, b);
+  cardsRow(framed, m, act, kind, foot - 118);
   return panel;
+}
+
+/** Over the buy button: the cards towards the next level, the shards held, and the button that
+ *  buys the missing cards with shards while some are missing. */
+function cardsRow(framed: Container, m: MetaSave, act: HomeActions, kind: HeroKind, y: number): void {
+  const bar = cardBar(m, kind, 400);
+  if (!bar) return;
+  bar.position.set(-210, y);
+  const shards = ink(t('cards.shards', { n: m.cards.shards }), 32, { fill: P.inkSoft });
+  shards.anchor.set(0.5, 0.5);
+  shards.position.set(250, y);
+  framed.addChild(bar, shards);
+  const price = fillPrice(m, kind);
+  if (price === 0) return;
+  shards.y = y - 52;
+  // the game buys the cards and draws the panel again (game/chestFlow.ts)
+  const fill = fillButton(m, price, 300, () => act.fillCards?.(kind));
+  fill.position.set(250, y + 12);
+  framed.addChild(fill);
 }

@@ -38,6 +38,7 @@ import type { HomeActions, HomeExtras, HomePanel, HomeTab } from './home/types';
 import { remindPanel } from './home/remindPanel';
 import { welcomePanel } from './home/welcomePanel';
 import { workshopTab } from './home/workshopTab';
+import { chestsPanel } from './home/chestsPanel';
 
 /** `picked`: a reserve potion tapped on the potions tab's lineup strip, waiting for the one it replaces; `ads`:
  *  a rewarded ad can be offered; `hint`: the potion whose upgrade the one-time pointer is after
@@ -89,6 +90,7 @@ export function buildHome(
   else if (panel === 'chapters') root.addChild(chaptersPanel(m, act, fit));
   else if (panel === 'board') root.addChild(boardPanel(act, fit, extras.board ?? { tab: 'endless', page: 'offline' }));
   else if (panel === 'rebrew' || panel === 'rebrewSure') root.addChild(rebrewPanel(m, act, fit, panel === 'rebrewSure'));
+  else if (panel === 'chests') root.addChild(chestsPanel(m, act, today, ads, ads || !!extras.adsHosted, fit));
   else if (panel === 'week') root.addChild(weekPanel(m, act, today, endlessOpen(m), fit));
   else if (panel?.startsWith('talents_')) root.addChild(talentPanel(m, act, panel.slice(8) as HeroKind, fit));
   else if (panel) root.addChild(isEnemy(panel) ? enemyPanel(m, panel, (title, ph) => frame(act, title, ph, fit)) : heroPanel(m, act, panel as HeroKind, fit));

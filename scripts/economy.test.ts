@@ -16,6 +16,9 @@
 // keeps to shop.doublesPerDay as in the game (BAL='{"shop":{"doublesPerDay":999}}' lifts it).
 // After the shop ads the player sweeps its highest three-star stage with the day's free sweeps
 // (ADS=1: and the ad ones); SWEEP=0 plays without sweeps, for a baseline.
+// Cards (ref/design/s17-collection.md): every chest the sources queue is opened at once, a hero
+// level needs its cards too (bought with shards when the pile is short and the shards cover it),
+// ADS=1 also watches the shop's daily ad chest; CARDS=0 levels on crystals alone, for a baseline.
 import { openWorkshop } from '../src/sim/workshopOpen';
 import { it } from 'vitest';
 import { claimTier, recordChallenge, recordEvents, TRACK_IDS } from '../src/sim/achievements';
@@ -24,7 +27,12 @@ import { botAct } from '../src/sim/bot';
 import { beginAttempt, bookAttempt, challengeSetup, todaysChallenge } from '../src/sim/challenge';
 import { addProgress, claimBonus, claimLogin, claimTask, rollDay } from '../src/sim/daily';
 import { TICK_RATE } from '../src/sim/math/fixed';
-import { battleSetup, stageHp, buyHero, buyWorkshop, claimAd, claimChest, doublesLeft, heroCost, heroUnlocked, newMeta, Purse, runReward, workshopCost, WORKSHOP_IDS, type BattleSetup, type MetaSave } from '../src/sim/meta';
+import {
+  battleSetup, stageHp, buyHero, buyWorkshop, claimAd, claimAdChest, claimChest, doublesLeft, heroCost, heroUnlocked, newMeta, Purse, raiseHero, runReward,
+  workshopCost, WORKSHOP_IDS, type BattleSetup, type MetaSave,
+} from '../src/sim/meta';
+import { cardsShort } from '../src/sim/cards';
+import { fillFromShards, fillPrice, openPending } from '../src/sim/chests';
 import { bookStars, hardReward, hardSetup, runStars } from '../src/sim/stars';
 import { BALANCE, HERO_KINDS } from '../src/sim/types';
 import { claimWelcome } from '../src/sim/welcome';
@@ -45,6 +53,7 @@ interface Fs {
 }
 const proc = (globalThis as unknown as { process: { env: Record<string, string | undefined>; getBuiltinModule(id: string): unknown } }).process;
 const env = proc.env;
+const CARDS = env.CARDS !== '0';
 
 /** Session minutes a day, and the minutes a battle costs on top of its own length (the result
  *  screen, the upgrade screen, the walk back). A shop ad or the ×2 or revive ad is 0.5 min. */
@@ -80,6 +89,32 @@ interface Day {
   heroes: number[];
   workshop: number[];
   maxed: boolean;
+  /** Cards drawn into the piles today, shards held at the end, chests opened so far, and whether
+   *  a hero level the crystals paid for waited on cards at the end of the day. */
+  cards: number;
+  shards: number;
+  chests: number;
+  blocked: boolean;
+}
+
+/** `k`'s next level now: its cards (with shards when short) and crystals; null when the cards are missing. */
+function heroBuy(m: MetaSave, k: (typeof HERO_KINDS)[number]): (() => boolean) | null {
+  if (!CARDS) return () => raiseHero(m, k);
+  if (cardsShort(m, k) > 0 && fillPrice(m, k) > m.cards.shards) return null;
+  return () => {
+    const cost = heroCost(m.heroes[k]);
+    if (cost === null || m.crystals < cost) return false;
+    if (cardsShort(m, k) > 0) fillFromShards(m, k);
+    return buyHero(m, k);
+  };
+}
+
+/** A fielded hero's level is paid for in crystals but waits on cards the shards do not cover. */
+function cardBlocked(m: MetaSave): boolean {
+  return m.lineup.some((k) => {
+    const c = heroCost(m.heroes[k]);
+    return CARDS && c !== null && m.crystals >= c && heroBuy(m, k) === null;
+  });
 }
 
 /** The next buy: the cheapest level of the fielded four or the workshop; the benched potions
@@ -88,7 +123,9 @@ function nextBuy(m: MetaSave): { cost: number; buy: () => boolean } | null {
   let best: { cost: number; buy: () => boolean } | null = null;
   for (const k of m.lineup) {
     const c = heroCost(m.heroes[k]);
-    if (c !== null && (!best || c < best.cost)) best = { cost: c, buy: () => buyHero(m, k) };
+    if (c === null || (best && c >= best.cost)) continue;
+    const b = heroBuy(m, k);
+    if (b) best = { cost: c, buy: b };
   }
   for (const id of openWorkshop(m)) {
     const c = workshopCost(id, m.workshop[id]);
@@ -98,7 +135,9 @@ function nextBuy(m: MetaSave): { cost: number; buy: () => boolean } | null {
   for (const k of HERO_KINDS) {
     if (m.lineup.includes(k) || !heroUnlocked(m, k)) continue;
     const c = heroCost(m.heroes[k]);
-    if (c !== null && (!best || c < best.cost)) best = { cost: c, buy: () => buyHero(m, k) };
+    if (c === null || (best && c >= best.cost)) continue;
+    const b = heroBuy(m, k);
+    if (b) best = { cost: c, buy: b };
   }
   return best;
 }
@@ -192,8 +231,10 @@ it('economy', () => {
       let battles = 0;
       let frontierTries = 0;
       let frontierWins = 0;
+      let drawn = 0;
       const book = (s: Source, n: number) => (earned[s] += n);
       const spend = () => {
+        if (CARDS) for (const o of openPending(m)) for (const k of HERO_KINDS) drawn += o.cards[k];
         let bought = false;
         for (let n = nextBuy(m); n && m.crystals >= n.cost; n = nextBuy(m)) {
           n.buy();
@@ -229,6 +270,7 @@ it('economy', () => {
           book('ads', claimAd(m, today));
           time += AD_MIN;
         }
+      if (ads && claimAdChest(m, today)) time += AD_MIN;
       // the day's sweeps, all on the highest stage won on three stars
       let top = m.cleared;
       while (top > 0 && !sweepable(m, top)) top--;
@@ -318,6 +360,7 @@ it('economy', () => {
         claimAll();
         if (spend()) frontierLosses = hardLosses = 0;
       }
+      spend();
       const n = nextBuy(m);
       log.push({
         day: d + 1,
@@ -333,6 +376,10 @@ it('economy', () => {
         heroes: HERO_KINDS.map((k) => m.heroes[k]),
         workshop: WORKSHOP_IDS.map((id) => m.workshop[id]),
         maxed: maxed(m),
+        cards: drawn,
+        shards: m.cards.shards,
+        chests: m.cards.n,
+        blocked: cardBlocked(m),
       });
       // a few days past maxing out are enough to see what follows
       if (log[log.length - 1].maxed && ++stop >= 3) break;

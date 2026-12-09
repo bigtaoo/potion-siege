@@ -15,7 +15,7 @@ import { it } from 'vitest';
 import { Battle } from '../src/sim/battle';
 import { TICK_RATE } from '../src/sim/math/fixed';
 import { botAct } from '../src/sim/bot';
-import { battleSetup, buyHero, buyWorkshop, heroCost, newMeta, workshopCost, type BattleSetup, type MetaSave, type WorkshopId } from '../src/sim/meta';
+import { battleSetup, raiseHero, buyWorkshop, heroCost, newMeta, workshopCost, type BattleSetup, type MetaSave, type WorkshopId } from '../src/sim/meta';
 import { MILESTONES, SKILL_IDS, skillHeroes, type SkillId } from '../src/sim/skills';
 import { BALANCE, ENEMY_KINDS, HERO_KINDS, LINEUP, type EnemyKind, type HeroKind } from '../src/sim/types';
 import { overrideBalance } from './balOverride';
@@ -50,7 +50,7 @@ function nextBuy(m: MetaSave, carry?: HeroKind): { cost: number; buy: () => bool
   for (const k of m.lineup) {
     const c = heroCost(m.heroes[k]);
     const w = c === null ? 0 : k === carry ? c / 2 : c;
-    if (c !== null && (!best || w < best.weight)) best = { cost: c, weight: w, buy: () => buyHero(m, k) };
+    if (c !== null && (!best || w < best.weight)) best = { cost: c, weight: w, buy: () => raiseHero(m, k) };
   }
   for (const id of ['wall', 'startGold', 'crystals'] as WorkshopId[]) {
     const c = workshopCost(id, m.workshop[id]);

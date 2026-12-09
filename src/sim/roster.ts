@@ -1,6 +1,7 @@
 // The potions a save has: which are open (the starting four, those a stage's first clear unlocks
 // and those bought early in the shop), the four taken into battle and their levels.
 
+import { cardsShort, payCards } from './cards';
 import { spendCrystals } from './economy';
 import { unlockLevel } from './heroUnlock';
 import type { MetaSave } from './metaSchema';
@@ -13,7 +14,22 @@ export function heroCost(level: number): number | null {
   return Math.round((M.heroCost.base * M.heroCost.growth ** (level - 1)) / 5) * 5;
 }
 
+/** Whether the player can level `kind` up now: open, below the top, and both its crystals and its cards at hand. */
+export function canLevel(m: MetaSave, kind: HeroKind): boolean {
+  const cost = heroCost(m.heroes[kind]);
+  return heroUnlocked(m, kind) && cost !== null && m.crystals >= cost && cardsShort(m, kind) === 0;
+}
+
+/** The player's upgrade: the next level's crystals and cards. */
 export function buyHero(m: MetaSave, kind: HeroKind): boolean {
+  if (!canLevel(m, kind)) return false;
+  payCards(m, kind);
+  return raiseHero(m, kind);
+}
+
+/** A level for crystals alone: the model players of the balance curves (scripts/) and the setups
+ *  they are built from, whose pace the cards must not move. */
+export function raiseHero(m: MetaSave, kind: HeroKind): boolean {
   const cost = heroCost(m.heroes[kind]);
   if (!heroUnlocked(m, kind) || cost === null || !spendCrystals(m, cost)) return false;
   m.heroes[kind]++;

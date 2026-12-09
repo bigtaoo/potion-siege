@@ -14,7 +14,8 @@ import { story } from './story/pl';
 import { tempers } from './temper/pl';
 import { comfort } from './comfort/pl';
 import { sweep } from './sweep/pl';
+import { cards } from './cards/pl';
 
 // Polish.
 export const pl: Table = { ...home, ...battle, ...onboarding, ...result, ...daily, ...modes, ...collection,
-  ...skills, ...settings, ...story, ...reveal, ...tempers, ...comfort, ...sweep, alchemy };
+  ...skills, ...settings, ...story, ...reveal, ...tempers, ...comfort, ...sweep, ...cards, alchemy };

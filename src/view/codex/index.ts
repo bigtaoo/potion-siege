@@ -17,6 +17,7 @@ import { featsBoard, scrollFeats } from './achievements';
 import type { CodexArea } from './common';
 import { enemiesPage } from './enemies';
 import { potionsPage } from './potions';
+import { CODEX_PAGES, codexPage, setCodexPage } from './page';
 import { reactionsPage } from './reactions';
 
 export type { CodexArea } from './common';
@@ -24,15 +25,7 @@ export { isEnemy } from './enemies';
 export { enemyPanel } from './enemyDetail';
 export { scrollFeats } from './achievements';
 
-export const CODEX_PAGES = ['potions', 'enemies', 'reactions', 'feats'] as const;
-export type CodexPage = (typeof CODEX_PAGES)[number];
-/** The page shown, kept while the tab is rebuilt. */
-let codexPage: CodexPage = 'potions';
-
-/** Turns the codex to `p` for its next build (the layout test walks every page). */
-export function setCodexPage(p: CodexPage): void {
-  codexPage = p;
-}
+export { CODEX_PAGES, setCodexPage, type CodexPage } from './page';
 
 /** `claim`: the next tier of an achievement track (null: every tier reached), from the button
  *  tapped; `open`: an enemy's panel, from its card. */
@@ -48,9 +41,9 @@ export function buildCodex(m: MetaSave, a: CodexArea, claim: (id: TrackId | null
   const top = inBar ? a.y + 50 : a.y + 136;
   const show = (): void => {
     for (const c of [...page.removeChildren(), ...bar.removeChildren()]) c.destroy({ children: true });
-    if (codexPage === 'potions') potionsPage(page, m, a, top);
-    else if (codexPage === 'enemies') enemiesPage(page, m, a, top, open);
-    else if (codexPage === 'reactions') reactionsPage(page, m, a, top);
+    if (codexPage() === 'potions') potionsPage(page, m, a, top);
+    else if (codexPage() === 'enemies') enemiesPage(page, m, a, top, open);
+    else if (codexPage() === 'reactions') reactionsPage(page, m, a, top);
     else featsBoard(page, m, a, top, claim);
     // rebuilt after the tap, which is still running on the tab about to go
     bar.addChild(pageTabs(m, a, inBar, () => queueMicrotask(show)));
@@ -80,7 +73,7 @@ function pageTabs(m: MetaSave, a: CodexArea, inBar: boolean, turned: () => void)
   const tw = inBar ? barTabWidth(a) : Math.min(320, (a.w - 52 - 8 * CODEX_PAGES.length) / CODEX_PAGES.length);
   const th = 64;
   CODEX_PAGES.forEach((id, i) => {
-    const on = codexPage === id;
+    const on = codexPage() === id;
     const tab = new Container();
     tab.x = (i - (CODEX_PAGES.length - 1) / 2) * (tw + 8);
     tab.addChild(
@@ -95,7 +88,7 @@ function pageTabs(m: MetaSave, a: CodexArea, inBar: boolean, turned: () => void)
     if (id === 'feats' && achievementsClaimable(m)) redDot(tab, tw / 2 - 16, -th / 2 + 6);
     if (!on)
       tappable(tab, () => {
-        codexPage = id;
+        setCodexPage(id);
         if (id === 'feats') scrollFeats();
         turned();
       });

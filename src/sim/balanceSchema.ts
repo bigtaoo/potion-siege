@@ -219,6 +219,23 @@ export interface BalanceSchema {
     chest: number; ad: number; adsPerDay: number; doublesPerDay: number;
     sweeps: number; sweepAds: number; sweepShare: number; unlock: Partial<Record<HeroKind, number>>;
   };
+  /** The potion cards a level costs besides crystals, and the chests that drop them (cards.ts, chests.ts). */
+  cards: {
+    /** Cards a common potion's level costs, by band of five levels; the last band runs to the top. */
+    bands: number[];
+    /** Per rarity: the bands divided by `div` (rounded up), shards one overflow card turns into and shards that buy one card. */
+    tiers: Record<'common' | 'rare' | 'epic' | 'legendary', { div: number; shard: number; price: number }>;
+    /** A potion's pile holds a chest's cards up to what this many next levels cost; the rest turns to shards. */
+    capLevels: number;
+    /** A won battle's pouch holds one card more every this many stages. */
+    pouchStep: number;
+    /** Cards each of the starting four gets from stage 1's first clear. */
+    starter: number;
+    /** Cards per chest and odds per rarity, common to legendary, in percent. */
+    chests: Record<'pouch' | 'wood' | 'silver' | 'gold' | 'chapter', { cards: number; odds: number[] }>;
+    /** Chests (wood and up) until the last card of one is sure to be epic, or legendary. */
+    pity: { epic: number; legendary: number };
+  };
 }
 
 /** The skills' numbers (skills.ts, battleSkills.ts). */
