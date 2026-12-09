@@ -40,8 +40,10 @@ export function shopTab(root: Container, m: MetaSave, act: HomeActions, a: Area,
   }
   const room = bottom - top;
   const showAd = ads || hosted;
-  // the next few locked potions only, the later ones turning up as these are bought or won
-  const locked = HERO_KINDS.filter((k) => !heroUnlocked(m, k)).slice(0, SHOP_MOST);
+  // the next few locked potions only, in the order they open (S18's tide opens before vine), the
+  // later ones turning up as these are bought or won
+  const opens = (k: HeroKind): number => unlockStage(k) ?? 0;
+  const locked = HERO_KINDS.filter((k) => !heroUnlocked(m, k)).sort((a, b) => opens(a) - opens(b)).slice(0, SHOP_MOST);
   if (locked.length === 0) {
     // only the freebies: one calm panel a little above the middle
     const w = Math.min(a.wide ? 1200 : 1000, a.w - 60);

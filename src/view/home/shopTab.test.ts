@@ -144,13 +144,20 @@ describe('the potions for sale', () => {
   it.each([
     ['a phone', PHONE, true],
     ['a wide page', WIDE, true],
-  ])('sell only the next three of the five locked on %s, in the order they open', (_, a, ads) => {
+  ])('sell only the next three of the eight locked on %s, in the order they open', (_, a, ads) => {
     const { root, words } = draw(save(false, 99999), a, ads, ads);
-    for (const k of ['poison', 'wind', 'light'] as const) {
+    for (const k of ['poison', 'wind', 'tide'] as const) {
       expect(words).toContain(t(`hero.${k}`));
       expect(on(pill(root, String(unlockPrice(k))))).toBe(true);
     }
-    expect(words).not.toContain(t('hero.metal'));
+    for (const k of ['light', 'metal', 'vine'] as const) expect(words).not.toContain(t(`hero.${k}`));
+  });
+
+  it('sell the later ones by the stage they open at, not the order they were made in', () => {
+    const m = save(false, 99999);
+    m.unlocked = ['poison', 'wind', 'light', 'metal'];
+    const { words } = draw(m, PHONE, true, true);
+    for (const k of ['tide', 'stone', 'umbra'] as const) expect(words).toContain(t(`hero.${k}`));
     expect(words).not.toContain(t('hero.vine'));
   });
 
