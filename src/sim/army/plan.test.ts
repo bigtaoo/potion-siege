@@ -80,7 +80,11 @@ describe('planning a wave', () => {
   });
 
   it('leaves the bosses, the ornithopters and the winders be', () => {
-    const spawns: Spawn[] = [...grunts(10).map((s) => ({ ...s, kind: 'flyer' as const })), { at: 0, kind: 'tripod', hp: 1000 }, { at: 0, kind: 'winder', hp: 1000 }];
+    const spawns: Spawn[] = [
+      ...grunts(10).map((s) => ({ ...s, kind: 'flyer' as const })),
+      { at: 0, kind: 'tripod', hp: 1000 },
+      { at: 0, kind: 'winder', hp: 1000 },
+    ];
     plan(spawns, 2, 22, false, hpOf, 600);
     expect(count(spawns, 'shield')).toBe(0);
   });

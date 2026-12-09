@@ -54,7 +54,9 @@ export interface ArmyHooks {
 export const ARMY: { on: ArmyHooks | null } = { on: null };
 
 /** The goal of each goal stage: the fifth and ninth of chapters 2-5. */
-export const GOAL_STAGES: Readonly<Record<number, GoalId>> = { 15: 'hold', 19: 'escort', 25: 'beacon', 29: 'hold', 35: 'escort', 39: 'beacon', 45: 'hold', 49: 'escort' };
+export const GOAL_STAGES: Readonly<Record<number, GoalId>> = {
+  15: 'hold', 19: 'escort', 25: 'beacon', 29: 'hold', 35: 'escort', 39: 'beacon', 45: 'hold', 49: 'escort',
+};
 
 /** Where each new kind debuts (wave 2 of its chapter's second stage), and the stage and wave it
  *  comes for good from. */

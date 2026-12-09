@@ -18,6 +18,8 @@ const C = A.escort;
 const N = A.beacon;
 
 const beaconOf = (b: Battle): Enemy | undefined => b.enemies.find((e) => e.kind === 'beacon');
+/** The stage's chapter, 0-based, for the goals' per-chapter numbers. */
+const chapter = (b: Battle): number => Math.min(5, Math.ceil(b.setup.stage / 10)) - 1;
 
 /** Where the cart's road ends: its front at the wall's. */
 const cartEnd = (b: Battle, g: GoalState): number => b.wallFront(g.x!) - toFp(C.radius);
@@ -26,13 +28,14 @@ const cartEnd = (b: Battle, g: GoalState): number => b.wallFront(g.x!) - toFp(C.
 export function goal(b: Battle): GoalState {
   const id = b.setup.goal!;
   const stage = b.setup.stage;
-  if (id === 'hold') return { id, left: ticks(A.hold.time[Math.min(A.hold.time.length, Math.ceil(stage / 10)) - 1]) };
-  if (id === 'escort') return { id, left: 0, hp: toFp(C.hp), max: toFp(C.hp), x: toFp(C.x), y: K.top };
-  // the beacon is as tough as the stage's last boss, `beacon.hp` times over
+  const ch = chapter(b);
+  if (id === 'hold') return { id, left: ticks(A.hold.time[ch]) };
+  if (id === 'escort') return { id, left: 0, hp: toFp(C.hp[ch]), max: toFp(C.hp[ch]), x: toFp(C.x), y: K.top };
+  // the beacon is as tough as the stage's last boss, `beacon.hp` (per chapter) times over
   const bossWaves = b.setup.modifiers?.bossWaves ?? bossWavesFor(stage);
   const last = bossWaves[bossWaves.length - 1];
   const boss = E[bossForStage(stage)].hp;
-  const hp = Math.round(crowdOf(bossHpWave(stage, last)).hp * boss * E.beacon.hp * FP * b.setup.enemyHp);
+  const hp = Math.round(crowdOf(bossHpWave(stage, last)).hp * boss * N.hp[ch] * FP * b.setup.enemyHp);
   spawn(b, { at: 0, kind: 'beacon', hp }, { x: toFp(C.x), y: K.top + toFp(N.radius) });
   return { id, left: 0 };
 }
@@ -61,7 +64,7 @@ function beaconStep(b: Battle, bc: Enemy): void {
 function cartStep(b: Battle, g: GoalState): void {
   const end = cartEnd(b, g);
   if (b.wave >= C.fromWave && !b.enemies.some((e) => e.bite)) {
-    g.y = Math.min(end, g.y! + Math.max(1, Math.trunc((end - K.top) / ticks(C.time))));
+    g.y = Math.min(end, g.y! + Math.max(1, Math.trunc((end - K.top) / ticks(C.time[chapter(b)]))));
   }
   g.left = muldiv(g.y! - K.top, 1000, Math.max(FP, end - K.top));
 }

@@ -177,10 +177,10 @@
     },
     "mole": { "hp": 0.8, "speed": 90, "radius": 36, "wallDps": 14, "gold": 10 },
     "shield": { "hp": 1.0, "speed": 60, "radius": 44, "wallDps": 16, "gold": 12 },
-    "mortar": { "hp": 1.0, "speed": 55, "radius": 40, "wallDps": 0, "gold": 14 },
-    "egg": { "hp": 1.0, "speed": 55, "radius": 46, "wallDps": 14, "gold": 6 },
+    "mortar": { "hp": 0.5, "speed": 55, "radius": 40, "wallDps": 0, "gold": 14 },
+    "egg": { "hp": 0.5, "speed": 55, "radius": 46, "wallDps": 14, "gold": 6 },
     "mite": { "hp": 0.25, "speed": 130, "radius": 20, "wallDps": 5, "gold": 2 },
-    "beacon": { "hp": 0.7, "speed": 0, "radius": 100, "wallDps": 0, "gold": 60 }
+    "beacon": { "hp": 1, "speed": 0, "radius": 100, "wallDps": 0, "gold": 60 }
   },
   "bosses": {
     "chapter": 10,

@@ -2,18 +2,18 @@
   "mole": { "dive": 0.3, "surface": 0.75, "underSpeed": 150, "stun": 1 },
   "shield": { "plate": 0.5, "ice": 2, "acid": 3, "bare": 75, "bypass": ["poison", "lightning", "light"] },
   "mortar": { "stand": 0.45, "slack": 0.02, "every": 4, "flight": 1.2, "blast": 12, "setup": 1.5, "at": [0.4, 0.25, 0.65] },
-  "egg": { "mites": 3, "spread": 30, "heft": 333 },
+  "egg": { "mites": 2, "spread": 30, "heft": 333 },
   "every": 6,
   "shares": [
     {},
     { "mole": [0.06, 0.1, 13] },
     { "shield": [0.06, 0.1, 23], "mole": [0.05, 0.05, 21] },
     { "mole": [0.04, 0.04, 31], "shield": [0.06, 0.06, 31] },
-    { "egg": [0.06, 0.1, 43], "mole": [0.04, 0.04, 41], "shield": [0.05, 0.05, 41] }
+    { "egg": [0.05, 0.08, 43], "mole": [0.04, 0.04, 41], "shield": [0.05, 0.05, 41] }
   ],
   "mortars": [0, 0, 0, 1, 1],
   "mortarsTwoFrom": 37,
-  "hold": { "time": [0, 190, 200, 210, 210], "every": 18, "grow": 0.08 },
-  "escort": { "hp": 600, "radius": 60, "x": 540, "time": 160, "fromWave": 2 },
-  "beacon": { "radius": 100, "pulseEvery": 8, "pulseRadius": 320, "spur": 1.25, "spurTime": 3, "callEvery": 10, "calls": 2, "replayEvery": 20, "grow": 0.1, "lower": 0.45 }
+  "hold": { "time": [0, 215, 205, 210, 210], "every": 18, "grow": 0.08 },
+  "escort": { "hp": [400, 450, 400, 500, 350], "radius": 60, "x": 540, "time": [200, 200, 200, 170, 200], "fromWave": 2 },
+  "beacon": { "hp": [1, 1, 0.75, 0.5, 0.5], "radius": 100, "pulseEvery": 8, "pulseRadius": 320, "spur": 1.25, "spurTime": 3, "callEvery": 10, "calls": 2, "replayEvery": 20, "grow": 0.1, "lower": 0.45 }
 }

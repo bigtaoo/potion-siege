@@ -15,8 +15,8 @@ export const army = {
     trait: {
       mole: 'Digs: out of reach underground from 30% to 75% of the road; slowed, it cannot dig',
       shield: 'Riveted shield: takes the hits first; poison, burns, lightning and light go round it',
-      mortar: 'Shells the wall from afar every 3.5s; wind knocks it off its stand',
-      egg: 'Cracks into 3 gear mites where it breaks',
+      mortar: 'Shells the wall from afar every 4s; wind knocks it off its stand',
+      egg: 'Cracks into 2 gear mites where it breaks',
       mite: 'Hatched from a brass egg: tiny and fast',
       beacon: 'Winds up the army near it every 8s and sends out 2 soldiers every 10s',
     },

@@ -107,7 +107,7 @@ describe('escort', () => {
   it('waits at the top of the road through wave 1, then rolls on', () => {
     const b = goalBattle('escort');
     const g = b.goal!;
-    expect(g).toMatchObject({ id: 'escort', hp: toFp(A.escort.hp), x: toFp(A.escort.x), y: K.top });
+    expect(g).toMatchObject({ id: 'escort', hp: toFp(A.escort.hp[1]), x: toFp(A.escort.x), y: K.top });
     clear(b);
     tick(b);
     expect(g.y).toBe(K.top);
@@ -152,15 +152,15 @@ describe('escort', () => {
     const b = goalBattle('escort');
     b.wave = A.escort.fromWave;
     let t = 0;
-    while (b.result === null && t < ticks(A.escort.time) * 2) {
+    while (b.result === null && t < ticks(A.escort.time[1]) * 2) {
       clear(b);
       b.wave = A.escort.fromWave;
       tick(b);
       t++;
     }
     expect(b.result).toBe('won');
-    expect(t).toBeGreaterThan(ticks(A.escort.time) * 0.9);
-    expect(t).toBeLessThan(ticks(A.escort.time) * 1.1);
+    expect(t).toBeGreaterThan(ticks(A.escort.time[1]) * 0.9);
+    expect(t).toBeLessThan(ticks(A.escort.time[1]) * 1.1);
   });
 });
 

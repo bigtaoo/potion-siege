@@ -169,7 +169,7 @@ describe('the brass egg', () => {
     expect(b.hatch).toHaveLength(A.egg.mites);
     const xs = b.hatch.map((h) => h.x);
     expect(xs[1] - xs[0]).toBe(toFp(A.egg.spread));
-    expect(xs[0] + xs[2]).toBe(2 * e.x);
+    expect(xs[0] + xs[xs.length - 1]).toBe(2 * e.x);
     for (const h of b.hatch) {
       expect(h.s.kind).toBe('mite');
       expect(h.y).toBe(e.y);
