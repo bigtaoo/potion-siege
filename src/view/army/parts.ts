@@ -1,8 +1,11 @@
 // The army's parts that the enemy art does not draw (ref/design/s16-enemies-goals.md, 四): the
 // mound a mole pushes along under the road, the tortoise's riveted shield and its bar, the supply
-// cart with its bar and the clockwork beacon with its own, all in code over the field.
+// cart with its bar and the clockwork beacon with its own, over the field. The cart and the beacon
+// are their art once it is in (the LATER batch), drawn in code until then.
 
 import type { Graphics } from 'pixi.js';
+import type { EnemyKind } from '../../sim/types';
+import { enemyTexture } from '../art';
 import { COLORS, HERO_COLORS } from '../ui';
 import { drawUpright } from '../landView';
 
@@ -43,12 +46,25 @@ export function plateFront(g: Graphics, x: number, y: number, r: number, frac: n
   if (frac < 0.66) g.stroke({ width: 3, color: 0x3a3a40 });
 }
 
+/** How tall the cart's art stands, and the beacon's for each of its radius. */
+export const CART_HEIGHT = 180;
+const BEACON_HEIGHT = 3;
+
 const BOTTLES = [HERO_COLORS.fire, HERO_COLORS.ice, HERO_COLORS.poison, HERO_COLORS.arcane, HERO_COLORS.lightning];
 
 /** The supply cart at (x, y), its wheels turned by how far it has come (`rolled`, world units). */
 export function cart(g: Graphics, x: number, y: number, rolled: number): void {
+  // the cart is no enemy, but its art goes by the enemies' names: enemy_cart, enemy_cart_side
+  const art = enemyTexture('cart' as EnemyKind);
   drawUpright(g, x, y, (ox, oy) => {
     g.ellipse(ox, oy + 40, 105, 26).fill({ color: 0x000000, alpha: 0.3 });
+    if (art) {
+      // it jolts a little as the wheels turn
+      const h = CART_HEIGHT + Math.abs(Math.sin(rolled / 20)) * 3;
+      const w = (h * art.width) / art.height;
+      g.texture(art, 0xffffff, ox - w / 2, oy + 50 - h, w, h);
+      return;
+    }
     // the shafts, the bed and the rack of bottles on it
     g.rect(ox - 8, oy + 18, 16, 70).fill(0x6a4424);
     g.roundRect(ox - 90, oy - 30, 180, 58, 10).fill(0x9a6a3a).stroke({ width: 6, color: EDGE });
@@ -79,6 +95,16 @@ export function beacon(g: Graphics, x: number, y: number, r: number, now: number
     const feet = oy + r * 0.55;
     const h = r * 2.6;
     g.ellipse(ox, feet, r * 1.1, r * 0.4).fill({ color: 0x000000, alpha: 0.35 });
+    const art = enemyTexture('beacon');
+    if (art) {
+      const ah = r * BEACON_HEIGHT;
+      const aw = (ah * art.width) / art.height;
+      g.texture(art, 0xffffff, ox - aw / 2, feet + r * 0.1 - ah, aw, ah);
+      // the lamp on top glows, faster as the next pulse nears
+      const glow = 0.5 + 0.5 * Math.sin(now * (3 + 9 * wind));
+      g.circle(ox, feet + r * 0.1 - ah * 0.89, r * (0.3 + 0.12 * glow)).fill({ color: 0xff3a2a, alpha: 0.2 + 0.3 * glow });
+      return;
+    }
     // four riveted feet, the round tower and its bands
     for (const dx of [-0.85, -0.3, 0.3, 0.85]) g.roundRect(ox + dx * r - 14, feet - 26, 28, 30, 6).fill(0x4a2a16).stroke({ width: 4, color: EDGE });
     g.roundRect(ox - r * 0.55, feet - h, r * 1.1, h - 16, 18).fill(COPPER).stroke({ width: 7, color: EDGE });

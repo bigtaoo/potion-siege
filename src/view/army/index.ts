@@ -87,7 +87,7 @@ function draw(b: Battle, alpha: number, now: number, w: Graphics, u: Graphics): 
   if (g?.id === 'escort') {
     const y = g.y! / FP;
     cart(w, g.x! / FP, y, y - K.top / FP);
-    bar(w, g.x! / FP, y - 140, 200, g.hp! / g.max!, 0x7ed957, 14);
+    bar(w, g.x! / FP, y - 160, 200, g.hp! / g.max!, 0x7ed957, 14);
   }
 }
 
