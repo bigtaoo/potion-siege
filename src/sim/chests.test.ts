@@ -117,8 +117,10 @@ describe('opening a chest', () => {
       for (const k of HERO_KINDS) got[k] += o.cards[k];
     }
     const total = sum(got);
-    expect((got.arcane + got.fire + got.ice + got.lightning) / total).toBeCloseTo(0.75, 1);
-    expect((got.poison + got.wind) / total).toBeCloseTo(0.2, 1);
+    const [common, rare] = BALANCE.cards.chests.pouch.odds;
+    const share = (r: string) => HERO_KINDS.filter((k) => RARITY[k] === r).reduce((s, k) => s + got[k], 0) / total;
+    expect(share('common')).toBeCloseTo(common / 100, 1);
+    expect(share('rare')).toBeCloseTo(rare / 100, 1);
     expect(Math.abs(got.fire - got.ice) / got.fire).toBeLessThan(0.1);
   });
 });

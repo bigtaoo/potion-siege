@@ -511,11 +511,11 @@
     "pouchStep": 10,
     "starter": 3,
     "chests": {
-      "pouch": { "cards": 2, "odds": [71.5, 22.8, 4.9, 0.8] },
-      "wood": { "cards": 8, "odds": [71.5, 22.8, 4.9, 0.8] },
-      "silver": { "cards": 20, "odds": [64, 27, 7.5, 1.5] },
-      "gold": { "cards": 50, "odds": [55.6, 29.9, 11.6, 2.9] },
-      "chapter": { "cards": 100, "odds": [50.4, 30.6, 14.6, 4.4] }
+      "pouch": { "cards": 2, "odds": [75, 20, 4.3, 0.7] },
+      "wood": { "cards": 8, "odds": [75, 20, 4.3, 0.7] },
+      "silver": { "cards": 20, "odds": [68, 24, 6.7, 1.3] },
+      "gold": { "cards": 50, "odds": [60, 26.9, 10.5, 2.6] },
+      "chapter": { "cards": 100, "odds": [55, 27.8, 13.2, 4] }
     },
     "pity": { "epic": 10, "legendary": 30 }
   }
