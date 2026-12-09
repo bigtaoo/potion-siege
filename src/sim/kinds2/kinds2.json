@@ -1,8 +1,8 @@
 {
   "heroes": {
-    "tide": { "damage": 6, "interval": 1.0, "unlockStage": 15, "radius": 120, "splash": 0.6, "soakTime": 3, "soakSlow": 0.15, "bossSoakSlow": 0.08 },
-    "stone": { "damage": 18, "interval": 1.8, "unlockStage": 25, "radius": 90, "stun": 0.35, "eliteStun": 0.15, "earthTime": 2, "popStun": 0.8 },
-    "umbra": { "damage": 14, "interval": 1.2, "unlockStage": 35, "hex": 0.12, "hexTime": 3, "execute": 0.1 }
+    "tide": { "damage": 5.5, "interval": 1.0, "unlockStage": 15, "radius": 120, "splash": 0.6, "soakTime": 3, "soakSlow": 0.15, "bossSoakSlow": 0.08 },
+    "stone": { "damage": 14, "interval": 1.8, "unlockStage": 25, "radius": 90, "stun": 0.35, "eliteStun": 0.15, "earthTime": 2, "popStun": 0.8 },
+    "umbra": { "damage": 14, "interval": 1.2, "unlockStage": 35, "hex": 0.12, "hexMax": 0.3, "hexTime": 3, "execute": 0.1 }
   },
   "cards": {
     "reach": 0.15,

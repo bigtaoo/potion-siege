@@ -4,6 +4,7 @@
 import type { Battle } from '../battle';
 import type { K2Battle, K2State, Kind2 } from '../kinds2Hooks';
 import { perkWeight } from '../latePerks';
+import { pm } from '../math/fixed';
 import type { Enemy } from '../types';
 import N from './kinds2.json';
 
@@ -31,9 +32,12 @@ export function perk(b: Battle, kind: Kind2): number {
   return perkWeight(b.perks, `${kind}Plus`, kind);
 }
 
-/** The hex's ceiling in permille, the rust's own (the two never stack: damage.ts takes the larger). */
+/**
+ * The hex's ceiling in permille: its own (the rust's before the poison retune lowered `rustMax`),
+ * or the rust's when the poison's cards lift that higher (the two never stack: damage.ts takes the larger).
+ */
 export function hexCap(b: Battle): number {
-  return b.fixed.rustStep * b.mods.rustMax;
+  return Math.max(b.fixed.rustStep * b.mods.rustMax, pm(N.heroes.umbra.hexMax));
 }
 
 export const live = (e: Enemy): boolean => e.hp > 0;
