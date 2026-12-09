@@ -31,7 +31,7 @@ import {
 } from "../sim/meta";
 import type { HeroKind } from "../sim/types";
 import { canClaimWelcome, welcomeOn } from "../sim/welcome";
-import { setCodexPage } from "../view/codex";
+import { setCodexPage } from "../view/codex/page";
 import type { HomeActions, HomePanel, HomeTab } from "../view/Home";
 import { challengeShown, lineupUpgrade } from "../view/nudges";
 import { guideMark } from "../view/home/guideMark";
