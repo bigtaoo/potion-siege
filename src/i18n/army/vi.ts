@@ -36,3 +36,6 @@ export const army: Widen<typeof en> = {
     cartLost: 'Xe tiếp tế đã bị phá hủy',
   },
 };
+
+// S18's potions' words ride in the same chunk.
+export { kinds2 } from '../kinds2/vi';

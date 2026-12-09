@@ -14,7 +14,8 @@ const PARTS = new Map<string, Map<string, object>>();
 for (const [path, mod] of Object.entries(FILES)) {
   const [, folder, lang] = /^\.\/(\w+)\/(\w+)\.ts$/.exec(path) ?? [];
   if (!folder || lang.endsWith('test') || lang === 'index') continue;
-  const tables = Object.values(mod);
+  // army/ passes kinds2/'s on to ride in its chunk; kinds2/ is checked as its own folder
+  const tables = Object.entries(mod).filter(([name]) => folder !== 'army' || name !== 'kinds2').map(([, table]) => table);
   expect(tables, path).toHaveLength(1);
   if (!PARTS.has(folder)) PARTS.set(folder, new Map());
   PARTS.get(folder)!.set(lang, tables[0]);
@@ -41,9 +42,9 @@ describe('locale parts', () => {
   });
 
   it("the screen parts share no key and add up to English's table", () => {
-    // potions/ and alchemy/ sit inside other keys, army/ is fetched later (i18n/army); the rest
+    // potions/ and alchemy/ sit inside other keys, army/ and kinds2/ are fetched later (i18n/army); the rest
     // spread into the table's top level
-    const spread = [...PARTS].filter(([folder]) => folder !== 'potions' && folder !== 'alchemy' && folder !== 'army');
+    const spread = [...PARTS].filter(([folder]) => folder !== 'potions' && folder !== 'alchemy' && folder !== 'army' && folder !== 'kinds2');
     const top = spread.flatMap(([, parts]) => Object.keys(parts.get('en')!));
     expect(top.length).toBe(new Set(top).size);
     expect([...top, 'alchemy'].sort()).toEqual(Object.keys(en).sort());

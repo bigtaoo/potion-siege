@@ -38,6 +38,10 @@ const HIT: Record<string, SfxId> = {
   light: 'hitLight',
   metal: 'hitMetal',
   vine: 'hitVine',
+  // the S18 potions borrow: a wave's splash, a stone's knock, a hex's zap
+  tide: 'hitPoison',
+  stone: 'hitMetal',
+  umbra: 'hitArcane',
 };
 
 /** The board is 1080 wide: its left edge pans a little left, its right a little right. */

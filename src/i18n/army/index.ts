@@ -1,31 +1,47 @@
 import { addPart, getLocale, onLocale, type Locale } from '../index';
 import type { ArmyTable } from './en';
+import type { Kinds2Table } from '../kinds2/en';
 
-// Fetches the army's words (i18n/army/<lang>.ts) for English and the player's language, and again
-// for each language the player switches to later. Loaded with the army (sim/army), before the
-// first screen that names it.
+// Fetches the army's words (i18n/army/<lang>.ts, which carries S18's potions' from i18n/kinds2) for
+// English and the player's language, and again for each language the player switches to later.
+// Loaded with the army (sim/army), before the first screen that names it.
 
-type Loader = () => Promise<ArmyTable>;
+type Loader = () => Promise<object>;
+type Words = { [key: string]: string | Words };
+
+/** `b`'s words laid over `a`'s, branch by branch (both have a codex). */
+function merge(a: Words, b: Words): Words {
+  const out: Words = { ...a };
+  for (const [k, v] of Object.entries(b)) {
+    const o = out[k];
+    out[k] = typeof v === 'object' && typeof o === 'object' ? merge(o, v) : v;
+  }
+  return out;
+}
+
+/** The army's and S18's potions' words as one part: the main chunk then reads a single table. */
+const both = (m: { army: ArmyTable; kinds2: Kinds2Table }): object => merge(m.army as unknown as Words, m.kinds2 as unknown as Words);
 
 const LOAD: Partial<Record<Locale, Loader>> = {
-  en: () => import('./en').then((m) => m.army),
-  zh: () => import('./zh').then((m) => m.army),
-  de: () => import('./de').then((m) => m.army),
-  fr: () => import('./fr').then((m) => m.army),
-  es: () => import('./es').then((m) => m.army),
-  it: () => import('./it').then((m) => m.army),
-  pt: () => import('./pt').then((m) => m.army),
-  ru: () => import('./ru').then((m) => m.army),
-  ja: () => import('./ja').then((m) => m.army),
-  ko: () => import('./ko').then((m) => m.army),
-  tr: () => import('./tr').then((m) => m.army),
-  pl: () => import('./pl').then((m) => m.army),
-  id: () => import('./id').then((m) => m.army),
-  vi: () => import('./vi').then((m) => m.army),
-  th: () => import('./th').then((m) => m.army),
+  en: () => import('./en').then(both),
+  zh: () => import('./zh').then(both),
+  de: () => import('./de').then(both),
+  fr: () => import('./fr').then(both),
+  es: () => import('./es').then(both),
+  it: () => import('./it').then(both),
+  pt: () => import('./pt').then(both),
+  ru: () => import('./ru').then(both),
+  ja: () => import('./ja').then(both),
+  ko: () => import('./ko').then(both),
+  tr: () => import('./tr').then(both),
+  pl: () => import('./pl').then(both),
+  id: () => import('./id').then(both),
+  vi: () => import('./vi').then(both),
+  th: () => import('./th').then(both),
 };
 
-async function fetchWords(locale: Locale): Promise<void> {
+/** `locale`'s army words, added to its table; English's stand in when offline. */
+export async function fetchWords(locale: Locale): Promise<void> {
   const load = LOAD[locale];
   if (!load) return;
   try {

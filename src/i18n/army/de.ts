@@ -36,3 +36,6 @@ export const army: Widen<typeof en> = {
     cartLost: 'Der Versorgungskarren wurde zerstört',
   },
 };
+
+// S18's potions' words ride in the same chunk.
+export { kinds2 } from '../kinds2/de';
