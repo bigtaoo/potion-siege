@@ -2,6 +2,8 @@
 // Most skills belong to a hero and are only offered with it on the board; some are unlocked by
 // levelling that hero between battles, and the recipe cards also need a second hero fielded.
 
+import type { ByKind } from './kinds2Hooks';
+import { K2_SKILL_IDS, type K2SkillId } from './kinds2Skills';
 import { LATE_STEPS, lateDamage, latePerk, perkWeight, type LatePerkId } from './latePerks';
 import type { Prng } from './math/prng';
 import { sample } from './math/pick';
@@ -60,25 +62,11 @@ export const SKILL_IDS = [
   'vineSpread',
   'vinePoison',
   // the new potions' (sim/kinds2), last so the older ones keep their order in the rolls
-  'tideDamage',
-  'tideReach',
-  'tideSurge',
-  'tideRiptide',
-  'tideStorm',
-  'stoneDamage',
-  'stoneReach',
-  'stoneTremor',
-  'stoneShatter',
-  'stoneVolcano',
-  'umbraDamage',
-  'umbraHex',
-  'umbraReap',
-  'umbraNight',
-  'umbraTwilight',
+  ...K2_SKILL_IDS,
 ] as const;
 export type SkillId = (typeof SKILL_IDS)[number];
 
-interface SkillDef {
+export interface SkillDef {
   /** How many times it can be taken. */
   max: number;
   /** Only offered with this hero on the board. */
@@ -93,7 +81,8 @@ interface SkillDef {
 export const RARITIES = ['common', 'rare', 'epic', 'legend'] as const;
 export type Rarity = (typeof RARITIES)[number];
 
-const DEFS: Record<SkillId, SkillDef> = {
+/** S18's potions' cards come with their chunk (sim/kinds2/cards.ts); till then they read as NO_DEF. */
+export const DEFS: Record<Exclude<SkillId, K2SkillId>, SkillDef> & Partial<Record<K2SkillId, SkillDef>> = {
   allDamage: { max: 5, rarity: 'common' },
   allSpeed: { max: 5, rarity: 'common' },
   crit: { max: 4, rarity: 'rare' },
@@ -145,36 +134,26 @@ const DEFS: Record<SkillId, SkillDef> = {
   vineThorns: { max: 2, hero: 'vine', rarity: 'rare' },
   vineSpread: { max: 1, hero: 'vine', rarity: 'epic' },
   vinePoison: { max: 1, hero: 'vine', with: 'poison', rarity: 'legend' },
-  tideDamage: { max: 3, hero: 'tide', rarity: 'common' },
-  tideReach: { max: 3, hero: 'tide', rarity: 'common' },
-  tideSurge: { max: 1, hero: 'tide', rarity: 'rare' },
-  tideRiptide: { max: 1, hero: 'tide', rarity: 'epic' },
-  tideStorm: { max: 1, hero: 'tide', with: 'lightning', rarity: 'legend' },
-  stoneDamage: { max: 3, hero: 'stone', rarity: 'common' },
-  stoneReach: { max: 3, hero: 'stone', rarity: 'common' },
-  stoneTremor: { max: 1, hero: 'stone', rarity: 'rare' },
-  stoneShatter: { max: 1, hero: 'stone', rarity: 'epic' },
-  stoneVolcano: { max: 1, hero: 'stone', with: 'fire', rarity: 'legend' },
-  umbraDamage: { max: 3, hero: 'umbra', rarity: 'common' },
-  umbraHex: { max: 3, hero: 'umbra', rarity: 'common' },
-  umbraReap: { max: 2, hero: 'umbra', rarity: 'rare' },
-  umbraNight: { max: 1, hero: 'umbra', rarity: 'epic' },
-  umbraTwilight: { max: 1, hero: 'umbra', with: 'light', rarity: 'legend' },
 };
+
+/** A card whose potion's chunk is not in: never offered. */
+const NO_DEF: SkillDef = { max: 0, rarity: 'common' };
+const def = (id: SkillId): SkillDef => DEFS[id] ?? NO_DEF;
 
 /** The hero a skill belongs to and, for a recipe, the second one it needs. */
 export function skillHeroes(id: SkillId): { hero?: HeroKind; with?: HeroKind } {
-  return { hero: DEFS[id].hero, with: DEFS[id].with };
+  const d = def(id);
+  return { hero: d.hero, with: d.with };
 }
 
 /** How strong a skill's card is. */
 export function skillRarity(id: SkillId): Rarity {
-  return DEFS[id].rarity;
+  return def(id).rarity;
 }
 
 /** How many times a skill can be taken. */
 export function skillMax(id: SkillId): number {
-  return DEFS[id].max;
+  return def(id).max;
 }
 
 /** Passive boosts a milestone gives to a skill the hero already has, and past Lv 20 the late
@@ -191,9 +170,10 @@ export type PerkId = (typeof PERK_IDS)[number] | LatePerkId;
 /** What levelling a hero opens up: a new card in the pool, or a perk. */
 export type Milestone = { level: number } & ({ skill: SkillId } | { perk: PerkId });
 
-const late = (kind: HeroKind): Milestone[] => LATE_STEPS.map(({ level, step }) => ({ level, perk: latePerk(kind, step) }));
+export const late = (kind: HeroKind): Milestone[] => LATE_STEPS.map(({ level, step }) => ({ level, perk: latePerk(kind, step) }));
 
-export const MILESTONES: Record<HeroKind, Milestone[]> = {
+/** S18's potions' come with their chunk (sim/kinds2/cards.ts). */
+export const MILESTONES: ByKind<Milestone[]> = {
   arcane: [
     { level: 5, skill: 'arcaneMark' },
     { level: 10, perk: 'arcaneMarkPlus' },
@@ -257,36 +237,24 @@ export const MILESTONES: Record<HeroKind, Milestone[]> = {
     { level: 20, skill: 'vinePoison' },
     ...late('vine'),
   ],
-  // the new potions' perks: tide's soak slows more, stone's stun holds longer, umbra hits harder
-  tide: [
-    { level: 5, skill: 'tideSurge' }, { level: 10, perk: 'tidePlus' }, { level: 15, skill: 'tideRiptide' }, { level: 20, skill: 'tideStorm' }, ...late('tide'),
-  ],
-  stone: [
-    { level: 5, skill: 'stoneTremor' }, { level: 10, perk: 'stonePlus' }, { level: 15, skill: 'stoneShatter' }, { level: 20, skill: 'stoneVolcano' },
-    ...late('stone'),
-  ],
-  umbra: [
-    { level: 5, skill: 'umbraReap' }, { level: 10, perk: 'umbraPlus' }, { level: 15, skill: 'umbraNight' }, { level: 20, skill: 'umbraTwilight' },
-    ...late('umbra'),
-  ],
 };
 
 /** The hero level a skill needs, 1 when it is in the pool from the start. */
 function unlockLevel(id: SkillId): number {
-  const hero = DEFS[id].hero;
-  const m = hero && MILESTONES[hero].find((s) => 'skill' in s && s.skill === id);
+  const hero = def(id).hero;
+  const m = hero && MILESTONES[hero]?.find((s) => 'skill' in s && s.skill === id);
   return m ? m.level : 1;
 }
 
 /** The skills of a hero that are in the pool from level 1. */
 export function baseSkills(kind: HeroKind): SkillId[] {
-  return SKILL_IDS.filter((id) => DEFS[id].hero === kind && unlockLevel(id) === 1);
+  return SKILL_IDS.filter((id) => def(id).hero === kind && unlockLevel(id) === 1);
 }
 
 /** The perks reached by the given hero levels. */
 export function perksFor(levels: Record<HeroKind, number>): Set<PerkId> {
   const out = new Set<PerkId>();
-  for (const k of HERO_KINDS) for (const m of MILESTONES[k]) if ('perk' in m && levels[k] >= m.level) out.add(m.perk);
+  for (const k of HERO_KINDS) for (const m of MILESTONES[k] ?? []) if ('perk' in m && levels[k] >= m.level) out.add(m.perk);
   return out;
 }
 
@@ -310,13 +278,13 @@ export function rollChoices(
   banned: readonly SkillId[] = [],
 ): SkillId[] {
   const open = SKILL_IDS.filter((id) => {
-    const d = DEFS[id];
+    const d = def(id);
     if (levels[id] >= d.max || banned.includes(id)) return false;
     if (d.hero === undefined) return true;
     return fielded.has(d.hero) && heroLevels[d.hero] >= unlockLevel(id) && (d.with === undefined || fielded.has(d.with));
   });
   const fresh = open.filter((id) => !exclude.includes(id));
-  const own = focus ? fresh.filter((id) => DEFS[id].hero === focus || DEFS[id].with === focus) : [];
+  const own = focus ? fresh.filter((id) => def(id).hero === focus || def(id).with === focus) : [];
   const first = sample(rng, own, 3);
   const rest = [...first, ...sample(rng, fresh.filter((id) => !first.includes(id)), 3 - first.length)];
   return [...rest, ...sample(rng, open.filter((id) => !rest.includes(id)), 3 - rest.length)];

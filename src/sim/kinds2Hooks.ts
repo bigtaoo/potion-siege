@@ -12,6 +12,9 @@ import type { Enemy, Hero, HeroKind, Projectile } from './types';
 export const KINDS2_IDS = ['tide', 'stone', 'umbra'] as const;
 export type Kind2 = (typeof KINDS2_IDS)[number];
 
+/** A table every older kind fills and S18's three join when their chunk loads (view/kinds2). */
+export type ByKind<T> = Record<Exclude<HeroKind, Kind2>, T> & Partial<Record<Kind2, T>>;
+
 export function isKind2(kind: HeroKind): kind is Kind2 {
   return kind === 'tide' || kind === 'stone' || kind === 'umbra';
 }
@@ -81,5 +84,3 @@ export function needsKinds2(setup: Pick<BattleSetup, 'lineup'>): boolean {
   return setup.lineup.some(isKind2);
 }
 
-/** Loads the new potions' chunk; the game awaits it (with the army's) before such a battle. */
-export const loadKinds2 = (): Promise<unknown> => import('./kinds2');

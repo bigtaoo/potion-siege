@@ -6,7 +6,7 @@ import { HERO_KINDS } from './types';
 describe('the late perks past Lv 20', () => {
   it('sit at Lv 25, 30, 35 and 40 on every potion, after its own milestones', () => {
     for (const kind of HERO_KINDS) {
-      const late = MILESTONES[kind].flatMap((ms) => ('perk' in ms && lateStepOf(ms.perk) ? [{ level: ms.level, ...lateStepOf(ms.perk)! }] : []));
+      const late = MILESTONES[kind]!.flatMap((ms) => ('perk' in ms && lateStepOf(ms.perk) ? [{ level: ms.level, ...lateStepOf(ms.perk)! }] : []));
       expect(late.map((ms) => ms.level)).toEqual([25, 30, 35, 40]);
       expect(late.every((ms) => ms.kind === kind)).toBe(true);
     }

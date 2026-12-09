@@ -2,6 +2,7 @@
 // importing it fills in the hooks the main chunk calls (kinds2Hooks.ts). The game loads it before
 // a battle that fields one of them, as it does the army's.
 
+import './cards';
 import { K } from '../field';
 import { KINDS2, KINDS2_IDS } from '../kinds2Hooks';
 import { TICK_RATE } from '../math/fixed';
