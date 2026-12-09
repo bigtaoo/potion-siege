@@ -116,6 +116,21 @@ describe('the stored cards', () => {
     expect(['wood', 'silver', 'gold', 'chapter'].map((id) => chestCards(id as 'wood'))).toEqual([8, 20, 50, 100]);
   });
 
+  it('read a v3 save from before S18 with tide, stone and umbra locked at level 1 and no cards', () => {
+    const m = newMeta() as unknown as { heroes: Record<string, number>; cards: { pile: Record<string, number>; paid: Record<string, number> } };
+    for (const k of ['tide', 'stone', 'umbra']) {
+      delete m.heroes[k];
+      delete m.cards.pile[k];
+      delete m.cards.paid[k];
+    }
+    const back = parseMeta(JSON.stringify({ ...m, cleared: 12, runs: 30 }));
+    for (const k of ['tide', 'stone', 'umbra'] as const) {
+      expect(back.unlocked).not.toContain(k);
+      expect(back.heroes[k]).toBe(1);
+      expect(back.cards.pile[k]).toBe(0);
+    }
+  });
+
   it('put the starter cards in the starting four piles at once, enough for each one level', () => {
     const m = newMeta();
     m.crystals = 1e4;
