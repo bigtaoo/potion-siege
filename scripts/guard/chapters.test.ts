@@ -8,6 +8,9 @@
 // seeds swing, on 100 seeds stage 9 wins 86% before and 87% after.
 // Re-pinned for the player-aimed spells (docs/spells.md): chapters 1-3 are left easier, chapters
 // 4-5 put back on their old curve by stageHpScale 31-50 (60 seeds: 51.0% -> 51.0%, 40.3% -> 39.7%).
+// Chapter 4 re-pinned 45 -> 56 for the new army and the stage goals (ref/design/s16-enemies-goals.md):
+// its odd stages 31-39 now hold a beacon (39) and the mortar's debut, but its mean over all ten stages
+// barely moves (40 seeds: 54.0% -> 54.3%; chapters 2/3/5 44.5/56.5/43.5 -> 46.3/53.1/43.0).
 import { describe, it } from 'vitest';
 import { playOut } from '../../src/sim/bot';
 import { chapterOf } from '../../src/sim/chapters';
@@ -25,6 +28,6 @@ describe('chapters', () => {
     }
     const won: Record<string, number> = {};
     for (const [ch, wins] of byChapter) won[`chapter ${ch}`] = 100 * mean(wins);
-    expectNear('mean win % on the odd stages (20 seeds)', won, { 'chapter 1': 100, 'chapter 2': 46, 'chapter 3': 58, 'chapter 4': 45, 'chapter 5': 47 }, 10);
+    expectNear('mean win % on the odd stages (20 seeds)', won, { 'chapter 1': 100, 'chapter 2': 46, 'chapter 3': 58, 'chapter 4': 56, 'chapter 5': 47 }, 10);
   }, 300_000);
 });

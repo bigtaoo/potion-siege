@@ -21,6 +21,7 @@ import { loadArt, restOfArt } from './view/art';
 import { readFxTier } from './view/battleView/impactTier';
 import { patchGraphicsDestroy } from './view/graphicsDestroy';
 import { loadHome, whenHomeLate } from './view/Home';
+import { loadArmyAll } from './game/armyLoad';
 import { densityCap, levelRange, QUALITY_MODES, type QualityMode } from './view/quality';
 import { QualityRuntime } from './view/qualityRuntime';
 import { COLORS } from './view/ui';
@@ -36,6 +37,8 @@ export async function boot(platform: Platform): Promise<GameHandle> {
   const art = loadArt();
   // a returning player's game opens on the home screen, whose code is a chunk of its own
   const homeCode = platform.storage.getItem(SAVE_KEY) ? loadHome().catch(() => false) : null;
+  // and the army of chapters 2-5 (game/armyLoad.ts), which a new player meets much later
+  const armyCode = platform.storage.getItem(SAVE_KEY) ? loadArmyAll().catch(() => {}) : null;
   // the signed remote config table (remote/remoteBoot.ts): offline or slow, the launch runs on the
   // table kept from before or the built-in numbers
   const remote = startRemote(platform, params);
@@ -97,7 +100,7 @@ export async function boot(platform: Platform): Promise<GameHandle> {
   });
   // time on screen, an `alive` beat each minute of it, and one leave per time away (bfcache)
   watchPage(game.beat, () => game.leave(), () => game.back());
-  await homeCode;
+  await Promise.all([homeCode, armyCode]);
   game.start();
   // one tab plays: an older one stops, keeps its save off the newer one's, and says why
   game.tabs = new TabLock(pageLink(), () => ((quality.stopped = true), game.audio.host(true), staleNotice(document.body)));
@@ -111,6 +114,7 @@ export async function boot(platform: Platform): Promise<GameHandle> {
       void restOfArt().then(() => game.artIn());
       whenHomeLate(() => game.refresh());
       void loadHome().then((late) => late && game.refresh(), () => {});
+      void loadArmyAll().catch(() => {});
     }),
   );
   return gameHandle(game, platform.updates);

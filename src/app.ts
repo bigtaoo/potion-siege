@@ -34,6 +34,7 @@ import { uiSound } from './view/kit';
 import { Overlay } from './view/Overlay';
 import { RewardLayer } from './view/reward/layer';
 import { rewardFrame, rewardSound } from './game/rewardFlow';
+import { loadArmyAll, waitsForArmy } from './game/armyLoad';
 import { TutorialLayer } from './view/Tutorial';
 import { topPick } from './view/nudges';
 import { fitMenu } from './view/viewport';
@@ -208,7 +209,10 @@ export class Game {
     // a new player's runs on stage 1 share one seed until the first win, for comparable telemetry
     const fixed = cause === 'first' || cause === 'again' ? firstSeed(this.save) : null;
     const seed = fixed ?? (Math.random() * 2 ** 32) >>> 0;
-    const b = ch ? new Battle(ch.seed, challengeSetup(this.save, ch)) : new Battle(seed, cause === 'endless' ? towerSetup(this.save, this.today()) : stageSetup(this.save));
+    const setup = ch ? challengeSetup(this.save, ch) : cause === 'endless' ? towerSetup(this.save, this.today()) : stageSetup(this.save);
+    // the army's chunk is in by now but on the slowest of loads (armyLoad.ts): the battle waits for it
+    if (waitsForArmy(setup)) return void loadArmyAll().then(() => this.newBattle(cause, ch), () => {});
+    const b = new Battle(ch ? ch.seed : seed, setup);
     const endless = cause === 'endless' ? { result: null, week: this.save.alchemy.week.id } : null;
     s.begin(b, cause ? new RunTracker(this.analytics, b, this.save.runs + 1, cause) : null, endless);
     // `ready` runs from here (past any break ad) for the runs a tap started; a run also frees the

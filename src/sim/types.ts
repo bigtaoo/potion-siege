@@ -1,5 +1,5 @@
 import balanceJson from './balance.json';
-import type { AsJson, BalanceSchema, NoExtraKeys } from './balanceSchema';
+import type { AsJson, BalanceSchema, EnemyStats, NoExtraKeys } from './balanceSchema';
 
 /** What two potions' elements do when they meet on one enemy (reactions.ts). */
 export const REACTION_IDS = ['steam', 'superconduct', 'overload', 'electrolysis', 'combustion', 'firestorm', 'blizzard', 'resonance', 'prism', 'flare', 'magnetize', 'molten', 'spores', 'bramble'] as const;
@@ -26,8 +26,9 @@ function idsKnown(b: AsJson<BalanceSchema>): b is BalanceSchema {
 const table = balanceJson satisfies AsJson<BalanceSchema> & NoExtraKeys<typeof balanceJson, BalanceSchema>;
 if (!idsKnown(table)) throw new Error('balance.json names a potion or a twist that does not exist');
 
-export type Balance = BalanceSchema;
-export const BALANCE: Balance = table;
+/** The table as the battles read it: the new army's stats are in once its chunk is (sim/army). */
+export type Balance = Omit<BalanceSchema, 'enemies'> & { enemies: Record<EnemyKind, EnemyStats> };
+export const BALANCE = table as unknown as Balance;
 
 /** The four heroes a new save brings into battle; the player can swap one for another unlocked
  *  potion (MetaSave.lineup), and every summon and merge rolls one of the four. */
@@ -44,6 +45,7 @@ export type EnemyKind = (typeof ENEMY_KINDS)[number] | 'beacon';
 
 /** The kinds whose ways live in the lazy sim/army chunk (armyHooks.ts). */
 export const ARMY_KINDS = ['mole', 'shield', 'mortar', 'egg', 'mite', 'beacon'] as const satisfies readonly EnemyKind[];
+export type ArmyKind = (typeof ARMY_KINDS)[number];
 
 /** The boss of each chapter of ten stages, in order: the steam tank leads the first. */
 export const BOSS_KINDS = ['boss', 'clock', 'tripod', 'anvil', 'gear'] as const satisfies readonly EnemyKind[];
