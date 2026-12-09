@@ -68,7 +68,8 @@ describe('sending a duel', () => {
     const sent = w.send([2, 3]);
     expect(sent.status).toBe(202);
     const cid = sent.doc.cid as string;
-    expect(w.jobs).toEqual([{ name: expect.stringMatching(new RegExp(`^${id(1)}-d${cid}`)), job: expect.objectContaining({ kind: 'duel', cid, side: id(1) }) }]);
+    const job = expect.objectContaining({ kind: 'duel', cid, side: id(1) });
+    expect(w.jobs).toEqual([{ name: expect.stringMatching(new RegExp(`^${id(1)}-d${cid}`)), job }]);
     expect(w.jobs[0].job.want).toBeUndefined();
     expect(w.inbox(2).duels).toEqual([]);
     expect(w.inbox(1).duels[0]).toMatchObject({ cid, mine: true, a: { state: 'proving', wave: 30 }, to: [{ state: 'open' }, { state: 'open' }] });

@@ -19,7 +19,7 @@ export const MAX_FRIENDS = 50;
 export const MAX_BLOCKED = 200;
 /** Duels a record lists (sent and received). */
 export const MAX_DUELS = 100;
-/** Words in the name lists (src/i18n/social/names.ts): adjectives, nouns, and a number 0-99. */
+/** Words in the name lists (src/social/lang/en.ts adj, noun): adjectives, nouns, and a number 0-99. */
 export const ADJECTIVES = 32;
 export const NOUNS = 64;
 
@@ -73,7 +73,9 @@ export class SocialStore {
     /** code → id. @type {Map<string, string>} */
     this.codes = new Map();
     const index = this.read('codes.json');
-    if (index && typeof index === 'object') for (const [code, id] of Object.entries(index)) if (CODE.test(code) && ID.test(String(id))) this.codes.set(code, String(id));
+    if (index && typeof index === 'object') {
+      for (const [code, id] of Object.entries(index)) if (CODE.test(code) && ID.test(String(id))) this.codes.set(code, String(id));
+    }
   }
 
   /** @param {string} name */

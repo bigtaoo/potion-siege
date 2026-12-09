@@ -59,7 +59,7 @@ function row(board: BoardId, r: BoardRow, y: number): Container {
 /** The leaderboards in full: a switch between the boards, then the top rows with the player's own
  *  in green (below a gap when it is past the top), or where the page is at. */
 export function boardPanel(act: HomeActions, fit: MenuFit, view: BoardView): Container {
-  const h = 1140;
+  const h = act.social ? 1250 : 1140;
   const { panel, box } = frame(act, t('board.title'), h, fit);
   const top = -h / 2;
   BOARD_IDS.forEach((id, i) => {
@@ -88,6 +88,12 @@ export function boardPanel(act: HomeActions, fit: MenuFit, view: BoardView): Con
   const note = fitText(ink(t('board.note'), 28, { fill: LIGHT.edge }), 820);
   note.y = h / 2 - 60;
   box.addChild(note);
+  if (act.social) {
+    // friends and duels: a DOM panel in its own chunk (social/open.ts), its words in its own tables
+    const friends = new PillButton(t('board.friends'), 520, 96, 'green', act.social, 38);
+    friends.y = h / 2 - 160;
+    box.addChild(friends);
+  }
   return panel;
 }
 

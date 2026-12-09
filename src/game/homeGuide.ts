@@ -227,6 +227,7 @@ const NEUTRAL = new Set([
   "adPrivacy",
   "privacyPolicy",
   "boardTab",
+  "social",
   "stage",
   "pickStage",
 ]);

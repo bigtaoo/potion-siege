@@ -202,7 +202,8 @@ export class ProofDesk {
     }
     if (!proof) return 400;
     if (!this.vault.copyOf(proof.id, proof.token)) return 404;
-    return this.enqueue(`${proof.id}-${proof.key}.json`, { id: proof.id, platform: proof.platform, week: proof.week, save: proof.save, replay: proof.replay, at: now });
+    const job = { id: proof.id, platform: proof.platform, week: proof.week, save: proof.save, replay: proof.replay, at: now };
+    return this.enqueue(`${proof.id}-${proof.key}.json`, job);
   }
 
   /** Queues `job` as the file `name`: 202 queued (or already), 429 too many for its copy, 503 the

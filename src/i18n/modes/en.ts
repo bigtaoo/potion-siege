@@ -84,6 +84,7 @@ export const modes = {
     offline: "Can't reach the leaderboard",
     offlineWhy: 'Scores need the internet: check your connection, then try again.',
     retry: 'Retry',
+    friends: '⚔ Friends & duels',
     empty: 'No one here yet. Be the first!',
     wave: 'Wave {n}',
     starCount: '{n} stars',

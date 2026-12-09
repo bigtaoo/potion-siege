@@ -138,7 +138,8 @@ export class Duels {
     p.duels.push(cid);
     this.store.put(p, now);
     for (const id of /** @type {string[]} */ (to)) this.listOn(id, cid);
-    this.queue(d, d.a, { id: p.id, platform: proof.platform, week: proof.week, save: proof.save, replay: proof.replay, at: now, kind: 'duel', cid, side: p.id });
+    const job = { id: p.id, platform: proof.platform, week: proof.week, save: proof.save, replay: proof.replay, at: now };
+    this.queue(d, d.a, { ...job, kind: 'duel', cid, side: p.id });
     return { status: 202, doc: { cid } };
   }
 

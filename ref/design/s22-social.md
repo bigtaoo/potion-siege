@@ -303,7 +303,22 @@ S16 会把 9 升到 10。对决记着 `version`（发起那局回放的版本）
 
 ## 十一、第二阶段实际做法（和上文不同的地方）
 
-（实现时填写。）
+负责人 2026-12-09 按第十二节的推荐全部同意。服务器在 c049b2c，客户端在其后一次提交。和上文不同的地方：
+
+1. **服务器不用手装。** 8.1 写的"都要负责人手装"不对：CI 部署根目录下所有 `*.mjs`，S22 没改 `Dockerfile`、`docker-compose.yml`、`ci-deploy.sh`，所以下次推 main 且 CI 绿时自动上线。`server/README.md`「Friends and duels (S22)」列了九个文件的 sha256（LF 行尾），用来和盒子上的 `box-sha256` 行对照。
+2. **文字放在 `src/social/lang/<lang>.ts`**，不在 `src/i18n/social`：整个 `src/social` 是懒加载块，文字跟着它走，主包只多了首页「好友」按钮和结果页的一个懒加载入口。15 种语言齐全，`text.test.ts` 检查每种语言的键和占位符和英文一致。ja/ko 用本地化的游戏名。
+3. **面板和弹窗用 DOM**（`src/social/sheet.ts`），不用 Pixi：输入好友码要真输入框和系统键盘，复制/分享也要 DOM。分享图仍由 Pixi 离屏画（`shareCard.ts`）。
+4. **结果页的分享/挑战条是懒加载的**（`endStrip.ts`）：结果页先出来，条随后出现；Yandex 和关卡只有分享，无尽模式另有「挑战好友」。
+5. **CrazyGames 邀请链接在社交块里直接问 SDK**（`social/portal.ts`，只在 `platform.name === 'crazygames'` 时读 `CrazyGames.SDK.game.inviteLink / getInviteParam`，抛错当没有），和 3.x 一样不加平台方法：放进平台层会让主包多 40 字节左右。`sdk.ts` 只补了这两个字段的类型。其他平台走好友码；网页版用 `?payload=f-CODE`。
+6. **首次打开的隐私行（6.3）**：没有好友码时面板顶部显示一行说明和「隐私政策」按钮，下面是「获取我的好友码」；拿到码后这行不再出现（不另存标记，有码即视为已开始使用）。
+7. **"塔"这个词**：文字里的"塔/tower"指无尽模式（`src/sim/tower.ts` 的叫法），翻译时有人提出可能和炼金塔混淆，暂时保留，需要时统一改名。
+8. **没做的**（留作后续）：
+   - 庆祝/奖励展示和对决结果卡上的分享按钮（只在结果页有）；
+   - 分享图上不写玩家名字（只有游戏名、成绩和出力最多的药水）；
+   - `src/game` 里的 `duelFlow.test`（对决流程的测试放在 `src/social/duelPlay.test.ts`，`src/game` 只改了接线）；
+   - 各平台分享 API 的测试只到 `shareOut.ts` 的回退（下载/全屏长按图），没在真门户上试；
+   - 视觉基线和 9.3 的手动截图（`ref/ui/s22`）没做，两个测试账号互加、对决分胜负只在服务器测试和客户端单元测试里走过，没在真机上走。
+9. **主包**（gzip 9 级，和 `bundleBudget.mjs` 一样）：相对 c049b2c，android +214 B（315565），crazygames +222 B（304467），在 +0.25 KB 上限内，预算没动。做法：一个懒入口 `social/entry.ts`（`social/lazy.ts` 一个 `import()`，一条 `__vite__mapDeps`）；结果条何时出现由块自己判断；CrazyGames 首页直接加载社交块看有没有邀请（这个块第一次到结果页本来也会加载）。
 
 ---
 

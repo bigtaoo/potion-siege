@@ -26,7 +26,7 @@ const theirs = towerRun({ ticks: 3000, seed: mine.replay.seed, meta: towerSave(1
 beforeAll(() => {
   dir = fs.mkdtempSync(path.join(os.tmpdir(), 'social-e2e-'));
   vi.stubEnv('COLLECTOR_RUN_CHECK', buildSim(dir));
-});
+}, 60_000); // the sim bundle takes seconds, more under a full parallel run
 afterAll(() => {
   vi.unstubAllEnvs();
   fs.rmSync(dir, { recursive: true, force: true });
@@ -63,20 +63,20 @@ describe('friends and duels on the collector', () => {
     const sent = json(handler, '/d', A, { op: 'send', platform: 'web', to: [tagOf(B.id)], ...run });
     expect(sent.status).toBe(202);
     const cid = sent.doc.cid as string;
-    await vi.waitFor(() => expect(json(handler, '/d', B, { op: 'inbox' }).doc.duels).toHaveLength(1), { timeout: 20_000 });
+    await vi.waitFor(() => expect(json(handler, '/d', B, { op: 'inbox' }).doc.duels).toHaveLength(1), { timeout: 45_000 });
     const duel = json(handler, '/d', B, { op: 'inbox' }).doc.duels[0];
     expect(duel).toMatchObject({ cid, mine: false, seed: mine.replay.seed, week: mine.week, a: { state: 'ok', wave: mine.wave } });
 
     const answer = { cid, save: theirs.save, replay: theirs.replay, wave: theirs.wave, ticks: theirs.replay.ticks };
     expect(json(handler, '/d', B, { op: 'answer', ...answer }).status).toBe(202);
-    await vi.waitFor(() => expect(json(handler, '/d', A, { op: 'inbox' }).doc.duels[0].to[0].state).toBe('ok'), { timeout: 20_000 });
+    await vi.waitFor(() => expect(json(handler, '/d', A, { op: 'inbox' }).doc.duels[0].to[0].state).toBe('ok'), { timeout: 45_000 });
     const won = Math.sign(theirs.wave - mine.wave) || Math.sign(theirs.replay.ticks - mine.replay.ticks);
     expect(won).not.toBe(0);
     expect(json(handler, '/f', B, { op: 'list' }).doc.me.wins).toBe(won > 0 ? 1 : 0);
     expect(json(handler, '/f', A, { op: 'list' }).doc.me.wins).toBe(won < 0 ? 1 : 0);
     // the queue is empty: nothing of either run is left on the server but the duel's numbers
     expect([...state.files.keys()].filter((f) => f.startsWith('/data/proofs/') && f.endsWith('.json'))).toEqual([]);
-  }, 60_000);
+  }, 120_000);
 
   it('turns away a forged answer: claimed wave 500 on another seed', async () => {
     const handler = await load();
@@ -85,15 +85,15 @@ describe('friends and duels on the collector', () => {
     json(handler, '/f', A, { op: 'add', code: json(handler, '/f', B, { op: 'me' }).doc.me.code });
     const cid = json(handler, '/d', A, { op: 'send', platform: 'web', to: [tagOf(B.id)], week: mine.week, save: mine.save, replay: mine.replay,
       wave: mine.wave, ticks: mine.replay.ticks }).doc.cid;
-    await vi.waitFor(() => expect(json(handler, '/d', B, { op: 'inbox' }).doc.duels).toHaveLength(1), { timeout: 20_000 });
+    await vi.waitFor(() => expect(json(handler, '/d', B, { op: 'inbox' }).doc.duels).toHaveLength(1), { timeout: 45_000 });
     const other = towerRun({ seed: mine.replay.seed + 1 });
     expect(json(handler, '/d', B, { op: 'answer', cid, save: other.save, replay: other.replay, wave: 500, ticks: 1 }).status).toBe(400);
     // the right seed with a hash edited by hand: queued, then bad
     const forged = { ...theirs.replay, hash: theirs.replay.hash ^ 1 };
     expect(json(handler, '/d', B, { op: 'answer', cid, save: theirs.save, replay: forged, wave: 500, ticks: 1 }).status).toBe(202);
-    await vi.waitFor(() => expect(json(handler, '/d', A, { op: 'inbox' }).doc.duels[0].to[0].state).toBe('bad'), { timeout: 20_000 });
+    await vi.waitFor(() => expect(json(handler, '/d', A, { op: 'inbox' }).doc.duels[0].to[0].state).toBe('bad'), { timeout: 45_000 });
     expect(json(handler, '/f', B, { op: 'list' }).doc.me.wins).toBe(0);
-  }, 60_000);
+  }, 120_000);
 
   it('charges /f and /d to budgets of their own', async () => {
     const handler = await load();

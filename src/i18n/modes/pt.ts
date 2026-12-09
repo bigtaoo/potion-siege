@@ -85,6 +85,7 @@ export const modes: Widen<typeof en> = {
     offline: 'Não foi possível abrir a classificação',
     offlineWhy: 'A classificação precisa de internet: verifique sua conexão e tente de novo.',
     retry: 'Tentar de novo',
+    friends: '⚔ Amigos e duelos',
     empty: 'Ninguém ainda. Seja o primeiro!',
     wave: 'Onda {n}',
     starCount: '{n} estrelas',
