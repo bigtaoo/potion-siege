@@ -285,3 +285,6 @@ cards: {
   银箱 / 金箱 / 皮袋的颜色（从 `chestArt.ts` 挪进 `cardShow.ts`）。
   安卓主包：合并 S14 后的 main 316.4 KB，本分支 317.9 → **317.4 KB**（预算 318）；S17 在主包里净增约 1.0 KB，
   都是上面那部分 `src/sim` 规则。
+  合进 S22 和 S16 后会到 319.2 KB，超预算；原因是主包里的引导（`homeGuide.ts`）为翻图鉴页从 `view/codex` 引入
+  `setCodexPage`，把整套图鉴界面带进了主包。翻页状态挪到 `view/codex/page.ts` 后图鉴只在 `homeBuild` 块里，
+  合并 S16 + S22 后安卓主包 **313.8 KB**、iOS 310.1 KB、网页 300.4 KB（预算 318 未改）。
