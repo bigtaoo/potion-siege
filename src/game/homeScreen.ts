@@ -74,8 +74,10 @@ export function home(g: Game, panel: HomePanel = null): void {
   g.homeUi.menuFit = fit;
   g.menu.scale.set(fit.scale);
   g.flow.go(panel ? 'panel' : 'home');
-  // a potion a stage unlocked: its reveal over the page, coming home
+  // a potion a stage unlocked: its reveal over the page, coming home; else the card chests
+  // waiting, with their code (chestFlow.ts, out of the main chunk)
   if (entering) revealWaiting(g);
+  if (entering && g.save.cards.pending.length > 0) void chests().then((f) => f.openWaiting(g));
   g.menu.removeChildren().forEach((c) => c.destroy({ children: true }));
   // what the open tab offers puts its red dot out (view/nudges.ts)
   if (g.homeUi.tab !== 'battle' && markSeen(g.save, g.homeUi.tab, today)) g.store();
@@ -192,6 +194,8 @@ export function home(g: Game, panel: HomePanel = null): void {
     },
     // the sweep's rules and flow load with its first tap, out of the main chunk
     sweep: (at) => void import('./sweepFlow').then((f) => f.sweepTap(g, at)),
+    fillCards: (kind) => void chests().then((f) => f.fillCards(g, kind)),
+    adChest: () => void chests().then((f) => f.adChest(g)),
     sound: (which) => {
       flipSwitch(g.save, which);
       g.audio.prefs(g.save.sound);
@@ -248,6 +252,9 @@ export function home(g: Game, panel: HomePanel = null): void {
 }
 
 export { homeFrame } from './homeIdle';
+
+/** The card chests' flow, fetched once. */
+const chests = () => import('./chestFlow');
 
 /** The ad-free card and the ad privacy options, where the host has them (iOS), the link to
  *  our privacy policy (everywhere but CrazyGames), and the play statistics switch with the

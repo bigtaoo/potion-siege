@@ -1,5 +1,6 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { en } from './en';
+import './cardsText';
 import { formatAmount, loadLocale, LOCALES, pluralCategory, setLocale, t, type TextKey } from './index';
 
 /** Every dotted key of a table. */

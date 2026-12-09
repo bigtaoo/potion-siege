@@ -12,7 +12,7 @@ import { PillButton } from '../kit';
 import { cardBar, fillButton, rarityRing } from './cardBar';
 import { heroPanel } from './heroPanel';
 import { loggedActions, PHONE } from './homeTestBits';
-import { pricedBuy } from './shared';
+import { pricedBuy } from './priced';
 
 const tap = (b: Container) => b.emit('pointertap', { stopPropagation: () => {} } as unknown as FederatedPointerEvent);
 
@@ -86,7 +86,7 @@ describe('the potion panel', () => {
     const fill = panel.getChildByLabel('cards_fill', true) as PillButton;
     expect(fill['enabled']).toBe(true);
     tap(fill);
-    expect(calls.map((c) => c[0])).toEqual(['fillCards', 'panel']);
+    expect(calls.map((c) => c[0])).toEqual(['fillCards']);
     m.cards.pile.fire = cardsFor('fire', 2);
     expect(heroPanel(m, act, 'fire', PHONE).getChildByLabel('cards_fill', true)).toBeNull();
   });

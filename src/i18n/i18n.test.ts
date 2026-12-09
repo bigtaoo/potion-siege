@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { en } from './en';
+import './cardsText';
 import { detectLocale, getLocale, loadLocale, LOCALES, localeName, setLocale, t, type Locale } from './index';
 import { MORE, MORE_NAMES } from './more';
 

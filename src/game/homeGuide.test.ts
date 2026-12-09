@@ -4,11 +4,14 @@ import "../view/layout/measure";
 import { Container, Text } from "pixi.js";
 import { beforeAll, describe, expect, it } from "vitest";
 import { t } from "../i18n";
+import { chestCards } from "../sim/cardSave";
 import { gameDay } from "../sim/daily";
 import { newMeta, type MetaSave } from "../sim/meta";
+import { LINEUP } from "../sim/types";
 import { boxIn, overlap } from "../view/home/hintPlace";
 import { CHALLENGE_AFTER } from "../view/nudges";
 import { liveWorld } from "./flowHelpers";
+import { guideHero } from "./homeGuide";
 import { home } from "./homeScreen";
 import { englishPage, tap, texts, world, type World } from "./testWorld";
 
@@ -25,6 +28,8 @@ function fresh(runs: number, edit: (m: MetaSave) => void = () => {}): World {
   m.crystals = 0;
   m.daily.lastClaim = gameDay(m, new Date());
   m.welcome.gifts = 99;
+  // stage 1's first clear gave the starting four their starter cards (sim/cardSave.ts grantStarter)
+  if (runs > 0) for (const k of LINEUP) m.cards.pile[k] = chestCards('starter');
   edit(m);
   const w = world(m);
   w.game.homeUi.tab = "battle";
@@ -69,7 +74,15 @@ describe("the home guide", () => {
     expect(line(w)).toBe(t("guide.upgrade"));
     // the potions tab draws its own hand on the price
     expect(page(w).getChildrenByLabel("hintHand", true)).toHaveLength(1);
-    for (let i = 0; i < 3; i++) press(w, "price_fire");
+    // each tap where the hand points: a potion's three starter cards pay for one level, so the
+    // hand moves on to the next potion (homeGuide.ts guideHero); the pace holds the third back
+    const bought: string[] = [];
+    for (let i = 0; i < 3; i++) {
+      const kind = guideHero(w.save()) ?? "lightning";
+      bought.push(kind);
+      press(w, `price_${kind}`);
+    }
+    expect(bought).toEqual(["arcane", "fire", "lightning"]);
     expect(steps(w)).toEqual([
       "gift:none",
       "upgrade:done",
@@ -77,8 +90,8 @@ describe("the home guide", () => {
       "upgradeLast:none",
     ]);
     // two buys after battle 1 (sim/buyPace.ts): the third tap is held back, crystals kept
-    expect(w.save().heroes.fire).toBe(3);
-    expect(w.save().crystals).toBe(1000 - 60 - 70);
+    expect([w.save().heroes.arcane, w.save().heroes.fire, w.save().heroes.lightning]).toEqual([2, 2, 1]);
+    expect(w.save().crystals).toBe(1000 - 60 - 60);
     const note = page(w).getChildrenByLabel("refuse", true)[0];
     expect(note.children.some((c) => "text" in c && c.text === t("paceHeld"))).toBe(true);
     expect(w.save().upgradeHint).toBe(true);

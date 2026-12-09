@@ -5,7 +5,8 @@ import { Container, Graphics } from 'pixi.js';
 import { describe, expect, it, vi } from 'vitest';
 import { newMeta } from '../../sim/meta';
 import { PillButton } from '../kit';
-import { caption, pricedBuy, within } from './shared';
+import { pricedBuy, within } from './priced';
+import { caption } from './shared';
 
 describe('a caption', () => {
   it('keeps a short name on one line at its size', () => {

@@ -2,6 +2,7 @@
 // host has ads), then the potions not owned yet for sale; where the ad-free card is sold (iOS) a
 // strip for it on top.
 
+import '../../i18n/cardsText';
 import { Container, Graphics, type Text } from 'pixi.js';
 import { t } from '../../i18n';
 import {
@@ -21,7 +22,8 @@ import type { HomeActions, HomeExtras } from './types';
 import { bottle, chestIcon, fit as fitText, ink, inkWrapped, LIGHT, lightPanel, lightTile, lock, P, PillButton, plate, redDot, tappable } from '../kit';
 import { gem, HERO_COLORS } from '../ui';
 import { adButton } from '../overlay/adButton';
-import { adIcon, priced, tick, type Area } from './shared';
+import { priced } from './priced';
+import { adIcon, tick, type Area } from './shared';
 
 /** `ads`: a rewarded ad can be played now; `hosted`: the host has rewarded ads at all, so while
  *  none is loaded the ad card waits on a spinner, and without them it is left out. The unlock

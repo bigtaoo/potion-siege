@@ -8,7 +8,8 @@ import { BALANCE } from '../../sim/types';
 import { canRebrew } from '../../sim/rebrew';
 import { coinsIcon, redDot, fit as fitText, flask, ink, LIGHT, lock, medal, P, paperCard, PillButton, plate, wallIcon } from '../kit';
 import { gem } from '../ui';
-import { pricedBuy, type Area } from './shared';
+import { pricedBuy } from './priced';
+import type { Area } from './shared';
 import type { HomeActions } from './types';
 
 /** How wide a card's words need it: past the icon, the name with its level and the price. */

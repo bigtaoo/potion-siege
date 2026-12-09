@@ -17,12 +17,16 @@ import { story } from './story/en';
 import { tempers } from './temper/en';
 import { comfort } from './comfort/en';
 import { sweep } from './sweep/en';
-import { cards } from './cards/en';
+import type { cards } from './cards/en';
 
-export const en = {
+const base = {
   ...home, ...battle, ...onboarding, ...result, ...daily, ...modes, ...collection, ...skills, ...settings,
-  ...story, ...reveal, ...tempers, ...comfort, ...sweep, ...cards, alchemy,
+  ...story, ...reveal, ...tempers, ...comfort, ...sweep, alchemy,
 };
+
+/** The table; its cards part (the potion cards' words) joins it with the first screen that shows
+ *  a card, chest or price (cardsText.ts), out of the main chunk. */
+export const en = base as typeof base & typeof cards;
 
 /** A part's or table's shape with every string widened: what a translation must fill. */
 export type Widen<T> = { [K in keyof T]: T[K] extends string ? string : Widen<T[K]> };

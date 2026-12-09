@@ -3,6 +3,7 @@
 // chests left to each pity, the shards held and what makes them, and the day's rewarded ad for a
 // silver chest. The odds are always on show, never behind a tap of their own.
 
+import '../../i18n/cardsText';
 import { Container, Graphics } from 'pixi.js';
 import { t } from '../../i18n';
 import { RARITIES } from '../../sim/cards';
@@ -106,7 +107,7 @@ function adChestRow(m: MetaSave, act: HomeActions, today: string, ads: boolean, 
   r.y = y;
   r.label = 'adChest';
   r.addChild(lightTile(860, 130, 22));
-  const art = chestParts('silver').root;
+  const art = chestParts(CHEST_LOOK.silver).root;
   art.scale.set(0.3);
   art.position.set(-370, -6);
   const what = fitText(ink(t('cards.adChest'), 34), 420);

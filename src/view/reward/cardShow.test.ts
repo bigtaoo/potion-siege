@@ -25,8 +25,8 @@ function playOut(s: CardShow): RewardCue[] {
 
 describe('the card chests art', () => {
   it('builds the pouch, silver and gold chests', () => {
-    for (const look of ['pouch', 'silver', 'gold'] as const) {
-      const c = chestParts(look);
+    for (const id of ['pouch', 'silver', 'gold'] as const) {
+      const c = chestParts(CHEST_LOOK[id]);
       expect(c.root.children).toContain(c.body);
       expect(c.root.getLocalBounds().width).toBeGreaterThanOrEqual(CHEST.w);
     }

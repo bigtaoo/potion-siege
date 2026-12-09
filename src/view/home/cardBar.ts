@@ -2,6 +2,7 @@
 // next level's cards, "have/need" on it, and the rarity's colour as a ring round the card. The
 // panel adds the shards button that buys the cards still missing (sim/chests.ts).
 
+import '../../i18n/cardsText';
 import { Container, Graphics } from 'pixi.js';
 import { t } from '../../i18n';
 import { cardsFor, RARITY, type Rarity } from '../../sim/cards';

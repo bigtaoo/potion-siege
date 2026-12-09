@@ -1,6 +1,7 @@
 // A potion's panel over the home screen: its level, its starting cards, its milestones, its
 // potion cards towards the next level (with shards to buy the ones missing) and the level-up button.
 
+import '../../i18n/cardsText';
 import { Container, Graphics } from 'pixi.js';
 import { t } from '../../i18n';
 import { heroCost, heroDamage, heroUnlocked, type MetaSave } from '../../sim/meta';
@@ -17,7 +18,7 @@ import { perkText } from './perkText';
 import { cardsShort } from '../../sim/cards';
 import { fillPrice } from '../../sim/chests';
 import { cardBar, fillButton } from './cardBar';
-import { pricedBuy } from './shared';
+import { pricedBuy } from './priced';
 import type { HomeActions } from './types';
 
 /** The panel's height at least; a language with long milestone lines makes it taller. */
@@ -166,10 +167,8 @@ function cardsRow(framed: Container, m: MetaSave, act: HomeActions, kind: HeroKi
   const price = fillPrice(m, kind);
   if (price === 0) return;
   shards.y = y - 52;
-  const fill = fillButton(m, price, 300, () => {
-    act.fillCards?.(kind);
-    act.panel(kind);
-  });
+  // the game buys the cards and draws the panel again (game/chestFlow.ts)
+  const fill = fillButton(m, price, 300, () => act.fillCards?.(kind));
   fill.position.set(250, y + 12);
   framed.addChild(fill);
 }

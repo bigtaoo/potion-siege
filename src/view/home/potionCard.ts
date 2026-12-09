@@ -15,7 +15,7 @@ import { perkText } from './perkText';
 import { nextMilestone } from './potionPick';
 import { cardsShort } from '../../sim/cards';
 import { cardBar, rarityRing } from './cardBar';
-import { pricedBuy } from './shared';
+import { pricedBuy } from './priced';
 import type { HomeActions } from './types';
 
 /** How a benched potion's card fades next to the fielded four. */

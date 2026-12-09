@@ -5,6 +5,7 @@
 // biggest chest, all their cards. A lazy chunk, loaded by the screens that open chests. Calm: no
 // drop, shake or pop; it fades in, opens, and fades out.
 
+import '../../i18n/cardsText';
 import { Container, Graphics, type Text } from 'pixi.js';
 import { t } from '../../i18n';
 import { RARITIES, RARITY, type Rarity } from '../../sim/cards';
@@ -22,12 +23,13 @@ import { backOut, easeOut, Show, span } from './show';
 export const CARD_BEATS = { drop: 0.26, shake: [0.28, 0.66], open: [0.66, 0.82], cards: 0.8, step: 0.08, fade: [2.1, 2.4] } as const;
 export const CARD_CALM = { in: 0.2, open: [0.24, 0.36], fade: [1.6, 1.9] } as const;
 
-/** Each chest's look in the show. */
+/** Each chest's look in the show: the shop's and the chapter's chests, or colours of its own
+ *  (kept here, out of the main chunk with this show). */
 export const CHEST_LOOK: Record<ChestId, ChestLook> = {
-  pouch: 'pouch',
+  pouch: { body: 0x7a4a2a, lid: 0x925c36, band: 0x5a3018, lock: P.brassLight },
   wood: 'free',
-  silver: 'silver',
-  gold: 'gold',
+  silver: { body: 0x7d8a99, lid: 0xa9b6c4, band: 0xe4ebf2, lock: 0xffffff },
+  gold: { body: 0xc4862a, lid: 0xe8b640, band: 0xfff1a8, lock: 0xffffff },
   chapter: 'chapter',
   starter: 'free',
 };
