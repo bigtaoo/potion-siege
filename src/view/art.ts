@@ -3,6 +3,7 @@
 
 import { Assets, Container, Sprite, Texture } from 'pixi.js';
 import { HERO_KINDS, LINEUP, type EnemyKind, type HeroKind } from '../sim/types';
+import { isKind2 } from '../sim/kinds2Hooks';
 import { SKILL_IDS, skillHeroes, type SkillId } from '../sim/skills';
 import { isLand } from './landView';
 import type { PotionLook } from './potion';
@@ -17,8 +18,11 @@ import { loadLaterCuts } from './rig/later';
 const heroIcons = (early: boolean) =>
   SKILL_IDS.filter((id) => {
     const { hero, with: other } = skillHeroes(id);
-    return !!hero && (LINEUP.includes(hero) && (!other || LINEUP.includes(other))) === early;
+    return !!hero && !isKind2(hero) && (LINEUP.includes(hero) && (!other || LINEUP.includes(other))) === early;
   }).map((id) => `icon_${id}`);
+/** The potions outside the lineup whose bottles are painted: stone's and umbra's wait on the owner's
+ *  look at tide's (ref/design/s18-units-batch1.md), and S18's card icons are not painted yet. */
+const LATE_KINDS = HERO_KINDS.filter((k) => !LINEUP.includes(k) && k !== 'stone' && k !== 'umbra');
 const FIRST = ['bg_field', 'commander', 'tutorial_hand', 'enemy_grunt', ...LINEUP.map((k) => `potion_${k}_body`)];
 /** Fetched right after: what the first battle comes to next (the skill cards show the
  *  ultimates and icons, runners and brutes walk in from waves 2 and 4), the grunt walking on a
@@ -36,12 +40,12 @@ const SOON = [
   'enemy_grunt_side',
   'enemy_runner_side',
   'enemy_brute_side',
-  ...HERO_KINDS.filter((k) => !LINEUP.includes(k)).map((k) => `potion_${k}_body`),
+  ...LATE_KINDS.map((k) => `potion_${k}_body`),
 ];
 /** Then the rest: the later stages' enemies, the bosses (in profile too, but for the tank, already
  *  three-quarter facing left, and the gear king, a cog rolling left face-on) and the other ultimates. */
 const LATER = [
-  ...HERO_KINDS.filter((k) => !LINEUP.includes(k)).map((k) => `potion_${k}_ult`),
+  ...LATE_KINDS.map((k) => `potion_${k}_ult`),
   ...heroIcons(false),
   'enemy_flyer',
   'enemy_winder',
@@ -115,7 +119,7 @@ export function restOfArt(): Promise<void> {
 /** The small figure a cell shows one to three of, for levels 1-3. */
 const FIGURE: Partial<Record<HeroKind, string>> = {};
 /** The single big hero of the top level. */
-const ULTIMATE: Partial<Record<HeroKind, string>> = { arcane: 'potion_arcane_ult', fire: 'potion_fire_ult', ice: 'potion_ice_ult', lightning: 'potion_lightning_ult', poison: 'potion_poison_ult', wind: 'potion_wind_ult', light: 'potion_light_ult', metal: 'potion_metal_ult', vine: 'potion_vine_ult' };
+const ULTIMATE: Partial<Record<HeroKind, string>> = Object.fromEntries([...LINEUP, ...LATE_KINDS].map((k) => [k, `potion_${k}_ult`]));
 
 export function figureTexture(kind: HeroKind): Texture | undefined {
   const f = FIGURE[kind];
@@ -127,8 +131,9 @@ export function ultimateTexture(kind: HeroKind): Texture | undefined {
   return f ? textures.get(f) : undefined;
 }
 
-/** Kinds drawn as living potions at levels 1-3: the bottle art and where its parts are. */
-const POTIONS: Partial<Record<HeroKind, Omit<PotionLook, 'body' | 'kind'> & { file: string }>> = {
+/** Kinds drawn as living potions at levels 1-3: the bottle art and where its parts are; S18's
+ *  come with their chunk (view/kinds2). */
+export const POTIONS: Partial<Record<HeroKind, Omit<PotionLook, 'body' | 'kind'> & { file: string }>> = {
   arcane: {
     file: 'potion_arcane_body',
     surface: { x: 0.497, y: 0.28, half: 0.3, on: 'neck' },

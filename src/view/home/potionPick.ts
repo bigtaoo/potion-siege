@@ -8,7 +8,7 @@ import type { HeroKind } from '../../sim/types';
 
 /** The first milestone a potion has not reached, null once it has them all. */
 export function nextMilestone(m: MetaSave, kind: HeroKind): Milestone | null {
-  return MILESTONES[kind].find((s) => s.level > m.heroes[kind]) ?? null;
+  return MILESTONES[kind]?.find((s) => s.level > m.heroes[kind]) ?? null;
 }
 
 /** The fielded potion to level next, among those the crystals and cards at hand pay for while there are

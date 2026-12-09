@@ -209,8 +209,9 @@ class PotionFigure extends Container {
       laySurface(this.surface, sf, rig, rig ?? look.body, bh, lift, look.glow[2], sl);
     }
 
-    // not on a dimmed, see-through or pouring one
-    if (!pose.still && !pose.dim && pose.alpha === 1 && pose.tilt === undefined) layTwinkle(this.twinkle, SHINE[look.kind], rig, rig ?? look.body, bh, lift, t, pose.phase);
+    // not on a dimmed, see-through or pouring one, nor on a bottle whose window isn't measured
+    const shine = SHINE[look.kind];
+    if (shine && !pose.still && !pose.dim && pose.alpha === 1 && pose.tilt === undefined) layTwinkle(this.twinkle, shine, rig, rig ?? look.body, bh, lift, t, pose.phase);
     else this.twinkle.visible = false;
 
     const frame = kept ? limbFrame(look, beat) : null;

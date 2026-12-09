@@ -38,6 +38,8 @@ const RIGGED: Partial<Record<HeroKind, Cut>> = {
   lightning: { data: () => LIGHTNING as RigData, bend: 0.6 },
   metal: { data: () => laterCut('potionMetal') },
   poison: { data: () => laterCut('potionPoison') },
+  // the side neck rides the bulb: only the upright one bends
+  tide: { data: () => laterCut('potionTide') },
   vine: { data: () => laterCut('potionVine') },
   wind: { data: () => laterCut('potionWind') },
 };

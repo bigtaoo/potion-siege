@@ -3,6 +3,7 @@
 // colours, in grey too. The shapes differ in outline (points, sides, holes), not in shade.
 
 import type { Graphics } from 'pixi.js';
+import type { ByKind } from '../sim/kinds2Hooks';
 import type { HeroKind } from '../sim/types';
 
 const FILL = 0xfff6e0;
@@ -12,13 +13,13 @@ const DISC = 0x0e0c12;
 export function kindMark(g: Graphics, kind: HeroKind, x: number, y: number, r: number): void {
   g.circle(x, y, r).fill({ color: DISC, alpha: 0.82 }).stroke({ width: Math.max(2, r / 8), color: FILL, alpha: 0.9 });
   const s = r * 0.62;
-  SHAPES[kind](g, x, y, s);
+  SHAPES[kind]?.(g, x, y, s);
 }
 
-type Shape = (g: Graphics, x: number, y: number, s: number) => void;
+export type Shape = (g: Graphics, x: number, y: number, s: number) => void;
 
-/** One shape a kind, each about `s` from its middle to its rim. */
-const SHAPES: Record<HeroKind, Shape> = {
+/** One shape a kind, each about `s` from its middle to its rim; S18's three come with their chunk. */
+export const SHAPES: ByKind<Shape> = {
   // a diamond: the arcane rune
   arcane: (g, x, y, s) => void g.poly([x, y - s, x + s * 0.7, y, x, y + s, x - s * 0.7, y]).fill(FILL),
   // a triangle, point up: the flame

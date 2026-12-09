@@ -114,7 +114,8 @@ export async function boot(platform: Platform): Promise<GameHandle> {
       void restOfArt().then(() => game.artIn());
       whenHomeLate(() => game.refresh());
       void loadHome().then((late) => late && game.refresh(), () => {});
-      void loadArmyAll().catch(() => {});
+      // S18's potions' names and looks come with it: a home already up is drawn again
+      void loadArmyAll().then(() => game.refresh(), () => {});
     }),
   );
   return gameHandle(game, platform.updates);

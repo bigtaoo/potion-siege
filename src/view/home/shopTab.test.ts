@@ -33,7 +33,7 @@ const WIDE: Area = { x: 0, y: 0, w: 2400, h: 1000, wide: true };
 function save(open = false, crystals = 0, extra: HeroKind[] = []): MetaSave {
   const m = newMeta();
   m.crystals = crystals;
-  m.unlocked = open ? ['poison', 'wind', 'light', 'metal', 'vine'] : extra;
+  m.unlocked = open ? ['poison', 'wind', 'light', 'metal', 'vine', 'tide', 'stone', 'umbra'] : extra;
   return m;
 }
 
@@ -126,8 +126,8 @@ describe('the potions for sale', () => {
     ['a wide page without', WIDE, false],
   ])('sell the two locked ones on %s, priced against the crystals', (_, a, ads) => {
     const poison = unlockPrice('poison')!;
-    // the late three bought, so only poison and wind are left
-    const { root, words, calls } = draw(save(false, poison, ['light', 'metal', 'vine']), a, ads, ads);
+    // the late six bought, so only poison and wind are left
+    const { root, words, calls } = draw(save(false, poison, ['light', 'metal', 'vine', 'tide', 'stone', 'umbra']), a, ads, ads);
     expect(words).toContain(t('store.unlocks'));
     expect(words).toContain(t('hero.poison'));
     expect(words).toContain(t('hero.wind'));

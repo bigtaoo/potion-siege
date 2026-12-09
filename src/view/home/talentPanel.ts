@@ -5,6 +5,7 @@
 import { Container, Graphics } from 'pixi.js';
 import { t } from '../../i18n';
 import type { MetaSave } from '../../sim/meta';
+import { isKind2, type Kind2 } from '../../sim/kinds2Hooks';
 import { talentGrant, talentTiers, TALENT_LEVELS, type Grant } from '../../sim/talents';
 import type { HeroKind } from '../../sim/types';
 import { fit as fitText, ink, inkWrapped, lightTile, lock, P, tappable } from '../kit';
@@ -28,6 +29,7 @@ export function talentPanel(m: MetaSave, act: HomeActions, kind: HeroKind, fit: 
   const lv = m.heroes[kind];
   const open = talentTiers(lv);
   const picks = m.alchemy.talents[kind] ?? [];
+  const k2 = isKind2(kind);
   const top = -h / 2 + 130;
   TALENT_LEVELS.forEach((level, tier) => {
     const y = top + tier * (CH + 110);
@@ -46,11 +48,16 @@ export function talentPanel(m: MetaSave, act: HomeActions, kind: HeroKind, fit: 
       c.addChild(tile);
       if (on) c.addChild(new Graphics().roundRect(-CW / 2 - 6, -CH / 2 - 6, CW + 12, CH + 12, 26).stroke({ width: 8, color: P.brass }));
       const g = talentGrant(kind, tier, pick);
-      const name = tier < 2 ? grantName(g) : t('alchemy.talents.both', { n: TALENT_LEVELS[pick] });
+      // S18's potions' talents are effects of their own, not cards (i18n/kinds2: a b at Lv 10, c d at Lv 20)
+      const own = (tr: number, o: number, part: 'name' | 'desc'): string =>
+        t(`talent.${kind as Kind2}.${(['a', 'b', 'c', 'd'] as const)[tr * 2 + o]!}.${part}`);
+      const name = tier < 2 ? (k2 ? own(tier, pick, 'name') : grantName(g)) : t('alchemy.talents.both', { n: TALENT_LEVELS[pick] });
       const n = fitText(ink(name, 36, { fill: on ? P.brassDark : locked ? P.inkSoft : P.ink, fontWeight: '900' }), CW - (locked ? 150 : 50));
       // a locked card's name keeps left of its lock
       n.position.set(locked ? -25 : 0, -CH / 2 + 48);
-      const descText = tier < 2 ? t(`skill.${g[0]![0]}.desc`) : g.map(([id]) => t(`skill.${id}.name`)).join(' · ');
+      const descText = k2
+        ? tier < 2 ? own(tier, pick, 'desc') : `${own(pick, 0, 'name')} · ${own(pick, 1, 'name')}`
+        : tier < 2 ? t(`skill.${g[0]![0]}.desc`) : g.map(([id]) => t(`skill.${id}.name`)).join(' · ');
       const d = inkWrapped(descText, 28, CW - 50, { fill: P.inkSoft, lineHeight: 36 });
       d.anchor.set(0.5, 0);
       d.y = -CH / 2 + 90;

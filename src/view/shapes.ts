@@ -46,6 +46,9 @@ export function drawHero(g: Graphics, kind: HeroKind, x: number, y: number, r = 
     case 'vine':
       g.ellipse(x, y, r * 0.7, r * 0.95);
       break;
+    default:
+      // S18's potions before their art: an octagon in their colour
+      g.poly(polygon(x, y, r * 0.95, 8));
   }
   g.fill({ color, alpha }).stroke({ width: 7, color: 0x0a1320, alpha });
   // eyes, so the shapes read as characters

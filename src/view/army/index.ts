@@ -15,6 +15,8 @@ import { lerpX, lerpY } from '../fixedStep';
 import { artBarTop, enemyBarBox } from '../shapes';
 import { armyEvent } from './fx';
 import { bar, beacon, cart, mound, plateFront } from './parts';
+// S18's potions' view rides in this chunk: it fills the main tables as it loads (view/kinds2)
+import '../kinds2';
 
 /** The hold's clock turns red for its last seconds. */
 const HOT = 20;

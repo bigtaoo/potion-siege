@@ -4,6 +4,7 @@
 // The top level is the ultimate (figures.ts). All of it is drawn, from the one baked bottle.
 
 import { Graphics, GraphicsContext } from 'pixi.js';
+import type { ByKind } from '../sim/kinds2Hooks';
 import type { HeroKind } from '../sim/types';
 import { INK } from './potionMarks';
 
@@ -20,7 +21,7 @@ export function starGrow(star: number): number {
 }
 
 /** How wide each bottle's mouth is, as a fraction of its art's width (measured from art/web). */
-const LIP: Record<HeroKind, number> = {
+const LIP: ByKind<number> = {
   arcane: 0.86,
   fire: 0.46,
   ice: 0.43,
@@ -79,7 +80,7 @@ export function wearCrown(g: Graphics, kind: HeroKind, star: number, x: number, 
   if (!ctx) return;
   if (g.context !== ctx) g.context = ctx;
   // as wide as the mouth and a little over, no narrower than a stubby neck can carry
-  const k = (Math.max(0.4, LIP[kind]) * bw * 1.08) / UNIT;
+  const k = (Math.max(0.4, LIP[kind] ?? 0.4) * bw * 1.08) / UNIT;
   g.scale.set(k);
   g.position.set(x, y + UNIT * 0.06 * k);
 }

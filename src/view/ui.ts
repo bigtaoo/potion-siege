@@ -28,6 +28,9 @@ export const HERO_COLORS = {
   light: 0xfff27a,
   metal: 0xb8c4cc,
   vine: 0x4caf50,
+  tide: 0x2ab3b8,
+  stone: 0xc4733a,
+  umbra: 0x7b6ad6,
 } as const;
 
 /** The system fonts: Chinese, Japanese and Korean each want their own CJK font first (the
