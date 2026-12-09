@@ -22,9 +22,6 @@ export const army: Widen<typeof en> = {
     },
     tag: { mole: 'Cava', shield: 'Blindada', mortar: 'Bombardeia', egg: 'Choca', mite: 'Enxame' },
     counter: {
-      mole: 'Uma toupeira lenta não consegue cavar',
-      shield: 'Veneno, raio e luz passam pelo escudo',
-      mortar: 'O vento o derruba do apoio',
       egg: 'O fogo limpa os ácaros de uma vez',
     },
   },

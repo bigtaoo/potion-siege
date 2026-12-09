@@ -22,9 +22,6 @@ export const army: Widen<typeof en> = {
     },
     tag: { mole: 'Gräbt', shield: 'Geschildet', mortar: 'Beschießt', egg: 'Brütet', mite: 'Schwärmt' },
     counter: {
-      mole: 'Ein verlangsamter Maulwurf kann nicht graben',
-      shield: 'Gift, Blitz und Licht gehen um den Schild herum',
-      mortar: 'Wind stößt ihn von seinem Stand',
       egg: 'Feuer räumt die geschlüpften Milben auf einmal weg',
     },
   },

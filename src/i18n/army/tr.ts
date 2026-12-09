@@ -22,9 +22,6 @@ export const army: Widen<typeof en> = {
     },
     tag: { mole: 'Kazar', shield: 'Kalkanlı', mortar: 'Bombalar', egg: 'Kuluçka', mite: 'Sürü' },
     counter: {
-      mole: 'Yavaşlatılmış köstebek kazamaz',
-      shield: 'Zehir, şimşek ve ışık kalkanı dolanır',
-      mortar: 'Rüzgâr onu yerinden düşürür',
       egg: 'Ateş akarları bir anda temizler',
     },
   },

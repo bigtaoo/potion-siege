@@ -25,10 +25,10 @@ export function traitLine(kind: EnemyKind): string {
   }
 }
 
-/** How to beat one of the new army (i18n/army codex.counter), a line under what it does; null
- *  for the rest. */
+/** How to beat the brass egg (i18n/army codex.counter), a line under what it does; null for the
+ *  rest, whose trait line already says how (the mole, the tortoise and the mortar). */
 function counterLine(kind: EnemyKind): string | null {
-  return kind === 'mole' || kind === 'shield' || kind === 'mortar' || kind === 'egg' ? t(`codex.counter.${kind}`) : null;
+  return kind === 'egg' ? t('codex.counter.egg') : null;
 }
 
 /** One enemy over the page: the big art, what it is, its numbers on the picked stage, what it

@@ -49,6 +49,8 @@ export function plateFront(g: Graphics, x: number, y: number, r: number, frac: n
 /** How tall the cart's art stands, and the beacon's for each of its radius. */
 export const CART_HEIGHT = 180;
 const BEACON_HEIGHT = 3;
+/** A whole fill, for a picture drawn after a see-through one (Graphics.texture keeps its alpha). */
+const SOLID = { color: 0xffffff, alpha: 1 };
 
 const BOTTLES = [HERO_COLORS.fire, HERO_COLORS.ice, HERO_COLORS.poison, HERO_COLORS.arcane, HERO_COLORS.lightning];
 
@@ -62,7 +64,8 @@ export function cart(g: Graphics, x: number, y: number, rolled: number): void {
       // it jolts a little as the wheels turn
       const h = CART_HEIGHT + Math.abs(Math.sin(rolled / 20)) * 3;
       const w = (h * art.width) / art.height;
-      g.texture(art, 0xffffff, ox - w / 2, oy + 50 - h, w, h);
+      // texture() takes the last fill's alpha (the shadow's): whole again first
+      g.setFillStyle(SOLID).texture(art, 0xffffff, ox - w / 2, oy + 50 - h, w, h);
       return;
     }
     // the shafts, the bed and the rack of bottles on it
@@ -99,7 +102,7 @@ export function beacon(g: Graphics, x: number, y: number, r: number, now: number
     if (art) {
       const ah = r * BEACON_HEIGHT;
       const aw = (ah * art.width) / art.height;
-      g.texture(art, 0xffffff, ox - aw / 2, feet + r * 0.1 - ah, aw, ah);
+      g.setFillStyle(SOLID).texture(art, 0xffffff, ox - aw / 2, feet + r * 0.1 - ah, aw, ah);
       // the lamp on top glows, faster as the next pulse nears
       const glow = 0.5 + 0.5 * Math.sin(now * (3 + 9 * wind));
       g.circle(ox, feet + r * 0.1 - ah * 0.89, r * (0.3 + 0.12 * glow)).fill({ color: 0xff3a2a, alpha: 0.2 + 0.3 * glow });

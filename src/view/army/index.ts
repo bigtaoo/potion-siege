@@ -72,7 +72,8 @@ function draw(b: Battle, alpha: number, now: number, w: Graphics, u: Graphics): 
       const y = e.y / FP;
       const r = e.radius / FP;
       beacon(w, x, y, r, now, (b.time % (A.beacon.pulseEvery * TICK_RATE)) / (A.beacon.pulseEvery * TICK_RATE));
-      bar(w, x, y - r * 3.4, 260, e.hp / e.maxHp, 0xe5484d, 16);
+      // its bar under its feet: over it, it stands under the top bar of the screen
+      bar(w, x, y + r * 1.05, 260, e.hp / e.maxHp, 0xe5484d, 16);
       continue;
     }
     if (!e.plateMax || !e.plate) continue;

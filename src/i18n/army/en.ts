@@ -22,9 +22,6 @@ export const army = {
     },
     tag: { mole: 'Digs', shield: 'Shielded', mortar: 'Shells', egg: 'Hatches', mite: 'Swarms' },
     counter: {
-      mole: 'A slowed mole cannot dig',
-      shield: 'Poison, lightning and light go round the shield',
-      mortar: 'Wind knocks it off its stand',
       egg: 'Fire clears the hatched mites at once',
     },
   },

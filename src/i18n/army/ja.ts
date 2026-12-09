@@ -22,9 +22,6 @@ export const army: Widen<typeof en> = {
     },
     tag: { mole: '掘る', shield: '盾', mortar: '砲撃', egg: '孵化', mite: '群れ' },
     counter: {
-      mole: '減速したモグラは掘れない',
-      shield: '毒・雷・光は盾を回り込む',
-      mortar: '風で台から落とせる',
       egg: '炎で歯車ダニを一掃',
     },
   },

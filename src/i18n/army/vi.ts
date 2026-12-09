@@ -22,9 +22,6 @@ export const army: Widen<typeof en> = {
     },
     tag: { mole: 'Đào đất', shield: 'Có khiên', mortar: 'Bắn phá', egg: 'Nở ra', mite: 'Bầy đàn' },
     counter: {
-      mole: 'Chuột chũi bị làm chậm không đào được',
-      shield: 'Độc, sét và ánh sáng đi vòng qua khiên',
-      mortar: 'Gió hất nó khỏi chân đế',
       egg: 'Lửa quét sạch bầy mạt một lần',
     },
   },

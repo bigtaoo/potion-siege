@@ -22,9 +22,6 @@ export const army: Widen<typeof en> = {
     },
     tag: { mole: '굴착', shield: '방패', mortar: '포격', egg: '부화', mite: '떼' },
     counter: {
-      mole: '느려진 두더지는 파지 못함',
-      shield: '독, 번개, 빛은 방패를 돌아감',
-      mortar: '바람이 받침대에서 떨어뜨림',
       egg: '불로 진드기를 한 번에 쓸어냄',
     },
   },

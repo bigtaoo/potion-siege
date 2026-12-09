@@ -22,9 +22,6 @@ export const army: Widen<typeof en> = {
     },
     tag: { mole: '钻地', shield: '持盾', mortar: '炮击', egg: '孵化', mite: '成群' },
     counter: {
-      mole: '被减速的鼹鼠钻不了地',
-      shield: '毒、闪电和光会绕过铁盾',
-      mortar: '风能把它吹下炮台',
       egg: '火焰一下清光齿轮螨',
     },
   },

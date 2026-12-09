@@ -22,9 +22,6 @@ export const army: Widen<typeof en> = {
     },
     tag: { mole: 'Kopie', shield: 'Z tarczą', mortar: 'Ostrzeliwuje', egg: 'Wykluwa', mite: 'Rój' },
     counter: {
-      mole: 'Spowolniony kret nie może kopać',
-      shield: 'Trucizna, błyskawica i światło omijają tarczę',
-      mortar: 'Wiatr strąca go ze stanowiska',
       egg: 'Ogień od razu czyści wyklute roztocza',
     },
   },

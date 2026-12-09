@@ -34,4 +34,15 @@ describe('the cart and the beacon', () => {
     // the shadow and the glow, the picture between
     expect(calls((g) => beacon(g, 540, 300, 100, 1, 0.5))).toEqual({ texture: 1, fill: 2 });
   });
+
+  it('draws their art whole, not as see-through as the shadow drawn before it', () => {
+    art.set('cart', Texture.WHITE);
+    art.set('beacon', Texture.WHITE);
+    for (const draw of [(g: Graphics) => cart(g, 540, 900, 40), (g: Graphics) => beacon(g, 540, 300, 100, 1, 0.5)]) {
+      const g = new Graphics();
+      draw(g);
+      const pic = g.context.instructions.find((i) => i.action === 'texture');
+      expect((pic?.data as { alpha: number }).alpha).toBe(1);
+    }
+  });
 });

@@ -22,9 +22,6 @@ export const army: Widen<typeof en> = {
     },
     tag: { mole: 'Menggali', shield: 'Berperisai', mortar: 'Menembak', egg: 'Menetas', mite: 'Gerombolan' },
     counter: {
-      mole: 'Tikus tanah yang diperlambat tak bisa menggali',
-      shield: 'Racun, petir, dan cahaya melewati perisai',
-      mortar: 'Angin menjatuhkannya dari dudukannya',
       egg: 'Api membersihkan tungau sekaligus',
     },
   },

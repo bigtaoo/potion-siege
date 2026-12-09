@@ -22,9 +22,6 @@ export const army: Widen<typeof en> = {
     },
     tag: { mole: 'Scava', shield: 'Scudato', mortar: 'Bombarda', egg: 'Si schiude', mite: 'Sciame' },
     counter: {
-      mole: 'Una talpa rallentata non può scavare',
-      shield: 'Veleno, fulmine e luce aggirano lo scudo',
-      mortar: 'Il vento lo fa cadere dal supporto',
       egg: 'Il fuoco spazza via gli acari in un colpo',
     },
   },

@@ -22,9 +22,6 @@ export const army: Widen<typeof en> = {
     },
     tag: { mole: 'Creuse', shield: 'Blindée', mortar: 'Bombarde', egg: 'Éclot', mite: 'Essaim' },
     counter: {
-      mole: 'Une taupe ralentie ne peut pas creuser',
-      shield: 'Poison, foudre et lumière contournent le bouclier',
-      mortar: 'Le vent le fait tomber de son affût',
       egg: 'Le feu balaie les mites d’un coup',
     },
   },
