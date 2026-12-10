@@ -301,7 +301,7 @@
 - `/c` 的 `Date` 头由 Node 自动带上，但浏览器跨域时读不到。所以 `remoteConfig.answer` 的响应要加上
   `Access-Control-Expose-Headers: Date`。
 - `Date` 精确到秒，加上 CDN 缓存（`Age` 头，≤300 s）的误差，最多差 5 分钟，活动窗口按小时算，足够了。
-  第二阶段读 `Date − Age`。
+  第二阶段读 `Date + Age`（2026-12-10 改正：缓存的回应里 `Date` 是源站生成它的时间，`Age` 是之后在缓存里放了多久，现在约等于两者相加；原来写的「减」是错的）。
 
 ### 5.3 服务器能查的
 

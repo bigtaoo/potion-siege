@@ -306,6 +306,45 @@ To go back, put a table with the old values, or remove the file (`ssh blightbloo
 their kept table at their next launch. `remote.json` is not in the nightly backup; keep
 `table.json` with the private key.
 
+### Limited-time events (S20, 2026-12-10)
+
+A table may also carry `"events": [...]`, up to 4 limited-time events (`server/eventKeys.mjs`,
+design in `ref/design/s20-events-pass.md`): an id (`[a-z0-9]{3,16}`), a kind (`lineup`, `tower`
+or `rush`) with one of its three names, `from` and `to` as UTC times (`2027-01-11T00:00Z`, 1 to 14
+days apart), the kind's battle `params` and coin `earn`, and a `shop` of 1-8 lines from the
+catalog (crystals, shards, pouch, wood, silver, gold, badge; never coins), worth at most 1500
+crystals bought out. Each event shows a day before `from`, and its shop stays open `claimHours`
+(72) after `to`; no more than 2 events may be shown at once. The server and the signing script
+refuse a table whose events break any of this; the game's main chunk only lets the list through.
+
+**Install order.** A server from before S20 refuses any table with `events` (unknown field) and
+answers 204, and a 204 makes every game drop its kept table. So:
+
+1. Install the S20 server modules on the box by hand (`eventKeys.mjs` new, `remoteKeys.mjs`,
+   `remoteConfig.mjs`, `collector.mjs`) and restart the collector.
+2. Check the box's hashes against these (LF line ends, `tr -d '\r' < f | sha256sum`):
+
+   ```
+   e14cbadd6041a08be59837c4256345613edff6ddc9db3bca527861963a02b90c  eventKeys.mjs  (new)
+   bbdcb01e165bbca29f8cbba556860b10c214b9b138b60ccec7c8a4f1e841d187  remoteKeys.mjs  (events field)
+   1d77273b75e34188e4ca54703cccd6910387ab293a1885fa85d37f595086cdaf  remoteConfig.mjs  (checks events, exposes Date)
+   537ae50ec180b0dc318694e6a6f8c3bddde793ca8699eb78b44cef09ec16ba1c  collector.mjs  (5 event names)
+   ```
+
+3. Only then sign and copy the first table with `events`, as under "Changing a number".
+
+`GET /c` now also sends `Access-Control-Expose-Headers: Date, Age`, so a web build can read the
+server's clock (`Date` plus `Age`: a cached answer is that much older) where its platform gives none.
+
+**Event ids.** An id names one event for good: a player's coins and buys are kept under it. `sign`
+keeps `eventIds.txt` beside the private key (one `id from` line per event it signed) and refuses
+an id signed before with another `from`; the same event, same `from`, can be signed again, so a
+running event rides along into the next table. Keep `eventIds.txt` with the key. `verify` prints
+each event's preview, play and shop-close times in UTC and Beijing time; check them before the
+`scp`. To end an event early, sign a table without it (or remove `remote.json`): a game that no
+longer finds it ends it at once, turns the coins left into crystals (2 coins = 1) and keeps what
+was bought.
+
 ## Deploy from CI
 
 Every green push to `main` that touches more than docs deploys it (`.github/workflows/ci.yml`,

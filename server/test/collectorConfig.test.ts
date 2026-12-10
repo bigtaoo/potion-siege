@@ -7,6 +7,7 @@ import { rateOf } from '../collectorLimits.mjs';
 import { CONFIG_MAX_AGE } from '../remoteConfig.mjs';
 import { generateKeys, signTable } from '../../scripts/remoteConfig.mjs';
 import { DIR, lines, load, NOON, request, resetState, state, TODAY } from './collectorHarness';
+import { goodEvent } from './eventFixtures';
 
 vi.mock('node:http', async () => (await import('./collectorHarness')).fakeHttp);
 vi.mock('node:fs', async () => (await import('./collectorHarness')).fakeFs);
@@ -58,6 +59,22 @@ describe('GET /c', () => {
     expect(String(vi.mocked(console.log).mock.calls.at(-1)?.[0])).toMatch(/refused.*meta.heroMax/);
     put('not json', Date.now() + 1000);
     expect(request(handler, 'GET', '/c').res.status).toBe(204);
+  });
+
+  it('serves a table with events, lets the page read its Date, and refuses one whose events break the rules', async () => {
+    const handler = await load();
+    const { privateJwk } = await generateKeys();
+    const env = await signTable({ id: 'ev1', set: {}, events: [goodEvent()] }, privateJwk);
+    put(JSON.stringify(env));
+    const got = request(handler, 'GET', '/c').res;
+    expect(got.status).toBe(200);
+    expect(got.headers['Access-Control-Expose-Headers']).toBe('Date, Age');
+    const body = JSON.stringify({ id: 'ev2', set: {}, events: [{ ...goodEvent(), kind: 'raid' }] });
+    put(JSON.stringify({ body, sig: `${'A'.repeat(86)}==` }), Date.now() + 1000);
+    const refused = request(handler, 'GET', '/c').res;
+    expect(refused.status).toBe(204);
+    expect(refused.headers['Access-Control-Expose-Headers']).toBe('Date, Age');
+    expect(String(vi.mocked(console.log).mock.calls.at(-1)?.[0])).toMatch(/refused.*kind must be/);
   });
 
   it('is charged to its own budget', async () => {

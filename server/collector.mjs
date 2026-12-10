@@ -138,9 +138,10 @@ function beaconLine(url, received, country) {
 const EVENTS = new Set([
   'ad_challenge', 'ad_midgame', 'ad_offer', 'ad_paced', 'ad_result', 'ad_shop', 'alive', 'anomaly', 'battle_start_tap',
   'cast', 'challenge_end', 'challenge_start', 'crystals', 'daily_claim', 'dialog', 'duel_answer', 'duel_send', 'endless_end', 'endless_start',
+  'event_buy', 'event_end', 'event_open', 'event_run',
   'feedback', 'feedback_shown', 'feedback_skip', 'first_input', 'friend_add', 'guide_step', 'idle_hint', 'first_merge', 'first_summon', 'first_ultimate',
   'first_upgrade', 'first_win', 'hint_upgrade_button', 'hint_upgrade_done', 'hint_upgrade_tab', 'home_view', 'iap',
-  'language', 'lineup', 'meta_buy', 'perf', 'privacy', 'result_action', 'result_shown', 'run_end', 'run_hidden',
+  'language', 'lineup', 'meta_buy', 'pass_claim', 'perf', 'privacy', 'result_action', 'result_shown', 'run_end', 'run_hidden',
   'run_quit', 'run_start', 'session_end', 'session_start', 'share', 'skill_pick', 'stars', 'rebrew', 'stuck_exit', 'talent', 'tutorial_assist', 'tutorial_end',
   'tutorial_step', 'viewport', 'wave_start', 'rune', 'rune_op',
 ]);
