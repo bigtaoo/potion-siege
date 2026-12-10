@@ -9,7 +9,8 @@ import { t } from '../i18n';
 import { gameDay } from '../sim/daily';
 import { GUIDE_CHAPTERS } from '../sim/guide';
 import { newMeta, type MetaSave } from '../sim/meta';
-import { guideAim, guideWorkshop } from './homeGuide';
+import { guideAim, guideWorkshop, RULES } from './homeGuide';
+import { liveShown } from './homeGuideLate';
 import { home } from './homeScreen';
 import { englishPage, texts, world, type World } from './testWorld';
 
@@ -126,5 +127,23 @@ describe("chapter 2's workshop step", () => {
     expect(guideWorkshop(m)).toBe('wall');
     m.crystals = 0;
     expect(guideWorkshop(m)).toBeNull();
+  });
+});
+
+describe("the welcome gifts' step once the season pass has their medal", () => {
+  it('goes through the tasks panel to the gifts, and back to their own medal without the pass', () => {
+    const gift = RULES.gift;
+    const m = newMeta();
+    const at = (panel: 'tasks' | 'welcome' | null) => gift.aim(m, { panel, tab: 'battle', today: '2027-01-12' });
+    liveShown.pass = true;
+    try {
+      expect([at(null), at('tasks'), at('welcome')]).toEqual(['top_tasks', 'tasks_welcome', 'claim_welcome']);
+      expect(gift.tap('panel', 'tasks')).toBe('path');
+    } finally {
+      liveShown.pass = false;
+    }
+    expect([at(null), at('tasks'), at('welcome')]).toEqual(['top_welcome', null, 'claim_welcome']);
+    expect(gift.tap('panel', 'tasks')).toBeUndefined();
+    expect(gift.tap('claimWelcome', null)).toBe('done');
   });
 });

@@ -100,6 +100,8 @@ export interface HomeActions {
   boardTab(board: BoardId): void;
   /** The leaderboard panel's friends and duels; absent where there are none (Yandex, no collector). */
   social?(): void;
+  /** The events panel or the season pass's (S20), from the battle tab's pill or the bar's medal. */
+  live?(which: 'events' | 'pass'): void;
 }
 
 /** The iOS app's reminders: 'blocked' when refused in the phone's settings. */
@@ -133,6 +135,15 @@ export interface HomeExtras {
   board?: BoardView;
   /** The brewing rack once it is open: what emptying it pays now, and whether it is full. */
   rack?: { fill: number; full: boolean };
+  /** The events' pill and the season pass's medal, once the live chunk worked them out. */
+  live?: LiveBar;
+}
+
+/** The live chunk's entries on the home screen (S20), its words already in the player's language:
+ *  the soonest event's name and time on the battle tab, the pass's level on the top bar. */
+export interface LiveBar {
+  pill?: { text: string; dot: boolean };
+  medal?: { name: string; level: number; dot: boolean };
 }
 
 /** What the leaderboard panel shows: the board picked, and its page, or where it is at. */

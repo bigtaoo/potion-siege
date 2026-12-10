@@ -8,7 +8,7 @@ export const GUIDE_ORDER = [
   'gift', 'upgrade', 'upgradeMore', 'upgradeLast', 'bossCard', 'toBattle1',
   'chapter1', 'upgrade2', 'castTip', 'stars', 'login', 'tasks', 'heroes2', 'workshop', 'toBattle2',
   'pickTip', 'flyerTip', 'codex', 'shop', 'heroes3', 'challenge', 'toBattle3',
-  'speedTip', 'lineup', 'sieve', 'starChest', 'chapterChest', 'hard', 'endless',
+  'speedTip', 'lineup', 'sieve', 'starChest', 'chapterChest', 'hard', 'endless', 'pass', 'events',
   'chapter2', 'chapter3', 'chapter4', 'chapter5',
 ];
 const RESULTS = ['done', 'skipped', 'other', 'none'];

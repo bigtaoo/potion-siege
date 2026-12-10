@@ -18,7 +18,7 @@ describe('the home guide in the save', () => {
     expect(markGuide(m, 'tasks')).toBe(false);
     expect(guideLeft(m)).toEqual(['login', 'heroes2', 'workshop', 'toBattle2']);
     expect(markGuide(m, 'starChest')).toBe(true);
-    expect(laterLeft(m)).toEqual(['chapterChest', 'lineup', 'sieve', 'endless', 'hard']);
+    expect(laterLeft(m)).toEqual(['chapterChest', 'lineup', 'sieve', 'endless', 'hard', 'pass', 'events']);
     expect([1, 2, 3].map((ch) => toBattle(ch as 1 | 2 | 3))).toEqual(['toBattle1', 'toBattle2', 'toBattle3']);
     m.runs = 0;
     expect(guideLeft(m)).toEqual([]);

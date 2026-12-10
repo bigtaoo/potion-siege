@@ -1,7 +1,8 @@
 // The home guide's one-time pointers after its three chapters (docs/onboarding-plan.md, "之后"):
 // the first time a chapter's chest or a star chest waits, a new potion sits on the bench, or
 // endless or hard mode opens, or the crystal sieve's first level pays once the chapters are
-// over, the hand points the way there once. A pointer with nothing to do
+// over, or the season pass's medal or an event's pill first shows (S20), the hand points the way
+// there once. A pointer with nothing to do
 // yet just waits; one tap off its path counts it as gone round.
 
 import { CHAPTER_COUNT, chestWaiting } from '../sim/chapters';
@@ -18,6 +19,9 @@ const chapters = (claim: string) => (act: string, arg: unknown) =>
   act === claim ? 'done' : (act === 'tab' && arg === 'battle') || (act === 'panel' && arg === 'chapters') ? 'path' : undefined;
 const onBattle = (done: string) => (act: string, arg: unknown) => (act === done ? 'done' : act === 'tab' && arg === 'battle' ? 'path' : undefined);
 const anyChapter = (m: MetaSave, test: (m: MetaSave, ch: number) => boolean) => Array.from({ length: CHAPTER_COUNT }, (_, i) => i + 1).some((ch) => test(m, ch));
+
+/** Whether the live chunk put the pass's medal and an event's pill on the home screen (live/homeLive.ts). */
+export const liveShown = { pass: false, events: false };
 
 export const LATER_RULES: Record<GuideLater, Rule> = {
   chapterChest: {
@@ -49,5 +53,15 @@ export const LATER_RULES: Record<GuideLater, Rule> = {
     can: (m) => !m.stars.hardMode && anyChapter(m, hardOpen),
     aim: (_m, w) => onTab('battle', 'hardToggle')(w),
     tap: onBattle('hardMode'),
+  },
+  pass: {
+    can: () => liveShown.pass,
+    aim: (_m, w) => (w.panel ? null : 'top_pass'),
+    tap: (act, arg) => (act === 'live' && arg === 'pass' ? 'done' : undefined),
+  },
+  events: {
+    can: () => liveShown.events,
+    aim: (_m, w) => onTab('battle', 'livePill')(w),
+    tap: (act, arg) => (act === 'live' && arg === 'events' ? 'done' : act === 'tab' && arg === 'battle' ? 'path' : undefined),
   },
 };

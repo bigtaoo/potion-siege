@@ -15,9 +15,9 @@ export const GUIDE_CHAPTERS = [
 ] as const;
 
 /** One-time pointers on any home screen, the first time each has something to do: a chapter's
- *  chest, a star chest, a new potion to field, endless mode, hard mode. A chapter's start step
- *  waits for them. */
-export const GUIDE_LATER = ['chapterChest', 'starChest', 'lineup', 'sieve', 'endless', 'hard'] as const;
+ *  chest, a star chest, a new potion to field, endless mode, hard mode, the season pass's medal
+ *  and an event's pill (S20). A chapter's start step waits for them. */
+export const GUIDE_LATER = ['chapterChest', 'starChest', 'lineup', 'sieve', 'endless', 'hard', 'pass', 'events'] as const;
 
 /** The card at the start of each chapter's first battle (game/storyBeats.ts), chapter 1's on battle 2. */
 export const CHAPTER_CARDS = ['chapter1', 'chapter2', 'chapter3', 'chapter4', 'chapter5'] as const;

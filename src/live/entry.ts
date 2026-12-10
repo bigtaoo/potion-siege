@@ -7,3 +7,4 @@ export { passMedal } from './passPanel';
 export type { EventPanelHost } from './eventPanel';
 export { gameHost, readyHost } from './gameHost';
 export { gameEvents, gamePass } from './gameOpen';
+export { liveEnter, liveOpen, liveTick } from './homeLive';
