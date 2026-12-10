@@ -8,6 +8,7 @@ import { RESIST } from '../enemies';
 import { battleSetup, newMeta } from '../meta';
 import { FP, ticks, toFp } from '../math/fixed';
 import { react } from '../reactions';
+import { runeOf } from '../runeCodes';
 import { enemy, still } from '../stillField';
 import type { Enemy, HeroKind, Projectile } from '../types';
 import { auraOf, besides, sealOf } from './amber';
@@ -280,5 +281,17 @@ describe('a battle with all three', () => {
     expect(JSON.stringify(a.dealt)).toBe(JSON.stringify(c.dealt));
     expect(a.result).toBe(c.result);
     for (const k of ['amber', 'comet', 'charm'] as const) expect(a.dealt[k]).toBeGreaterThan(0);
+  });
+
+  it('takes S19 runes like the older potions: a legendary sweep on each makes its hit land harder', () => {
+    for (const kind of ['amber', 'comet', 'charm'] as const) {
+      const lost1 = (runes?: number[]) => {
+        const b = still(runes ? { ...battleSetup(newMeta()), runes: { [kind]: runes } } : undefined);
+        const e = enemy(b, 500, 400, 100000);
+        hit(b, throwAt(kind, e, 40), e);
+        return lost(e);
+      };
+      expect(lost1([runeOf(2, 3)]), kind).toBeGreaterThan(lost1());
+    }
   });
 });

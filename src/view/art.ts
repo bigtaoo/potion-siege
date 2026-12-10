@@ -4,7 +4,7 @@
 import { Assets, Container, Sprite, Texture } from 'pixi.js';
 import { HERO_KINDS, LINEUP, type EnemyKind, type HeroKind } from '../sim/types';
 import { SKILL_IDS, skillHeroes, type SkillId } from '../sim/skills';
-import { k2Names, K2_SKILL_IDS } from '../sim/kinds2Skills';
+import { K2_SKILL_IDS } from '../sim/kinds2Skills';
 import { isLand } from './landView';
 import type { PotionLook } from './potion';
 import { artLook } from './artLook';
@@ -17,16 +17,13 @@ import { loadLaterCuts } from './rig/later';
  *  first battle, the rest only once the other potions join. S18's fifteen are named here, not looked
  *  up: whose card each is comes with their chunk (sim/kinds2/cards.ts), after this list is made. */
 const K2_ICONS = new Set<SkillId>(K2_SKILL_IDS);
-/** Art not painted yet and so not fetched (ref/design/s18-units-batch2.md): batch 2's card icons (a
- *  card shows its potion's bottle meanwhile). */
-const NO_ICON = new Set<SkillId>((['amber', 'comet', 'charm'] as const).flatMap(k2Names));
 const heroIcons = (early: boolean) =>
   [
     ...SKILL_IDS.filter((id) => {
       const { hero, with: other } = skillHeroes(id);
       return !K2_ICONS.has(id) && !!hero && (LINEUP.includes(hero) && (!other || LINEUP.includes(other))) === early;
     }),
-    ...(early ? [] : K2_SKILL_IDS.filter((id) => !NO_ICON.has(id))),
+    ...(early ? [] : K2_SKILL_IDS),
   ].map((id) => `icon_${id}`);
 /** The potions outside the lineup. */
 const LATE_KINDS = HERO_KINDS.filter((k) => !LINEUP.includes(k));
