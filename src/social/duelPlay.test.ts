@@ -5,7 +5,7 @@ import { parseMeta } from '../sim/metaSchema';
 import { activeRemote, applyRemote } from '../sim/remote';
 import type { Answer, Duel, SocialApi } from './api';
 import { duelEnd, playDuel, type DuelGame } from './duelPlay';
-import type { DuelRun } from '../game/runSession';
+import type { OwnRun } from '../game/runSession';
 import type { Game } from '../app';
 import { REPLAY_VERSION } from '../sim/replay';
 
@@ -42,7 +42,7 @@ function game() {
     session: {},
   } as unknown as DuelGame;
   // the run the duel set on the session, with its battle
-  const duelOf = (): { run: DuelRun; b: Battle } | undefined => started[0] && { run: g.session.duel as DuelRun, b: started[0].b };
+  const duelOf = (): { run: OwnRun; b: Battle } | undefined => started[0] && { run: g.session.own as OwnRun, b: started[0].b };
   return { g, started, tracked, duelOf };
 }
 
@@ -103,7 +103,7 @@ describe('answering a duel', () => {
     };
     expect(() => playDuel(g, api().api, duel(), () => {})).toThrow('no view');
     expect(activeRemote()).toEqual(mine);
-    expect(g.session.duel).toBeUndefined();
+    expect(g.session.own).toBeUndefined();
     expect(g.platform.gameplayStart).not.toHaveBeenCalled();
   });
 });

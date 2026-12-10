@@ -71,6 +71,11 @@ export const EVENT_NOTES: Record<string, string> = {
   duel_answer: '应战对决打完：`wave`、`secs`、`whole`（打到结束而不是中途离开）',
   rune: '回主页时一个符文掉落掷出（S19）：`rune`（编码 = 种类 × 4 + 档）、`row`（掉率行：挑战档或无尽）、`gone`（背包满时分解掉的那个，没有为 -1）、`run`',
   rune_op: '符文面板里一次操作（S19）：`op`（fit / off / refine / dismantle）、`kind`（药水）、`rune`、`shards`（操作后碎片）、`run`',
+  event_open: '活动面板打开（S20），面板里每个活动一行：`ev`（活动 id）',
+  event_run: '一场活动战斗结算（S20）：`ev`、`won`、`coins`（这场给的活动币，过了当天给币场次为 0）',
+  event_buy: '活动商店买一件（S20）：`ev`、`item`（商品种类，如 crystals）、`n`（一份给多少）、`price`（活动币）',
+  event_end: '活动结束，回主页时记一次（S20）：`ev`、`coins`（剩下的币）、`crystals`（按 2 币 = 1 水晶换成的）',
+  pass_claim: '领一级通行证奖励（S20）：`lv`（1–30）、`season`（赛季号）',
 };
 
 /** `body` (the inside of an array literal) without its line and block comments. */

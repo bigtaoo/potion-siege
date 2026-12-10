@@ -36,7 +36,7 @@ import type { HomeActions, HomePanel, HomeTab } from "../view/Home";
 import { challengeShown, lineupUpgrade } from "../view/nudges";
 import { guideMark } from "../view/home/guideMark";
 import { inPanel, onTab, type Rule } from "./guideRules";
-import { LATER_RULES } from "./homeGuideLate";
+import { LATER_RULES, liveShown } from "./homeGuideLate";
 
 /** What a step points at on this screen: the label of its target (null while a panel that is
  *  not its own and not one the guide leaves open is up), its line, the potion an upgrade step is
@@ -129,11 +129,13 @@ const toBattle: Rule = {
 export const RULES: Record<GuideStep, Rule> = {
   gift: {
     can: (m, today) => welcomeOn(m) && canClaimWelcome(m, today),
-    aim: (_m, w) => inPanel("welcome", "top_welcome", "claim_welcome")(w),
+    // once the season pass has the gifts' medal, they open from the tasks panel (view/home/topBar.ts)
+    aim: (_m, w) =>
+      liveShown.pass && w.panel === "tasks" ? "tasks_welcome" : inPanel("welcome", liveShown.pass ? "top_tasks" : "top_welcome", "claim_welcome")(w),
     tap: (act, arg) =>
       act === "claimWelcome"
         ? "done"
-        : act === "panel" && arg === "welcome"
+        : act === "panel" && (arg === "welcome" || (liveShown.pass && arg === "tasks"))
           ? "path"
           : undefined,
   },
@@ -328,12 +330,13 @@ function aimAt(
   };
 }
 
-/** The step's line: none on the upgrade's second and third pointing. */
+/** The step's line: none on the upgrade's second and third pointing, nor at the pass's medal or
+ *  an event's pill, which say what they are themselves. */
 export function guideText(
   step: GuideStep | GuideLater,
   stage: number,
 ): string | null {
-  if (step === "upgradeMore" || step === "upgradeLast") return null;
+  if (step === "upgradeMore" || step === "upgradeLast" || step === "pass" || step === "events") return null;
   if (step === "heroes2" || step === "heroes3") return t("guide.upgrade");
   if (step === "toBattle1") return t("guide.toBattle1", { n: stage });
   if (step === "toBattle2" || step === "toBattle3")

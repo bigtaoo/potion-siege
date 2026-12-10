@@ -49,6 +49,10 @@
 | `duel_send` | 无尽结果发对决给好友（S22）：`to`（人数）、`wave` |
 | `endless_end` | 无尽结束：`wave`、`best`、`record`、`gain`、`milestones`、`revived` |
 | `endless_start` | 无尽开始：`best`、`runs` |
+| `event_buy` | 活动商店买一件（S20）：`ev`、`item`（商品种类，如 crystals）、`n`（一份给多少）、`price`（活动币） |
+| `event_end` | 活动结束，回主页时记一次（S20）：`ev`、`coins`（剩下的币）、`crystals`（按 2 币 = 1 水晶换成的） |
+| `event_open` | 活动面板打开（S20），面板里每个活动一行：`ev`（活动 id） |
+| `event_run` | 一场活动战斗结算（S20）：`ev`、`won`、`coins`（这场给的活动币，过了当天给币场次为 0） |
 | `feedback` | 评分提交：`rating`、`text` |
 | `feedback_shown` | 网页版第 3 局后的一次性评分问题出现 |
 | `feedback_skip` | 评分被关掉：`how` |
@@ -70,6 +74,7 @@
 | `language` | 玩家换语言：`lang`、`from` |
 | `lineup` | 换上阵药水：`out`、`in` |
 | `meta_buy` | 工坊或药水升级花水晶：`item`、`level`、`crystals` |
+| `pass_claim` | 领一级通行证奖励（S20）：`lv`（1–30）、`season`（赛季号） |
 | `perf` | 帧率采样，离开、结束、退出战斗时：帧时长分位、长任务等 |
 | `privacy` | 同意面板或设置里切换数据收集：`on`、`from`（ask/settings） |
 | `rebrew` | 重酿：`essence`、`peak`、`count` |

@@ -306,6 +306,62 @@ To go back, put a table with the old values, or remove the file (`ssh blightbloo
 their kept table at their next launch. `remote.json` is not in the nightly backup; keep
 `table.json` with the private key.
 
+### Limited-time events (S20, 2026-12-10)
+
+A table may also carry `"events": [...]`, up to 4 limited-time events (`server/eventKeys.mjs`,
+design in `ref/design/s20-events-pass.md`): an id (`[a-z0-9]{3,16}`), a kind (`lineup`, `tower`
+or `rush`) with one of its three names, `from` and `to` as UTC times (`2027-01-11T00:00Z`, 1 to 14
+days apart), the kind's battle `params` and coin `earn`, and a `shop` of 1-8 lines from the
+catalog (crystals, shards, pouch, wood, silver, gold, badge; never coins), worth at most 1500
+crystals bought out. Each event shows a day before `from`, and its shop stays open `claimHours`
+(72) after `to`; no more than 2 events may be shown at once. The server and the signing script
+refuse a table whose events break any of this; the game's main chunk only lets the list through.
+
+**Install order.** A server from before S20 refuses any table with `events` (unknown field) and
+answers 204, and a 204 makes every game drop its kept table. So:
+
+1. Put the S20 server on the box first: four modules, `eventKeys.mjs` (new), `remoteKeys.mjs`,
+   `remoteConfig.mjs` and `collector.mjs` (S19's two rune names plus S20's five: `event_open`,
+   `event_run`, `event_buy`, `event_end`, `pass_claim`). The deploy on the push to `main` takes
+   them ("Deploy from CI"; the `Dockerfile` copies `*.mjs`, so the new module needs no hand step),
+   or copy them by hand and restart the collector. S20 changes none of the three hand files
+   (`Dockerfile`, `docker-compose.yml`, `ci-deploy.sh`).
+2. Check the box's hashes against these, both the files and the running image (LF line ends, as
+   `tr -d '\r' < server/<f> | sha256sum` gives them here; the deploy's `box-sha256` lines must show
+   the same):
+
+   ```
+   ccf8d47613b2868acb6b22e6830921e21582b967842fdc68382a5526c21909dc  eventKeys.mjs  (new)
+   02ceb16672fa3e1a37e85e309e4ea1a917b6c202607d9feb5eb957392125b308  remoteKeys.mjs  (events field)
+   1d77273b75e34188e4ca54703cccd6910387ab293a1885fa85d37f595086cdaf  remoteConfig.mjs  (checks events, exposes Date)
+   ae582d7525f65b4cf87698a82d80b3e05952082518c7eb2aef2ecf4ba5d27ef3  collector.mjs  (S19's 2 + S20's 5 event names)
+   ```
+
+   ```bash
+   ssh blightbloom 'cd /home/deploy/potion-siege && sha256sum eventKeys.mjs remoteKeys.mjs remoteConfig.mjs collector.mjs'
+   ssh blightbloom 'docker exec ps-collector sh -c "cd /app && sha256sum eventKeys.mjs remoteKeys.mjs remoteConfig.mjs collector.mjs"'
+   curl -s -o /dev/null -D - https://ps.gamestao.com/c | grep -i expose   # Date, Age: the S20 remoteConfig.mjs runs
+   ```
+
+3. Only then sign and copy the first table with `events`, as under "Changing a number", and check
+   `curl -s https://ps.gamestao.com/c` shows it (a 204 there means the box refused it: take the file
+   away at once, the games drop their kept table on a 204).
+   Give each event of the first season `"paidRuns": 1` in its `earn` (owner, 2026-12-10: one paying
+   run a day, so a casual player's day still reaches the frontier; retuned from the `event_run`
+   events after the first season). Left out, it is 3.
+
+`GET /c` now also sends `Access-Control-Expose-Headers: Date, Age`, so a web build can read the
+server's clock (`Date` plus `Age`: a cached answer is that much older) where its platform gives none.
+
+**Event ids.** An id names one event for good: a player's coins and buys are kept under it. `sign`
+keeps `eventIds.txt` beside the private key (one `id from` line per event it signed) and refuses
+an id signed before with another `from`; the same event, same `from`, can be signed again, so a
+running event rides along into the next table. Keep `eventIds.txt` with the key. `verify` prints
+each event's preview, play and shop-close times in UTC and Beijing time; check them before the
+`scp`. To end an event early, sign a table without it (or remove `remote.json`): a game that no
+longer finds it ends it at once, turns the coins left into crystals (2 coins = 1) and keeps what
+was bought.
+
 ## Deploy from CI
 
 Every green push to `main` that touches more than docs deploys it (`.github/workflows/ci.yml`,

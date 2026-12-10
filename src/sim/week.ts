@@ -28,6 +28,8 @@ export interface WeekSave {
   /** Daily challenges played this week. */
   challenges: number;
   claimed: WeekTaskId[];
+  /** Weekly tasks claimed, ever (S20: the pass's weekDone); kept across weeks. */
+  done: number;
 }
 
 export interface WeekRule {
@@ -37,7 +39,7 @@ export interface WeekRule {
 }
 
 export function newWeek(): WeekSave {
-  return { id: '', best: 0, reactions: 0, kinds: [], challenges: 0, claimed: [] };
+  return { id: '', best: 0, reactions: 0, kinds: [], challenges: 0, claimed: [], done: 0 };
 }
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
@@ -50,6 +52,7 @@ export function parseWeek(raw: unknown): WeekSave {
   out.best = Math.min(999, n(d.best));
   out.reactions = n(d.reactions);
   out.challenges = Math.min(7, n(d.challenges));
+  out.done = n(d.done);
   if (Array.isArray(d.kinds)) out.kinds = REACTION_IDS.filter((id) => (d.kinds as unknown[]).includes(id));
   if (Array.isArray(d.claimed)) out.claimed = WEEK_TASKS.filter((id) => (d.claimed as unknown[]).includes(id));
   return out;
@@ -97,7 +100,7 @@ export function weekBest(m: MetaSave, day: string): number {
 export function rollWeek(m: MetaSave, day: string): void {
   const id = weekOf(day);
   if (!(id > m.alchemy.week.id)) return;
-  m.alchemy.week = { ...newWeek(), id };
+  m.alchemy.week = { ...newWeek(), id, done: m.alchemy.week.done };
 }
 
 /** The tower's setup under the week's rule. */
@@ -156,6 +159,7 @@ export function claimWeekTask(m: MetaSave, id: WeekTaskId): number {
   const w = m.alchemy.week;
   if (w.claimed.includes(id) || !weekTaskDone(m, id)) return 0;
   w.claimed.push(id);
+  w.done++;
   earnCrystals(m, weekReward(id));
   return weekReward(id);
 }

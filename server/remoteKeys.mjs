@@ -3,11 +3,14 @@
 // the game (src/sim/remote.ts, src/remote/). Plain JavaScript with no imports, so node runs it as is
 // in the container and Vite bundles it into the game.
 //
-// A table is { id, set, buckets? }: `set` is a flat map of allowed dotted keys to values, applied
-// to every player; `buckets` maps a bucket range ("0-4", "7") to a set that applies on top for the
-// players in it. A player's bucket, 0 to BUCKETS - 1, is fixed on their first launch
-// (src/analytics/analytics.ts PlayerRecord.bucket): the install ID's hash (bucketOf) when there
-// is one then, else a random draw.
+// A table is { id, set, buckets?, events? }: `set` is a flat map of allowed dotted keys to
+// values, applied to every player; `buckets` maps a bucket range ("0-4", "7") to a set that
+// applies on top for the players in it. A player's bucket, 0 to BUCKETS - 1, is fixed on their
+// first launch (src/analytics/analytics.ts PlayerRecord.bucket): the install ID's hash (bucketOf)
+// when there is one then, else a random draw. `events` lists up to MAX_EVENTS limited-time
+// events, whose own rules are in server/eventKeys.mjs: passed in as `checkEvents` where a table is
+// signed or served; the game's main chunk only lets the list through, and its lazy live chunk
+// takes the events that pass.
 //
 // Only the keys in ALLOWED can change remotely: the first stages' wave counts, the enemy hit point
 // scales, the battle rewards and the feature flags. Anything else, or a value out of its range,
@@ -29,6 +32,8 @@ export const MAX_ENVELOPE = 16 * 1024;
  *  (src/remote/firstSeedRemote.test.ts holds every allowed count to a win). */
 export const RAMP_MIN = 5;
 export const RAMP_MAX = 12;
+/** Events in one table, at most (server/eventKeys.mjs MAX_EVENTS). */
+export const MAX_EVENTS = 4;
 
 /** How many bytes `text` takes as UTF-8, without encoding it (no TextEncoder needed).
  *  @param {string} text @returns {number} */
@@ -47,7 +52,8 @@ export function utf8Bytes(text) {
 
 /** @typedef {number | number[] | boolean} RemoteValue */
 /** @typedef {Record<string, RemoteValue>} RemoteSet */
-/** @typedef {{ id: string, set: RemoteSet, buckets?: Record<string, RemoteSet> }} RemoteTable */
+/** @typedef {{ id: string, set: RemoteSet, buckets?: Record<string, RemoteSet>, events?: unknown[] }} RemoteTable */
+/** @typedef {(raw: unknown) => { events: unknown[], errors: string[] }} EventCheck */
 /** @typedef {{ body: string, sig: string, table: RemoteTable, errors: string[] }} OpenedEnvelope */
 
 /** Each feature flag and its value when no table sets it. */
@@ -56,6 +62,8 @@ export const FLAG_DEFAULTS = Object.freeze({
   chapterCards: true,
   /** The story line on the first battle's result screen (src/game/storyBeats.ts). */
   storyIntro: true,
+  /** The season pass's entry on the home screen (src/live/); levels reached stay claimable without it. */
+  pass: true,
 });
 
 /** @param {number} lo @param {number} hi @param {boolean} [int] */
@@ -125,16 +133,17 @@ export function bucketsIn(key) {
 
 /**
  * A table as the rules allow it, and what is wrong with it. Only a table with no errors is
- * signed, served or taken.
- * @param {unknown} raw @returns {{ table: RemoteTable, errors: string[] }}
+ * signed, served or taken. `checkEvents` (eventKeys.mjs cleanEvents) checks each event; without
+ * it the list only has to be a list of at most MAX_EVENTS.
+ * @param {unknown} raw @param {EventCheck} [checkEvents] @returns {{ table: RemoteTable, errors: string[] }}
  */
-export function cleanTable(raw) {
+export function cleanTable(raw, checkEvents) {
   /** @type {string[]} */
   const errors = [];
   if (!isObject(raw)) return { table: { id: '', set: {} }, errors: ['the table is not an object'] };
   const id = typeof raw.id === 'string' && new RegExp(`^[\\w.-]{1,${MAX_ID}}$`).test(raw.id) ? raw.id : '';
   if (!id) errors.push(`id must be 1 to ${MAX_ID} letters, digits, _ . or -`);
-  for (const k of Object.keys(raw)) if (!['id', 'set', 'buckets'].includes(k)) errors.push(`unknown field ${k}`);
+  for (const k of Object.keys(raw)) if (!['id', 'set', 'buckets', 'events'].includes(k)) errors.push(`unknown field ${k}`);
   const base = cleanSet(raw.set ?? {});
   errors.push(...base.errors);
   /** @type {RemoteTable} */
@@ -161,6 +170,14 @@ export function cleanTable(raw) {
       }
       table.buckets = arms;
     }
+  }
+  if (raw.events !== undefined) {
+    if (!Array.isArray(raw.events) || raw.events.length > MAX_EVENTS) errors.push(`events must be a list of at most ${MAX_EVENTS}`);
+    else if (checkEvents) {
+      const ev = checkEvents(raw.events);
+      errors.push(...ev.errors);
+      table.events = ev.events;
+    } else table.events = [...raw.events];
   }
   return { table, errors };
 }
@@ -196,10 +213,10 @@ export function bucketOf(uid) {
 
 /**
  * An envelope's text opened: its body, signature and table, and what is wrong with it (the
- * signature is not checked here: verifyEnvelope).
- * @param {string} text @returns {OpenedEnvelope}
+ * signature is not checked here: verifyEnvelope). `checkEvents` as for cleanTable.
+ * @param {string} text @param {EventCheck} [checkEvents] @returns {OpenedEnvelope}
  */
-export function openEnvelope(text) {
+export function openEnvelope(text, checkEvents) {
   const empty = { body: '', sig: '', table: { id: '', set: {} } };
   if (utf8Bytes(text) > MAX_ENVELOPE) return { ...empty, errors: [`the envelope is over ${MAX_ENVELOPE} bytes`] };
   let env = null;
@@ -217,7 +234,7 @@ export function openEnvelope(text) {
   } catch {
     return { ...empty, errors: ['the body is not JSON'] };
   }
-  const { table, errors } = cleanTable(raw);
+  const { table, errors } = cleanTable(raw, checkEvents);
   return { body: env.body, sig: env.sig, table, errors };
 }
 

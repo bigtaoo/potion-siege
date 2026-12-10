@@ -30,12 +30,12 @@ export function finish(g: Game, b: Battle): void {
   g.flow.go('result');
   s.rewardedSinceEnd = false;
   g.platform.gameplayStop();
-  // a friend duel books nothing, but its run still ends in telemetry: its chunk answers the duel
-  // and shows the result (social/duelPlay.ts)
-  if (s.duel) {
+  // a friend duel or an event's battle books nothing here, but its run still ends in telemetry:
+  // its own chunk answers the duel or pays the event's coins, and shows the result
+  if (s.own) {
     s.tracker?.onEnd();
     g.perf.end();
-    return s.duel.end(b);
+    return s.own.end(b);
   }
   const stage = !s.challenge && !s.endless;
   if (s.challenge) bookChallenge(g, b, s.challenge);

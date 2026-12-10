@@ -12,7 +12,8 @@ import { stageStars, stepStage } from '../../sim/stars';
 import { ENEMY_KINDS, isBoss } from '../../sim/types';
 import { onStage } from '../../sim/waves';
 import { commanderTexture } from '../art';
-import type { HomeActions, HomeExtras } from './types';
+import type { HomeActions, HomeExtras, LiveBar } from './types';
+import { livePill, PILL_H } from './liveBits';
 import { bossTag, bottle, brassFrame, calendarIcon, enemySprite, fit as fitText, flask, infinityIcon, ink, LIGHT, medal, P, PillButton, plate, redDot, tappable } from '../kit';
 import { challengeShown } from '../nudges';
 import { gem, label } from '../ui';
@@ -28,9 +29,10 @@ import { SWEEP_W, sweepButton, sweepShown } from './sweepButton';
  *  thumb reaches it, today's challenge and endless mode as round buttons beside it once they
  *  are open. A wide page stands the commander on the left of the stage and the buttons, under
  *  `lineRoom` left free over the head for the guide's line (guideDock.ts `lineRoom`). `ads`: a
- *  rewarded ad can be offered (the sweep's one more). */
+ *  rewarded ad can be offered (the sweep's one more); `pill`: an event's, over the goal (liveBits.ts). */
 export function battleTab(
   root: Container, m: MetaSave, act: HomeActions, a: Area, today: string, chestDot: boolean, rack?: RackView, lineRoom = 0, ads = false,
+  pill?: LiveBar['pill'],
 ): void {
   // a wide page puts the commander on the left and the stage and the buttons on the right
   const cx = a.wide ? a.x + a.w * 0.69 : a.x + a.w / 2;
@@ -56,6 +58,11 @@ export function battleTab(
   if (next) nextCard(root, next, act, cx, nextY, a.wide ? a.w * 0.6 : a.w - 60);
   // the upper round buttons' names stand clear of the pill: a long goal ran under both of them
   if (next) for (const c of upper) if (c) clearAbove(c, nextY - NEXT_H / 2 - 10);
+  // the event's pill over the goal, or over the fight button
+  const pillY = (next ? nextY - NEXT_H / 2 : by - START_H / 2) - 16 - PILL_H / 2;
+  if (pill) livePill(root, pill, act, cx, pillY, a.wide ? a.w * 0.6 : a.w - 60);
+  if (pill) for (const c of upper) if (c) clearAbove(c, pillY - PILL_H / 2 - 10);
+  const pillRoom = pill ? PILL_H + 16 : 0;
   // the normal / hard switch and the sweep share a row under the stage card
   const toggle = toggleShown(m);
   const sweep = sweepShown(m);
@@ -65,7 +72,7 @@ export function battleTab(
   if (toggle) hardToggle(root, m, act, sweep ? cx - (SWEEP_W + gap) / 2 : cx, rowY);
   if (sweep) sweepButton(root, m, act, today, ads, toggle ? cx + (TOGGLE_W + gap) / 2 : cx, rowY);
   if (a.wide) commander(root, m, act, a.x + a.w * 0.25, a.y + 20 + lineRoom, a.y + a.h - 40, 130);
-  else commander(root, m, act, cx, sy + CARD_BOTTOM + 20 + (toggle || sweep ? TOGGLE_ROOM : 0), by - START_H / 2 - 30 - nextRoom);
+  else commander(root, m, act, cx, sy + CARD_BOTTOM + 20 + (toggle || sweep ? TOGGLE_ROOM : 0), by - START_H / 2 - 30 - nextRoom - pillRoom);
 }
 
 const START_H = 180;

@@ -33,6 +33,7 @@ import { revealWaiting } from './rewardFlow';
 import { pointerKind } from './startup';
 import { applyAccess } from '../view/access';
 import { social } from '../social/lazy';
+import { live as liveChunk, LIVE_FROM } from '../live/lazy';
 
 /** The home screen over an idle battle of the chosen stage; the login reward opens by itself
  *  the first time each day it can be claimed. */
@@ -51,6 +52,8 @@ export function home(g: Game, panel: HomePanel = null): void {
     enterHome(g);
     reminderBook(g)?.sync();
     submitScores(g);
+    // the events and the season pass (S20): ended ones paid out, then the pill and the medal
+    if (g.save.cleared >= LIVE_FROM && !g.autoplay) liveChunk((m) => m.liveEnter(g));
   }
   // the play statistics question, from the first home screen on (never in the first battle,
   // which starts live), ahead of the login reward
@@ -120,6 +123,7 @@ export function home(g: Game, panel: HomePanel = null): void {
       g.platform.name === 'yandex' || !g.platform.leaderboard
         ? undefined
         : () => social((m) => m.openSocial(g)),
+    live: (which) => liveChunk((m) => m.liveOpen(g, which)),
     claimLogin: (at) => {
       const n = claimLogin(g.save, today);
       if (n === 0) return;
@@ -278,6 +282,11 @@ let opening = false;
  *  whose drops show first. */
 export function homeFrame(g: Game, dt: number): void {
   idleFrame(g, dt);
+  // the event's time on its pill, put right once a minute
+  if (g.homeUi.live?.pill && g.flow.home && (g.homeUi.liveAt += dt) >= 60) {
+    g.homeUi.liveAt = 0;
+    liveChunk((m) => m.liveTick(g));
+  }
   const runes = g.save.runes.pending.length > 0;
   if (opening || g.reward.playing || g.pause.open || !g.flow.home || (!runes && g.save.cards.pending.length === 0)) return;
   opening = true;
@@ -301,6 +310,7 @@ export function extras(g: Pick<Game, 'platform' | 'homeUi' | 'autoplay' | 'analy
     data: g.privacy.unsent ? undefined : { sending: g.analytics.sending, id: g.analytics.playerId, copy: !!g.platform.copyText, note: g.homeUi.idNote },
     remind: reminderBook(g)?.state(),
     board: boardView(g),
+    live: g.homeUi.live ?? undefined,
     rack: rackOpen(g.save) ? { fill: rackFill(g.save, g.now().getTime()), full: rackFull(g.save, g.now().getTime()) } : undefined,
   };
 }

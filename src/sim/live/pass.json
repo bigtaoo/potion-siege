@@ -1,0 +1,30 @@
+{
+  "levels": 30,
+  "xpPerLevel": 120,
+  "unlockCleared": 5,
+  "xp": { "dailyDone": 25, "dailyAllDone": 25, "weekDone": 60, "liveRuns": 20 },
+  "questXp": 100,
+  "questsPerSeason": 8,
+  "quests": [
+    { "id": "merges", "counter": "merges", "goal": 300 },
+    { "id": "kills", "counter": "kills", "goal": 4000 },
+    { "id": "reactions", "counter": "reactions", "goal": 600 },
+    { "id": "runs", "counter": "runs", "goal": 25 },
+    { "id": "stars", "counter": "stars", "goal": 10 },
+    { "id": "chests", "counter": "chests", "goal": 25 },
+    { "id": "stages", "counter": "cleared", "goal": 3, "alt": { "counter": "hardStars", "goal": 6, "from": 50 } },
+    { "id": "tower", "counter": "weekBest", "goal": 15, "reach": true },
+    { "id": "challenge", "counter": "challengeBest", "goal": 15, "reach": true },
+    { "id": "dailies", "counter": "dailyDone", "goal": 15 },
+    { "id": "weeklies", "counter": "weekDone", "goal": 3 },
+    { "id": "upgrades", "counter": "heroLevels", "goal": 10 }
+  ],
+  "free": [
+    { "crystals": 100 }, { "chest": "pouch" }, { "crystals": 100 }, { "shards": 20 }, { "chest": "wood" },
+    { "crystals": 120 }, { "chest": "pouch" }, { "crystals": 120 }, { "shards": 30 }, { "chest": "silver" },
+    { "crystals": 140 }, { "chest": "pouch" }, { "crystals": 140 }, { "shards": 40 }, { "chest": "silver" },
+    { "crystals": 160 }, { "chest": "pouch" }, { "crystals": 160 }, { "shards": 50 }, { "chest": "gold" },
+    { "crystals": 180 }, { "chest": "wood" }, { "crystals": 180 }, { "shards": 60 }, { "chest": "silver" },
+    { "crystals": 200 }, { "chest": "wood" }, { "crystals": 200 }, { "shards": 80 }, { "chest": "gold", "badge": true }
+  ]
+}

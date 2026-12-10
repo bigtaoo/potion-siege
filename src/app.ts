@@ -15,6 +15,7 @@ import { RunTracker } from './analytics/runTracker';
 import { GameAudio } from './audio/engine';
 import { AdPacing } from './platform/adPacing';
 import type { Platform } from './platform/types';
+import type { RemoteBoot } from './remote/remoteBoot';
 import { Battle } from './sim/battle';
 import { autoMerge } from './sim/autoMerge';
 import { canHurry } from './sim/battleSpeed';
@@ -110,6 +111,8 @@ export class Game {
   readonly beat: Heartbeat;
   /** The clock the game's day is read from (today()); the tests' world can set a fixed one. */
   now: () => Date = () => new Date();
+  /** The launch's remote table and server clock (remote/remoteBoot.ts), set at boot; the live chunk reads its events. */
+  remote: RemoteBoot | null = null;
 
   constructor(
     readonly app: Application,
@@ -206,7 +209,7 @@ export class Game {
   newBattle(cause: RunCause | null, ch: Challenge | null = null, given: Battle | null = null, week: string | null = null): void {
     const s = this.session;
     // a friend duel given up, or broken off by any new battle (home's idle one too), is answered as it stood
-    if (s.battle) s.duel?.left(s.battle);
+    if (s.battle) s.own?.left(s.battle);
     s.tracker?.close('again');
     // a new player's runs on stage 1 share one seed until the first win, for comparable telemetry
     const fixed = cause === 'first' || cause === 'again' ? firstSeed(this.save) : null;
@@ -234,7 +237,7 @@ export class Game {
     this.hud.veteran = this.save.achievements.stats.merges >= VETERAN_MERGES;
     this.hud.offerSpeed(!!s.tracker && canHurry(this.save), !this.autoplay && topPick(this.save));
     this.view.attach(b);
-    this.view.starMark = () => !ch && !tower && !s.revived;
+    this.view.starMark = () => !ch && !tower && cause !== 'event' && !s.revived;
     this.hud.attach(b);
     this.banners.clear();
     // today's tasks exist before the first battle counts toward them (a fresh save has none)
@@ -305,6 +308,7 @@ export class Game {
         }
       }
       events = b.drain();
+      this.session.own?.step?.(b, events);
       this.session.tracker?.onEvents(events);
       if (this.session.tracker && !this.autoplay) {
         announceReactions(this, events);

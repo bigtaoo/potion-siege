@@ -9,7 +9,7 @@ describe('a friend duel ending', () => {
     const end = vi.fn();
     const onEnd = vi.fn();
     const g = {
-      session: { duel: { end, left: vi.fn() }, tracker: { onEnd }, ended: false, rewardedSinceEnd: true },
+      session: { own: { end, left: vi.fn() }, tracker: { onEnd }, ended: false, rewardedSinceEnd: true },
       flow: { go: vi.fn() },
       platform: { gameplayStop: vi.fn() },
       perf: { end: vi.fn() },

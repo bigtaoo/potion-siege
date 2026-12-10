@@ -86,6 +86,22 @@ describe('remote config at boot', () => {
     await settled(b);
     expect(b.table()).toBeNull();
     expect(s.data[REMOTE_KEY]).toBe('');
+    expect(b.fresh()).toBe(true);
+  });
+
+  it("reads the server's time from the answer, Date plus Age, and says whether the table is fresh", async () => {
+    const date = 'Mon, 11 Jan 2027 12:00:00 GMT';
+    const fetch = vi.fn(async () => new Response(await signed(), { status: 200, headers: { Date: date, Age: '120' } }));
+    const b = new RemoteBoot({ storage: store(), key: keys.publicJwk, url: URL, fetch });
+    expect(b.serverClock()).toBeNull();
+    await settled(b);
+    expect(b.serverClock()?.at).toBe(Date.UTC(2027, 0, 11, 12, 2));
+    expect(b.fresh()).toBe(true);
+    const kept = new RemoteBoot({ storage: store({ [REMOTE_KEY]: await signed() }), key: keys.publicJwk, url: null });
+    await settled(kept);
+    expect(kept.table()).not.toBeNull();
+    expect(kept.fresh()).toBe(false);
+    expect(kept.serverClock()).toBeNull();
   });
 
   it('ignores a kept table signed by another key or one the rules refuse', async () => {

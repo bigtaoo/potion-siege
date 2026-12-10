@@ -5,6 +5,7 @@
 import type { Container } from 'pixi.js';
 import type { HeroKind } from '../sim/types';
 import type { HomePanel, HomeTab } from '../view/Home';
+import type { LiveBar } from '../view/home/types';
 import type { MenuFit } from '../view/viewport';
 
 export class HomeUi {
@@ -29,4 +30,8 @@ export class HomeUi {
   hintOnButton = false;
   /** The pointer's or the idle hint's hand, bobbed each frame (homeIdle.homeFrame). */
   hintHand: Container | null = null;
+  /** The events' pill and the season pass's medal (S20), as the live chunk last worked them out. */
+  live: LiveBar | null = null;
+  /** Seconds since the pill's time was last put right: once a minute (live/homeLive.ts). */
+  liveAt = 0;
 }
