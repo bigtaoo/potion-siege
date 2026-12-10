@@ -321,6 +321,10 @@ S17 的规则是「越晚解锁越稀有」；第一批已经按 稀有 / 史诗
   不重画）。已绑骨：`potionComet.json`（bend 0.7）、`potionCharm.json`（bend 0.6），`UNPAINTED` 删掉，`bottle.test.ts` 不再排除。修图脚本 `tools/fix_comet_charm.py`；
   `tools/flatten.py` 多了可选第 7 个参数 `holes`（封闭白洞的种子点，向后兼容）。
 
+- 卡面图标：15 张（琥珀、彗、魅各 5 张，第一批的画法），19 次生成（彗的伤害卡 3 次、双星和魅的伤害卡各 2 次，其余 1 次），
+  提示词 `art/prompts/icon_*.txt`，原图 `art/icon/s18b2/`，进了 `view/art.ts` 的拉取表（`NO_ICON` 删掉）。对照图 `ref/ui/s18b2/icons-contact.png`；
+  **负责人 2026-12-10「Approve icons」照图批准，不重画。**
+
 **和本稿的出入（都在实现里有注释）：**
 
 1. 琥珀之心（卡）没有单独的「相邻 +10% 伤害」，折进光环：射击间隔再除以 1.1（同样的收益，少一个乘区）。
