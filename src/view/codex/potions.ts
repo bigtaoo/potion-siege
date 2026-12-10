@@ -7,6 +7,7 @@ import { t } from '../../i18n';
 import { heroUnlocked, unlockStage, type MetaSave } from '../../sim/meta';
 import { BALANCE, HERO_KINDS, type HeroKind } from '../../sim/types';
 import { potionLook } from '../art';
+import { scrollList } from '../scroll';
 import { bottle, fit, flask, ink, LIGHT, lightTile, lock, P } from '../kit';
 import { INK, star, stillPotion } from '../potion';
 import { starGlow, starGrow } from '../starForm';
@@ -15,35 +16,60 @@ import { board, FOOT, GAP, GREY, HEAD, type CodexArea } from './common';
 
 /** Room the row of stars over the forms takes. */
 const STARS = 52;
+/** A row's height: as tall as the page allows between these. Under ROW_MIN the bottles and name
+ *  plates stop reading, so the rows that don't fit scroll instead. */
+const ROW_MIN = 150;
+const ROW_MAX = 250;
+/** The list window's margin over the first row and under the last, for the tiles' edges. */
+const EDGE = 4;
 
-/** Every potion a row, as tall as the page allows up to a roomy cap; on a wide page in two
- *  columns side by side, each under its own row of stars, so nine rows still read. The board ends
- *  under the last one. */
+/** How far down the rows are scrolled, kept while the codex stays open. */
+let scrolled = 0;
+
+/** Back to the top for the page's next build: when it is turned to or the codex left. */
+export function scrollForms(): void {
+  scrolled = 0;
+}
+
+/** Every potion a row, as tall as the page allows within a roomy cap and a readable floor; on a
+ *  wide page in two columns side by side, each under its own row of stars. The board ends under
+ *  the last row, or at the page's foot with the rows scrolling under the stars. */
 export function potionsPage(root: Container, m: MetaSave, a: CodexArea, top: number): void {
   const cols = a.wide ? 2 : 1;
   const w = a.wide ? Math.min(2000, a.w - 80) : Math.min(1000, a.w - 60);
   const gap = a.wide ? GAP : 22;
   const n = Math.ceil(HERO_KINDS.length / cols);
-  const rh = Math.min(250, (a.y + a.h - 24 - top - HEAD - STARS - FOOT - gap * (n - 1)) / n);
-  const h = HEAD + STARS + n * rh + (n - 1) * gap + FOOT;
+  const room = a.y + a.h - 24 - top - HEAD - STARS - FOOT;
+  const rh = Math.min(ROW_MAX, Math.max(ROW_MIN, (room - gap * (n - 1)) / n));
+  const rowsH = n * rh + (n - 1) * gap;
+  const listH = Math.min(rowsH, room);
+  const h = HEAD + STARS + listH + FOOT;
   const c = board(t('codex.heroes'), w, h);
   c.position.set(a.x + a.w / 2, top + h / 2);
   const colGap = 30;
   const rw = (w - 60 - colGap * (cols - 1)) / cols;
-  const colX = (j: number) => -w / 2 + 30 + rw / 2 + j * (rw + colGap);
+  // in the list's units: the window runs 15 px in from the board's sides, room for the thumb
+  const colX = (j: number) => 15 + rw / 2 + j * (rw + colGap);
   const { x0, slotW, sw } = slots(rw, rh);
   const g = new Graphics();
-  for (let j = 0; j < cols; j++) for (let s = 1; s <= BALANCE.maxStar; s++) stars(g, colX(j) + x0 + slotW * (s - 0.5), -h / 2 + HEAD + STARS / 2 - 6, s, slotW);
+  // over the list, in the board's units
+  const starY = -h / 2 + HEAD + STARS / 2 - 6;
+  for (let j = 0; j < cols; j++) for (let s = 1; s <= BALANCE.maxStar; s++) stars(g, colX(j) - w / 2 + 15 + x0 + slotW * (s - 0.5), starY, s, slotW);
   c.addChild(g);
+  const list = scrollList(w - 30, listH + 2 * EDGE, scrolled, (y) => (scrolled = y));
+  list.view.position.set(-w / 2 + 15, -h / 2 + HEAD + STARS - EDGE);
   // every name at the size of the longest, so the column reads as one
   const names = HERO_KINDS.map((kind) => label(t(`hero.${kind}`), Math.min(38, rh * 0.3), { stroke: { color: P.line, width: 7 } }));
   const k = Math.min(1, ...names.map((n) => (sw - 24) / n.width));
   HERO_KINDS.forEach((kind, i) => {
     names[i].scale.set(k);
     const r = heroRow(m, kind, rw, rh, names[i]);
-    r.position.set(colX(Math.floor(i / n)), -h / 2 + HEAD + STARS + rh / 2 + (i % n) * (rh + gap));
-    c.addChild(r);
+    r.position.set(colX(Math.floor(i / n)), EDGE + rh / 2 + (i % n) * (rh + gap));
+    list.content.addChild(r);
   });
+  list.fill(rowsH + 2 * EDGE);
+  scrolled = list.offset;
+  c.addChild(list.view);
   root.addChild(c);
 }
 
@@ -73,8 +99,7 @@ function heroRow(m: MetaSave, kind: HeroKind, rw: number, rh: number, name: Text
   sub.position.set(open ? sx : sx + 20, ph * 0.23);
   r.addChild(name, sub);
 
-  // the temperament along the bottom, under the forms, big enough to read even with nine rows on
-  // a portrait page
+  // the temperament along the bottom, under the forms
   const lh = Math.min(30, Math.max(22, rh * 0.22));
   const formsW = rw / 2 - 10 - x0;
   const temper = fit(ink(t(`temper.${kind}`), lh), formsW - 16);

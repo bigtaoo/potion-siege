@@ -8,7 +8,7 @@ import { chestCards } from "../sim/cardSave";
 import { gameDay } from "../sim/daily";
 import { newMeta, type MetaSave } from "../sim/meta";
 import { LINEUP } from "../sim/types";
-import { boxIn, overlap } from "../view/home/hintPlace";
+import { boxIn, overlap, shownIn } from "../view/home/hintPlace";
 import { CHALLENGE_AFTER } from "../view/nudges";
 import { liveWorld } from "./flowHelpers";
 import { guideHero } from "./homeGuide";
@@ -187,9 +187,11 @@ describe("the home guide", () => {
       const covered: string[] = [];
       const walk = (c: Container) => {
         if (!c.visible || c.label === "guideMark") return;
-        const b = boxIn(root, c);
+        // as far as it shows: a row scrolled out of its list is under nothing
+        const b = shownIn(root, c);
         // the page's own scroll area takes taps too, and lies under any line
         if (
+          b &&
           c.eventMode === "static" &&
           b.w * b.h < 120_000 &&
           overlap(box, b) > 0

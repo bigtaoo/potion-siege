@@ -7,7 +7,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { gameDay } from '../sim/daily';
 import { GUIDE_CHAPTERS } from '../sim/guide';
 import { newMeta } from '../sim/meta';
-import { boxIn, overlap } from '../view/home/hintPlace';
+import { boxIn, overlap, shownIn } from '../view/home/hintPlace';
 import type { HomeTab } from '../view/home/types';
 import { liveWorld } from './flowHelpers';
 import { home } from './homeScreen';
@@ -58,9 +58,10 @@ describe("the chapter chest's line off the battle tab", () => {
         const walk = (c: Container) => {
           if (!c.visible || c === dock || c.label === 'guideMark') return;
           if (c.eventMode === 'static' && c.label && c.label !== 'tab_battle') {
-            const b = boxIn(root, c);
+            // as far as it shows: a card scrolled out of its list is under nothing
+            const b = shownIn(root, c);
             // a full-page catcher is no button
-            if (b.w * b.h < fit.w * fit.h * 0.5 && overlap(card, b) > 0) bad.push(`${at}: card over ${c.label}`);
+            if (b && b.w * b.h < fit.w * fit.h * 0.5 && overlap(card, b) > 0) bad.push(`${at}: card over ${c.label}`);
           }
           c.children.forEach((k) => walk(k as Container));
         };
