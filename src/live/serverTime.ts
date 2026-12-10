@@ -6,18 +6,10 @@
 
 import type { ServerClock } from '../sim/live/liveTime';
 
-/** At most this much cache age is believed (the collector caches /c for 300 s). */
-const MAX_AGE_S = 3600;
+export { clockFromHeaders } from '../remote/configClock';
+
 /** How long the host's clock may take before the chunk goes on without it. */
 export const HOST_CLOCK_MS = 3000;
-
-/** The clock in a /c answer's headers, received at `perfAt` (performance.now()), or null. */
-export function clockFromHeaders(h: Pick<Headers, 'get'> | undefined, perfAt: number): ServerClock | null {
-  const date = Date.parse(h?.get('Date') ?? '');
-  if (!Number.isFinite(date) || date <= 0) return null;
-  const age = Math.min(MAX_AGE_S, Math.max(0, Math.floor(Number(h?.get('Age')) || 0)));
-  return { at: date + age * 1000, perfAt };
-}
 
 interface BridgeClock {
   platform?: { getServerTime?: () => Promise<unknown> };

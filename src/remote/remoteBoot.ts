@@ -14,7 +14,7 @@ import { MAX_ENVELOPE, utf8Bytes, openEnvelope, setFor, verifyEnvelope, type Rem
 import type { KeyValueStore } from '../platform/types';
 import type { ServerClock } from '../sim/live/liveTime';
 import type { RemoteInEffect } from '../sim/remote';
-import { clockFromHeaders } from '../live/serverTime';
+import { clockFromHeaders } from './configClock';
 
 /** The kept envelope, as the collector served it. Not part of the save. */
 export const REMOTE_KEY = 'mb.remote';
