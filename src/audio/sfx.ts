@@ -2,6 +2,7 @@
 // per sound on first use and kept as an AudioBuffer.
 
 import { master, midi, noise, pluck, rng, tone } from './dsp';
+import { B2_SFX } from './sfxB2';
 import { MORE_SFX } from './sfxMore';
 import { bell, bubble, type SfxDraw, type SfxSpec } from './sfxKit';
 import { FIRST_SFX_IDS, SFX_IDS, SFX_META, type SfxId } from './sfxMeta';
@@ -198,7 +199,7 @@ const FIRST: Record<(typeof FIRST_SFX_IDS)[number], SfxDraw> = {
   },
 };
 
-const DRAW: Record<SfxId, SfxDraw> = { ...FIRST, ...MORE_SFX };
+const DRAW: Record<SfxId, SfxDraw> = { ...FIRST, ...MORE_SFX, ...B2_SFX };
 /** Each effect's recipe with its mix (sfxMeta.ts). */
 export const SFX = Object.fromEntries(SFX_IDS.map((id) => [id, { ...SFX_META[id], ...DRAW[id] }])) as Record<SfxId, SfxSpec>;
 

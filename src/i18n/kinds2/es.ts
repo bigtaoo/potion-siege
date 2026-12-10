@@ -2,12 +2,21 @@
 import type { Kinds2Table } from './en';
 
 export const kinds2: Kinds2Table = {
-  hero: { tide: 'Tónico de marea', stone: 'Tónico de piedra', umbra: 'Tónico de sombra' },
-  role: { tide: 'Ola · empapa', stone: 'Temblor · aturde', umbra: 'Maleficio · ejecuta' },
+  hero: {
+    tide: 'Tónico de marea', stone: 'Tónico de piedra', umbra: 'Tónico de sombra',
+    amber: 'Tónico de ámbar', comet: 'Tónico de cometa', charm: 'Tónico de hechizo',
+  },
+  role: {
+    tide: 'Ola · empapa', stone: 'Temblor · aturde', umbra: 'Maleficio · ejecuta',
+    amber: 'Aura · prisa', comet: 'Lluvia · horda lejana', charm: 'Hechizo · tránsfuga',
+  },
   temper: {
     tide: 'Juguetón: hace burbujas, se ríe y te salpica agua',
     stone: 'Terco: cejas fruncidas, un asentimiento lento, prefiere quedarse sentado',
     umbra: 'Distante: parpadea entrando y saliendo, mirada de reojo, sonrisa lenta',
+    amber: 'Cálido: tararea, asiente y sonríe a sus vecinos',
+    comet: 'Curioso: siempre mirando arriba, estrellas en los ojos, de puntillas a ratos',
+    charm: 'Enamorado: ojos de corazón, suspira, esconde la cara, lanza besos',
   },
   skill: {
     tideDamage: { name: 'Pleamar', desc: 'Tónicos de marea: +40% de daño' },
@@ -25,11 +34,29 @@ export const kinds2: Kinds2Table = {
     umbraReap: { name: 'Siega', desc: 'Ejecuta un 3% más de la vida de un enemigo' },
     umbraNight: { name: 'Anochecer', desc: 'Una ejecución maldice todo lo cercano' },
     umbraTwilight: { name: 'Crepúsculo', desc: 'El eclipse detiene a los jefes 1s; los haces atraviesan a los malditos con toda su fuerza' },
+    amberAura: { name: 'Brillo', desc: 'Aura del ámbar +4%' },
+    amberDamage: { name: 'Resina dura', desc: 'Tónicos de ámbar: +40% de daño' },
+    amberSeal: { name: 'Sello', desc: 'Cada 5.º lanzamiento sella al objetivo en ámbar 0.8s' },
+    amberHeart: { name: 'Corazón de ámbar', desc: 'Las pociones junto a un ámbar también golpean un 10% más fuerte' },
+    amberElektron: { name: 'Élektron', desc: 'Estática salta 4 veces en vez de 2' },
+    cometDamage: { name: 'Hoja estelar', desc: 'Tónicos de cometa: +40% de daño' },
+    cometReach: { name: 'Gran impacto', desc: 'Los cometas golpean un 15% más ancho' },
+    cometTwin: { name: 'Cometa gemelo', desc: 'Cada 4.º lanzamiento suelta un segundo cometa sobre la misma horda' },
+    cometCrater: { name: 'Cráter', desc: 'Los cometas dejan un cráter 2s: los enemigos dentro van un 30% más lentos' },
+    cometChart: { name: 'Carta estelar', desc: 'Constelación alcanza a 8 enemigos e ignora su enfriamiento' },
+    charmDamage: { name: 'Hoja de rosa', desc: 'Tónicos de hechizo: +40% de daño' },
+    charmTime: { name: 'Mirada larga', desc: 'El hechizo dura 0.5s más' },
+    charmCrowd: { name: 'Cita doble', desc: 'Cada 5.º lanzamiento hechiza a dos a la vez' },
+    charmBrute: { name: 'Gran flechazo', desc: 'Un bruto hechizado empuja un paso atrás a quienes embiste' },
+    charmRequiem: { name: 'Réquiem', desc: 'Desamor golpea un 50% más fuerte y un 30% más ancho' },
   },
   perk: {
     tidePlus: 'El empapado ralentiza un 5% más',
     stonePlus: 'Los aturdimientos duran 0.1s más',
     umbraPlus: 'Tónicos de sombra: +15% de daño',
+    amberPlus: 'Aura del ámbar +3%',
+    cometPlus: 'Los cometas caen 0.2s antes',
+    charmPlus: 'Hasta 4 hechizados a la vez',
   },
   talent: {
     tide: {
@@ -50,6 +77,24 @@ export const kinds2: Kinds2Table = {
       c: { name: 'Segador nocturno', desc: 'Cada ejecución carga al comandante en 1' },
       d: { name: 'Sombra partida', desc: 'Un lanzamiento de cada 6 golpea a 3 objetivos' },
     },
+    amber: {
+      a: { name: 'Brillo amplio', desc: 'El aura llega también a las esquinas (hasta 8 vecinos)' },
+      b: { name: 'Resina espesa', desc: 'Aura del ámbar +5%' },
+      c: { name: 'Simpatía', desc: 'Reacciones de sus vecinos +25%' },
+      d: { name: 'Conservar', desc: 'Cada 6.º lanzamiento sella al objetivo en ámbar 1s' },
+    },
+    comet: {
+      a: { name: 'Caída lejana', desc: 'Los cometas golpean un 25% más ancho' },
+      b: { name: 'Polvo largo', desc: 'El polvo estelar dura 3s más' },
+      c: { name: 'Estrellas gemelas', desc: 'Cada 4.º lanzamiento golpea también a una segunda horda' },
+      d: { name: 'Estrella fugaz', desc: 'Un cometa que mata a 3 o más carga al comandante en 2' },
+    },
+    charm: {
+      a: { name: 'Amor duradero', desc: 'El hechizo dura 1s más' },
+      b: { name: 'Flechazo', desc: 'Las élites también pueden ser hechizadas, 1s (solo una vez cada una)' },
+      c: { name: 'Devoto', desc: 'Los hechizados embisten el doble de fuerte' },
+      d: { name: 'Pasar página', desc: 'Cuando muere un hechizado, el hechizo salta al más cercano nunca hechizado' },
+    },
   },
   codex: {
     rx: {
@@ -61,6 +106,12 @@ export const kinds2: Kinds2Table = {
       sandstorm: 'Tormenta de arena',
       eclipse: 'Eclipse',
       blight: 'Marchitez',
+      static: 'Estática',
+      gild: 'Dorado',
+      meteor: 'Lluvia de meteoros',
+      constellation: 'Constelación',
+      heartbreak: 'Desamor',
+      waltz: 'Vals',
     },
     rxDo: {
       conduct: 'La corriente recorre el agua: todos los enemigos empapados alrededor reciben el golpe',
@@ -71,6 +122,12 @@ export const kinds2: Kinds2Table = {
       sandstorm: 'El viento levanta polvo: los enemigos alrededor quedan cegados y dejan en paz la muralla',
       eclipse: 'La luz se apaga: los enemigos alrededor se detienen, cegados',
       blight: 'Un enemigo maldito y envenenado pasa su veneno al morir',
+      static: 'El rayo salta de la resina: dos saltos más que no se debilitan',
+      gild: 'La luz en la resina dora al enemigo: si muere dorado, suelta el doble de monedas de invocación',
+      meteor: 'El polvo estelar ardiente se rompe en tres meteoros pequeños alrededor del objetivo',
+      constellation: 'La luz recorre el polvo estelar: todo enemigo empolvado al alcance recibe el golpe',
+      heartbreak: 'Al acabar el hechizo, el corazón de un enemigo maldito se rompe: él y los cercanos reciben el golpe',
+      waltz: 'El viento hace girar al hechizado: los enemigos alrededor son empujados atrás',
     },
   },
 };

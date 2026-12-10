@@ -42,6 +42,10 @@ const HIT: Record<string, SfxId> = {
   tide: 'hitPoison',
   stone: 'hitMetal',
   umbra: 'hitArcane',
+  // batch 2's own
+  amber: 'hitResin',
+  comet: 'hitComet',
+  charm: 'hitKiss',
 };
 
 /** The board is 1080 wide: its left edge pans a little left, its right a little right. */

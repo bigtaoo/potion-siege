@@ -8,6 +8,7 @@
 //   umbra + light     eclipse     all around blinded (standing, no bite) and hurt
 //   umbra + poison    blight      when the hexed one dies, its poison passes on (kinds2/ground.ts)
 //   arcane + any of theirs        resonance, as with every other element
+// and batch 2's six (amber's resin, comet's dust, the charm on a charmed one: react2.ts).
 // The same rules as reactions.ts: one reaction an enemy every `cooldown`, the element it used up
 // gone; the hit's own element left after.
 
@@ -19,18 +20,21 @@ import { FP, pm, ticks, times, toFp } from '../math/fixed';
 import { reactionPower } from '../reactionPower';
 import { within } from '../targets';
 import { BALANCE, isBoss, type Enemy, type HeroKind, type ReactionId } from '../types';
+import { free2, pair2, setOff2 } from './react2';
 import { earthy, groundOf, hexed, k2Of, N, soaked } from './state';
 
 const X = N.reactions;
-type Mine = 'water' | 'earth' | 'hex';
+type Mine = 'water' | 'earth' | 'hex' | 'resin' | 'dust' | 'charm';
+const MINE: Partial<Record<HeroKind, Mine>> = { tide: 'water', stone: 'earth', umbra: 'hex', amber: 'resin', comet: 'dust', charm: 'charm' };
 type Theirs = 'fire' | 'ice' | 'lightning' | 'poison' | 'light' | 'vine';
 
 /** The reaction of a hit by `by` with an element `on` carries (one of the new or an old one). */
 export function pairOf(by: HeroKind, on: Mine | Theirs): ReactionId | null {
-  const a = by === 'tide' ? 'water' : by === 'stone' ? 'earth' : by === 'umbra' ? 'hex' : by;
+  const a = MINE[by] ?? by;
   if (a === on) return null;
-  if (by === 'arcane') return on === 'water' || on === 'earth' || on === 'hex' ? 'resonance' : null;
-  switch ([a, on].sort().join('+')) {
+  if (by === 'arcane') return Object.values(MINE).includes(on as Mine) ? 'resonance' : null;
+  const pair = [a, on].sort().join('+');
+  switch (pair) {
     case 'lightning+water':
       return 'conduct';
     case 'ice+water':
@@ -48,7 +52,7 @@ export function pairOf(by: HeroKind, on: Mine | Theirs): ReactionId | null {
     case 'hex+poison':
       return 'blight';
   }
-  return null;
+  return pair2(pair);
 }
 
 /** The elements on `e` the new potions react with: theirs first, then the old ones. */
@@ -57,6 +61,9 @@ function onIt(e: Enemy, by: HeroKind): (Mine | Theirs)[] {
   if (soaked(e)) out.push('water');
   if (earthy(e)) out.push('earth');
   if (hexed(e)) out.push('hex');
+  if (e.k2?.resin) out.push('resin');
+  if (e.k2?.dust) out.push('dust');
+  if (e.k2?.charm) out.push('charm');
   // an old potion only reacts here with the new elements: its own pairs are reactions.ts's
   if (!isKind2(by)) return out;
   if ((e.shockTime ?? 0) > 0) out.push('lightning');
@@ -75,7 +82,9 @@ function useUp(e: Enemy, on: Mine | Theirs): void {
   else if (on === 'hex') {
     k!.hexTime = 0;
     k!.hex = 0;
-  } else if (on === 'lightning') e.shockTime = 0;
+  } else if (on === 'resin' || on === 'dust') k![on] = 0;
+  // the charm stays on: the heartbreak waits for it to end, the waltz spins it
+  else if (on === 'lightning') e.shockTime = 0;
   else if (on === 'ice') e.frostTime = 0;
   else if (on === 'vine') e.tangleUsed = true;
   else if (on === 'fire') e.scorchTime = 0;
@@ -90,7 +99,7 @@ export function react(b: Battle, e: Enemy, by: HeroKind, damage: number): boolea
       const id = pairOf(by, on);
       if (!id) continue;
       // the storm tide's current runs whatever the cooldown
-      const free = id === 'conduct' && b.skills.tideStorm > 0;
+      const free = (id === 'conduct' && b.skills.tideStorm > 0) || free2(b, id);
       if ((e.reactTime ?? 0) > 0 && !free) break;
       e.reactTime = ticks(BALANCE.reactions.cooldown);
       useUp(e, on);
@@ -177,8 +186,9 @@ function setOff(b: Battle, e: Enemy, id: ReactionId, by: HeroKind, damage: numbe
       harm(b, e, times(damage, P(BALANCE.reactions.resonance.damage)), by);
       break;
     default:
-      // the old pairs are reactions.ts's
-      return;
+      // batch 2's (react2.ts); the old pairs are reactions.ts's
+      radius = setOff2(b, e, id, by, damage);
+      if (radius < 0) return;
   }
   b.reactions[id]++;
   b.events.push({ type: 'reaction', id, x: e.x / FP, y: e.y / FP, radius: radius / FP });

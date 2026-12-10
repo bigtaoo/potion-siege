@@ -10,6 +10,9 @@ export const K2_CARDS = {
   tide: ['Reach', 'Surge', 'Riptide', 'Storm', 'lightning'],
   stone: ['Reach', 'Tremor', 'Shatter', 'Volcano', 'fire'],
   umbra: ['Hex', 'Reap', 'Night', 'Twilight', 'light'],
+  amber: ['Aura', 'Seal', 'Heart', 'Elektron', 'lightning'],
+  comet: ['Reach', 'Twin', 'Crater', 'Chart', 'light'],
+  charm: ['Time', 'Crowd', 'Brute', 'Requiem', 'umbra'],
 } as const;
 type Cards = typeof K2_CARDS;
 

@@ -2,12 +2,21 @@
 import type { Kinds2Table } from './en';
 
 export const kinds2: Kinds2Table = {
-  hero: { tide: 'Tonico di Marea', stone: 'Tonico di Pietra', umbra: 'Tonico d’Ombra' },
-  role: { tide: 'Onda · inzuppa', stone: 'Sisma · stordisce', umbra: 'Maleficio · giustizia' },
+  hero: {
+    tide: 'Tonico di Marea', stone: 'Tonico di Pietra', umbra: 'Tonico d’Ombra',
+    amber: 'Tonico d’Ambra', comet: 'Tonico di Cometa', charm: 'Tonico d’Incanto',
+  },
+  role: {
+    tide: 'Onda · inzuppa', stone: 'Sisma · stordisce', umbra: 'Maleficio · giustizia',
+    amber: 'Aura · fretta', comet: 'Pioggia · folla lontana', charm: 'Incanto · voltagabbana',
+  },
   temper: {
     tide: 'Giocherellone: fa bolle, ridacchia e ti schizza acqua',
     stone: 'Testardo: sopracciglia aggrottate, un lento cenno, preferisce stare seduto',
     umbra: 'Distaccato: sfarfalla dentro e fuori, uno sguardo di sbieco, un sorriso lento',
+    amber: 'Caloroso: canticchia, annuisce e sorride ai vicini',
+    comet: 'Curioso: sempre con lo sguardo in alto, stelle negli occhi, ogni tanto in punta di piedi',
+    charm: 'Innamorato: occhi a cuore, sospira, si nasconde il viso, manda baci',
   },
   skill: {
     tideDamage: { name: 'Alta marea', desc: 'Tonici di Marea +40% danni' },
@@ -25,11 +34,29 @@ export const kinds2: Kinds2Table = {
     umbraReap: { name: 'Mietitura', desc: 'Giustizia il 3% in più della salute di un nemico' },
     umbraNight: { name: 'Calar della notte', desc: 'Un’esecuzione maledice tutto ciò che è vicino' },
     umbraTwilight: { name: 'Penombra', desc: 'L’eclissi ferma i boss per 1s; i raggi trapassano i maledetti a piena potenza' },
+    amberAura: { name: 'Bagliore', desc: 'Aura dell’ambra +4%' },
+    amberDamage: { name: 'Resina dura', desc: 'Tonici d’Ambra +40% danni' },
+    amberSeal: { name: 'Sigillo', desc: 'Ogni 5° lancio sigilla il bersaglio nell’ambra per 0,8s' },
+    amberHeart: { name: 'Cuore d’ambra', desc: 'Anche le pozioni accanto a un’ambra colpiscono il 10% più forte' },
+    amberElektron: { name: 'Elektron', desc: 'Statica rimbalza 4 volte invece di 2' },
+    cometDamage: { name: 'Lama stellare', desc: 'Tonici di Cometa +40% danni' },
+    cometReach: { name: 'Largo impatto', desc: 'Le comete colpiscono il 15% più largo' },
+    cometTwin: { name: 'Cometa gemella', desc: 'Ogni 4° lancio fa cadere una seconda cometa sulla stessa folla' },
+    cometCrater: { name: 'Cratere', desc: 'Le comete lasciano un cratere per 2s: i nemici dentro sono più lenti del 30%' },
+    cometChart: { name: 'Carta stellare', desc: 'Costellazione raggiunge 8 nemici e ignora il suo tempo di ricarica' },
+    charmDamage: { name: 'Lama di rosa', desc: 'Tonici d’Incanto +40% danni' },
+    charmTime: { name: 'Lungo sguardo', desc: 'L’incanto dura 0,5s in più' },
+    charmCrowd: { name: 'Doppio appuntamento', desc: 'Ogni 5° lancio incanta due nemici insieme' },
+    charmBrute: { name: 'Cotta enorme', desc: 'Un bruto incantato spinge indietro di un passo chi urta' },
+    charmRequiem: { name: 'Requiem', desc: 'Crepacuore colpisce il 50% più forte e il 30% più largo' },
   },
   perk: {
     tidePlus: 'L’inzuppamento rallenta il 5% in più',
     stonePlus: 'Gli stordimenti durano 0,1s in più',
     umbraPlus: 'Tonici d’Ombra +15% danni',
+    amberPlus: 'Aura dell’ambra +3%',
+    cometPlus: 'Le comete cadono 0,2s prima',
+    charmPlus: 'Fino a 4 incantati insieme',
   },
   talent: {
     tide: {
@@ -50,6 +77,24 @@ export const kinds2: Kinds2Table = {
       c: { name: 'Mietitore notturno', desc: 'Ogni esecuzione carica il comandante di 1' },
       d: { name: 'Ombra divisa', desc: 'Un lancio su 6 colpisce 3 bersagli' },
     },
+    amber: {
+      a: { name: 'Bagliore ampio', desc: 'L’aura raggiunge anche gli angoli (fino a 8 vicini)' },
+      b: { name: 'Resina densa', desc: 'Aura dell’ambra +5%' },
+      c: { name: 'Simpatia', desc: 'Reazioni dei suoi vicini +25%' },
+      d: { name: 'Conservare', desc: 'Ogni 6° lancio sigilla il bersaglio nell’ambra per 1s' },
+    },
+    comet: {
+      a: { name: 'Caduta lontana', desc: 'Le comete colpiscono il 25% più largo' },
+      b: { name: 'Polvere lunga', desc: 'La polvere di stelle dura 3s in più' },
+      c: { name: 'Stelle gemelle', desc: 'Ogni 4° lancio colpisce anche una seconda folla' },
+      d: { name: 'Stella cadente', desc: 'Una cometa che uccide 3 o più nemici carica il comandante di 2' },
+    },
+    charm: {
+      a: { name: 'Amore duraturo', desc: 'L’incanto dura 1s in più' },
+      b: { name: 'Cotto', desc: 'Anche le élite possono essere incantate, per 1s (una sola volta ciascuna)' },
+      c: { name: 'Devoto', desc: 'I nemici incantati urtano il doppio più forte' },
+      d: { name: 'Voltare pagina', desc: 'Quando muore un incantato, l’incanto salta al più vicino mai incantato' },
+    },
   },
   codex: {
     rx: {
@@ -61,6 +106,12 @@ export const kinds2: Kinds2Table = {
       sandstorm: 'Tempesta di sabbia',
       eclipse: 'Eclissi',
       blight: 'Avvizzimento',
+      static: 'Statica',
+      gild: 'Doratura',
+      meteor: 'Pioggia di meteore',
+      constellation: 'Costellazione',
+      heartbreak: 'Crepacuore',
+      waltz: 'Valzer',
     },
     rxDo: {
       conduct: 'La corrente corre nell’acqua: ogni nemico inzuppato intorno viene colpito',
@@ -71,6 +122,12 @@ export const kinds2: Kinds2Table = {
       sandstorm: 'Il vento solleva la polvere: i nemici intorno sono accecati e lasciano in pace le mura',
       eclipse: 'La luce si spegne: i nemici intorno si fermano, accecati',
       blight: 'Un nemico maledetto e avvelenato passa il suo veleno quando muore',
+      static: 'Il fulmine rimbalza dalla resina: due salti in più che non si attenuano',
+      gild: 'La luce nella resina dora il nemico: se muore dorato, lascia il doppio delle monete di evocazione',
+      meteor: 'La polvere di stelle ardente si spezza in tre piccole meteore attorno al bersaglio',
+      constellation: 'La luce corre lungo la polvere di stelle: ogni nemico impolverato a portata viene colpito',
+      heartbreak: 'Il cuore di un nemico maledetto si spezza quando finisce l’incanto: lui e chi gli è vicino vengono colpiti',
+      waltz: 'Il vento fa girare il nemico incantato: i nemici intorno vengono spinti indietro',
     },
   },
 };

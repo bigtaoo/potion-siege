@@ -2,12 +2,21 @@
 import type { Kinds2Table } from './en';
 
 export const kinds2: Kinds2Table = {
-  hero: { tide: 'Bình Thủy Triều', stone: 'Bình Đá', umbra: 'Bình Bóng Tối' },
-  role: { tide: 'Sóng · làm ướt', stone: 'Chấn động · choáng', umbra: 'Nguyền · xử tử' },
+  hero: {
+    tide: 'Bình Thủy Triều', stone: 'Bình Đá', umbra: 'Bình Bóng Tối',
+    amber: 'Bình Hổ Phách', comet: 'Bình Sao Chổi', charm: 'Bình Mê Hoặc',
+  },
+  role: {
+    tide: 'Sóng · làm ướt', stone: 'Chấn động · choáng', umbra: 'Nguyền · xử tử',
+    amber: 'Hào quang · tăng tốc', comet: 'Dội bom · bầy xa', charm: 'Mê hoặc · phản bội',
+  },
   temper: {
     tide: 'Tinh nghịch: sủi bọt, khúc khích và hắt nước vào bạn',
     stone: 'Bướng bỉnh: cau mày, gật đầu chậm rãi, thích ngồi yên hơn',
     umbra: 'Lạnh nhạt: chập chờn lúc ẩn lúc hiện, liếc xéo, cười nhếch chậm rãi',
+    amber: 'Ấm áp: ngân nga theo, gật đầu và cười rạng rỡ với hàng xóm',
+    comet: 'Tò mò: luôn ngước nhìn trời, mắt đầy sao, thỉnh thoảng kiễng chân',
+    charm: 'Si tình: mắt trái tim, thở dài, che mặt, thả hôn gió',
   },
   skill: {
     tideDamage: { name: 'Triều Cường', desc: 'Bình Thủy Triều +40% sát thương' },
@@ -25,11 +34,29 @@ export const kinds2: Kinds2Table = {
     umbraReap: { name: 'Gặt Hái', desc: 'Xử tử địch ở mức máu cao hơn 3%' },
     umbraNight: { name: 'Màn Đêm', desc: 'Mỗi lần xử tử sẽ nguyền mọi thứ gần đó' },
     umbraTwilight: { name: 'Chạng Vạng', desc: 'Nhật Thực dừng Boss 1s; tia sáng xuyên địch bị nguyền với sức mạnh trọn vẹn' },
+    amberAura: { name: 'Tỏa Sáng', desc: 'Hào quang Hổ Phách +4%' },
+    amberDamage: { name: 'Nhựa Cứng', desc: 'Bình Hổ Phách +40% sát thương' },
+    amberSeal: { name: 'Phong Ấn', desc: 'Mỗi lần ném thứ 5 phong ấn mục tiêu trong hổ phách 0,8s' },
+    amberHeart: { name: 'Tim Hổ Phách', desc: 'Bình cạnh Hổ Phách cũng đánh mạnh hơn 10%' },
+    amberElektron: { name: 'Elektron', desc: 'Tĩnh điện nảy 4 lần thay vì 2' },
+    cometDamage: { name: 'Lưỡi Sao', desc: 'Bình Sao Chổi +40% sát thương' },
+    cometReach: { name: 'Va Chạm Rộng', desc: 'Sao chổi đánh rộng hơn 15%' },
+    cometTwin: { name: 'Sao Chổi Đôi', desc: 'Mỗi lần ném thứ 4 thả thêm sao chổi thứ hai xuống cùng bầy' },
+    cometCrater: { name: 'Hố Thiên Thạch', desc: 'Sao chổi để lại hố 2s: địch trong hố chậm đi 30%' },
+    cometChart: { name: 'Bản Đồ Sao', desc: 'Chòm Sao vươn tới 8 địch và bỏ qua thời gian hồi' },
+    charmDamage: { name: 'Lưỡi Hồng', desc: 'Bình Mê Hoặc +40% sát thương' },
+    charmTime: { name: 'Ánh Nhìn Dài', desc: 'Mê hoặc kéo dài thêm 0,5s' },
+    charmCrowd: { name: 'Hẹn Hò Đôi', desc: 'Mỗi lần ném thứ 5 mê hoặc hai địch cùng lúc' },
+    charmBrute: { name: 'Mê Muội', desc: 'Brute bị mê hoặc đẩy lùi một bước những địch nó va phải' },
+    charmRequiem: { name: 'Cầu Hồn', desc: 'Tan Vỡ mạnh hơn 50% và rộng hơn 30%' },
   },
   perk: {
     tidePlus: 'Làm ướt làm chậm thêm 5%',
     stonePlus: 'Choáng lâu hơn 0,1s',
     umbraPlus: 'Bình Bóng Tối +15% sát thương',
+    amberPlus: 'Hào quang Hổ Phách +3%',
+    cometPlus: 'Sao chổi rơi sớm hơn 0,2s',
+    charmPlus: 'Tối đa 4 địch bị mê hoặc cùng lúc',
   },
   talent: {
     tide: {
@@ -50,6 +77,24 @@ export const kinds2: Kinds2Table = {
       c: { name: 'Tử Thần Đêm', desc: 'Mỗi lần xử tử nạp cho chỉ huy thêm 1' },
       d: { name: 'Bóng Chẻ Đôi', desc: 'Cứ mỗi lần ném thứ 6 trúng 3 mục tiêu' },
     },
+    amber: {
+      a: { name: 'Tỏa Sáng Rộng', desc: 'Hào quang vươn tới cả các góc (tối đa 8 ô kề)' },
+      b: { name: 'Nhựa Đặc', desc: 'Hào quang Hổ Phách +5%' },
+      c: { name: 'Đồng Cảm', desc: 'Phản ứng do ô kề gây ra +25%' },
+      d: { name: 'Bảo Quản', desc: 'Mỗi lần ném thứ 6 phong ấn mục tiêu trong hổ phách 1s' },
+    },
+    comet: {
+      a: { name: 'Rơi Xa', desc: 'Sao chổi đánh rộng hơn 25%' },
+      b: { name: 'Bụi Dài', desc: 'Bụi sao kéo dài thêm 3s' },
+      c: { name: 'Sao Đôi', desc: 'Mỗi lần ném thứ 4 đánh cả bầy thứ hai' },
+      d: { name: 'Sao Băng', desc: 'Sao chổi hạ 3 địch trở lên nạp cho chỉ huy thêm 2' },
+    },
+    charm: {
+      a: { name: 'Tình Bền Lâu', desc: 'Mê hoặc kéo dài thêm 1s' },
+      b: { name: 'Say Đắm', desc: 'Địch tinh nhuệ cũng bị mê hoặc 1s (mỗi con một lần)' },
+      c: { name: 'Tận Tụy', desc: 'Địch bị mê hoặc va mạnh gấp đôi' },
+      d: { name: 'Bước Tiếp', desc: 'Khi địch bị mê hoặc chết, mê hoặc nhảy sang địch gần nhất chưa từng bị mê hoặc' },
+    },
   },
   codex: {
     rx: {
@@ -61,6 +106,12 @@ export const kinds2: Kinds2Table = {
       sandstorm: 'Bão cát',
       eclipse: 'Nhật thực',
       blight: 'Tàn lụi',
+      static: 'Tĩnh điện',
+      gild: 'Mạ vàng',
+      meteor: 'Mưa sao băng',
+      constellation: 'Chòm sao',
+      heartbreak: 'Tan vỡ',
+      waltz: 'Waltz',
     },
     rxDo: {
       conduct: 'Dòng điện chạy qua nước: mọi địch bị ướt xung quanh đều bị giật',
@@ -71,6 +122,12 @@ export const kinds2: Kinds2Table = {
       sandstorm: 'Gió cuốn bụi lên: địch xung quanh bị mù và bỏ qua tường',
       eclipse: 'Ánh sáng tắt: địch xung quanh dừng lại, bị mù',
       blight: 'Địch bị nguyền và nhiễm độc khi chết sẽ lan độc ra',
+      static: 'Tia sét nảy khỏi nhựa: thêm hai lần nảy không yếu đi',
+      gild: 'Ánh sáng qua nhựa mạ vàng cho địch: chết khi đang mạ vàng sẽ rơi gấp đôi xu triệu hồi',
+      meteor: 'Bụi sao đang cháy vỡ thành ba sao băng nhỏ quanh mục tiêu',
+      constellation: 'Ánh sáng chạy dọc bụi sao: mọi địch dính bụi trong tầm đều bị đánh',
+      heartbreak: 'Tim của địch bị nguyền vỡ khi mê hoặc hết: nó và địch gần đó bị đánh',
+      waltz: 'Gió xoay địch bị mê hoặc: địch xung quanh bị đẩy lùi',
     },
   },
 };

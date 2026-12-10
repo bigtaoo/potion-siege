@@ -17,7 +17,7 @@ import {
   unlockStage,
   type MetaSave,
 } from '../../sim/meta';
-import { HERO_KINDS, type HeroKind } from '../../sim/types';
+import { HERO_KINDS, LINEUP, type HeroKind } from '../../sim/types';
 import type { HomeActions, HomeExtras } from './types';
 import { bottle, chestIcon, fit as fitText, ink, inkWrapped, LIGHT, lightPanel, lightTile, lock, P, PillButton, plate, redDot, tappable } from '../kit';
 import { gem, HERO_COLORS } from '../ui';
@@ -41,9 +41,11 @@ export function shopTab(root: Container, m: MetaSave, act: HomeActions, a: Area,
   const room = bottom - top;
   const showAd = ads || hosted;
   // the next few locked potions only, in the order they open (S18's tide opens before vine), the
-  // later ones turning up as these are bought or won
+  // later ones turning up as these are bought or won; one with no stage and no price yet (S18's
+  // batch 2 until its tower floors and prices come in) is not shown
   const opens = (k: HeroKind): number => unlockStage(k) ?? 0;
-  const locked = HERO_KINDS.filter((k) => !heroUnlocked(m, k)).sort((a, b) => opens(a) - opens(b)).slice(0, SHOP_MOST);
+  const known = (k: HeroKind): boolean => LINEUP.includes(k) || unlockStage(k) !== null || unlockPrice(k) !== null;
+  const locked = HERO_KINDS.filter((k) => !heroUnlocked(m, k) && known(k)).sort((a, b) => opens(a) - opens(b)).slice(0, SHOP_MOST);
   if (locked.length === 0) {
     // only the freebies: one calm panel a little above the middle
     const w = Math.min(a.wide ? 1200 : 1000, a.w - 60);

@@ -3,12 +3,16 @@
 //  stone  the front crowd, and a mole digging under it first: the quake throws it up
 //  umbra  the weakest by share of its hp left, the closer to its finish the better; a boss only
 //         when it is the last one standing
+//  amber, comet, charm (batch 2): amber.ts, comet.ts, charm.ts
 
 import type { Battle } from '../battle';
 import type { Kind2 } from '../kinds2Hooks';
 import { onField, type TargetPick } from '../targetPick';
 import { within } from '../targets';
 import { isBoss, type Enemy } from '../types';
+import { amberPick } from './amber';
+import { charmPick } from './charm';
+import { cometPick } from './comet';
 import { quakeRadius } from './hits';
 import { N, soaked } from './state';
 import { toFp } from '../math/fixed';
@@ -17,6 +21,9 @@ import { toFp } from '../math/fixed';
 const STONE_LOOK = 6;
 
 export function pick(t: TargetPick, b: Battle, kind: Kind2): Enemy {
+  if (kind === 'amber') return amberPick(t, b);
+  if (kind === 'comet') return cometPick(t, b);
+  if (kind === 'charm') return charmPick(t);
   if (kind === 'tide') return t.claim(kind, driest(t, b));
   if (kind === 'stone') return frontCrowd(t, b);
   return t.claim(kind, weakest(t, kind));

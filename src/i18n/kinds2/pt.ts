@@ -2,12 +2,21 @@
 import type { Kinds2Table } from './en';
 
 export const kinds2: Kinds2Table = {
-  hero: { tide: 'Tônico de Maré', stone: 'Tônico de Pedra', umbra: 'Tônico de Sombra' },
-  role: { tide: 'Onda · encharca', stone: 'Tremor · atordoa', umbra: 'Maldição · executa' },
+  hero: {
+    tide: 'Tônico de Maré', stone: 'Tônico de Pedra', umbra: 'Tônico de Sombra',
+    amber: 'Tônico de Âmbar', comet: 'Tônico de Cometa', charm: 'Tônico de Encanto',
+  },
+  role: {
+    tide: 'Onda · encharca', stone: 'Tremor · atordoa', umbra: 'Maldição · executa',
+    amber: 'Aura · pressa', comet: 'Chuva · horda distante', charm: 'Encanto · desertor',
+  },
   temper: {
     tide: 'Brincalhão: faz bolhas, dá risadinhas e joga água em você',
     stone: 'Teimoso: sobrancelhas baixas, um aceno lento, prefere ficar sentado',
     umbra: 'Distante: pisca entrando e saindo, olhar de lado, um sorriso lento',
+    amber: 'Caloroso: cantarola junto, acena e sorri para os vizinhos',
+    comet: 'Curioso: sempre olhando para cima, estrelas nos olhos, às vezes na ponta dos pés',
+    charm: 'Apaixonado: olhos de coração, suspira, esconde o rosto, manda beijos',
   },
   skill: {
     tideDamage: { name: 'Maré Cheia', desc: 'Tônicos de Maré +40% de dano' },
@@ -25,11 +34,29 @@ export const kinds2: Kinds2Table = {
     umbraReap: { name: 'Ceifa', desc: 'Executa 3% a mais da vida de um inimigo' },
     umbraNight: { name: 'Anoitecer', desc: 'Uma execução amaldiçoa tudo por perto' },
     umbraTwilight: { name: 'Crepúsculo', desc: 'O eclipse para chefes por 1s; feixes atravessam amaldiçoados com força total' },
+    amberAura: { name: 'Brilho', desc: 'Aura do âmbar +4%' },
+    amberDamage: { name: 'Resina Dura', desc: 'Tônicos de Âmbar +40% de dano' },
+    amberSeal: { name: 'Selo', desc: 'A cada 5º arremesso, sela o alvo em âmbar por 0,8s' },
+    amberHeart: { name: 'Coração de Âmbar', desc: 'Poções ao lado de um âmbar também batem 10% mais forte' },
+    amberElektron: { name: 'Elektron', desc: 'Estática salta 4 vezes em vez de 2' },
+    cometDamage: { name: 'Lâmina Estelar', desc: 'Tônicos de Cometa +40% de dano' },
+    cometReach: { name: 'Impacto Amplo', desc: 'Cometas atingem 15% mais largo' },
+    cometTwin: { name: 'Cometa Gêmeo', desc: 'A cada 4º arremesso, um segundo cometa cai na mesma horda' },
+    cometCrater: { name: 'Cratera', desc: 'Cometas deixam uma cratera por 2s: inimigos nela ficam 30% mais lentos' },
+    cometChart: { name: 'Mapa Estelar', desc: 'Constelação alcança 8 inimigos e ignora seu recarregamento' },
+    charmDamage: { name: 'Lâmina de Rosa', desc: 'Tônicos de Encanto +40% de dano' },
+    charmTime: { name: 'Olhar Longo', desc: 'O encanto dura 0,5s mais' },
+    charmCrowd: { name: 'Encontro Duplo', desc: 'A cada 5º arremesso, encanta dois de uma vez' },
+    charmBrute: { name: 'Grande Paixão', desc: 'Um bruto encantado empurra um passo para trás quem ele atinge' },
+    charmRequiem: { name: 'Réquiem', desc: 'Coração Partido bate 50% mais forte e 30% mais largo' },
   },
   perk: {
     tidePlus: 'O encharcamento desacelera 5% mais',
     stonePlus: 'Atordoamentos duram 0,1s mais',
     umbraPlus: 'Tônicos de Sombra +15% de dano',
+    amberPlus: 'Aura do âmbar +3%',
+    cometPlus: 'Cometas caem 0,2s mais cedo',
+    charmPlus: 'Até 4 encantados ao mesmo tempo',
   },
   talent: {
     tide: {
@@ -50,6 +77,24 @@ export const kinds2: Kinds2Table = {
       c: { name: 'Ceifador Noturno', desc: 'Cada execução carrega o comandante em 1' },
       d: { name: 'Sombra Partida', desc: 'Todo 6º arremesso atinge 3 alvos' },
     },
+    amber: {
+      a: { name: 'Brilho Amplo', desc: 'A aura alcança também os cantos (até 8 vizinhos)' },
+      b: { name: 'Resina Grossa', desc: 'Aura do âmbar +5%' },
+      c: { name: 'Simpatia', desc: 'Reações de seus vizinhos +25%' },
+      d: { name: 'Conservar', desc: 'A cada 6º arremesso, sela o alvo em âmbar por 1s' },
+    },
+    comet: {
+      a: { name: 'Queda Distante', desc: 'Cometas atingem 25% mais largo' },
+      b: { name: 'Pó Longo', desc: 'O pó estelar dura 3s mais' },
+      c: { name: 'Estrelas Gêmeas', desc: 'A cada 4º arremesso, atinge também uma segunda horda' },
+      d: { name: 'Estrela Cadente', desc: 'Um cometa que mata 3 ou mais carrega o comandante em 2' },
+    },
+    charm: {
+      a: { name: 'Amor Duradouro', desc: 'O encanto dura 1s mais' },
+      b: { name: 'Arrebatado', desc: 'Elites também podem ser encantados, por 1s (só uma vez cada)' },
+      c: { name: 'Devotado', desc: 'Inimigos encantados batem duas vezes mais forte' },
+      d: { name: 'Seguir em Frente', desc: 'Quando um encantado morre, o encanto pula para o mais próximo nunca encantado' },
+    },
   },
   codex: {
     rx: {
@@ -61,6 +106,12 @@ export const kinds2: Kinds2Table = {
       sandstorm: 'Tempestade de areia',
       eclipse: 'Eclipse',
       blight: 'Murchamento',
+      static: 'Estática',
+      gild: 'Dourar',
+      meteor: 'Chuva de Meteoros',
+      constellation: 'Constelação',
+      heartbreak: 'Coração Partido',
+      waltz: 'Valsa',
     },
     rxDo: {
       conduct: 'A corrente percorre a água: todo inimigo encharcado ao redor é atingido',
@@ -71,6 +122,12 @@ export const kinds2: Kinds2Table = {
       sandstorm: 'O vento levanta poeira: inimigos ao redor ficam cegos e deixam a muralha em paz',
       eclipse: 'A luz se apaga: inimigos ao redor param, cegos',
       blight: 'Um inimigo amaldiçoado e envenenado passa seu veneno ao morrer',
+      static: 'O raio salta da resina: mais dois saltos que não enfraquecem',
+      gild: 'A luz na resina doura o inimigo: se morrer dourado, solta o dobro de moedas de invocação',
+      meteor: 'O pó estelar em chamas se parte em três pequenos meteoros ao redor do alvo',
+      constellation: 'A luz corre pelo pó estelar: todo inimigo empoeirado ao alcance é atingido',
+      heartbreak: 'O coração de um inimigo amaldiçoado se parte quando o encanto acaba: ele e os próximos são atingidos',
+      waltz: 'O vento faz o inimigo encantado girar: inimigos ao redor são empurrados para trás',
     },
   },
 };

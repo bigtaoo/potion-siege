@@ -9,8 +9,10 @@ export const FIRST_SFX_IDS = [
 ] as const;
 /** The later ones: the light, mercury and thorn hits, and the reward sounds. */
 export const MORE_SFX_IDS = ['hitLight', 'hitMetal', 'hitVine', 'chestOpen', 'upgrade', 'unlock', 'star'] as const;
+/** S18 batch 2's hits: amber's resin, the comet's shell, the charm's kiss. */
+export const B2_SFX_IDS = ['hitResin', 'hitComet', 'hitKiss'] as const;
 /** Every effect. */
-export const SFX_IDS = [...FIRST_SFX_IDS, ...MORE_SFX_IDS] as const;
+export const SFX_IDS = [...FIRST_SFX_IDS, ...MORE_SFX_IDS, ...B2_SFX_IDS] as const;
 export type SfxId = (typeof SFX_IDS)[number];
 
 export interface SfxMeta {
@@ -54,4 +56,7 @@ export const SFX_META: Record<SfxId, SfxMeta> = {
   upgrade: { len: 1.1, gain: 0.55, limit: 1, gap: 0.2, vary: 0.02 },
   unlock: { len: 1.5, gain: 0.58, limit: 1, gap: 0.4, vary: 0 },
   star: { len: 0.9, gain: 0.5, limit: 2, gap: 0.12, vary: 0 },
+  hitResin: { len: 0.3, gain: 0.22, limit: 3, gap: 0.045, vary: 0.12 },
+  hitComet: { len: 0.5, gain: 0.3, limit: 2, gap: 0.08, vary: 0.08 },
+  hitKiss: { len: 0.32, gain: 0.2, limit: 3, gap: 0.05, vary: 0.1 },
 };

@@ -11,7 +11,8 @@
 //  metal      the toughest on the field: the slug is wasted on a grunt
 //  vine       the fastest not tangled yet
 //  tide, stone, umbra  their own (sim/kinds2/pick.ts): the thickest dry crowd, the front crowd, the weakest
-// Any enemy at the wall or about to reach it (or biting the escort's cart) comes first for every potion but the wind.
+//  amber, comet, charm  their own too: the neighbour's target, a crowd at the back, the biggest grunt
+// Any enemy at the wall or about to reach it (or biting the escort's cart) comes first for every potion but the wind and the comet.
 
 import { ARMY } from './armyHooks';
 import { KINDS2 } from './kinds2Hooks';
@@ -47,6 +48,8 @@ export class TargetPick {
   pick(kind: HeroKind): Enemy {
     if (kind === 'wind') return this.front.find((e) => e.kind === 'flyer' || e.kind === 'winder' || e.kind === 'mortar') ?? this.front[0];
     if (kind === 'arcane' || kind === 'light') return this.front[0];
+    // the comet's shell takes a second to fall: no use at the wall, it goes for the back
+    if (kind === 'comet') return KINDS2.on!.pick(this, this.b, kind);
     const danger = this.atWall();
     if (danger) return danger;
     switch (kind) {

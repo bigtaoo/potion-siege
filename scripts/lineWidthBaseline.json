@@ -146,7 +146,6 @@
   "src/sim/replayStats.ts": 1,
   "src/sim/setupCatalog.ts": 2,
   "src/sim/setupInvariants.test.ts": 2,
-  "src/sim/skills.test.ts": 1,
   "src/sim/softLock.test.ts": 1,
   "src/sim/spawn.ts": 1,
   "src/sim/stars.test.ts": 1,

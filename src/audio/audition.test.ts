@@ -72,7 +72,7 @@ const asked = (spy: { mock: { calls: unknown[][] } }) => spy.mock.calls.map(([id
 
 describe('the audition page: effects', () => {
   it('lays out a button per sound in its group, and a burst under the hits', () => {
-    expect(['ui', 'reward', 'hit', 'battle'].map((k) => boxes[k].children.length)).toEqual([6, 6, 10, 8]);
+    expect(['ui', 'reward', 'hit', 'battle'].map((k) => boxes[k].children.length)).toEqual([6, 6, 13, 8]);
     expect(boxes.ui.children[0].innerHTML).toContain('Tap');
   });
 

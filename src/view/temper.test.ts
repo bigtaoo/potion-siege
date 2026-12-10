@@ -22,9 +22,9 @@ describe('temper', () => {
     expect(new Set(HERO_KINDS.map(sign)).size).toBe(HERO_KINDS.length);
   });
 
-  it('floats the wind, arcane and umbra potions, and hangs the lids of the sly, smug, sleepy, stubborn and aloof ones', () => {
+  it('floats the wind, arcane and umbra potions, and hangs the lids of the sly, smug, sleepy, stubborn, aloof, drowsy and coy ones', () => {
     expect(HERO_KINDS.filter((k) => temper(k).float > 0).sort()).toEqual(['arcane', 'umbra', 'wind']);
-    expect(HERO_KINDS.filter((k) => temper(k).droop > 0).sort()).toEqual(['arcane', 'poison', 'stone', 'umbra', 'vine']);
+    expect(HERO_KINDS.filter((k) => temper(k).droop > 0).sort()).toEqual(['amber', 'arcane', 'charm', 'poison', 'stone', 'umbra', 'vine']);
     expect(temper('lightning').glance).toBeLessThan(temper('wind').glance);
     expect(temper('light').roll).toBeLessThan(CALM.roll / 2);
     expect(temper('vine').lag).toBeGreaterThan(CALM.lag * 2);

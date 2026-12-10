@@ -7,6 +7,7 @@
 //         the boulder talent rolls every 5th down a lane of the road
 //  umbra  a hex on one: it takes more from everything (the larger of it and the rust), and one
 //         left weak enough (no boss, no elite) is finished off; the split talent hexes three
+//  amber, comet, charm (batch 2): their own files, amber.ts, comet.ts, charm.ts
 
 import type { Battle } from '../battle';
 import { discharge, harm, slow, splash } from '../damage';
@@ -18,6 +19,9 @@ import { shoot } from '../shots';
 import type { TargetPick } from '../targetPick';
 import { within } from '../targets';
 import { BALANCE, isBoss, type Enemy, type Hero, type Projectile } from '../types';
+import { resin, sealOf } from './amber';
+import { CROWD, enchant } from './charm';
+import { blast, throwComets } from './comet';
 import { groundOf, hexCap, k2Of, N, perk, soaked, talent } from './state';
 
 const B = BALANCE;
@@ -27,11 +31,16 @@ const SURGE = 1;
 const BOULDER = 2;
 
 export function fire(b: Battle, h: Hero, target: Enemy, pick: TargetPick): void {
+  // the battle's part made on the first throw: amber's aura and the charmed ones' bumps run from it
+  groundOf(b);
   const n = (b.shotCount.get(h.id) ?? 0) + 1;
   b.shotCount.set(h.id, n);
   const from = slotCenter(h.slot);
   const base = b.fixed.damage[h.kind][h.star - 1];
+  if (h.kind === 'comet') return throwComets(b, h, n, target, base, toFp(from.x), toFp(from.y - 40));
   let k2 = 0;
+  if (h.kind === 'amber') k2 = ticks(sealOf(b, n));
+  if (h.kind === 'charm' && b.skills.charmCrowd > 0 && n % C.crowdEvery === 0) k2 = CROWD;
   if (h.kind === 'tide' && b.skills.tideSurge > 0 && n % C.surgeEvery === 0) k2 = SURGE;
   if (h.kind === 'stone' && talent(b, 'stone', 1, 1) && n % T.boulderEvery === 0) k2 = BOULDER;
   const at = [target];
@@ -46,7 +55,10 @@ export function fire(b: Battle, h: Hero, target: Enemy, pick: TargetPick): void 
 
 export function hit(b: Battle, p: Projectile, target: Enemy | null): void {
   const kind = p.kind as Kind2;
-  if (kind === 'tide') wave(b, p);
+  if (kind === 'amber') resin(b, p, target);
+  else if (kind === 'comet') blast(b, p);
+  else if (kind === 'charm') enchant(b, p, target);
+  else if (kind === 'tide') wave(b, p);
   else if (kind === 'stone') quake(b, p.tx, p.ty, quakeRadius(b), p.damage, p.targetId, p.k2 === BOULDER, true);
   else hex(b, p, target);
 }

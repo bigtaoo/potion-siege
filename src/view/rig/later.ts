@@ -10,6 +10,7 @@ export type LaterCut =
   | 'clock'
   | 'flyer'
   | 'gearCore'
+  | 'potionAmber'
   | 'potionLight'
   | 'potionMetal'
   | 'potionPoison'

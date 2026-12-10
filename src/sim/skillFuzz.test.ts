@@ -1,4 +1,4 @@
-// The skill cards and recipes under a player who picks at random: a spread of four-of-twelve lineups on a
+// The skill cards and recipes under a player who picks at random: a spread of four-of-fifteen lineups on a
 // maxed save, the bot playing but buying an upgrade (each one opens an offer) whenever it can
 // once the grid is half full, and taking a random card at each offer: an offer always has cards,
 // the commander casts, and nothing in the battle turns NaN or negative on the way. And every card
@@ -14,7 +14,7 @@ import { HERO_KINDS, type HeroKind } from './types';
 
 const CAP = 1200 * 30;
 
-/** Every way to field four of the twelve potions. */
+/** Every way to field four of the fifteen potions. */
 function lineups(): HeroKind[][] {
   const out: HeroKind[][] = [];
   const pick = (from: number, got: HeroKind[]) => {
@@ -29,9 +29,9 @@ describe('random card picks', () => {
   it('keep every battle sane', () => {
     const m = SAVES.maxed();
         const bad: string[] = [];
-    // every 31st of the 495 lineups, which still fields each potion (from the 7th: some arcane and
+    // every 85th of the 1365 lineups, which still fields each potion (from the 7th: some arcane and
     // poison lineups win a maxed stage 25 before the commander's first cast)
-    const all = lineups().filter((_, i) => i % 31 === 6);
+    const all = lineups().filter((_, i) => i % 85 === 6);
     expect(all).toHaveLength(16);
     expect(HERO_KINDS.filter((k) => !all.some((l) => l.includes(k)))).toEqual([]);
     for (const lineup of all) {

@@ -38,6 +38,12 @@ export const REACTION_PAIRS: Record<ReactionId, readonly [HeroKind, HeroKind | n
   sandstorm: ['stone', 'wind'],
   eclipse: ['umbra', 'light'],
   blight: ['umbra', 'poison'],
+  static: ['amber', 'lightning'],
+  gild: ['amber', 'light'],
+  meteor: ['comet', 'fire'],
+  constellation: ['comet', 'light'],
+  heartbreak: ['charm', 'umbra'],
+  waltz: ['charm', 'wind'],
 };
 
 export { masteryStars };

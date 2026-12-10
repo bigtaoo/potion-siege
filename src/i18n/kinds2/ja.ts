@@ -2,12 +2,21 @@
 import type { Kinds2Table } from './en';
 
 export const kinds2: Kinds2Table = {
-  hero: { tide: '潮ポーション', stone: '岩ポーション', umbra: '影ポーション' },
-  role: { tide: '波・ずぶ濡れ', stone: '震動・スタン', umbra: '呪い・処刑' },
+  hero: {
+    tide: '潮ポーション', stone: '岩ポーション', umbra: '影ポーション',
+    amber: '琥珀ポーション', comet: '彗星ポーション', charm: '魅了ポーション',
+  },
+  role: {
+    tide: '波・ずぶ濡れ', stone: '震動・スタン', umbra: '呪い・処刑',
+    amber: 'オーラ・加速', comet: '弾幕・遠くの群れ', charm: '魅了・寝返り',
+  },
   temper: {
     tide: 'いたずら好き：ぶくぶく泡を立て、くすくす笑って、きみに水をはじく',
     stone: 'がんこ：眉を下げて、ゆっくりうなずく。座っていたい派',
     umbra: 'そっけない：ちらちら出たり消えたり、横目でゆっくりニヤリ',
+    amber: 'あたたかい：いっしょに鼻歌をうたい、うなずいて、となりに微笑む',
+    comet: '好奇心いっぱい：いつも空を見上げ、目に星を宿し、ときどきつま先立ち',
+    charm: '恋する：ハートの目、ため息、顔を隠して、投げキッス',
   },
   skill: {
     tideDamage: { name: '満潮', desc: '潮ポーションのダメージ +40%' },
@@ -25,11 +34,29 @@ export const kinds2: Kinds2Table = {
     umbraReap: { name: '刈り取り', desc: '処刑ラインが敵のHPの3%分上がる' },
     umbraNight: { name: '夜の帳', desc: '処刑すると、近くのすべてを呪う' },
     umbraTwilight: { name: '薄暮', desc: '日食がボスを1秒止める。ビームは呪われた敵を全威力で貫通' },
+    amberAura: { name: '輝き', desc: '琥珀のオーラ +4%' },
+    amberDamage: { name: '固い樹脂', desc: '琥珀ポーションのダメージ +40%' },
+    amberSeal: { name: '封印', desc: '5投目ごとに対象を0.8秒、琥珀に封じる' },
+    amberHeart: { name: '琥珀の心', desc: '琥珀のとなりのポーションも与ダメージ +10%' },
+    amberElektron: { name: 'エレクトロン', desc: '静電が2回ではなく4回跳ぶ' },
+    cometDamage: { name: '星の刃', desc: '彗星ポーションのダメージ +40%' },
+    cometReach: { name: '広い衝撃', desc: '彗星の範囲 +15%' },
+    cometTwin: { name: '双子彗星', desc: '4投目ごとに、同じ群れへ2つ目の彗星を落とす' },
+    cometCrater: { name: 'クレーター', desc: '彗星が2秒間クレーターを残し、中の敵を30%減速' },
+    cometChart: { name: '星図', desc: '星座が敵8体に届き、クールダウンを無視する' },
+    charmDamage: { name: '薔薇の刃', desc: '魅了ポーションのダメージ +40%' },
+    charmTime: { name: '長い見つめ', desc: '魅了時間 +0.5秒' },
+    charmCrowd: { name: 'ダブルデート', desc: '5投目ごとに2体を同時に魅了' },
+    charmBrute: { name: '大ぼれ', desc: '魅了されたブルートは、ぶつかった敵を一歩押し戻す' },
+    charmRequiem: { name: 'レクイエム', desc: '失恋の威力 +50%、範囲 +30%' },
   },
   perk: {
     tidePlus: '濡れの減速 +5%',
     stonePlus: 'スタン時間 +0.1秒',
     umbraPlus: '影ポーションのダメージ +15%',
+    amberPlus: '琥珀のオーラ +3%',
+    cometPlus: '彗星の着弾が0.2秒早まる',
+    charmPlus: '魅了を最大4体まで同時に',
   },
   talent: {
     tide: {
@@ -50,6 +77,24 @@ export const kinds2: Kinds2Table = {
       c: { name: '夜の刈り手', desc: '処刑するたび、指揮官のチャージ +1' },
       d: { name: '分かれ影', desc: '6投ごとに3体へ命中' },
     },
+    amber: {
+      a: { name: '広き輝き', desc: 'オーラが角にも届く（最大8体のとなり）' },
+      b: { name: '濃い樹脂', desc: '琥珀のオーラ +5%' },
+      c: { name: '共感', desc: 'となりが起こす反応 +25%' },
+      d: { name: '保存', desc: '6投目ごとに対象を1秒、琥珀に封じる' },
+    },
+    comet: {
+      a: { name: '遠き落下', desc: '彗星の範囲 +25%' },
+      b: { name: '長い星屑', desc: '星屑の持続 +3秒' },
+      c: { name: '双子星', desc: '4投目ごとに2つ目の群れにも命中' },
+      d: { name: '流れ星', desc: '3体以上を倒した彗星が指揮官を2チャージ' },
+    },
+    charm: {
+      a: { name: '続く恋', desc: '魅了時間 +1秒' },
+      b: { name: 'ひとめぼれ', desc: 'エリートも1秒だけ魅了できる（各1回まで）' },
+      c: { name: '一途', desc: '魅了された敵の衝突が2倍の強さに' },
+      d: { name: '次の恋へ', desc: '魅了された敵が倒れると、魅了されたことのない最寄りの敵へ移る' },
+    },
   },
   codex: {
     rx: {
@@ -61,6 +106,12 @@ export const kinds2: Kinds2Table = {
       sandstorm: '砂嵐',
       eclipse: '日食',
       blight: '立ち枯れ',
+      static: '静電',
+      gild: '金メッキ',
+      meteor: '流星群',
+      constellation: '星座',
+      heartbreak: '失恋',
+      waltz: 'ワルツ',
     },
     rxDo: {
       conduct: '電流が水を走る：周囲の濡れた敵すべてに命中',
@@ -71,6 +122,12 @@ export const kinds2: Kinds2Table = {
       sandstorm: '風が砂ぼこりを巻き上げる：周囲の敵は目がくらみ、城壁を攻撃しなくなる',
       eclipse: '光が消える：周囲の敵は目がくらみ、動きを止める',
       blight: '呪われて毒を受けた敵は、倒れるときに毒を広げる',
+      static: '雷が樹脂から跳ね、減衰しない跳躍がさらに2回',
+      gild: '樹脂を通った光が敵を金に染める：金のまま倒すと召喚コインが2倍落ちる',
+      meteor: '燃える星屑が、対象の周りで3つの小さな流星に砕ける',
+      constellation: '光が星屑に沿って走る：届く範囲の星屑をまとった敵すべてに命中',
+      heartbreak: '呪われた敵は魅了が切れると失恋する：その敵と周囲にダメージ',
+      waltz: '風が魅了された敵をくるりと回す：周囲の敵を押し戻す',
     },
   },
 };

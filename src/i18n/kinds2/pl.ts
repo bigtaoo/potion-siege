@@ -2,12 +2,21 @@
 import type { Kinds2Table } from './en';
 
 export const kinds2: Kinds2Table = {
-  hero: { tide: 'Falowy Eliksir', stone: 'Kamienny Eliksir', umbra: 'Cienisty Eliksir' },
-  role: { tide: 'Fala · moczy', stone: 'Wstrząs · ogłusza', umbra: 'Klątwa · egzekucja' },
+  hero: {
+    tide: 'Falowy Eliksir', stone: 'Kamienny Eliksir', umbra: 'Cienisty Eliksir',
+    amber: 'Bursztynowy Eliksir', comet: 'Kometarny Eliksir', charm: 'Czarujący Eliksir',
+  },
+  role: {
+    tide: 'Fala · moczy', stone: 'Wstrząs · ogłusza', umbra: 'Klątwa · egzekucja',
+    amber: 'Aura · pośpiech', comet: 'Ostrzał · daleki tłum', charm: 'Urok · dezerter',
+  },
   temper: {
     tide: 'Figlarny: puszcza bańki, chichocze i pryska w ciebie wodą',
     stone: 'Uparty: brwi opuszczone, powolne skinienie, woli siedzieć',
     umbra: 'Wyniosły: migocze, zerka z ukosa, powoli się uśmiecha',
+    amber: 'Serdeczny: nuci razem, kiwa głową i uśmiecha się do sąsiadów',
+    comet: 'Ciekawski: wciąż patrzy w górę, gwiazdy w oczach, czasem staje na palcach',
+    charm: 'Zakochany: serduszka w oczach, wzdycha, chowa twarz, śle całusy',
   },
   skill: {
     tideDamage: { name: 'Przypływ', desc: 'Falowe Eliksiry: +40% obrażeń' },
@@ -25,11 +34,29 @@ export const kinds2: Kinds2Table = {
     umbraReap: { name: 'Kosa', desc: 'Dobija wrogów, którzy mają jeszcze o 3% więcej zdrowia' },
     umbraNight: { name: 'Nastanie Nocy', desc: 'Egzekucja przeklina wszystko wokół' },
     umbraTwilight: { name: 'Półmrok', desc: 'Zaćmienie zatrzymuje bossów na 1 s; promienie przebijają przeklętych z pełną siłą' },
+    amberAura: { name: 'Blask', desc: 'Aura bursztynu +4%' },
+    amberDamage: { name: 'Twarda Żywica', desc: 'Bursztynowe Eliksiry: +40% obrażeń' },
+    amberSeal: { name: 'Pieczęć', desc: 'Co 5. rzut zalewa cel bursztynem na 0,8 s' },
+    amberHeart: { name: 'Serce Bursztynu', desc: 'Eliksiry obok bursztynu też biją o 10% mocniej' },
+    amberElektron: { name: 'Elektron', desc: 'Ładunek przeskakuje 4 razy zamiast 2' },
+    cometDamage: { name: 'Gwiezdne Ostrze', desc: 'Kometarne Eliksiry: +40% obrażeń' },
+    cometReach: { name: 'Szeroki Impakt', desc: 'Komety uderzają o 15% szerzej' },
+    cometTwin: { name: 'Bliźniacza Kometa', desc: 'Co 4. rzut zrzuca drugą kometę na ten sam tłum' },
+    cometCrater: { name: 'Krater', desc: 'Komety zostawiają krater na 2 s: wrogowie w nim są o 30% wolniejsi' },
+    cometChart: { name: 'Mapa Gwiazd', desc: 'Konstelacja sięga 8 wrogów i ignoruje czas odnowienia' },
+    charmDamage: { name: 'Różane Ostrze', desc: 'Czarujące Eliksiry: +40% obrażeń' },
+    charmTime: { name: 'Długie Spojrzenie', desc: 'Urok trwa o 0,5 s dłużej' },
+    charmCrowd: { name: 'Podwójna Randka', desc: 'Co 5. rzut oczarowuje dwóch naraz' },
+    charmBrute: { name: 'Wielkie Zadurzenie', desc: 'Oczarowany osiłek odpycha o krok tych, w których wpadnie' },
+    charmRequiem: { name: 'Requiem', desc: 'Złamane Serce bije o 50% mocniej i o 30% szerzej' },
   },
   perk: {
     tidePlus: 'Przemoczenie spowalnia o 5% mocniej',
     stonePlus: 'Ogłuszenia trwają o 0,1 s dłużej',
     umbraPlus: 'Cieniste Eliksiry: +15% obrażeń',
+    amberPlus: 'Aura bursztynu +3%',
+    cometPlus: 'Komety spadają o 0,2 s szybciej',
+    charmPlus: 'Do 4 oczarowanych naraz',
   },
   talent: {
     tide: {
@@ -50,6 +77,24 @@ export const kinds2: Kinds2Table = {
       c: { name: 'Nocny Żniwiarz', desc: 'Każda egzekucja ładuje dowódcę o 1' },
       d: { name: 'Rozszczepiony Cień', desc: 'Co 6. rzut trafia 3 cele' },
     },
+    amber: {
+      a: { name: 'Szeroki Blask', desc: 'Aura sięga też rogów (do 8 sąsiadów)' },
+      b: { name: 'Gęsta Żywica', desc: 'Aura bursztynu +5%' },
+      c: { name: 'Współczucie', desc: 'Reakcje sąsiadów +25%' },
+      d: { name: 'Konserwacja', desc: 'Co 6. rzut zalewa cel bursztynem na 1 s' },
+    },
+    comet: {
+      a: { name: 'Daleki Upadek', desc: 'Komety uderzają o 25% szerzej' },
+      b: { name: 'Długi Pył', desc: 'Gwiezdny pył trwa o 3 s dłużej' },
+      c: { name: 'Bliźniacze Gwiazdy', desc: 'Co 4. rzut uderza też w drugi tłum' },
+      d: { name: 'Spadająca Gwiazda', desc: 'Kometa, która zabije 3 lub więcej wrogów, ładuje dowódcę o 2' },
+    },
+    charm: {
+      a: { name: 'Trwała Miłość', desc: 'Urok trwa o 1 s dłużej' },
+      b: { name: 'Zauroczenie', desc: 'Elity też można oczarować na 1 s (tylko raz każdą)' },
+      c: { name: 'Oddanie', desc: 'Oczarowani wrogowie uderzają dwa razy mocniej' },
+      d: { name: 'Iść Dalej', desc: 'Gdy oczarowany wróg zginie, urok przeskakuje do najbliższego, który nigdy nie był oczarowany' },
+    },
   },
   codex: {
     rx: {
@@ -61,6 +106,12 @@ export const kinds2: Kinds2Table = {
       sandstorm: 'Burza piaskowa',
       eclipse: 'Zaćmienie',
       blight: 'Zaraza',
+      static: 'Ładunek',
+      gild: 'Pozłota',
+      meteor: 'Deszcz Meteorów',
+      constellation: 'Konstelacja',
+      heartbreak: 'Złamane Serce',
+      waltz: 'Walc',
     },
     rxDo: {
       conduct: 'Prąd płynie przez wodę: każdy przemoczony wróg wokół zostaje trafiony',
@@ -71,6 +122,12 @@ export const kinds2: Kinds2Table = {
       sandstorm: 'Wiatr wzbija pył: wrogowie wokół są oślepieni i zostawiają mur w spokoju',
       eclipse: 'Światło gaśnie: wrogowie wokół stają oślepieni',
       blight: 'Przeklęty i zatruty wróg po śmierci przekazuje truciznę dalej',
+      static: 'Błyskawica odbija się od żywicy: dwa kolejne skoki, które nie słabną',
+      gild: 'Światło w żywicy pozłaca wroga: zabity w pozłocie upuszcza podwójne monety przyzwania',
+      meteor: 'Płonący gwiezdny pył rozpada się na trzy małe meteory wokół celu',
+      constellation: 'Światło biegnie po gwiezdnym pyle: każdy wróg w pyle w zasięgu zostaje trafiony',
+      heartbreak: 'Serce przeklętego wroga pęka, gdy kończy się urok: on i wrogowie obok dostają obrażenia',
+      waltz: 'Wiatr obraca oczarowanego wroga: wrogowie wokół są odpychani',
     },
   },
 };

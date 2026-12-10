@@ -1,0 +1,15 @@
+{
+  "src": "art/web/potion_amber_body.png",
+  "data": "src/view/rig/potionAmber.json",
+  "feet": [106, 267],
+  "parts": [
+    { "name": "bulb", "box": [0, 92, 211, 267], "pivot": [106, 267], "parent": null },
+    { "name": "neck", "box": [0, 40, 211, 92], "pivot": [106, 90], "parent": "bulb", "grow": { "bottom": 10 } },
+    { "name": "lip", "box": [0, 0, 211, 40], "pivot": [106, 38], "parent": "neck", "grow": { "bottom": 6 } },
+    { "name": "eyeL", "box": [54, 94, 90, 136], "pivot": [72, 115], "parent": "bulb", "over": true },
+    { "name": "eyeR", "box": [126, 95, 162, 137], "pivot": [144, 116], "parent": "bulb", "over": true },
+    { "name": "mouth", "box": [88, 124, 128, 146], "pivot": [108, 135], "parent": "bulb", "over": true }
+  ],
+  "order": ["lip", "neck", "bulb", "mouth", "eyeL", "eyeR"],
+  "art": "potion_amber_body"
+}

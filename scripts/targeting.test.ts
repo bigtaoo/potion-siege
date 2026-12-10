@@ -1,5 +1,5 @@
 // `npm run targeting`: what each potion's pick of target (src/sim/targetPick.ts) comes to. Per
-// lineup (the starting four, corrosion for the frost and the gale tonic for the lightning) and
+// lineup (the starting four, corrosion for the frost, the gale tonic for the lightning, batch 2's three) and
 // stage, the bot on the median player's save on arrival (scripts/guard/saves.ts): the win rate,
 // each potion's share of the damage dealt and the share of its damage wasted (Battle.wasted: past
 // the last hit points, or on a target dead before the shot landed). Ends with the shares pooled
@@ -20,6 +20,10 @@ const LINEUPS: [string, HeroKind[]][] = [
   ['starting four', [...LINEUP]],
   ['corrosion for frost', swap('ice', 'poison')],
   ['gale for lightning', swap('lightning', 'wind')],
+  // S18 batch 2 (ref/design/s18-units-batch2.md): each new potion for one of the four
+  ['amber for frost', swap('ice', 'amber')],
+  ['comet for frost', swap('ice', 'comet')],
+  ['charm for lightning', swap('lightning', 'charm')],
 ];
 
 const pct = (x: number) => `${Math.round(x * 100)}%`;

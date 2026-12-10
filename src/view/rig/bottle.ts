@@ -31,6 +31,8 @@ interface Cut {
 }
 
 const RIGGED: Partial<Record<HeroKind, Cut>> = {
+  // the bell jar has no neck: its dome bends a little under the knob
+  amber: { data: () => laterCut('potionAmber'), bend: 0.6 },
   arcane: { data: () => ARCANE as RigData, bend: 0.7 },
   fire: { data: () => FIRE as RigData },
   ice: { data: () => ICE as RigData },

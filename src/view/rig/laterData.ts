@@ -7,6 +7,7 @@ import BRUTE from './brute.json';
 import CLOCK from './clock.json';
 import FLYER from './flyer.json';
 import GEAR_CORE from './gearCore.json';
+import AMBER from './potionAmber.json';
 import LIGHT from './potionLight.json';
 import METAL from './potionMetal.json';
 import POISON from './potionPoison.json';
@@ -29,6 +30,7 @@ export const LATER_CUTS = {
   clock: CLOCK,
   flyer: FLYER,
   gearCore: GEAR_CORE,
+  potionAmber: AMBER,
   potionLight: LIGHT,
   potionMetal: METAL,
   potionPoison: POISON,

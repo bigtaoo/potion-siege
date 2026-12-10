@@ -2,12 +2,21 @@
 import type { Kinds2Table } from './en';
 
 export const kinds2: Kinds2Table = {
-  hero: { tide: 'Élixir de marée', stone: 'Élixir de pierre', umbra: 'Élixir d’ombre' },
-  role: { tide: 'Vague · trempe', stone: 'Séisme · étourdit', umbra: 'Maléfice · exécute' },
+  hero: {
+    tide: 'Élixir de marée', stone: 'Élixir de pierre', umbra: 'Élixir d’ombre',
+    amber: 'Élixir d’ambre', comet: 'Élixir de comète', charm: 'Élixir de charme',
+  },
+  role: {
+    tide: 'Vague · trempe', stone: 'Séisme · étourdit', umbra: 'Maléfice · exécute',
+    amber: 'Aura · hâte', comet: 'Pluie · foule lointaine', charm: 'Charme · transfuge',
+  },
   temper: {
     tide: 'Joueur : il fait des bulles, glousse et t’asperge',
     stone: 'Têtu : sourcils froncés, hochement lent, préfère rester assis',
     umbra: 'Distant : apparaît et disparaît, regard en coin, sourire lent',
+    amber: 'Chaleureux : fredonne, acquiesce et sourit à ses voisins',
+    comet: 'Curieux : toujours le nez en l’air, des étoiles dans les yeux, parfois sur la pointe des pieds',
+    charm: 'Amoureux : yeux en cœur, soupire, se cache le visage, envoie des baisers',
   },
   skill: {
     tideDamage: { name: 'Marée haute', desc: 'Élixirs de marée +40% de dégâts' },
@@ -25,11 +34,29 @@ export const kinds2: Kinds2Table = {
     umbraReap: { name: 'Fauchage', desc: 'Exécute 3% de plus de la santé d’un ennemi' },
     umbraNight: { name: 'Tombée de la nuit', desc: 'Une exécution maudit tout ce qui est proche' },
     umbraTwilight: { name: 'Pénombre', desc: 'L’éclipse arrête les boss 1s ; les rayons traversent les ennemis maudits à pleine force' },
+    amberAura: { name: 'Lueur', desc: 'Aura de l’ambre +4%' },
+    amberDamage: { name: 'Résine dure', desc: 'Élixirs d’ambre +40% de dégâts' },
+    amberSeal: { name: 'Sceau', desc: 'Un lancer sur 5 scelle la cible dans l’ambre 0,8s' },
+    amberHeart: { name: 'Cœur d’ambre', desc: 'Les potions à côté d’un ambre frappent aussi 10% plus fort' },
+    amberElektron: { name: 'Élektron', desc: 'Statique rebondit 4 fois au lieu de 2' },
+    cometDamage: { name: 'Lame d’étoile', desc: 'Élixirs de comète +40% de dégâts' },
+    cometReach: { name: 'Large impact', desc: 'Les comètes frappent 15% plus large' },
+    cometTwin: { name: 'Comète jumelle', desc: 'Un lancer sur 4 lâche une seconde comète sur la même foule' },
+    cometCrater: { name: 'Cratère', desc: 'Les comètes laissent un cratère 2s : les ennemis dedans sont 30% plus lents' },
+    cometChart: { name: 'Carte du ciel', desc: 'Constellation touche 8 ennemis et ignore son délai de recharge' },
+    charmDamage: { name: 'Lame de rose', desc: 'Élixirs de charme +40% de dégâts' },
+    charmTime: { name: 'Long regard', desc: 'Le charme dure 0,5s de plus' },
+    charmCrowd: { name: 'Double rendez-vous', desc: 'Un lancer sur 5 charme deux ennemis à la fois' },
+    charmBrute: { name: 'Gros béguin', desc: 'Une brute charmée repousse d’un pas ceux qu’elle heurte' },
+    charmRequiem: { name: 'Requiem', desc: 'Cœur brisé frappe 50% plus fort et 30% plus large' },
   },
   perk: {
     tidePlus: 'Le trempage ralentit 5% de plus',
     stonePlus: 'Les étourdissements durent 0,1s de plus',
     umbraPlus: 'Élixirs d’ombre +15% de dégâts',
+    amberPlus: 'Aura de l’ambre +3%',
+    cometPlus: 'Les comètes tombent 0,2s plus tôt',
+    charmPlus: 'Jusqu’à 4 charmés à la fois',
   },
   talent: {
     tide: {
@@ -50,6 +77,24 @@ export const kinds2: Kinds2Table = {
       c: { name: 'Faucheur de nuit', desc: 'Chaque exécution charge le commandant de 1' },
       d: { name: 'Ombre fendue', desc: 'Un lancer sur 6 touche 3 cibles' },
     },
+    amber: {
+      a: { name: 'Large lueur', desc: 'L’aura atteint aussi les coins (jusqu’à 8 voisins)' },
+      b: { name: 'Résine épaisse', desc: 'Aura de l’ambre +5%' },
+      c: { name: 'Sympathie', desc: 'Réactions de ses voisins +25%' },
+      d: { name: 'Conserver', desc: 'Un lancer sur 6 scelle la cible dans l’ambre 1s' },
+    },
+    comet: {
+      a: { name: 'Chute lointaine', desc: 'Les comètes frappent 25% plus large' },
+      b: { name: 'Longue poussière', desc: 'La poussière d’étoile dure 3s de plus' },
+      c: { name: 'Étoiles jumelles', desc: 'Un lancer sur 4 frappe aussi une seconde foule' },
+      d: { name: 'Étoile filante', desc: 'Une comète qui tue 3 ennemis ou plus charge le commandant de 2' },
+    },
+    charm: {
+      a: { name: 'Amour durable', desc: 'Le charme dure 1s de plus' },
+      b: { name: 'Épris', desc: 'Les élites peuvent aussi être charmées, 1s (une seule fois chacune)' },
+      c: { name: 'Dévoué', desc: 'Les ennemis charmés heurtent deux fois plus fort' },
+      d: { name: 'Tourner la page', desc: 'Quand un charmé meurt, le charme passe au plus proche jamais charmé' },
+    },
   },
   codex: {
     rx: {
@@ -61,6 +106,12 @@ export const kinds2: Kinds2Table = {
       sandstorm: 'Tempête de sable',
       eclipse: 'Éclipse',
       blight: 'Flétrissure',
+      static: 'Statique',
+      gild: 'Dorure',
+      meteor: 'Pluie de météores',
+      constellation: 'Constellation',
+      heartbreak: 'Cœur brisé',
+      waltz: 'Valse',
     },
     rxDo: {
       conduct: 'Le courant parcourt l’eau : tous les ennemis trempés autour sont frappés',
@@ -71,6 +122,12 @@ export const kinds2: Kinds2Table = {
       sandstorm: 'Le vent soulève la poussière : les ennemis autour sont aveuglés et laissent le mur tranquille',
       eclipse: 'La lumière s’éteint : les ennemis autour s’arrêtent, aveuglés',
       blight: 'Un ennemi maudit et empoisonné transmet son poison en mourant',
+      static: 'La foudre rebondit sur la résine : deux rebonds de plus qui ne faiblissent pas',
+      gild: 'La lumière dans la résine dore l’ennemi : tué doré, il lâche le double de pièces d’invocation',
+      meteor: 'La poussière d’étoile ardente éclate en trois petits météores autour de la cible',
+      constellation: 'La lumière court le long de la poussière d’étoile : tout ennemi poudré à portée est frappé',
+      heartbreak: 'Le cœur d’un ennemi maudit se brise à la fin de son charme : lui et ses voisins sont frappés',
+      waltz: 'Le vent fait tournoyer l’ennemi charmé : les ennemis autour sont repoussés',
     },
   },
 };

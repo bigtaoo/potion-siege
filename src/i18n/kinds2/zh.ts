@@ -2,12 +2,21 @@
 import type { Kinds2Table } from './en';
 
 export const kinds2: Kinds2Table = {
-  hero: { tide: '潮汐药剂', stone: '岩石药剂', umbra: '暗影药剂' },
-  role: { tide: '浪 · 浸湿', stone: '震 · 眩晕', umbra: '咒印 · 斩杀' },
+  hero: {
+    tide: '潮汐药剂', stone: '岩石药剂', umbra: '暗影药剂',
+    amber: '琥珀药剂', comet: '彗星药剂', charm: '魅惑药剂',
+  },
+  role: {
+    tide: '浪 · 浸湿', stone: '震 · 眩晕', umbra: '咒印 · 斩杀',
+    amber: '光环 · 加速', comet: '炮击 · 远群', charm: '迷心 · 策反',
+  },
   temper: {
     tide: '顽皮：咕嘟冒泡、偷笑，冲你甩水',
     stone: '倔：眉压低、慢吞吞点头，坐下就不想动',
     umbra: '孤僻：一闪一闪、斜眼看人，慢慢露出坏笑',
+    amber: '热心：哼着歌，朝两边的邻居点头、眯眼笑',
+    comet: '好奇：总是抬头远望，眼里闪星星，偶尔踮脚',
+    charm: '多情：两眼变成心，叹气、捂脸、飞吻',
   },
   skill: {
     tideDamage: { name: '涨潮', desc: '潮汐药剂伤害 +40%' },
@@ -25,11 +34,29 @@ export const kinds2: Kinds2Table = {
     umbraReap: { name: '收割', desc: '斩杀线 +3%' },
     umbraNight: { name: '夜幕', desc: '斩杀时把咒印传给身边的敌人' },
     umbraTwilight: { name: '暮光', desc: '日蚀让首领也停 1 秒；光束穿过带咒印的敌人不衰减' },
+    amberAura: { name: '辉光', desc: '琥珀光环 +4%' },
+    amberDamage: { name: '硬脂', desc: '琥珀药剂伤害 +40%' },
+    amberSeal: { name: '封存', desc: '每第 5 投把目标封进琥珀 0.8 秒' },
+    amberHeart: { name: '琥珀心', desc: '琥珀旁边的药水伤害也 +10%' },
+    amberElektron: { name: '琥珀电', desc: '静电多连的 2 跳变成 4 跳' },
+    cometDamage: { name: '星刃', desc: '彗星药剂伤害 +40%' },
+    cometReach: { name: '广落', desc: '落点范围 +15%' },
+    cometTwin: { name: '双彗', desc: '每第 4 投往同一群多砸一颗' },
+    cometCrater: { name: '陨坑', desc: '落点留下 2 秒的坑，里面的敌人移速 −30%' },
+    cometChart: { name: '星图', desc: '星座最多连 8 个，不受冷却限制' },
+    charmDamage: { name: '玫瑰刃', desc: '魅惑药剂伤害 +40%' },
+    charmTime: { name: '凝望', desc: '迷心 +0.5 秒' },
+    charmCrowd: { name: '双约', desc: '每第 5 投同时迷两个' },
+    charmBrute: { name: '猛撞', desc: '被迷的壮汉把撞到的敌人推回一步' },
+    charmRequiem: { name: '安魂', desc: '心碎伤害 +50%，范围 +30%' },
   },
   perk: {
     tidePlus: '浸湿减速 +5%',
     stonePlus: '眩晕 +0.1 秒',
     umbraPlus: '暗影药剂伤害 +15%',
+    amberPlus: '琥珀光环 +3%',
+    cometPlus: '彗星早 0.2 秒落地',
+    charmPlus: '同时最多迷 4 个',
   },
   talent: {
     tide: {
@@ -50,6 +77,24 @@ export const kinds2: Kinds2Table = {
       c: { name: '夜收', desc: '每斩杀一个，指挥官蓄力 +1' },
       d: { name: '分影', desc: '每第 6 投同时打 3 个目标' },
     },
+    amber: {
+      a: { name: '广辐', desc: '光环连斜角也算（最多 8 个邻居）' },
+      b: { name: '浓脂', desc: '琥珀光环 +5%' },
+      c: { name: '共振', desc: '邻居起的反应 +25%' },
+      d: { name: '封存', desc: '每第 6 投把目标封进琥珀 1 秒' },
+    },
+    comet: {
+      a: { name: '远落', desc: '落点范围 +25%' },
+      b: { name: '长尘', desc: '星尘时间 +3 秒' },
+      c: { name: '双星', desc: '每第 4 投同时砸第二群' },
+      d: { name: '坠星', desc: '一颗彗星砸死 3 个以上时，指挥官蓄力 +2' },
+    },
+    charm: {
+      a: { name: '长情', desc: '迷心 +1 秒' },
+      b: { name: '倾心', desc: '精英也能被迷 1 秒（仍是一生一次）' },
+      c: { name: '痴心', desc: '被迷的敌人撞人伤害 ×2' },
+      d: { name: '移情', desc: '被迷的敌人死了，迷心跳到最近一个没被迷过的敌人' },
+    },
   },
   codex: {
     rx: {
@@ -61,6 +106,12 @@ export const kinds2: Kinds2Table = {
       sandstorm: '沙暴',
       eclipse: '日蚀',
       blight: '枯萎',
+      static: '静电',
+      gild: '镀金',
+      meteor: '流星雨',
+      constellation: '星座',
+      heartbreak: '心碎',
+      waltz: '华尔兹',
     },
     rxDo: {
       conduct: '电流沿水跑：周围所有浸湿的敌人都挨一下',
@@ -71,6 +122,12 @@ export const kinds2: Kinds2Table = {
       sandstorm: '风卷起尘土：周围敌人迷了眼，不砍城墙',
       eclipse: '光被吞没：周围敌人致盲停步',
       blight: '带咒印又中毒的敌人死时，把毒传出去',
+      static: '雷从树脂上起跳：多连 2 跳，不衰减',
+      gild: '光穿过树脂把敌人镀成金色：镀金时被打死，召唤金币 ×2',
+      meteor: '烧着的星尘碎成三颗小流星，落在目标周围',
+      constellation: '光顺着星尘连线：射程内每个带星尘的敌人各挨一下',
+      heartbreak: '带咒印的被迷敌人，迷心结束时心碎：它和身边的敌人都挨一下',
+      waltz: '风推着被迷的敌人转一圈：周围的敌人被推回',
     },
   },
 };
