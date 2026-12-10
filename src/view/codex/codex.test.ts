@@ -61,11 +61,13 @@ describe('codex', () => {
 describe('the potions page', () => {
   afterAll(() => vi.unstubAllGlobals());
 
-  /** Each open potion's row: the potions standing in its forms below the ultimate. */
-  const rows = (): Container[] => {
+  /** Every potion's row, in the list scrolling over the board's foot (the board's last child). */
+  const allRows = (): Container[] => {
     const board = page(buildCodex(newMeta(), AREA, () => {}, () => {})).children[0] as Container;
-    return (board.children.slice(-HERO_KINDS.length) as Container[]).filter((_, i) => LINEUP.includes(HERO_KINDS[i]));
+    return (board.children[board.children.length - 1] as Container).children[0].children as Container[];
   };
+  /** Each open potion's row: the potions standing in its forms below the ultimate. */
+  const rows = (): Container[] => allRows().filter((_, i) => LINEUP.includes(HERO_KINDS[i]));
   const standing = (r: Container): Container[] => r.children[r.children.length - 2].children as Container[];
 
   it('stands one painted potion in each form once the art is in, taller and crowned with each star', async () => {
@@ -82,9 +84,15 @@ describe('the potions page', () => {
     }
   });
 
-  it("writes each potion's temperament under its forms", () => {
+  it('keeps every row readable however many potions there are, the rest scrolling under the stars', () => {
+    const ys = allRows().map((r) => r.y);
+    for (let i = 1; i < ys.length; i++) expect(ys[i] - ys[i - 1]).toBeGreaterThanOrEqual(150);
     const board = page(buildCodex(newMeta(), AREA, () => {}, () => {})).children[0] as Container;
-    const words = (board.children.slice(-HERO_KINDS.length) as Container[]).map((r) =>
+    expect(board.getBounds().y + board.getBounds().height).toBeLessThanOrEqual(AREA.y + AREA.h);
+  });
+
+  it("writes each potion's temperament under its forms", () => {
+    const words = allRows().map((r) =>
       r.children.filter((c): c is Text => c instanceof Text).map((c) => c.text),
     );
     HERO_KINDS.forEach((kind, i) => expect(words[i]).toContain(t(`temper.${kind}`)));

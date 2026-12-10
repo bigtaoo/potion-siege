@@ -16,7 +16,7 @@ import { label } from '../ui';
 import { featsBoard, scrollFeats } from './achievements';
 import type { CodexArea } from './common';
 import { enemiesPage } from './enemies';
-import { potionsPage } from './potions';
+import { potionsPage, scrollForms } from './potions';
 import { CODEX_PAGES, codexPage, setCodexPage } from './page';
 import { reactionsPage } from './reactions';
 
@@ -24,6 +24,7 @@ export type { CodexArea } from './common';
 export { isEnemy } from './enemies';
 export { enemyPanel } from './enemyDetail';
 export { scrollFeats } from './achievements';
+export { scrollForms } from './potions';
 
 export { CODEX_PAGES, setCodexPage, type CodexPage } from './page';
 
@@ -90,6 +91,7 @@ function pageTabs(m: MetaSave, a: CodexArea, inBar: boolean, turned: () => void)
       tappable(tab, () => {
         setCodexPage(id);
         if (id === 'feats') scrollFeats();
+        if (id === 'potions') scrollForms();
         turned();
       });
     c.addChild(tab);

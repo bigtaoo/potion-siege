@@ -23,8 +23,8 @@ export interface ScrollList {
 }
 
 /** A `w` x `h` window opened `start` px down the list; `moved` hears each new offset (to keep it
- *  over a rebuild). */
-export function scrollList(w: number, h: number, start: number, moved: (y: number) => void): ScrollList {
+ *  over a rebuild). `light` draws the thumb pale and fuller, for a list over the dark wood. */
+export function scrollList(w: number, h: number, start: number, moved: (y: number) => void, light = false): ScrollList {
   const view = new Container();
   const content = new Container();
   const mask = new Graphics().rect(0, 0, w, h).fill(0xffffff);
@@ -42,7 +42,8 @@ export function scrollList(w: number, h: number, start: number, moved: (y: numbe
     thumb.clear();
     if (full <= h + 1) return;
     const th = Math.max(60, (h * h) / full);
-    thumb.roundRect(w - 9, (y / max()) * (h - th), 6, th, 3).fill({ color: P.line, alpha: 0.3 });
+    const look = light ? { color: P.cream, alpha: 0.7 } : { color: P.line, alpha: 0.3 };
+    thumb.roundRect(w - (light ? 12 : 9), (y / max()) * (h - th), light ? 9 : 6, th, light ? 4.5 : 3).fill(look);
   };
   const to = (v: number): void => {
     const c = Math.min(max(), Math.max(0, v));

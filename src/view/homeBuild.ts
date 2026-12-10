@@ -9,7 +9,7 @@
 import { Container } from 'pixi.js';
 import type { MetaSave } from '../sim/meta';
 import type { HeroKind } from '../sim/types';
-import { buildCodex, enemyPanel, isEnemy, scrollFeats } from './codex';
+import { buildCodex, enemyPanel, isEnemy, scrollFeats, scrollForms } from './codex';
 import { workshopRoom } from './kit';
 import { homeDots } from './homeDots';
 import type { MenuFit } from './viewport';
@@ -28,7 +28,7 @@ import { endlessOpen } from '../sim/endless';
 import { languagePanel } from './home/languagePanel';
 import { loginPanel } from './home/loginPanel';
 import { nav, NAV, RAIL, TOP } from './home/nav';
-import { potionsTab } from './home/potionsTab';
+import { potionsTab, scrollPotions } from './home/potionsTab';
 import { settingsPanel } from './home/settingsPanel';
 import type { Area } from './home/shared';
 import { shopTab } from './home/shopTab';
@@ -73,8 +73,12 @@ export function buildHome(
   else if (tab === 'workshop') workshopTab(root, m, act, area);
   else if (tab === 'codex') root.addChild(buildCodex(m, { ...area, bar: left + barEnd(m, wide, !!extras.board) }, act.claimTier, act.panel));
   else shopTab(root, m, act, area, today, ads, ads || !!extras.adsHosted, extras.adFree ?? null);
-  // the achievements are sorted afresh, from the top, when the codex is opened again
-  if (tab !== 'codex') scrollFeats();
+  // the achievements are sorted afresh, and every list opens from the top, when its tab is opened again
+  if (tab !== 'codex') {
+    scrollFeats();
+    scrollForms();
+  }
+  if (tab !== 'potions') scrollPotions();
   if (panel !== 'chapters') scrollChapters();
   topBar(root, m, act, left, w, wide, dots, !!extras.board);
   nav(root, act, tab, fit, { ...dots, [tab]: false }, hint !== null && tab !== 'potions' && !panel);

@@ -76,9 +76,10 @@ export function pageInit({ seed, t0, save }) {
   });
 }
 
-/** A veteran's save (src/game/testWorld.ts veteran()): past the tutorial and the home guide, stage 20. */
+/** A veteran's save (src/game/testWorld.ts veteran()): past the tutorial, the home guide and the chapter cards, stage 20.
+ *  Without the cards, chapter 2's (game/storyBeats.ts) holds the battle 3 s and the battle scenes never run it. */
 export async function veteranSave() {
-  const [{ newMeta }, { GUIDE_LATER }, { WELCOME_GIFTS }] = await Promise.all([
+  const [{ newMeta }, { GUIDE_LATER, CHAPTER_CARDS }, { WELCOME_GIFTS }] = await Promise.all([
     import('/src/sim/meta.ts'),
     import('/src/sim/guide.ts'),
     import('/src/sim/welcome.ts'),
@@ -92,7 +93,7 @@ export async function veteranSave() {
   m.crystals = 100;
   m.achievements.stats.merges = 5;
   m.welcome.gifts = WELCOME_GIFTS.length;
-  m.guide = [...GUIDE_LATER];
+  m.guide = [...GUIDE_LATER, ...CHAPTER_CARDS];
   return JSON.stringify(m);
 }
 

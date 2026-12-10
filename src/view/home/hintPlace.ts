@@ -46,6 +46,24 @@ export function boxIn(root: Container, c: Container): Box {
   return { x: a.x, y: a.y, w: z.x - a.x, h: z.y - a.y };
 }
 
+/** `c`'s box in `root`'s units as far as it shows: cut to the window of every masked container
+ *  holding it (a scrolling list), null when scrolled out of it. */
+export function shownIn(root: Container, c: Container): Box | null {
+  let b = boxIn(root, c);
+  for (let p = c.parent; p && p !== root; p = p.parent) {
+    const mask = p.mask as Container | null;
+    if (!mask?.getBounds) continue;
+    const m = boxIn(root, mask);
+    const x = Math.max(b.x, m.x);
+    const y = Math.max(b.y, m.y);
+    const w = Math.min(b.x + b.w, m.x + m.w) - x;
+    const h = Math.min(b.y + b.h, m.y + m.h) - y;
+    if (w <= 0 || h <= 0) return null;
+    b = { x, y, w, h };
+  }
+  return b;
+}
+
 /** The area two boxes share. */
 export function overlap(a: Box, b: Box): number {
   const w = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
@@ -66,7 +84,9 @@ export function obstacles(root: Container, target: Container, fit: { w: number; 
       return;
     }
     if ((c.eventMode === 'static' || KEEP_CLEAR.has(c.label)) && !holds(c, target)) {
-      const box = boxIn(root, c);
+      // a row scrolled out of its list is no obstacle
+      const box = shownIn(root, c);
+      if (!box) return;
       if (c.label === 'commander') box.h *= HEAD;
       if (box.w * box.h < page * 0.9) out.push({ box, weight: KEEP_CLEAR.has(c.label) ? 10 : c.label?.startsWith('hero_') ? CARD : 1, part: CARD_FACE.has(c.label) || undefined });
       // a panel's shade: what lies under it is out of play, but for the hands drawn on it
