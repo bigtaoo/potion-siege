@@ -7,6 +7,7 @@ import { cleanEvents, spanOf, type LiveEvent, type ShopLine } from '../../../ser
 import { DAY_MS } from './liveTime';
 
 export type { LiveEvent, ShopLine };
+export { spanOf };
 /** Before the preview, coming, playing, shop only, past the shop. */
 export type Phase = 'later' | 'soon' | 'live' | 'claim' | 'over';
 
