@@ -5,7 +5,8 @@
 // - events: the second week of every two, seven days, the three templates in turn with the design's
 //   example shop (section 2.1), checked by the server's own rules; the bot plays its paid runs
 //   (EVENT_RUNS, casual 2 a day, else 3) before its frontier, and buys gold, silver, crystals and
-//   shards as the coins come in (never the badge).
+//   shards as the coins come in (never the badge). EVENT_EXTRA=1 plays them on top of the day's
+//   minutes instead of out of them.
 import { CHEST_IDS, queueChest, type ChestId } from '../src/sim/cardSave';
 import { earnCrystals } from '../src/sim/economy';
 import { liveCounters } from '../src/sim/live/counters';
@@ -19,6 +20,8 @@ import type { BattleSetup } from '../src/sim/battleSetup';
 import type { MetaSave } from '../src/sim/metaSchema';
 
 export const LIVE = process.env.LIVE !== '0';
+/** EVENT_EXTRA=1: the event's runs come on top of the day's minutes (a player back for the event), not out of them. */
+export const EVENT_EXTRA = process.env.EVENT_EXTRA === '1';
 
 /** The bot's live record: the pass, the paid event runs so far, each event's record. */
 export interface BotLive {

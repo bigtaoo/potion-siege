@@ -41,7 +41,7 @@ import { openStarChests } from '../src/sim/starChest';
 import { CHAPTER_COUNT } from '../src/sim/chapters';
 import { offFrontier } from './economyStars';
 import { runeTally, tendRunes } from './economyRunes';
-import { eventBattles, eventRun, LIVE, newBotLive, resultOf, tendPass } from './economyLive';
+import { EVENT_EXTRA, eventBattles, eventRun, LIVE, newBotLive, resultOf, tendPass } from './economyLive';
 import { claimRack, startRack } from '../src/sim/rack';
 import { bookReplay, shareOf } from '../src/sim/replayPay';
 import { bookStuck, stuckAssist } from '../src/sim/stuck';
@@ -327,7 +327,7 @@ it('economy', () => {
       for (let i = 0; ev && i < ev.runs; i++) {
         const pl = play(m, seed++, ev.setup, false, ev.cap);
         book('event', eventRun(live, m, ev.e, d, resultOf(ev.e, pl.b.wave, pl.b.result === 'lost', pl.bosses)));
-        time += pl.b.seconds / 60 + OVERHEAD;
+        if (!EVENT_EXTRA) time += pl.b.seconds / 60 + OVERHEAD;
         battles++;
         claimAll();
         spend();
