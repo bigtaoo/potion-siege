@@ -38,8 +38,11 @@ const RIGGED: Partial<Record<HeroKind, Cut>> = {
   lightning: { data: () => LIGHTNING as RigData, bend: 0.6 },
   metal: { data: () => laterCut('potionMetal') },
   poison: { data: () => laterCut('potionPoison') },
+  // the clay jar's rim sits right on its belly, and the hourglass bends at its waist
+  stone: { data: () => laterCut('potionStone'), bend: 0.6 },
   // the side neck rides the bulb: only the upright one bends
   tide: { data: () => laterCut('potionTide') },
+  umbra: { data: () => laterCut('potionUmbra'), bend: 0.7 },
   vine: { data: () => laterCut('potionVine') },
   wind: { data: () => laterCut('potionWind') },
 };

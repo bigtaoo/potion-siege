@@ -1,0 +1,112 @@
+{
+  "src": "art/web/potion_umbra_body.png",
+  "data": "src/view/rig/potionUmbra.json",
+  "feet": [
+    100,
+    299
+  ],
+  "parts": [
+    {
+      "name": "bulb",
+      "box": [
+        0,
+        137,
+        200,
+        299
+      ],
+      "pivot": [
+        100,
+        299
+      ],
+      "parent": null
+    },
+    {
+      "name": "neck",
+      "box": [
+        0,
+        32,
+        200,
+        137
+      ],
+      "pivot": [
+        100,
+        135
+      ],
+      "parent": "bulb",
+      "grow": {
+        "bottom": 12
+      }
+    },
+    {
+      "name": "lip",
+      "box": [
+        0,
+        0,
+        200,
+        32
+      ],
+      "pivot": [
+        100,
+        30
+      ],
+      "parent": "neck",
+      "grow": {
+        "bottom": 8
+      }
+    },
+    {
+      "name": "eyeL",
+      "box": [
+        42,
+        188,
+        82,
+        230
+      ],
+      "pivot": [
+        62,
+        209
+      ],
+      "parent": "bulb",
+      "over": true
+    },
+    {
+      "name": "eyeR",
+      "box": [
+        122,
+        188,
+        162,
+        230
+      ],
+      "pivot": [
+        142,
+        209
+      ],
+      "parent": "bulb",
+      "over": true
+    },
+    {
+      "name": "mouth",
+      "box": [
+        80,
+        230,
+        120,
+        252
+      ],
+      "pivot": [
+        100,
+        241
+      ],
+      "parent": "bulb",
+      "over": true
+    }
+  ],
+  "order": [
+    "lip",
+    "neck",
+    "bulb",
+    "mouth",
+    "eyeL",
+    "eyeR"
+  ],
+  "art": "potion_umbra_body"
+}
