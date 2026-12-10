@@ -41,6 +41,7 @@ import { openStarChests } from '../src/sim/starChest';
 import { CHAPTER_COUNT } from '../src/sim/chapters';
 import { offFrontier } from './economyStars';
 import { runeTally, tendRunes } from './economyRunes';
+import { EVENT_EXTRA, eventBattles, eventRun, LIVE, newBotLive, resultOf, tendPass } from './economyLive';
 import { claimRack, startRack } from '../src/sim/rack';
 import { bookReplay, shareOf } from '../src/sim/replayPay';
 import { bookStuck, stuckAssist } from '../src/sim/stuck';
@@ -72,7 +73,7 @@ const ENDLESS_MIN = 6;
 const SWEEP_MIN = 0.1;
 
 const SOURCES = [
-  'runs', 'double', 'login', 'tasks', 'chest', 'ads', 'challenge', 'achievements', 'chapter', 'stars', 'endless', 'welcome', 'rack', 'sweep',
+  'runs', 'double', 'login', 'tasks', 'chest', 'ads', 'challenge', 'achievements', 'chapter', 'stars', 'endless', 'welcome', 'rack', 'sweep', 'pass', 'event',
 ] as const;
 type Source = (typeof SOURCES)[number];
 
@@ -159,15 +160,17 @@ interface Played {
   b: Battle;
   revived: boolean;
   skills: number;
+  bosses: number;
 }
 
 /** One bot battle, events into the tasks and achievements; `revive` takes the revive ad. */
-function play(m: MetaSave, seed: number, setup: BattleSetup, revive: boolean): Played {
+function play(m: MetaSave, seed: number, setup: BattleSetup, revive: boolean, cap = Infinity): Played {
   const b = new Battle(seed, setup);
   let skills = 0;
+  let bosses = 0;
   let revived = false;
   for (;;) {
-    for (let t = 0; t < 1200 * TICK_RATE && b.result === null; t++) {
+    for (let t = 0; t < 1200 * TICK_RATE && b.result === null && b.wave <= cap; t++) {
       if (b.choices) skills++;
       botAct(b);
       b.step();
@@ -180,7 +183,10 @@ function play(m: MetaSave, seed: number, setup: BattleSetup, revive: boolean): P
           if (ev.star === BALANCE.maxStar) addProgress(m, 'ultimate');
         } else if (ev.type === 'kill') {
           addProgress(m, 'kill');
-          if (ev.boss) addProgress(m, 'boss');
+          if (ev.boss) {
+            addProgress(m, 'boss');
+            bosses++;
+          }
         }
       }
     }
@@ -192,7 +198,7 @@ function play(m: MetaSave, seed: number, setup: BattleSetup, revive: boolean): P
     break;
   }
   addProgress(m, 'skill', skills);
-  return { b, revived, skills };
+  return { b, revived, skills, bosses };
 }
 
 it('economy', () => {
@@ -226,6 +232,7 @@ it('economy', () => {
     m.tutorial = true;
     let seed = 100000 * (p + 1) + (ads ? 50000 : 0);
     const log: Day[] = [];
+    const live = newBotLive();
     let stop = 0;
     for (let d = 0; d < days; d++) {
       const today = dayName(d);
@@ -259,6 +266,7 @@ it('economy', () => {
           book('achievements', c);
         }
         for (let ch = 1; ch <= CHAPTER_COUNT; ch++) book('stars', openStarChests(m, ch));
+        if (LIVE) book('pass', tendPass(live, m, d));
       };
 
       rollDay(m, today);
@@ -314,6 +322,16 @@ it('economy', () => {
       }
       if (RUNES) tendRunes(m);
       else m.runes.pending.length = 0;
+      // the event's paid runs (S20), before the frontier
+      const ev = eventBattles(m, d, profile);
+      for (let i = 0; ev && i < ev.runs; i++) {
+        const pl = play(m, seed++, ev.setup, false, ev.cap);
+        book('event', eventRun(live, m, ev.e, d, resultOf(ev.e, pl.b.wave, pl.b.result === 'lost', pl.bosses)));
+        if (!EVENT_EXTRA) time += pl.b.seconds / 60 + OVERHEAD;
+        battles++;
+        claimAll();
+        spend();
+      }
 
       let frontierLosses = 0;
       let farm = m.cleared;

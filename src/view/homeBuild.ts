@@ -26,6 +26,7 @@ import { runePanel } from './home/runePanel';
 import { rebrewPanel } from './home/rebrewPanel';
 import { weekPanel } from './home/weekPanel';
 import { endlessOpen } from '../sim/endless';
+import { welcomeOn } from '../sim/welcome';
 import { languagePanel } from './home/languagePanel';
 import { loginPanel } from './home/loginPanel';
 import { nav, NAV, RAIL, TOP } from './home/nav';
@@ -69,10 +70,13 @@ export function buildHome(
     : { x: left, y: top, w: w - left, h: h - NAV - dock - top, wide };
   // the red-dot rules are in nudges.ts and homeDots.ts; never on the tab already open
   const dots = homeDots(m, today, tab, hint !== null || !!extras.guiding);
-  if (tab === 'battle') battleTab(root, m, act, area, today, dots.battle, extras.rack, extras.lineRoom, ads);
+  if (tab === 'battle') battleTab(root, m, act, area, today, dots.battle, extras.rack, extras.lineRoom, ads, extras.live?.pill);
   else if (tab === 'potions') potionsTab(root, m, act, area, picked, hint);
   else if (tab === 'workshop') workshopTab(root, m, act, area);
-  else if (tab === 'codex') root.addChild(buildCodex(m, { ...area, bar: left + barEnd(m, wide, !!extras.board) }, act.claimTier, act.panel));
+  else if (tab === 'codex') {
+    const bar = left + barEnd(m, wide, !!extras.board, !!extras.live?.medal);
+    root.addChild(buildCodex(m, { ...area, bar }, act.claimTier, act.panel));
+  }
   else shopTab(root, m, act, area, today, ads, ads || !!extras.adsHosted, extras.adFree ?? null);
   // the achievements are sorted afresh, and every list opens from the top, when its tab is opened again
   if (tab !== 'codex') {
@@ -81,12 +85,12 @@ export function buildHome(
   }
   if (tab !== 'potions') scrollPotions();
   if (panel !== 'chapters') scrollChapters();
-  topBar(root, m, act, left, w, wide, dots, !!extras.board);
+  topBar(root, m, act, left, w, wide, dots, !!extras.board, extras.live?.medal);
   nav(root, act, tab, fit, { ...dots, [tab]: false }, hint !== null && tab !== 'potions' && !panel);
   if (panel === 'login') root.addChild(loginPanel(m, act, today, fit));
   else if (panel === 'welcome') root.addChild(welcomePanel(m, act, today, fit));
   else if (panel === 'remind') root.addChild(remindPanel(act, fit));
-  else if (panel === 'tasks') root.addChild(tasksPanel(m, act, fit));
+  else if (panel === 'tasks') root.addChild(tasksPanel(m, act, fit, extras.live?.medal && welcomeOn(m) ? { dot: dots.welcome } : undefined));
   else if (panel === 'settings') root.addChild(settingsPanel(m, act, fit, !!extras.privacy, !!extras.policy, extras.data ?? null, !!extras.vibrate, extras.remind ?? null));
   else if (panel === 'comfort') root.addChild(comfortPanel(m, act, fit, !!extras.keys));
   else if (panel === 'privacy') root.addChild(consentPanel(act, fit, !!extras.policy));

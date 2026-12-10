@@ -19,7 +19,7 @@ export class RunTracker {
     private readonly battle: Battle,
     /** 1-based run number for this player, across sessions. */
     private readonly run: number,
-    cause: 'first' | 'again' | 'next' | 'autoplay' | 'challenge' | 'endless' | 'duel',
+    cause: 'first' | 'again' | 'next' | 'autoplay' | 'challenge' | 'endless' | 'duel' | 'event',
   ) {
     const { lineup, heroLevels } = battle.setup;
     a.track('run_start', { run, cause, stage: battle.setup.stage, seed: battle.seed, lineup: [...lineup], levels: lineup.map((k) => heroLevels[k]) });

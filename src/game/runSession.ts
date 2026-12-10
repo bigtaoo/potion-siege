@@ -5,6 +5,7 @@
 
 import type { RunTracker } from '../analytics/runTracker';
 import type { Battle } from '../sim/battle';
+import type { BattleEvent } from '../sim/types';
 import type { Challenge, ChallengeResult } from '../sim/challenge';
 import type { EndlessResult } from '../sim/endless';
 import { Purse } from '../sim/meta';
@@ -14,14 +15,16 @@ import type { FeedbackAsk } from '../view/feedback';
 import { FixedStep } from '../view/fixedStep';
 
 /** What started a battle; null (no run) is the idle battle under the home screen. */
-export type RunCause = 'first' | 'again' | 'next' | 'autoplay' | 'challenge' | 'endless' | 'duel';
+export type RunCause = 'first' | 'again' | 'next' | 'autoplay' | 'challenge' | 'endless' | 'duel' | 'event';
 
-/** A friend duel's run (social/duelPlay.ts, which sets it on the session after `newBattle`): `end`
- *  takes over the battle's end, `left` a new battle started before it ended (both answer the duel
- *  with the run as it stood). */
-export interface DuelRun {
+/** A run its own chunk books, a friend duel (social/duelPlay.ts) or an event's battle
+ *  (live/eventPlay.ts), which set it on the session after `newBattle`: `end` takes over the
+ *  battle's end, `left` a new battle started before it ended (both book the run as it stood), and
+ *  `step` sees each frame's events before the end is looked for (an event ends its run there). */
+export interface OwnRun {
   end(b: Battle): void;
   left(b: Battle): void;
+  step?(b: Battle, events: BattleEvent[]): void;
 }
 
 /** Today's challenge on: which one, the streak bonus its start paid and, once it ended, what it booked. */
@@ -53,7 +56,7 @@ export class RunSession {
   challenge: ChallengeRun | null = null;
   endless: EndlessRun | null = null;
   /** Unset before the first battle (begin sets it). */
-  duel?: DuelRun | null;
+  own?: OwnRun | null;
   revived = false;
   /** The stars a won stage booked, for the result screen. */
   stars: StarsResult | null = null;
@@ -85,7 +88,7 @@ export class RunSession {
     this.tracker = tracker;
     this.challenge = null;
     this.endless = endless;
-    this.duel = null;
+    this.own = null;
     this.purse = new Purse();
     this.revived = false;
     this.stars = null;

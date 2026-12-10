@@ -37,6 +37,9 @@ export interface DailySave {
   bonus: boolean;
   /** Result screen ×2 ads paid out today. */
   doubles: number;
+  /** Tasks claimed and days all three were, ever (S20: the pass's dailyDone, dailyAllDone). */
+  done: number;
+  allDone: number;
 }
 
 /** The local calendar date of `now`. */
@@ -54,7 +57,7 @@ export function gameDay(m: MetaSave, now: Date): string {
 }
 
 export function newDaily(): DailySave {
-  return { day: '', tasks: [], claims: 0, lastClaim: '', bonus: false, doubles: 0 };
+  return { day: '', tasks: [], claims: 0, lastClaim: '', bonus: false, doubles: 0, done: 0, allDone: 0 };
 }
 
 /** Reads the stored daily part, dropping anything that does not fit. */
@@ -67,6 +70,8 @@ export function parseDaily(v: unknown): DailySave {
   out.claims = int(d.claims, 0, Number.MAX_SAFE_INTEGER, 0);
   out.bonus = d.bonus === true;
   out.doubles = int(d.doubles, 0, Number.MAX_SAFE_INTEGER, 0);
+  out.done = int(d.done, 0, Number.MAX_SAFE_INTEGER, 0);
+  out.allDone = int(d.allDone, 0, Number.MAX_SAFE_INTEGER, 0);
   if (Array.isArray(d.tasks)) {
     for (const t of d.tasks as Record<string, unknown>[]) {
       if (!t || !TASK_IDS.includes(t.id as TaskId)) continue;
@@ -113,6 +118,7 @@ export function claimTask(m: MetaSave, index: number): number {
   const t = m.daily.tasks[index];
   if (!t || t.claimed || !taskDone(t)) return 0;
   t.claimed = true;
+  m.daily.done++;
   earnCrystals(m, taskReward(t.id));
   return taskReward(t.id);
 }
@@ -150,6 +156,7 @@ export function bonusReady(m: MetaSave): boolean {
 export function claimBonus(m: MetaSave): number {
   if (!bonusReady(m)) return 0;
   m.daily.bonus = true;
+  m.daily.allDone++;
   earnCrystals(m, D.allDone);
   queueChest(m, 'wood');
   return D.allDone;

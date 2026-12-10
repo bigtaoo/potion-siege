@@ -23,7 +23,7 @@ import { BALANCE, HERO_KINDS, LINEUP, type HeroKind } from './types';
 
 /** The save's format. A build reading a save of a higher version (an OTA rollback) keeps what it
  *  does not know and never lowers what the newer one may allow higher (cleared, hero levels). */
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 
 export const WORKSHOP_IDS = ['wall', 'startGold', 'crystals', 'lab'] as const;
 export type WorkshopId = (typeof WORKSHOP_IDS)[number];
@@ -84,6 +84,8 @@ export interface MetaSave {
   cards: CardSave;
   /** Runes: the bag, each potion's three slots, drops not rolled yet (runeSave.ts, S19). */
   runes: RuneSave;
+  /** Events and the pass (S20, v4): parsed in the live chunk (sim/live/liveSave.ts); carried here as stored. */
+  live?: unknown;
 }
 
 /** The home tabs whose dot lights once per new thing. */
@@ -208,6 +210,8 @@ export function parseMeta(raw: string | null): MetaSave {
   // a save from before cards (v2) that has played gets its potions' next level of cards, once
   out.cards = parseCards(data.cards, out, (k) => heroUnlocked(out, k));
   out.runes = parseRunes(data.runes);
+  const live = data.live;
+  if (live && typeof live === 'object' && !Array.isArray(live)) out.live = live;
   // only a newer build's save has fields worth keeping; this build's own junk is dropped as before
   return newer ? carry(data, out) : out;
 }

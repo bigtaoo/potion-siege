@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 // row. `import type` edges are listed apart, as they leave nothing in the bundle and make no load
 // order. The exceptions carry a reason each and must stay used: one that stops being needed fails.
 
-type Layer = 'core' | 'sim' | 'i18n' | 'audio' | 'analytics' | 'board' | 'save' | 'platform' | 'remote' | 'view' | 'game' | 'social' | 'entry';
+type Layer = 'core' | 'sim' | 'i18n' | 'audio' | 'analytics' | 'board' | 'save' | 'platform' | 'remote' | 'view' | 'game' | 'social' | 'live' | 'entry';
 
 /** What each folder may import, besides itself. The entry files (app.ts, boot.ts, main*.ts) wire all. */
 const MAY: Record<Layer, { value: readonly Layer[]; type?: readonly Layer[] }> = {
@@ -22,7 +22,8 @@ const MAY: Record<Layer, { value: readonly Layer[]; type?: readonly Layer[] }> =
   view: { value: ['core', 'sim', 'i18n', 'audio', 'board'], type: ['platform'] },
   game: { value: ['core', 'sim', 'i18n', 'audio', 'analytics', 'board', 'save', 'platform', 'view'], type: ['entry'] },
   social: { value: ['core', 'sim', 'i18n', 'audio', 'analytics', 'board', 'save', 'platform', 'view', 'game'], type: ['entry'] },
-  entry: { value: ['core', 'sim', 'i18n', 'audio', 'analytics', 'board', 'save', 'platform', 'remote', 'view', 'game', 'social'] },
+  live: { value: ['core', 'sim', 'i18n', 'audio', 'analytics', 'board', 'save', 'platform', 'remote', 'view', 'game', 'social'], type: ['entry'] },
+  entry: { value: ['core', 'sim', 'i18n', 'audio', 'analytics', 'board', 'save', 'platform', 'remote', 'view', 'game', 'social', 'live'] },
 };
 
 const EXCEPTIONS: readonly { file: string; to: string; why: string }[] = [
@@ -31,6 +32,7 @@ const EXCEPTIONS: readonly { file: string; to: string; why: string }[] = [
   { file: 'game/flowHelpers.ts', to: 'app', why: 'test helper: builds the real Game for the app-flow tests' },
   { file: 'game/homeScreen.ts', to: 'social/lazy', why: "the friends button and invite links load the social chunk; lazy.ts only import()s it" },
   { file: 'game/resultScreen.ts', to: 'social/lazy', why: "the share/duel strip loads the social chunk; lazy.ts only import()s it" },
+  { file: 'game/homeScreen.ts', to: 'live/lazy', why: "the pass medal and event pill load the live chunk; lazy.ts only import()s it" },
 ];
 
 /** Non-test helpers that only tests import: they may reach anywhere, as tests do. */
