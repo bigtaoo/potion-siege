@@ -331,7 +331,7 @@ answers 204, and a 204 makes every game drop its kept table. So:
    the same):
 
    ```
-   ccf8d47613b2868acb6b22e6830921e21582b967842fdc68382a5526c21909dc  eventKeys.mjs  (new)
+   7563023892d1d63109439147641df6e9ca196a630786a62a990ca18ad82f4fdd  eventKeys.mjs  (new; EVENT_HEROES has amber, comet, charm)
    02ceb16672fa3e1a37e85e309e4ea1a917b6c202607d9feb5eb957392125b308  remoteKeys.mjs  (events field)
    1d77273b75e34188e4ca54703cccd6910387ab293a1885fa85d37f595086cdaf  remoteConfig.mjs  (checks events, exposes Date)
    ae582d7525f65b4cf87698a82d80b3e05952082518c7eb2aef2ecf4ba5d27ef3  collector.mjs  (S19's 2 + S20's 5 event names)
