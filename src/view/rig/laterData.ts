@@ -8,6 +8,8 @@ import CLOCK from './clock.json';
 import FLYER from './flyer.json';
 import GEAR_CORE from './gearCore.json';
 import AMBER from './potionAmber.json';
+import CHARM from './potionCharm.json';
+import COMET from './potionComet.json';
 import LIGHT from './potionLight.json';
 import METAL from './potionMetal.json';
 import POISON from './potionPoison.json';
@@ -31,6 +33,8 @@ export const LATER_CUTS = {
   flyer: FLYER,
   gearCore: GEAR_CORE,
   potionAmber: AMBER,
+  potionCharm: CHARM,
+  potionComet: COMET,
   potionLight: LIGHT,
   potionMetal: METAL,
   potionPoison: POISON,

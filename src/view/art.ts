@@ -18,10 +18,8 @@ import { loadLaterCuts } from './rig/later';
  *  up: whose card each is comes with their chunk (sim/kinds2/cards.ts), after this list is made. */
 const K2_ICONS = new Set<SkillId>(K2_SKILL_IDS);
 /** Art not painted yet and so not fetched (ref/design/s18-units-batch2.md): batch 2's card icons (a
- *  card shows its potion's bottle meanwhile), and comet's and charm's bottles until the owner has
- *  passed them. */
+ *  card shows its potion's bottle meanwhile). */
 const NO_ICON = new Set<SkillId>((['amber', 'comet', 'charm'] as const).flatMap(k2Names));
-const UNPAINTED: readonly HeroKind[] = ['comet', 'charm'];
 const heroIcons = (early: boolean) =>
   [
     ...SKILL_IDS.filter((id) => {
@@ -31,7 +29,7 @@ const heroIcons = (early: boolean) =>
     ...(early ? [] : K2_SKILL_IDS.filter((id) => !NO_ICON.has(id))),
   ].map((id) => `icon_${id}`);
 /** The potions outside the lineup. */
-const LATE_KINDS = HERO_KINDS.filter((k) => !LINEUP.includes(k) && !UNPAINTED.includes(k));
+const LATE_KINDS = HERO_KINDS.filter((k) => !LINEUP.includes(k));
 const FIRST = ['bg_field', 'commander', 'tutorial_hand', 'enemy_grunt', ...LINEUP.map((k) => `potion_${k}_body`)];
 /** Fetched right after: what the first battle comes to next (the skill cards show the
  *  ultimates and icons, runners and brutes walk in from waves 2 and 4), the grunt walking on a

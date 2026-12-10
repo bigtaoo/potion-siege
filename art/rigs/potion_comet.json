@@ -1,0 +1,15 @@
+{
+  "src": "art/web/potion_comet_body.png",
+  "data": "src/view/rig/potionComet.json",
+  "feet": [128, 258],
+  "parts": [
+    { "name": "bulb", "box": [0, 82, 257, 267], "pivot": [128, 258], "parent": null },
+    { "name": "neck", "box": [0, 38, 257, 82], "pivot": [128, 80], "parent": "bulb", "grow": { "bottom": 10 } },
+    { "name": "lip", "box": [0, 0, 257, 38], "pivot": [128, 36], "parent": "neck", "grow": { "bottom": 6 } },
+    { "name": "eyeL", "box": [72, 110, 104, 150], "pivot": [88, 130], "parent": "bulb", "over": true },
+    { "name": "eyeR", "box": [140, 110, 172, 150], "pivot": [156, 130], "parent": "bulb", "over": true },
+    { "name": "mouth", "box": [106, 146, 138, 166], "pivot": [122, 156], "parent": "bulb", "over": true }
+  ],
+  "order": ["lip", "neck", "bulb", "mouth", "eyeL", "eyeR"],
+  "art": "potion_comet_body"
+}

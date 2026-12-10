@@ -106,6 +106,28 @@ POTIONS.amber = {
   glow: [0x7a4a08, 0xe8a020, 0xffe08a],
   neck: [0.5, 0.0],
 };
+/** Comet: a star-shaped flask with a corked neck, starlight in the night-blue glass. */
+POTIONS.comet = {
+  file: 'potion_comet_body',
+  eyes: [[0.342, 0.487], [0.607, 0.487]],
+  eyeSize: [0.06, 0.07],
+  lid: 0x9a8fd0,
+  limb: 0x1b2a6b,
+  mark: 'star',
+  glow: [0x1b2a6b, 0x5b6fe0, 0xfff3b0],
+  neck: [0.5, 0.0],
+};
+/** Charm: a heart-shaped perfume bottle on a thin stem, its eyes closed in a smile. */
+POTIONS.charm = {
+  file: 'potion_charm_body',
+  eyes: [[0.324, 0.563], [0.707, 0.563]],
+  eyeSize: [0.075, 0.045],
+  lid: 0x9ad8f0,
+  limb: 0xc0306a,
+  mark: 'drop',
+  glow: [0x8a1f4a, 0xff7aa8, 0xffe0ec],
+  neck: [0.5, 0.0],
+};
 
 Object.assign(REACTION_COLORS, RX);
 Object.assign(HIT_TIME, K2_HIT_TIME);

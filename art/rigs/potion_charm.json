@@ -1,0 +1,15 @@
+{
+  "src": "art/web/potion_charm_body.png",
+  "data": "src/view/rig/potionCharm.json",
+  "feet": [132, 262],
+  "parts": [
+    { "name": "bulb", "box": [0, 52, 256, 268], "pivot": [132, 262], "parent": null },
+    { "name": "neck", "box": [0, 32, 256, 52], "pivot": [132, 50], "parent": "bulb", "grow": { "bottom": 8 } },
+    { "name": "lip", "box": [0, 0, 256, 32], "pivot": [132, 30], "parent": "neck", "grow": { "bottom": 6 } },
+    { "name": "eyeL", "box": [62, 138, 104, 164], "pivot": [83, 151], "parent": "bulb", "over": true },
+    { "name": "eyeR", "box": [160, 138, 202, 164], "pivot": [181, 151], "parent": "bulb", "over": true },
+    { "name": "mouth", "box": [116, 160, 154, 182], "pivot": [135, 171], "parent": "bulb", "over": true }
+  ],
+  "order": ["lip", "neck", "bulb", "mouth", "eyeL", "eyeR"],
+  "art": "potion_charm_body"
+}

@@ -11,6 +11,8 @@ export type LaterCut =
   | 'flyer'
   | 'gearCore'
   | 'potionAmber'
+  | 'potionCharm'
+  | 'potionComet'
   | 'potionLight'
   | 'potionMetal'
   | 'potionPoison'
