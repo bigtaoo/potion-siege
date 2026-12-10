@@ -4,7 +4,7 @@
 //   reached levels claimed after every battle, a new season every SEASON_DAYS bot days;
 // - events: the second week of every two, seven days, the three templates in turn with the design's
 //   example shop (section 2.1), checked by the server's own rules; the bot plays its paid runs
-//   (EVENT_RUNS, casual 2 a day, else 3) before its frontier, and buys gold, silver, crystals and
+//   (EVENT_RUNS, casual 1 a day, else 3) before its frontier, and buys gold, silver, crystals and
 //   shards as the coins come in (never the badge). EVENT_EXTRA=1 plays them on top of the day's
 //   minutes instead of out of them.
 import { CHEST_IDS, queueChest, type ChestId } from '../src/sim/cardSave';
@@ -99,7 +99,7 @@ const nowOf = (day: number) => day * DAY_MS + 10 * 3_600_000;
 export function eventBattles(m: MetaSave, day: number, profile: string): { e: LiveEvent; setup: BattleSetup; cap: number; runs: number } | null {
   const e = eventOn(day);
   if (!LIVE || !e || !canPlay(e, nowOf(day), m.cleared)) return null;
-  const runs = Number(process.env.EVENT_RUNS ?? (profile === 'casual' ? 2 : 3));
+  const runs = Number(process.env.EVENT_RUNS ?? (profile === 'casual' ? 1 : 3));
   return { e, setup: eventSetup(m, e), cap: capOf(e), runs: Math.min(runs, e.earn.paidRuns) };
 }
 

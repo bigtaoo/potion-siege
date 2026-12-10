@@ -346,6 +346,9 @@ answers 204, and a 204 makes every game drop its kept table. So:
 3. Only then sign and copy the first table with `events`, as under "Changing a number", and check
    `curl -s https://ps.gamestao.com/c` shows it (a 204 there means the box refused it: take the file
    away at once, the games drop their kept table on a 204).
+   Give each event of the first season `"paidRuns": 1` in its `earn` (owner, 2026-12-10: one paying
+   run a day, so a casual player's day still reaches the frontier; retuned from the `event_run`
+   events after the first season). Left out, it is 3.
 
 `GET /c` now also sends `Access-Control-Expose-Headers: Date, Age`, so a web build can read the
 server's clock (`Date` plus `Age`: a cached answer is that much older) where its platform gives none.
