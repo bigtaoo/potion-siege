@@ -320,18 +320,32 @@ refuse a table whose events break any of this; the game's main chunk only lets t
 **Install order.** A server from before S20 refuses any table with `events` (unknown field) and
 answers 204, and a 204 makes every game drop its kept table. So:
 
-1. Install the S20 server modules on the box by hand (`eventKeys.mjs` new, `remoteKeys.mjs`,
-   `remoteConfig.mjs`, `collector.mjs`) and restart the collector.
-2. Check the box's hashes against these (LF line ends, `tr -d '\r' < f | sha256sum`):
+1. Put the S20 server on the box first: four modules, `eventKeys.mjs` (new), `remoteKeys.mjs`,
+   `remoteConfig.mjs` and `collector.mjs` (S19's two rune names plus S20's five: `event_open`,
+   `event_run`, `event_buy`, `event_end`, `pass_claim`). The deploy on the push to `main` takes
+   them ("Deploy from CI"; the `Dockerfile` copies `*.mjs`, so the new module needs no hand step),
+   or copy them by hand and restart the collector. S20 changes none of the three hand files
+   (`Dockerfile`, `docker-compose.yml`, `ci-deploy.sh`).
+2. Check the box's hashes against these, both the files and the running image (LF line ends, as
+   `tr -d '\r' < server/<f> | sha256sum` gives them here; the deploy's `box-sha256` lines must show
+   the same):
 
    ```
-   e14cbadd6041a08be59837c4256345613edff6ddc9db3bca527861963a02b90c  eventKeys.mjs  (new)
-   bbdcb01e165bbca29f8cbba556860b10c214b9b138b60ccec7c8a4f1e841d187  remoteKeys.mjs  (events field)
+   ccf8d47613b2868acb6b22e6830921e21582b967842fdc68382a5526c21909dc  eventKeys.mjs  (new)
+   02ceb16672fa3e1a37e85e309e4ea1a917b6c202607d9feb5eb957392125b308  remoteKeys.mjs  (events field)
    1d77273b75e34188e4ca54703cccd6910387ab293a1885fa85d37f595086cdaf  remoteConfig.mjs  (checks events, exposes Date)
-   537ae50ec180b0dc318694e6a6f8c3bddde793ca8699eb78b44cef09ec16ba1c  collector.mjs  (5 event names)
+   ae582d7525f65b4cf87698a82d80b3e05952082518c7eb2aef2ecf4ba5d27ef3  collector.mjs  (S19's 2 + S20's 5 event names)
    ```
 
-3. Only then sign and copy the first table with `events`, as under "Changing a number".
+   ```bash
+   ssh blightbloom 'cd /home/deploy/potion-siege && sha256sum eventKeys.mjs remoteKeys.mjs remoteConfig.mjs collector.mjs'
+   ssh blightbloom 'docker exec ps-collector sh -c "cd /app && sha256sum eventKeys.mjs remoteKeys.mjs remoteConfig.mjs collector.mjs"'
+   curl -s -o /dev/null -D - https://ps.gamestao.com/c | grep -i expose   # Date, Age: the S20 remoteConfig.mjs runs
+   ```
+
+3. Only then sign and copy the first table with `events`, as under "Changing a number", and check
+   `curl -s https://ps.gamestao.com/c` shows it (a 204 there means the box refused it: take the file
+   away at once, the games drop their kept table on a 204).
 
 `GET /c` now also sends `Access-Control-Expose-Headers: Date, Age`, so a web build can read the
 server's clock (`Date` plus `Age`: a cached answer is that much older) where its platform gives none.
