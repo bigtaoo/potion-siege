@@ -10,7 +10,7 @@
   "scripts/dailyScorecard.mjs": 4,
   "scripts/early-curve.test.ts": 3,
   "scripts/early-report.mjs": 5,
-  "scripts/economy.mjs": 5,
+  "scripts/economy.mjs": 4,
   "scripts/empty-field.test.ts": 1,
   "scripts/first-seed.test.ts": 2,
   "scripts/firstFrame.mjs": 6,
