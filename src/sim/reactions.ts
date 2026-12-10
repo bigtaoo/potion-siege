@@ -137,7 +137,7 @@ function around(b: Battle, e: Enemy, radius: number): Enemy[] {
 function setOff(b: Battle, e: Enemy, id: ReactionId, on: Element, by: HeroKind, damage: number): void {
   const C = R();
   // the mastery stars and the legend recipe's boost: harder, longer and (the recipe) further
-  const { power, reach } = reactionPower(b, id);
+  const { power, reach } = reactionPower(b, id, by);
   const P = (x: number) => pm(x * power);
   const T = (x: number) => ticks(x * power);
   const reachOf = (x: number) => Math.round(x * reach);

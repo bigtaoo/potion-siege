@@ -142,7 +142,7 @@ const EVENTS = new Set([
   'first_upgrade', 'first_win', 'hint_upgrade_button', 'hint_upgrade_done', 'hint_upgrade_tab', 'home_view', 'iap',
   'language', 'lineup', 'meta_buy', 'perf', 'privacy', 'result_action', 'result_shown', 'run_end', 'run_hidden',
   'run_quit', 'run_start', 'session_end', 'session_start', 'share', 'skill_pick', 'stars', 'rebrew', 'stuck_exit', 'talent', 'tutorial_assist', 'tutorial_end',
-  'tutorial_step', 'viewport', 'wave_start',
+  'tutorial_step', 'viewport', 'wave_start', 'rune', 'rune_op',
 ]);
 /** @param {unknown} n @returns {n is string} */
 const knownName = (n) => typeof n === 'string' && (EVENTS.has(n) || /^first_star\d$/.test(n));

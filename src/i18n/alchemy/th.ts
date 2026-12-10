@@ -25,6 +25,7 @@ export const alchemy: Table['alchemy'] = {
     full: 'เต็ม',
   },
   replayCut: 'เล่นซ้ำวันนี้: คริสตัลครึ่งเดียว',
+  runes: 'รูน',
   talents: {
     open: 'พรสวรรค์',
     title: '{name}: พรสวรรค์',

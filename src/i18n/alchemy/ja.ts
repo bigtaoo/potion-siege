@@ -25,6 +25,7 @@ export const alchemy: Table['alchemy'] = {
     full: '満タン',
   },
   replayCut: '本日の再挑戦：クリスタル半分',
+  runes: 'ルーン',
   talents: {
     open: '才能',
     title: '{name}：才能',

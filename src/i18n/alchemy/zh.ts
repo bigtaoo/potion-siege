@@ -25,6 +25,7 @@ export const alchemy: Table['alchemy'] = {
     full: '已满',
   },
   replayCut: '今天重打此关：水晶减半',
+  runes: '符文',
   talents: {
     open: '天赋',
     title: '{name}：天赋',

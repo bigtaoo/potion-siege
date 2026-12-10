@@ -6,6 +6,7 @@ import { K, slotCenter } from './field';
 import { impact } from './hits';
 import { isKind2, KINDS2 } from './kinds2Hooks';
 import { dist, muldiv, pm, times, toFp } from './math/fixed';
+import { fxOf } from './runeMods';
 import { TargetPick } from './targetPick';
 import { BALANCE, type Enemy, type Hero, type HeroKind, type Projectile } from './types';
 
@@ -20,7 +21,8 @@ export function stepHeroes(b: Battle): void {
       continue;
     }
     const speed = h.kind === 'wind' ? b.fixed.windSpeed : b.fixed.speed;
-    h.cooldown -= speed;
+    const swift = fxOf(b.fixed.rune, h.kind)[0];
+    h.cooldown -= swift ? times(speed, 1000 + swift) : speed;
     if (h.cooldown > 0) continue;
     pick ??= new TargetPick(b);
     const targets = pick.front;
@@ -62,7 +64,7 @@ export function fire(b: Battle, h: Hero, target: Enemy, scale = 1000): void {
 }
 
 export function shoot(b: Battle, kind: HeroKind, star: number, x: number, y: number, target: Enemy, base: number, extra: Partial<Projectile> = {}): void {
-  const crit = b.shotRng.chance(b.fixed.crit, 1000);
+  const crit = b.shotRng.chance(b.fixed.crit + fxOf(b.fixed.rune, kind)[1], 1000);
   b.projectiles.push({
     ...extra,
     id: b.nextId++,

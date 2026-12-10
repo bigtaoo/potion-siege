@@ -22,6 +22,7 @@ import { consentPanel } from './home/consentPanel';
 import { frame } from './home/frame';
 import { heroPanel } from './home/heroPanel';
 import { talentPanel } from './home/talentPanel';
+import { runePanel } from './home/runePanel';
 import { rebrewPanel } from './home/rebrewPanel';
 import { weekPanel } from './home/weekPanel';
 import { endlessOpen } from '../sim/endless';
@@ -97,6 +98,7 @@ export function buildHome(
   else if (panel === 'chests') root.addChild(chestsPanel(m, act, today, ads, ads || !!extras.adsHosted, fit));
   else if (panel === 'week') root.addChild(weekPanel(m, act, today, endlessOpen(m), fit));
   else if (panel?.startsWith('talents_')) root.addChild(talentPanel(m, act, panel.slice(8) as HeroKind, fit));
+  else if (panel?.startsWith('runes_')) root.addChild(runePanel(m, act, panel.slice(6) as HeroKind, fit));
   else if (panel) root.addChild(isEnemy(panel) ? enemyPanel(m, panel, (title, ph) => frame(act, title, ph, fit)) : heroPanel(m, act, panel as HeroKind, fit));
   return root;
 }

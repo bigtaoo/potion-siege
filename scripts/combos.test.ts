@@ -5,13 +5,15 @@
 //   COMBO_MODE campaign (stage STAGE, default 40) or endless; BUDGET crystals; SEEDS; MAXSEC
 //   SHARD / OF: this shard's share of the lineups; KINDS (comma list) to pick the four from
 //   LINEUPS (a+b+c+d;...) instead of every four; TALENT kind:tier:pick forced on for that kind;
-//   BAL a JSON patch of balance.json to try a tune on
+//   BAL a JSON patch of balance.json to try a tune on; RUNES (a+b+c of runeSave's kinds) legendary on
+//   every potion of the four (npm run runes)
 // NB: not MODE, which vitest sets to "test".
 import { writeFileSync } from 'node:fs';
 import { it } from 'vitest';
 import { playOut } from '../src/sim/bot';
 import { endlessSetup } from '../src/sim/endless';
 import { battleSetup, buyWorkshop, heroCost, newMeta, raiseHero, workshopCost, type MetaSave, type WorkshopId } from '../src/sim/meta';
+import { RUNE_KINDS, runeOf, type RuneKind } from '../src/sim/runeCodes';
 import type { TalentPick } from '../src/sim/talents';
 import { HERO_KINDS, LINEUP, type HeroKind } from '../src/sim/types';
 import { overrideBalance } from './balOverride';
@@ -71,6 +73,8 @@ it('plays its share of the lineups', () => {
       p[Number(tier)] = Number(pick) as TalentPick;
       setup.talents = { ...setup.talents, [tk]: p };
     }
+    const runes = env.RUNES ? env.RUNES.split('+').map((r) => runeOf(RUNE_KINDS.indexOf(r as RuneKind), 3)) : null;
+    if (runes) setup.runes = Object.fromEntries(lineup.map((k) => [k, runes]));
     let sum = 0;
     let wins = 0;
     for (let s = 0; s < SEEDS; s++) {

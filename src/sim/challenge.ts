@@ -10,6 +10,7 @@ import { hash, Rng } from './rng';
 import { BALANCE, HERO_KINDS, type HeroKind } from './types';
 import { bossWavesFor, waveCount } from './waves';
 import { earnCrystals } from './economy';
+import { queueRune } from './runeSave';
 
 const C = BALANCE.challenge;
 
@@ -219,6 +220,8 @@ export function bookAttempt(m: MetaSave, wave: number): ChallengeResult {
   const bestTier = tierOf(s.best);
   const crystals = tierReward(bestTier) - tierReward(before);
   earnCrystals(m, crystals);
+  // a rune for each tier first reached today, its odds by the tier (S19)
+  for (let t = before; t < bestTier; t++) queueRune(m.runes, t);
   return { wave, best: s.best, tier: tierOf(wave), bestTier, crystals };
 }
 

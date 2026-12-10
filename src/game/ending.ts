@@ -9,6 +9,7 @@ import { bookAttempt } from '../sim/challenge';
 import { addProgress, rollDay } from '../sim/daily';
 import { bookWeekFloor } from '../sim/week';
 import { bookEndless, endlessPay } from '../sim/endless';
+import { queueEndlessRunes } from '../sim/runeSave';
 import { bookLoss } from '../sim/lossStreak';
 import { runReward } from '../sim/meta';
 import { bookReplay, shareOf } from '../sim/replayPay';
@@ -115,6 +116,8 @@ export function bookEndlessRun(g: Booking, b: Battle, run: EndlessRun): void {
   const result = { stage: b.setup.stage, won: false, wave: b.wave, kills: b.kills };
   const { crystals: gain } = g.session.purse.settle(g.save, result, { crystals: endlessPay(g.save, b.wave), firstClear: false, unlocked: [] });
   const booked = bookEndless(g.save, b.wave);
+  // a rune every tenth floor, a revived run's from where it stood (S19)
+  queueEndlessRunes(g.save.runes, g.today(), run.result?.wave ?? 0, b.wave);
   const floor = bookWeekFloor(g.save, b.wave, run.week);
   if (floor && !g.autoplay) g.platform.leaderboard?.weekly?.(b.wave);
   // a revived run ending again: the best before the run still counts, milestones add up

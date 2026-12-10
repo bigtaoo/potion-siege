@@ -157,6 +157,16 @@ function section(tag, stageCount) {
     const blocked = pct(median(ss.map((s) => s.blocked)));
     lines.push(`| ${g} | ${at(7, (d) => d.chests)} | ${at(30, (d) => d.chests)} | ${cards} | ${at(30, (d) => d.shards)} | ${blocked} |`);
   }
+  lines.push('', '符文（S19，中位玩家主力四瓶身上的 普/稀/史/传 个数）:', '');
+  lines.push('| 档位 | D30 | D60 | D90 |', '|---|---|---|---|');
+  for (const g of order) {
+    const ss = all[g];
+    const tally = (n) => {
+      const got = ss.map((s) => s.at(n)?.runes).filter(Boolean).sort((a, b) => a.reduce((x, y) => x + y, 0) - b.reduce((x, y) => x + y, 0));
+      return got.length ? got[Math.floor((got.length - 1) / 2)].join('/') : '–';
+    };
+    lines.push(`| ${g} | ${tally(30)} | ${tally(60)} | ${tally(90)} |`);
+  }
   lines.push('', 'D7 / D30 存档（中位玩家：已通关，四瓶等级，工坊 墙/金/晶）:', '');
   lines.push('| 档位 | D7 | D30 |', '|---|---|---|');
   for (const g of order) {

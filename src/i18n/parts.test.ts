@@ -42,9 +42,10 @@ describe('locale parts', () => {
   });
 
   it("the screen parts share no key and add up to English's table", () => {
-    // potions/ and alchemy/ sit inside other keys, army/ and kinds2/ are fetched later (i18n/army); the rest
+    // potions/ and alchemy/ sit inside other keys, army/ and kinds2/ are fetched later (i18n/army), runes/ by view/runes/text.ts; the rest
     // spread into the table's top level
-    const spread = [...PARTS].filter(([folder]) => folder !== 'potions' && folder !== 'alchemy' && folder !== 'army' && folder !== 'kinds2');
+    const apart = new Set(['potions', 'alchemy', 'army', 'kinds2', 'runes']);
+    const spread = [...PARTS].filter(([folder]) => !apart.has(folder));
     const top = spread.flatMap(([, parts]) => Object.keys(parts.get('en')!));
     expect(top.length).toBe(new Set(top).size);
     expect([...top, 'alchemy'].sort()).toEqual(Object.keys(en).sort());

@@ -57,6 +57,7 @@
     "sweep": "vitest run --config scripts/vitest.sweep.config.js",
     "targeting": "vitest run --config scripts/vitest.targeting.config.js",
     "combos": "node scripts/combos.mjs",
+    "runes": "node scripts/runes.mjs",
     "spells": "vitest run --config scripts/vitest.spells.config.js",
     "smoke": "node scripts/smoke.mjs",
     "visual": "node scripts/visual.mjs",
