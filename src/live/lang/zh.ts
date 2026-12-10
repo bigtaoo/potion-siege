@@ -63,4 +63,10 @@ export const live: LiveText = {
   dailies: '完成 {n} 个每日任务',
   weeklies: '完成 {n} 个每周任务',
   upgrades: '升级药水 {n} 次',
+  runWon: '活动通关！',
+  runOver: '本局结束',
+  runWaves: '打过的波数：{n}',
+  runFloors: '爬过的层数：{n}',
+  runCoins: '+{n} 活动币',
+  back: '主页',
 };

@@ -65,6 +65,12 @@ export const live = {
   dailies: 'Finish {n} daily tasks',
   weeklies: 'Finish {n} weekly tasks',
   upgrades: 'Upgrade potions {n} times',
+  runWon: 'Event cleared!',
+  runOver: 'Run over',
+  runWaves: 'Waves cleared: {n}',
+  runFloors: 'Floors climbed: {n}',
+  runCoins: '+{n} event coins',
+  back: 'Home',
 };
 
 export type LiveText = typeof live;

@@ -119,9 +119,9 @@
 
 | 模板 | 怎么拼 `BattleSetup` | `params`（封闭范围） | 给币 |
 |---|---|---|---|
-| **固定阵容** `lineup` | `lineup` = 活动指定的 4 瓶，`heroLevels` 全部是 `level`，忽略玩家自己的等级、符文和卡牌；关卡难度按 `stage` 定 | `heroes`：4 个 HeroKind，可以是玩家还没解锁的（顺便试玩新药水）；`level` 1–40；`stage` 5–60；`waves` 8–30 | 每过一波 `perWave`（1–5），通关 `clear`（0–60） |
-| **特殊规则塔** `tower` | `endless`，规则从现有的 8 个挑战规则 `MODIFIER_IDS` 里选 1–3 个（swift / ironWall / cheap / twinBoss / critDay / trial / solo / goldRain），用玩家自己的阵容 | `rules`：1–3 个规则 id；`hpScale` 0.7–1.5；`floors` 5–40（封顶，打到就算赢） | 每层 `perFloor`（1–6） |
-| **首领连战** `rush` | `modifiers.bossWaves` = 每一波；首领按 `stage` 定章节（`bossForStage`，今天的 clock / tripod / anvil / gear），用玩家自己的阵容 | `stage` 10–60；`waves` 4–15 | 每杀一个首领 `perBoss`（2–20），通关 `clear` |
+| **固定阵容** `lineup` | `lineup` = 活动指定的 4 瓶，`heroLevels` 全部是 `level`，忽略玩家自己的等级、符文和卡牌；关卡难度按 `stage` 定 | `heroes`：4 个 HeroKind，可以是玩家还没解锁的（顺便试玩新药水）；`level` 1–40；`stage` 5–60；`waves` 5–10（打完第 `waves` 波就算赢；第 5 关起每关 10 波，所以上限 10） | 每过一波 `perWave`（1–5），通关 `clear`（0–60） |
+| **特殊规则塔** `tower` | `endless`，规则从现有的挑战规则 `MODIFIER_IDS` 里选 1–3 个（swift / ironWall / cheap / critDay / trial / solo / goldRain；不含 twinBoss，因为无尽场地自己按 `bossEvery` 出首领），用玩家自己的阵容 | `rules`：1–3 个规则 id；`hpScale` 0.7–1.5；`floors` 5–40（封顶，打到就算赢） | 每层 `perFloor`（1–6） |
+| **首领连战** `rush` | `modifiers.bossWaves` = 每一波；首领按 `stage` 定章节（`bossForStage`，今天的 clock / tripod / anvil / gear），用玩家自己的阵容 | `stage` 10–60；`waves` 4–10（前 `waves` 波每波一个首领，打完就算赢） | 每杀一个首领 `perBoss`（2–20），通关 `clear` |
 
 - 三种模板都只填现有的 `BattleSetup` 字段，`setup.remote` 照常记录，回放能重放，**不碰 REPLAY_VERSION**。
 - 首领连战如果想**每一波换一个首领**，需要在模拟里加一个钩子，那样就要改 REPLAY_VERSION；v1 不做，一场只出同一个章节的首领。

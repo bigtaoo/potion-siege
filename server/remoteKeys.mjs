@@ -62,6 +62,8 @@ export const FLAG_DEFAULTS = Object.freeze({
   chapterCards: true,
   /** The story line on the first battle's result screen (src/game/storyBeats.ts). */
   storyIntro: true,
+  /** The season pass's entry on the home screen (src/live/); levels reached stay claimable without it. */
+  pass: true,
 });
 
 /** @param {number} lo @param {number} hi @param {boolean} [int] */

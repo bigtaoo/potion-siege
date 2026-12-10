@@ -64,4 +64,10 @@ export const live: LiveText = {
   dailies: 'Hoàn thành {n} nhiệm vụ hằng ngày',
   weeklies: 'Hoàn thành {n} nhiệm vụ hằng tuần',
   upgrades: 'Nâng cấp bình thuốc {n} lần',
+  runWon: 'Hoàn thành sự kiện!',
+  runOver: 'Kết thúc lượt',
+  runWaves: 'Số đợt đã qua: {n}',
+  runFloors: 'Số tầng đã leo: {n}',
+  runCoins: '+{n} xu sự kiện',
+  back: 'Trang chủ',
 };

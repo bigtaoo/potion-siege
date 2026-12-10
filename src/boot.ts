@@ -71,6 +71,7 @@ export async function boot(platform: Platform): Promise<GameHandle> {
   // event (session_start), so every event of the launch carries its cfg: track nothing above here
   await applyAtBoot(remote, analytics);
   const game = new Game(app, platform, params, analytics, privacy);
+  game.remote = remote;
   tapToSummon(game);
   listenKeys(game);
   // our own frame loop from here on: a frame rate and resolution the device keeps up with

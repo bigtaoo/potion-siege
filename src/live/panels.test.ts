@@ -48,7 +48,7 @@ const button = (doc: FakeDoc, text: string): FakeEl & { disabled?: boolean } => 
 describe('the events panel', () => {
   it('says what kind of battle and when, in words', () => {
     const [rush, lineup, tower] = tableEvents([goodEvent(), lineupEvent(), towerEvent()]);
-    expect(kindLine(rush)).toBe('Boss rush: 12 waves of bosses');
+    expect(kindLine(rush)).toBe('Boss rush: 8 waves of bosses');
     expect(kindLine(lineup)).toMatch(/^Fixed lineup: these four potions, at level 12: .+ · .+ · .+ · .+$/);
     expect(kindLine(tower)).toMatch(/^Tower with rules: climb 20 floors: .+ · .+$/);
     expect(timeLine(rush, FROM - 3 * 3_600_000)).toBe('Starts in 3h 0m');

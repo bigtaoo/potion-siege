@@ -64,4 +64,10 @@ export const live: LiveText = {
   dailies: '일일 임무 {n}개 완료',
   weeklies: '주간 임무 {n}개 완료',
   upgrades: '포션 {n}회 강화',
+  runWon: '이벤트 클리어!',
+  runOver: '도전 종료',
+  runWaves: '돌파한 웨이브: {n}',
+  runFloors: '오른 층: {n}',
+  runCoins: '+{n} 이벤트 코인',
+  back: '홈',
 };

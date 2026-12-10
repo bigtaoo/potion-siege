@@ -64,4 +64,10 @@ export const live: LiveText = {
   dailies: 'Selesaikan {n} tugas harian',
   weeklies: 'Selesaikan {n} tugas mingguan',
   upgrades: 'Tingkatkan ramuan {n} kali',
+  runWon: 'Event selesai!',
+  runOver: 'Percobaan usai',
+  runWaves: 'Gelombang dilewati: {n}',
+  runFloors: 'Lantai didaki: {n}',
+  runCoins: '+{n} koin event',
+  back: 'Beranda',
 };

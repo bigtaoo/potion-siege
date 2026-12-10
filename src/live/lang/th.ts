@@ -64,4 +64,10 @@ export const live: LiveText = {
   dailies: 'ทำภารกิจรายวัน {n} อย่าง',
   weeklies: 'ทำภารกิจรายสัปดาห์ {n} อย่าง',
   upgrades: 'อัปเกรดยา {n} ครั้ง',
+  runWon: 'ผ่านกิจกรรมแล้ว!',
+  runOver: 'จบรอบนี้',
+  runWaves: 'ผ่านไป {n} ระลอก',
+  runFloors: 'ปีนได้ {n} ชั้น',
+  runCoins: '+{n} เหรียญกิจกรรม',
+  back: 'หน้าหลัก',
 };

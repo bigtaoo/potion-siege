@@ -64,4 +64,10 @@ export const live: LiveText = {
   dailies: '{n} günlük görevi bitir',
   weeklies: '{n} haftalık görevi bitir',
   upgrades: 'İksirleri {n} kez geliştir',
+  runWon: 'Etkinlik tamamlandı!',
+  runOver: 'Deneme bitti',
+  runWaves: 'Geçilen dalga: {n}',
+  runFloors: 'Çıkılan kat: {n}',
+  runCoins: '+{n} etkinlik parası',
+  back: 'Ana sayfa',
 };

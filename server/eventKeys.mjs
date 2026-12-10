@@ -45,6 +45,8 @@ export const NAMES = Object.freeze({
 export const EVENT_HEROES = Object.freeze(['arcane', 'fire', 'ice', 'lightning', 'poison', 'wind', 'light', 'metal', 'vine', 'tide', 'stone', 'umbra']);
 /** The rules a tower event may set: src/sim/challenge.ts MODIFIER_IDS (the same test holds them equal). */
 export const EVENT_RULES = Object.freeze(['swift', 'ironWall', 'cheap', 'twinBoss', 'critDay', 'trial', 'solo', 'goldRain']);
+/** The tower's: all but twinBoss, as the endless field sends its own bosses (src/sim/waves.ts isBossWave). */
+export const TOWER_RULES = Object.freeze(EVENT_RULES.filter((r) => r !== 'twinBoss'));
 
 /** @param {number} lo @param {number} hi */
 const int = (lo, hi) => (/** @type {unknown} */ v) => Number.isInteger(v) && Number(v) >= lo && Number(v) <= hi;
@@ -54,11 +56,13 @@ const num = (lo, hi) => (/** @type {unknown} */ v) => typeof v === 'number' && N
 const pick = (from, lo, hi) => (/** @type {unknown} */ v) =>
   Array.isArray(v) && v.length >= lo && v.length <= hi && new Set(v).size === v.length && v.every((x) => from.includes(x));
 
-/** Each kind's battle fields and their checks; every one is needed. */
+/** Each kind's battle fields and their checks; every one is needed. A lineup's or rush's waves end
+ *  the run before the stage's own last one at most (src/sim/live/eventSetup.ts): a stage from 5 on
+ *  has 10. */
 export const PARAMS = Object.freeze({
-  lineup: { heroes: pick(EVENT_HEROES, 4, 4), level: int(1, 40), stage: int(5, 60), waves: int(8, 30) },
-  tower: { rules: pick(EVENT_RULES, 1, 3), hpScale: num(0.7, 1.5), floors: int(5, 40) },
-  rush: { stage: int(10, 60), waves: int(4, 15) },
+  lineup: { heroes: pick(EVENT_HEROES, 4, 4), level: int(1, 40), stage: int(5, 60), waves: int(5, 10) },
+  tower: { rules: pick(TOWER_RULES, 1, 3), hpScale: num(0.7, 1.5), floors: int(5, 40) },
+  rush: { stage: int(10, 60), waves: int(4, 10) },
 });
 
 /** Each kind's coin fields and their checks; every one is needed (paidRuns is shared and optional). */

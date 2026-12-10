@@ -39,9 +39,9 @@ describe('one event', () => {
   });
 
   it('holds each kind to its own battle and coin fields', () => {
-    expect(errorsOf(goodEvent({ params: { stage: 9, waves: 12 } }))[0]).toMatch(/stage = 9 is out of range/);
+    expect(errorsOf(goodEvent({ params: { stage: 9, waves: 8 } }))[0]).toMatch(/stage = 9 is out of range/);
     expect(errorsOf(goodEvent({ params: { stage: 25 } }))[0]).toMatch(/waves is missing/);
-    expect(errorsOf(goodEvent({ params: { stage: 25, waves: 12, heroes: [] } }))[0]).toMatch(/unknown field heroes/);
+    expect(errorsOf(goodEvent({ params: { stage: 25, waves: 8, heroes: [] } }))[0]).toMatch(/unknown field heroes/);
     expect(errorsOf(goodEvent({ earn: { perBoss: 21, clear: 30 } }))).toHaveLength(1);
     expect(errorsOf(goodEvent({ earn: { perBoss: 12, clear: 30, paidRuns: 6 } }))).toHaveLength(1);
     expect(errorsOf(lineupEvent({ params: { heroes: ['fire', 'fire', 'ice', 'wind'], level: 12, stage: 20, waves: 10 } }))).toHaveLength(1);

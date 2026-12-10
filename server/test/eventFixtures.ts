@@ -7,7 +7,7 @@ export const goodEvent = (over: Record<string, unknown> = {}) => ({
   name: 'gearFair',
   from: '2027-01-11T00:00Z',
   to: '2027-01-18T00:00Z',
-  params: { stage: 25, waves: 12 },
+  params: { stage: 25, waves: 8 },
   earn: { perBoss: 12, clear: 30 },
   shop: [
     { item: 'crystals', n: 100, price: 60, limit: 3 },

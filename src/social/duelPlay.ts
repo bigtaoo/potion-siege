@@ -6,7 +6,7 @@
 
 import type { Game } from '../app';
 import { home } from '../game/homeScreen';
-import type { DuelRun } from '../game/runSession';
+import type { OwnRun } from '../game/runSession';
 import { Battle } from '../sim/battle';
 import { endlessSetup } from '../sim/endless';
 import { activeRemote, applyRemote, type RemoteInEffect } from '../sim/remote';
@@ -34,7 +34,7 @@ export function playDuel(g: DuelGame, api: SocialApi, d: Duel, ended: (b: Battle
     g.analytics.track('duel_answer', { wave: run.wave, secs: Math.round(run.seconds), whole: !!run.result });
     return api.answer(d.cid, { save, replay: takeReplay(run), wave: run.wave, ticks: run.time });
   };
-  const run: DuelRun = {
+  const run: OwnRun = {
     end: (r) => {
       const sent = answer(r);
       if (sent) ended(r, sent);
@@ -49,7 +49,7 @@ export function playDuel(g: DuelGame, api: SocialApi, d: Duel, ended: (b: Battle
     applyRemote(was);
     throw e;
   }
-  g.session.duel = run;
+  g.session.own = run;
   g.platform.gameplayStart();
 }
 

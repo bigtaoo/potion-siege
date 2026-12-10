@@ -64,4 +64,10 @@ export const live: LiveText = {
   dailies: 'Completa {n} tareas diarias',
   weeklies: 'Completa {n} tareas semanales',
   upgrades: 'Mejora pociones {n} veces',
+  runWon: '¡Evento superado!',
+  runOver: 'Partida terminada',
+  runWaves: 'Oleadas superadas: {n}',
+  runFloors: 'Pisos subidos: {n}',
+  runCoins: '+{n} monedas de evento',
+  back: 'Inicio',
 };
