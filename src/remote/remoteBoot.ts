@@ -12,7 +12,9 @@
 
 import { MAX_ENVELOPE, utf8Bytes, openEnvelope, setFor, verifyEnvelope, type RemoteTable } from '../../server/remoteKeys.mjs';
 import type { KeyValueStore } from '../platform/types';
+import type { ServerClock } from '../sim/live/liveTime';
 import type { RemoteInEffect } from '../sim/remote';
+import { clockFromHeaders } from '../live/serverTime';
 
 /** The kept envelope, as the collector served it. Not part of the save. */
 export const REMOTE_KEY = 'mb.remote';
@@ -34,6 +36,8 @@ export class RemoteBoot {
   private fetched: RemoteTable | null = null;
   /** The server said it has no table: the kept one no longer applies. */
   private cleared = false;
+  /** The server's time from the answer's headers (S20 §5.2), whatever the answer was. */
+  private clock: ServerClock | null = null;
   /** Settles once the kept envelope has been checked; never rejects. */
   readonly keptChecked: Promise<void>;
   /** Settles once the request is done or given up; never rejects. */
@@ -63,6 +67,7 @@ export class RemoteBoot {
     const timer = setTimeout(() => ctl?.abort(), this.o.timeoutMs ?? FETCH_MS);
     try {
       const res = await (this.o.fetch ?? fetch)(url, { signal: ctl?.signal, credentials: 'omit' });
+      this.clock = clockFromHeaders(res.headers, performance.now());
       if (res.status === 204) {
         this.cleared = true;
         this.keep('');
@@ -89,6 +94,18 @@ export class RemoteBoot {
     } catch {
       // storage full or gone: fetched again next launch
     }
+  }
+
+  /** The server's time from GET /c, or null (no answer, or no Date header the page may read). */
+  serverClock(): ServerClock | null {
+    return this.clock;
+  }
+
+  /** Whether the server said this launch which table is current (one fetched, or a 204). Only
+   *  then is an event missing from the table taken as ended (S20): a kept table may be older than
+   *  the save, as after a save copied from another device. */
+  fresh(): boolean {
+    return this.cleared || this.fetched !== null;
   }
 
   /** The table this launch runs with: the fetched one if it is in, else the kept one. */

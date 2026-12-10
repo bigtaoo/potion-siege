@@ -29,11 +29,22 @@ const ALLOWED: readonly { file: string; pattern: RegExp; why: string }[] = [
 ];
 
 /** Modules from outside src/sim the sim may import, each with a reason: dependency-free, imported
- *  only from the file named, and scanned for banned calls like the sim's own. */
-const SHARED: readonly { file: string; spec: string; why: string }[] = [
-  { file: 'remote.ts', spec: '../../server/remoteKeys.mjs', why: "the remote config's rules, one copy for the server, the signing script and the game" },
+ *  only from the file named (as `spec`; `path` from this test), and scanned for banned calls like the sim's own. */
+const SHARED: readonly { file: string; spec: string; path: string; why: string }[] = [
+  {
+    file: 'remote.ts',
+    spec: '../../server/remoteKeys.mjs',
+    path: '../../server/remoteKeys.mjs',
+    why: "the remote config's rules, one copy for the server, the signing script and the game",
+  },
+  {
+    file: 'live/events.ts',
+    spec: '../../../server/eventKeys.mjs',
+    path: '../../server/eventKeys.mjs',
+    why: "the limited-time events' rules, one copy for the server, the signing script and the live chunk",
+  },
 ];
-const sharedText = import.meta.glob<string>('../../server/remoteKeys.mjs', { query: '?raw', import: 'default', eager: true });
+const sharedText = import.meta.glob<string>(['../../server/remoteKeys.mjs', '../../server/eventKeys.mjs'], { query: '?raw', import: 'default', eager: true });
 
 /** Blanks comments and string literals, keeping line breaks so line numbers stay true. */
 export function strip(src: string): string {
@@ -105,7 +116,7 @@ describe('determinism lint', () => {
   it('lets in only shared modules that import nothing, call nothing banned and are still used', () => {
     for (const s of SHARED) {
       expect(files.find((f) => f.rel === s.file)?.text).toContain(`'${s.spec}'`);
-      const code = strip(sharedText[s.spec] ?? '');
+      const code = strip(sharedText[s.path] ?? '');
       expect(code.length).toBeGreaterThan(0);
       expect(code).not.toMatch(/^\s*import\b|\bimport\(|\brequire\(/m);
       for (const b of BANNED) expect(code, `${s.spec}: ${b.why}`).not.toMatch(b.pattern);
