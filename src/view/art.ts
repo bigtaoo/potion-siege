@@ -3,8 +3,8 @@
 
 import { Assets, Container, Sprite, Texture } from 'pixi.js';
 import { HERO_KINDS, LINEUP, type EnemyKind, type HeroKind } from '../sim/types';
-import { isKind2 } from '../sim/kinds2Hooks';
 import { SKILL_IDS, skillHeroes, type SkillId } from '../sim/skills';
+import { K2_SKILL_IDS } from '../sim/kinds2Skills';
 import { isLand } from './landView';
 import type { PotionLook } from './potion';
 import { artLook } from './artLook';
@@ -14,15 +14,19 @@ import { loadLaterCuts } from './rig/later';
  *  glove, the starting four potions and the first wave's grunts. The first frame waits for these
  *  only (about a sixth of the art). */
 /** The hero cards' icons: a lineup hero's (and a recipe of two lineup heroes) can be picked in the
- *  first battle, the rest only once the other potions join. */
+ *  first battle, the rest only once the other potions join. S18's fifteen are named here, not looked
+ *  up: whose card each is comes with their chunk (sim/kinds2/cards.ts), after this list is made. */
+const K2_ICONS = new Set<SkillId>(K2_SKILL_IDS);
 const heroIcons = (early: boolean) =>
-  SKILL_IDS.filter((id) => {
-    const { hero, with: other } = skillHeroes(id);
-    return !!hero && !isKind2(hero) && (LINEUP.includes(hero) && (!other || LINEUP.includes(other))) === early;
-  }).map((id) => `icon_${id}`);
-/** The potions outside the lineup whose bottles are painted: stone's and umbra's wait on the owner's
- *  look at tide's (ref/design/s18-units-batch1.md), and S18's card icons are not painted yet. */
-const LATE_KINDS = HERO_KINDS.filter((k) => !LINEUP.includes(k) && k !== 'stone' && k !== 'umbra');
+  [
+    ...SKILL_IDS.filter((id) => {
+      const { hero, with: other } = skillHeroes(id);
+      return !K2_ICONS.has(id) && !!hero && (LINEUP.includes(hero) && (!other || LINEUP.includes(other))) === early;
+    }),
+    ...(early ? [] : K2_SKILL_IDS),
+  ].map((id) => `icon_${id}`);
+/** The potions outside the lineup. */
+const LATE_KINDS = HERO_KINDS.filter((k) => !LINEUP.includes(k));
 const FIRST = ['bg_field', 'commander', 'tutorial_hand', 'enemy_grunt', ...LINEUP.map((k) => `potion_${k}_body`)];
 /** Fetched right after: what the first battle comes to next (the skill cards show the
  *  ultimates and icons, runners and brutes walk in from waves 2 and 4), the grunt walking on a

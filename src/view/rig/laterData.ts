@@ -10,7 +10,9 @@ import GEAR_CORE from './gearCore.json';
 import LIGHT from './potionLight.json';
 import METAL from './potionMetal.json';
 import POISON from './potionPoison.json';
+import STONE from './potionStone.json';
 import TIDE from './potionTide.json';
+import UMBRA from './potionUmbra.json';
 import VINE from './potionVine.json';
 import WIND from './potionWind.json';
 import RUNNER from './runner.json';
@@ -30,7 +32,9 @@ export const LATER_CUTS = {
   potionLight: LIGHT,
   potionMetal: METAL,
   potionPoison: POISON,
+  potionStone: STONE,
   potionTide: TIDE,
+  potionUmbra: UMBRA,
   potionVine: VINE,
   potionWind: WIND,
   runner: RUNNER,

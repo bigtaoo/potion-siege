@@ -1,0 +1,126 @@
+{
+  "src": "art/web/potion_stone_body.png",
+  "data": "src/view/rig/potionStone.json",
+  "feet": [
+    156,
+    262
+  ],
+  "parts": [
+    {
+      "name": "bulb",
+      "box": [
+        0,
+        50,
+        313,
+        262
+      ],
+      "pivot": [
+        156,
+        262
+      ],
+      "parent": null,
+      "also": [
+        [
+          0,
+          0,
+          68,
+          50
+        ],
+        [
+          249,
+          0,
+          313,
+          50
+        ]
+      ]
+    },
+    {
+      "name": "neck",
+      "box": [
+        68,
+        28,
+        249,
+        50
+      ],
+      "pivot": [
+        158,
+        48
+      ],
+      "parent": "bulb",
+      "grow": {
+        "bottom": 10
+      }
+    },
+    {
+      "name": "lip",
+      "box": [
+        68,
+        0,
+        249,
+        28
+      ],
+      "pivot": [
+        158,
+        26
+      ],
+      "parent": "neck",
+      "grow": {
+        "bottom": 8
+      }
+    },
+    {
+      "name": "eyeL",
+      "box": [
+        100,
+        78,
+        146,
+        120
+      ],
+      "pivot": [
+        123,
+        100
+      ],
+      "parent": "bulb",
+      "over": true
+    },
+    {
+      "name": "eyeR",
+      "box": [
+        168,
+        78,
+        214,
+        120
+      ],
+      "pivot": [
+        191,
+        100
+      ],
+      "parent": "bulb",
+      "over": true
+    },
+    {
+      "name": "mouth",
+      "box": [
+        120,
+        120,
+        192,
+        150
+      ],
+      "pivot": [
+        156,
+        135
+      ],
+      "parent": "bulb",
+      "over": true
+    }
+  ],
+  "order": [
+    "lip",
+    "neck",
+    "bulb",
+    "mouth",
+    "eyeL",
+    "eyeR"
+  ],
+  "art": "potion_stone_body"
+}

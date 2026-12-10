@@ -46,7 +46,9 @@ const RX: Partial<Record<ReactionId, readonly [number, number]>> = {
   blight: [0x8a4fc0, 0x9be35a],
 };
 
-/** The tide's two-necked flask (stone's and umbra's bottles are not painted yet). */
+/** The tide's two-necked flask, the stone's twin-handled clay jar and the umbra's hourglass. The
+ *  marks borrow the older shapes: the stone's pebbles rise as poison's bubbles do, the umbra's
+ *  smoke curls as wind's rings. */
 POTIONS.tide = {
   file: 'potion_tide_body',
   eyes: [[0.323, 0.627], [0.65, 0.627]],
@@ -56,6 +58,27 @@ POTIONS.tide = {
   mark: 'drop',
   glow: [0x0d6f78, 0x2ab3b8, 0xc8fbff],
   neck: [0.437, 0.03],
+};
+POTIONS.stone = {
+  file: 'potion_stone_body',
+  eyes: [[0.394, 0.382], [0.612, 0.382]],
+  eyeSize: [0.056, 0.055],
+  lid: 0xe77e45,
+  limb: 0x9a4a22,
+  mark: 'acid',
+  glow: [0x7a3f17, 0xb5652b, 0xf2b36b],
+  neck: [0.505, 0.03],
+  size: 0.9,
+};
+POTIONS.umbra = {
+  file: 'potion_umbra_body',
+  eyes: [[0.308, 0.7], [0.708, 0.697]],
+  eyeSize: [0.09, 0.066],
+  lid: 0x311c69,
+  limb: 0x231650,
+  mark: 'wind',
+  glow: [0x2a2350, 0x7b6ad6, 0xd9ccff],
+  neck: [0.5, 0.02],
 };
 
 Object.assign(REACTION_COLORS, RX);
