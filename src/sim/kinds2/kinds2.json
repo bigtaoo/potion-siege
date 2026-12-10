@@ -2,7 +2,10 @@
   "heroes": {
     "tide": { "damage": 5.5, "interval": 1.0, "unlockStage": 15, "radius": 120, "splash": 0.6, "soakTime": 3, "soakSlow": 0.15, "bossSoakSlow": 0.08 },
     "stone": { "damage": 14, "interval": 1.8, "unlockStage": 25, "radius": 90, "stun": 0.35, "eliteStun": 0.15, "earthTime": 2, "popStun": 0.8 },
-    "umbra": { "damage": 14, "interval": 1.2, "unlockStage": 35, "hex": 0.12, "hexMax": 0.3, "hexTime": 3, "execute": 0.1 }
+    "umbra": { "damage": 14, "interval": 1.2, "unlockStage": 35, "hex": 0.12, "hexMax": 0.3, "hexTime": 3, "execute": 0.1 },
+    "amber": { "damage": 12, "interval": 1.0, "aura": [0.12, 0.16, 0.2, 0.24], "auraLevel": 0.002, "resinTime": 3 },
+    "comet": { "damage": 20, "interval": 2.2, "radius": 100, "flight": 1.0, "dustTime": 3 },
+    "charm": { "damage": 9, "interval": 1.1, "charmTime": 2, "back": 0.6, "eliteStop": 0.4, "max": 3, "bump": 3, "look": 6 }
   },
   "cards": {
     "reach": 0.15,
@@ -16,9 +19,22 @@
     "volcanoTime": 2,
     "hexPlus": 0.04,
     "reapPlus": 0.03,
-    "night": 90
+    "night": 90,
+    "auraPlus": 0.04,
+    "sealEvery": 5,
+    "sealTime": 0.8,
+    "sealElite": 0.4,
+    "heart": 0.1,
+    "elektron": 4,
+    "twinEvery": 4,
+    "craterTime": 2,
+    "craterSlow": 0.3,
+    "chartMax": 8,
+    "charmTime": 0.5,
+    "crowdEvery": 5,
+    "brutePush": 40
   },
-  "perks": { "tidePlus": 0.05, "stonePlus": 0.1 },
+  "perks": { "tidePlus": 0.05, "stonePlus": 0.1, "amberPlus": 0.03, "cometPlus": 0.2, "charmPlus": 1 },
   "talents": {
     "farWave": 0.25,
     "longSoak": 2,
@@ -35,7 +51,19 @@
     "longHex": 3,
     "nightCharge": 1,
     "splitEvery": 6,
-    "splitTargets": 3
+    "splitTargets": 3,
+    "thickAura": 0.05,
+    "tune": 0.25,
+    "sealEvery": 6,
+    "sealTime": 1,
+    "farFall": 0.25,
+    "longDust": 3,
+    "twinStarEvery": 4,
+    "fallKills": 3,
+    "fallCharge": 2,
+    "longCharm": 1,
+    "eliteCharm": 1,
+    "fondBump": 2
   },
   "reactions": {
     "conduct": { "damage": 0.5, "radius": 160, "max": 8, "stormMax": 12 },
@@ -45,6 +73,12 @@
     "magma": { "radius": 80, "time": 2, "burn": 0.3 },
     "sandstorm": { "radius": 110, "blind": 1 },
     "eclipse": { "radius": 100, "blind": 1, "bossBlind": 0.3, "damage": 0.4, "twilightStop": 1 },
-    "blight": { "radius": 90 }
+    "blight": { "radius": 90 },
+    "static": { "jumps": 2, "damage": 0.8 },
+    "gild": { "time": 3, "gold": 2 },
+    "meteor": { "damage": 0.4, "radius": 70, "spread": 120 },
+    "constellation": { "radius": 300, "damage": 0.5, "max": 5 },
+    "heartbreak": { "damage": 1, "radius": 80, "splash": 0.5 },
+    "waltz": { "radius": 100, "push": 30 }
   }
 }

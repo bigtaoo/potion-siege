@@ -31,6 +31,10 @@ export const HERO_COLORS = {
   tide: 0x2ab3b8,
   stone: 0xc4733a,
   umbra: 0x7b6ad6,
+  amber: 0xe8a020,
+  // the comet's night blue (#1b2a6b) is too dark for a chip on the dark boards: its brighter cousin
+  comet: 0x5b6fe0,
+  charm: 0xe8508a,
 } as const;
 
 /** The system fonts: Chinese, Japanese and Korean each want their own CJK font first (the

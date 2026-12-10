@@ -2,12 +2,21 @@
 import type { Kinds2Table } from './en';
 
 export const kinds2: Kinds2Table = {
-  hero: { tide: '조수 토닉', stone: '바위 토닉', umbra: '그림자 토닉' },
-  role: { tide: '파도 · 젖음', stone: '지진 · 기절', umbra: '저주 · 처형' },
+  hero: {
+    tide: '조수 토닉', stone: '바위 토닉', umbra: '그림자 토닉',
+    amber: '호박 토닉', comet: '혜성 토닉', charm: '매혹 토닉',
+  },
+  role: {
+    tide: '파도 · 젖음', stone: '지진 · 기절', umbra: '저주 · 처형',
+    amber: '오라 · 가속', comet: '포화 · 먼 무리', charm: '매혹 · 배신',
+  },
   temper: {
     tide: '장난꾸러기: 뽀글뽀글 거품을 내고 킥킥 웃으며 물을 튀겨요',
     stone: '고집쟁이: 눈썹을 내리고 천천히 고개를 끄덕이며 앉아 있길 좋아해요',
     umbra: '새침함: 깜빡깜빡 나타났다 사라지고 곁눈질하다 천천히 씩 웃어요',
+    amber: '따뜻함: 함께 흥얼대고 고개를 끄덕이며 이웃에게 활짝 웃어요',
+    comet: '호기심: 늘 하늘을 올려다보고 눈에 별이 가득하며 가끔 발끝으로 서요',
+    charm: '사랑에 빠짐: 하트 눈에 한숨, 얼굴을 가리고 뽀뽀를 날려요',
   },
   skill: {
     tideDamage: { name: '밀물', desc: '조수 토닉 피해 +40%' },
@@ -25,11 +34,29 @@ export const kinds2: Kinds2Table = {
     umbraReap: { name: '거두기', desc: '처형 기준선 +3%' },
     umbraNight: { name: '밤의 장막', desc: '처형하면 주변 모든 적에게 저주를 퍼뜨림' },
     umbraTwilight: { name: '박명', desc: '일식이 보스를 1초 멈춤; 광선이 저주받은 적을 온전한 위력으로 관통' },
+    amberAura: { name: '빛남', desc: '호박 오라 +4%' },
+    amberDamage: { name: '단단한 수지', desc: '호박 토닉 피해 +40%' },
+    amberSeal: { name: '봉인', desc: '5번째 투척마다 대상을 0.8초 동안 호박에 가둠' },
+    amberHeart: { name: '호박의 심장', desc: '호박 옆 포션도 피해 +10%' },
+    amberElektron: { name: '엘렉트론', desc: '정전기가 2번 대신 4번 튀어 오름' },
+    cometDamage: { name: '별의 칼날', desc: '혜성 토닉 피해 +40%' },
+    cometReach: { name: '넓은 충격', desc: '혜성 범위 +15%' },
+    cometTwin: { name: '쌍둥이 혜성', desc: '4번째 투척마다 같은 무리에 혜성 하나 더 떨어뜨림' },
+    cometCrater: { name: '분화구', desc: '혜성이 2초 동안 분화구를 남김: 안의 적 30% 둔화' },
+    cometChart: { name: '별자리표', desc: '별자리가 적 8명에게 닿고 쿨다운을 무시함' },
+    charmDamage: { name: '장미 칼날', desc: '매혹 토닉 피해 +40%' },
+    charmTime: { name: '긴 눈길', desc: '매혹 지속 시간 +0.5초' },
+    charmCrowd: { name: '더블 데이트', desc: '5번째 투척마다 두 명을 동시에 매혹' },
+    charmBrute: { name: '큰 반함', desc: '매혹된 브루트가 부딪힌 적을 한 칸 밀어냄' },
+    charmRequiem: { name: '레퀴엠', desc: '실연 피해 +50%, 범위 +30%' },
   },
   perk: {
     tidePlus: '젖음 둔화 +5%',
     stonePlus: '기절 지속 시간 +0.1초',
     umbraPlus: '그림자 토닉 피해 +15%',
+    amberPlus: '호박 오라 +3%',
+    cometPlus: '혜성이 0.2초 빨리 떨어짐',
+    charmPlus: '최대 4명까지 동시에 매혹',
   },
   talent: {
     tide: {
@@ -50,6 +77,24 @@ export const kinds2: Kinds2Table = {
       c: { name: '밤의 수확자', desc: '처형할 때마다 지휘관 충전 +1' },
       d: { name: '갈라진 그림자', desc: '6번째 투척마다 대상 3명을 맞힘' },
     },
+    amber: {
+      a: { name: '넓은 빛남', desc: '오라가 모서리에도 닿음(이웃 최대 8명)' },
+      b: { name: '진한 수지', desc: '호박 오라 +5%' },
+      c: { name: '공감', desc: '이웃이 일으키는 반응 +25%' },
+      d: { name: '보존', desc: '6번째 투척마다 대상을 1초 동안 호박에 가둠' },
+    },
+    comet: {
+      a: { name: '먼 낙하', desc: '혜성 범위 +25%' },
+      b: { name: '긴 별먼지', desc: '별먼지 지속 시간 +3초' },
+      c: { name: '쌍둥이별', desc: '4번째 투척마다 두 번째 무리도 강타' },
+      d: { name: '유성', desc: '3명 이상 처치한 혜성이 지휘관을 2 충전' },
+    },
+    charm: {
+      a: { name: '오래가는 사랑', desc: '매혹 지속 시간 +1초' },
+      b: { name: '홀딱 반함', desc: '정예도 1초 동안 매혹 가능(각 한 번만)' },
+      c: { name: '헌신', desc: '매혹된 적의 충돌이 두 배 강해짐' },
+      d: { name: '새 출발', desc: '매혹된 적이 죽으면 매혹이 매혹된 적 없는 가장 가까운 적에게 옮겨감' },
+    },
   },
   codex: {
     rx: {
@@ -61,6 +106,12 @@ export const kinds2: Kinds2Table = {
       sandstorm: '모래폭풍',
       eclipse: '일식',
       blight: '마름병',
+      static: '정전기',
+      gild: '도금',
+      meteor: '유성우',
+      constellation: '별자리',
+      heartbreak: '실연',
+      waltz: '왈츠',
     },
     rxDo: {
       conduct: '전류가 물을 타고 흐름: 주변의 젖은 적 모두 타격',
@@ -71,6 +122,12 @@ export const kinds2: Kinds2Table = {
       sandstorm: '바람이 먼지를 일으킴: 주변 적은 눈이 멀어 성벽을 건드리지 않음',
       eclipse: '빛이 꺼짐: 주변 적이 눈이 멀어 멈춤',
       blight: '저주받고 중독된 적이 죽을 때 독을 퍼뜨림',
+      static: '번개가 수지에서 튀어 오름: 약해지지 않는 도약 2번 추가',
+      gild: '수지를 통과한 빛이 적을 금빛으로 물들임: 금빛인 채 죽으면 소환 코인 2배',
+      meteor: '타오르는 별먼지가 대상 주위에서 작은 유성 세 개로 부서짐',
+      constellation: '빛이 별먼지를 따라 달림: 범위 안의 별먼지 묻은 적 모두 타격',
+      heartbreak: '저주받은 적은 매혹이 끝나면 마음이 부서짐: 그 적과 주변 적 타격',
+      waltz: '바람이 매혹된 적을 빙글 돌림: 주변 적을 밀어냄',
     },
   },
 };

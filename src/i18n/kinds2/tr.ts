@@ -2,12 +2,21 @@
 import type { Kinds2Table } from './en';
 
 export const kinds2: Kinds2Table = {
-  hero: { tide: 'Gelgit İksiri', stone: 'Taş İksiri', umbra: 'Gölge İksiri' },
-  role: { tide: 'Dalga · ıslatır', stone: 'Deprem · sersemletir', umbra: 'Lanet · infaz eder' },
+  hero: {
+    tide: 'Gelgit İksiri', stone: 'Taş İksiri', umbra: 'Gölge İksiri',
+    amber: 'Kehribar İksiri', comet: 'Kuyruklu Yıldız İksiri', charm: 'Büyü İksiri',
+  },
+  role: {
+    tide: 'Dalga · ıslatır', stone: 'Deprem · sersemletir', umbra: 'Lanet · infaz eder',
+    amber: 'Aura · hız', comet: 'Yağmur · uzak kalabalık', charm: 'Büyü · dönek',
+  },
   temper: {
     tide: 'Oyuncu: baloncuklar çıkarır, kıkırdar ve üstüne su fışkırtır',
     stone: 'İnatçı: kaşlar çatık, yavaş bir baş sallama, oturmayı tercih eder',
     umbra: 'Mesafeli: gelip gider, yan bakış, yavaş bir sırıtış',
+    amber: 'Sıcakkanlı: eşlik eder, başını sallar, komşularına gülümser',
+    comet: 'Meraklı: hep yukarı bakar, gözlerinde yıldızlar, ara sıra parmak ucuna kalkar',
+    charm: 'Âşık: kalp gözler, iç çeker, yüzünü gizler, öpücük yollar',
   },
   skill: {
     tideDamage: { name: 'Met', desc: 'Gelgit İksirleri +%40 hasar' },
@@ -25,11 +34,29 @@ export const kinds2: Kinds2Table = {
     umbraReap: { name: 'Biçme', desc: 'Düşmanın canının %3 daha fazlasında infaz eder' },
     umbraNight: { name: 'Gece Çökünce', desc: 'Bir infaz yakınındaki her şeyi lanetler' },
     umbraTwilight: { name: 'Alacakaranlık', desc: 'Tutulma patronları 1 sn durdurur; ışınlar lanetli düşmanları tam güçle deler' },
+    amberAura: { name: 'Parıltı', desc: 'Kehribar aurası +%4' },
+    amberDamage: { name: 'Sert Reçine', desc: 'Kehribar İksirleri +%40 hasar' },
+    amberSeal: { name: 'Mühür', desc: 'Her 5. atış hedefi 0,8 sn kehribara hapseder' },
+    amberHeart: { name: 'Kehribar Kalbi', desc: 'Kehribarın yanındaki iksirler de %10 daha sert vurur' },
+    amberElektron: { name: 'Elektron', desc: 'Statik 2 yerine 4 kez sıçrar' },
+    cometDamage: { name: 'Yıldız Bıçağı', desc: 'Kuyruklu Yıldız İksirleri +%40 hasar' },
+    cometReach: { name: 'Geniş Çarpma', desc: 'Kuyruklu yıldızlar %15 daha geniş vurur' },
+    cometTwin: { name: 'İkiz Kuyruklu Yıldız', desc: 'Her 4. atış aynı kalabalığa ikinci bir kuyruklu yıldız düşürür' },
+    cometCrater: { name: 'Krater', desc: 'Kuyruklu yıldızlar 2 sn krater bırakır: içindeki düşmanlar %30 yavaşlar' },
+    cometChart: { name: 'Yıldız Haritası', desc: 'Takımyıldız 8 düşmana ulaşır ve bekleme süresini yok sayar' },
+    charmDamage: { name: 'Gül Bıçağı', desc: 'Büyü İksirleri +%40 hasar' },
+    charmTime: { name: 'Uzun Bakış', desc: 'Büyü 0,5 sn daha uzun sürer' },
+    charmCrowd: { name: 'Çifte Randevu', desc: 'Her 5. atış iki düşmanı birden büyüler' },
+    charmBrute: { name: 'Büyük Ezilme', desc: 'Büyülenmiş bir canavar çarptıklarını bir adım geri iter' },
+    charmRequiem: { name: 'Ağıt', desc: 'Kalp Kırıklığı %50 daha sert ve %30 daha geniş vurur' },
   },
   perk: {
     tidePlus: 'Islatma %5 daha fazla yavaşlatır',
     stonePlus: 'Sersemletme 0,1 sn daha uzun sürer',
     umbraPlus: 'Gölge İksirleri +%15 hasar',
+    amberPlus: 'Kehribar aurası +%3',
+    cometPlus: 'Kuyruklu yıldızlar 0,2 sn önce düşer',
+    charmPlus: 'Aynı anda 4 büyülü düşmana kadar',
   },
   talent: {
     tide: {
@@ -50,6 +77,24 @@ export const kinds2: Kinds2Table = {
       c: { name: 'Gece Biçicisi', desc: 'Her infaz komutanı 1 şarj eder' },
       d: { name: 'Bölünen Gölge', desc: 'Her 6. atış 3 hedefe vurur' },
     },
+    amber: {
+      a: { name: 'Geniş Parıltı', desc: 'Aura köşelere de ulaşır (8 komşuya kadar)' },
+      b: { name: 'Kalın Reçine', desc: 'Kehribar aurası +%5' },
+      c: { name: 'Sempati', desc: 'Komşularının tetiklediği reaksiyonlar +%25' },
+      d: { name: 'Saklama', desc: 'Her 6. atış hedefi 1 sn kehribara hapseder' },
+    },
+    comet: {
+      a: { name: 'Uzak Düşüş', desc: 'Kuyruklu yıldızlar %25 daha geniş vurur' },
+      b: { name: 'Uzun Toz', desc: 'Yıldız tozu 3 sn daha uzun kalır' },
+      c: { name: 'İkiz Yıldızlar', desc: 'Her 4. atış ikinci bir kalabalığa da vurur' },
+      d: { name: 'Kayan Yıldız', desc: '3 veya daha fazla düşman öldüren kuyruklu yıldız komutanı 2 şarj eder' },
+    },
+    charm: {
+      a: { name: 'Kalıcı Aşk', desc: 'Büyü 1 sn daha uzun sürer' },
+      b: { name: 'Vurulmuş', desc: 'Elitler de 1 sn büyülenebilir (her biri yalnızca bir kez)' },
+      c: { name: 'Sadık', desc: 'Büyülenmiş düşmanlar iki kat sert çarpar' },
+      d: { name: 'Yola Devam', desc: 'Büyülenmiş bir düşman ölünce büyü, hiç büyülenmemiş en yakın düşmana geçer' },
+    },
   },
   codex: {
     rx: {
@@ -61,6 +106,12 @@ export const kinds2: Kinds2Table = {
       sandstorm: 'Kum Fırtınası',
       eclipse: 'Tutulma',
       blight: 'Çürüme',
+      static: 'Statik',
+      gild: 'Yaldız',
+      meteor: 'Meteor Yağmuru',
+      constellation: 'Takımyıldız',
+      heartbreak: 'Kalp Kırıklığı',
+      waltz: 'Vals',
     },
     rxDo: {
       conduct: 'Akım suyun içinden geçer: etraftaki ıslanmış her düşman çarpılır',
@@ -71,6 +122,12 @@ export const kinds2: Kinds2Table = {
       sandstorm: 'Rüzgâr tozu savurur: etraftaki düşmanlar kör olur ve sura dokunmaz',
       eclipse: 'Işık söner: etraftaki düşmanlar kör olup durur',
       blight: 'Lanetli ve zehirli bir düşman ölürken zehrini yayar',
+      static: 'Yıldırım reçineden sıçrar: sönmeyen iki sıçrama daha',
+      gild: 'Reçineden geçen ışık düşmanı yaldızlar: yaldızlıyken ölürse çift çağırma parası düşürür',
+      meteor: 'Yanan yıldız tozu hedefin etrafında üç küçük meteora ayrılır',
+      constellation: 'Işık yıldız tozu boyunca koşar: menzildeki tozlu her düşman vurulur',
+      heartbreak: 'Lanetli bir düşmanın büyüsü bitince kalbi kırılır: kendisi ve yakınındakiler vurulur',
+      waltz: 'Rüzgâr büyülenmiş düşmanı döndürür: etraftaki düşmanlar geri itilir',
     },
   },
 };

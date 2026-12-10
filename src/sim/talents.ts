@@ -60,6 +60,9 @@ export const TALENTS: Record<HeroKind, readonly [readonly [Grant, Grant], readon
   tide: NO_CARDS,
   stone: NO_CARDS,
   umbra: NO_CARDS,
+  amber: NO_CARDS,
+  comet: NO_CARDS,
+  charm: NO_CARDS,
 };
 
 /** What option `pick` of `tier` (0, 1, 2 for Lv 10, 20, 30) gives `kind`. */

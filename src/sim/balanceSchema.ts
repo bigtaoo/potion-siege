@@ -38,6 +38,10 @@ export interface HeroTable {
   tide: { unlockStage: number };
   stone: { unlockStage: number };
   umbra: { unlockStage: number };
+  /** Batch 2's, opened by reaching a floor of the tower (endless) for the first time. */
+  amber: { unlockFloor: number };
+  comet: { unlockFloor: number };
+  charm: { unlockFloor: number };
 }
 
 export interface EnemyStats {

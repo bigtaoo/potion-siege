@@ -182,7 +182,7 @@ function overlayScreens(): Screen[] {
           doublesLeft: 0,
           dealt,
           onTip: () => {},
-          endless: { result: { wave: 31, before: 25, record: true, milestones: 200 }, best: 31, next: { wave: 40, reward: 300 } },
+          endless: { result: { wave: 31, before: 25, record: true, milestones: 200, unlocked: [] }, best: 31, next: { wave: 40, reward: 300 } },
         }),
       ),
     });

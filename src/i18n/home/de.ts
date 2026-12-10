@@ -7,7 +7,9 @@ import { potions } from '../potions/de';
 export const home: Widen<typeof en> = {
   title: 'Potion Siege',
   crystals: 'Kristalle',
-  stage: 'Level {n}',
+  stage: 'Level {n}',
+  /** A potion the tower opens (S18's batch 2), on its locked card and codex row. */
+  floor: 'Turm {n}',
   play: 'Spielen',
   potions: 'Tränke',
   workshop: 'Werkstatt',
@@ -17,7 +19,8 @@ export const home: Widen<typeof en> = {
   bench: 'Ersatz',
   lineupHint: 'Tippe einen Trank im Team an, um ihn gegen einen Ersatz zu tauschen',
   lineupPick: 'Tippe jetzt den Trank an, der raus soll',
-  unlockAt: 'Schaffe Level {n} zum Freischalten',
+  unlockAt: 'Schaffe Level {n} zum Freischalten',
+  unlockFloor: 'Erreiche Turm-Stockwerk {n} zum Freischalten',
   rust: 'Treffer lassen Maschinen rosten: je Schicht +{p}% erlittener Schaden von allem, bis zu {n} Schichten',
   soon: 'Demnächst',
   damageNow: 'Schaden +{p}%',

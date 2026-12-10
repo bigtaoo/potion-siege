@@ -9,14 +9,14 @@ import type { BattleSetup } from './battleSetup';
 import type { TargetPick } from './targetPick';
 import type { Enemy, Hero, HeroKind, Projectile } from './types';
 
-export const KINDS2_IDS = ['tide', 'stone', 'umbra'] as const;
+export const KINDS2_IDS = ['tide', 'stone', 'umbra', 'amber', 'comet', 'charm'] as const;
 export type Kind2 = (typeof KINDS2_IDS)[number];
 
 /** A table every older kind fills and S18's three join when their chunk loads (view/kinds2). */
 export type ByKind<T> = Record<Exclude<HeroKind, Kind2>, T> & Partial<Record<Kind2, T>>;
 
 export function isKind2(kind: HeroKind): kind is Kind2 {
-  return kind === 'tide' || kind === 'stone' || kind === 'umbra';
+  return (KINDS2_IDS as readonly HeroKind[]).includes(kind);
 }
 
 /** What the new potions left on an enemy, in ticks (hex also its permille of damage taken). */
@@ -31,11 +31,24 @@ export interface K2State {
   tremor: number;
   /** Blighted (umbra on poison): its poison passes on when it dies. */
   blight: boolean;
+  /** Batch 2's, in ticks but for `once` and `heart`: amber's resin and the gild on it, comet's
+   *  dust, the charm and whether it ever had one, the hold of one a charmed one walks into, and
+   *  the heartbreak's FP damage it bursts with when its charm ends. */
+  resin?: number;
+  gild?: number;
+  dust?: number;
+  charm?: number;
+  once?: boolean;
+  hold?: number;
+  heart?: number;
+  /** A charm that came over from one that died (the charm's talent): it jumps no further. */
+  jumped?: boolean;
 }
 
-/** Mud and magma on the road (FP position and radius, ticks left; magma burns `dps` FP a second). */
+/** Mud, magma and the comet's crater on the road (FP position and radius, ticks left; magma burns
+ *  `dps` FP a second). */
 export interface K2Pool {
-  kind: 'mud' | 'magma';
+  kind: 'mud' | 'magma' | 'crater';
   x: number;
   y: number;
   radius: number;
@@ -58,6 +71,10 @@ export interface K2Later {
 export interface K2Battle {
   pools: K2Pool[];
   later: K2Later[];
+  /** Amber's aura: each slot's shot interval in permille (absent: 1000), worked out each tick. */
+  aura?: number[];
+  /** Amber's resonance talent: what multiplies the reactions each kind beside it sets off. */
+  tune?: Partial<Record<HeroKind, number>>;
 }
 
 export interface Kinds2Hooks {

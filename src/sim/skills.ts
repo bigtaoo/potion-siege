@@ -163,7 +163,7 @@ const K2_UMBRA_PLUS = 0.15;
 
 export const PERK_IDS = [
   'fireBurnPlus', 'arcaneMarkPlus', 'iceFreezePlus', 'lightningStaticPlus', 'poisonRustPlus', 'windPushPlus', 'lightGlarePlus', 'metalCrushPlus',
-  'vineThornsPlus', 'tidePlus', 'stonePlus', 'umbraPlus',
+  'vineThornsPlus', 'tidePlus', 'stonePlus', 'umbraPlus', 'amberPlus', 'cometPlus', 'charmPlus',
 ] as const;
 export type PerkId = (typeof PERK_IDS)[number] | LatePerkId;
 
@@ -390,6 +390,9 @@ export function mods(levels: SkillLevels, perks: ReadonlySet<PerkId> = new Set()
     vine: 1 + s.classDamage * levels.vineDamage,
     tide: 1 + s.classDamage * levels.tideDamage,
     stone: 1 + s.classDamage * levels.stoneDamage,
+    amber: 1 + s.classDamage * levels.amberDamage,
+    comet: 1 + s.classDamage * levels.cometDamage,
+    charm: 1 + s.classDamage * levels.charmDamage,
     umbra: (1 + s.classDamage * levels.umbraDamage) * (perks.has('umbraPlus') ? 1 + K2_UMBRA_PLUS * perkWeight(perks, 'umbraPlus', 'umbra') : 1),
   };
   const p = BALANCE.heroes.poison;

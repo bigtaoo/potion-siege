@@ -7,7 +7,9 @@ import { potions } from '../potions/id';
 export const home: Widen<typeof en> = {
   title: 'Potion Siege',
   crystals: 'Kristal',
-  stage: 'Tahap {n}',
+  stage: 'Tahap {n}',
+  /** A potion the tower opens (S18's batch 2), on its locked card and codex row. */
+  floor: 'Menara {n}',
   play: 'Main',
   potions: 'Ramuan',
   workshop: 'Bengkel',
@@ -17,7 +19,8 @@ export const home: Widen<typeof en> = {
   bench: 'Cadangan',
   lineupHint: 'Ketuk ramuan di formasi untuk menukarnya dengan cadangan',
   lineupPick: 'Sekarang ketuk ramuan yang mau dikeluarkan',
-  unlockAt: 'Tamatkan tahap {n} untuk membuka',
+  unlockAt: 'Tamatkan tahap {n} untuk membuka',
+  unlockFloor: 'Capai lantai {n} menara untuk membuka',
   rust: 'Serangan membuat mesin berkarat: tiap tumpukan +{p}% kerusakan diterima dari semua sumber, maks {n} tumpukan',
   soon: 'Segera hadir',
   damageNow: 'Kerusakan +{p}%',

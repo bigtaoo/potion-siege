@@ -1,6 +1,9 @@
 // How S18's three carry themselves (ref/design/s18-units-batch1.md, 一): the tide playful,
 // bubbling and snickering; the stone stubborn, brow down, nodding slowly and loath to move; the
-// umbra aloof, barely moving, a sidelong look and a slow grin. Told against CALM (temper.ts).
+// umbra aloof, barely moving, a sidelong look and a slow grin. Batch 2 (s18-units-batch2.md, 一):
+// the amber warm-hearted, glancing side to side at its neighbours with a happy rock; the comet
+// curious, eyes darting and up on its toes; the charm lovestruck, dreamy lids, sighs and twirls.
+// Told against CALM (temper.ts).
 
 import type { Kind2 } from '../../sim/kinds2Hooks';
 import type { Temper } from '../temper';
@@ -77,4 +80,76 @@ const UMBRA: Temper = {
   win: { move: 'snicker', every: 2.4, len: 1.4, amp: 0.8 },
 };
 
-export const K2_TEMPERS: Record<Kind2, Temper> = { tide: TIDE, stone: STONE, umbra: UMBRA };
+const AMBER: Temper = {
+  sway: 1.6,
+  roll: 0.035,
+  breath: 2.6,
+  puff: 0.8,
+  beat: 0.9,
+  bob: 0,
+  bobRate: 0,
+  float: 0,
+  floatRate: 0,
+  lag: 0.22,
+  fidget: { move: 'rock', every: 3.6, len: 1, amp: 1, happy: true, alt: 'waggle' },
+  blinkEvery: 3.2,
+  blinkLen: 0.14,
+  gaze: 'side',
+  glance: 1.4,
+  droop: 0.15,
+  look: 0.5,
+  throw: { hop: 0.8, squash: 1, lean: 0.8, brow: 0.2, squint: 0, shut: 0.4, shout: 0.2 },
+  merge: { move: 'rock', every: 0, len: 0.8, amp: 1, happy: true },
+  fear: { shake: 0.006, bounce: 0.6, brow: 0.7, wide: 0.08, squint: 0 },
+  win: { move: 'waggle', every: 1.2, len: 0.9, amp: 1, happy: true },
+};
+
+const COMET: Temper = {
+  sway: 2,
+  roll: 0.03,
+  breath: 3,
+  puff: 0.9,
+  beat: 1.1,
+  bob: 0,
+  bobRate: 0,
+  float: 0,
+  floatRate: 0,
+  lag: 0.25,
+  fidget: { move: 'hops', every: 4.2, len: 0.6, amp: 0.05, alt: 'twitch' },
+  blinkEvery: 3.8,
+  blinkLen: 0.08,
+  gaze: 'dart',
+  glance: 1.1,
+  droop: 0,
+  look: 1,
+  throw: { hop: 1.3, squash: 0.9, lean: 1, brow: 0.5, squint: 0, shut: 0, shout: 0.6 },
+  merge: { move: 'hops', every: 0, len: 0.6, amp: 0.08, happy: true },
+  fear: { shake: 0.01, bounce: 1, brow: 0.9, wide: 0.15, squint: 0 },
+  win: { move: 'hops', every: 1, len: 0.6, amp: 0.07, happy: true },
+};
+
+const CHARM: Temper = {
+  sway: 1.2,
+  roll: 0.05,
+  breath: 2.2,
+  puff: 1.3,
+  beat: 0.8,
+  bob: 0,
+  bobRate: 0,
+  float: 0,
+  floatRate: 0,
+  lag: 0.35,
+  fidget: { move: 'twirl', every: 5, len: 1.2, amp: 1, happy: true, alt: 'puff' },
+  blinkEvery: 2.8,
+  blinkLen: 0.22,
+  gaze: 'shy',
+  glance: 1.6,
+  droop: 0.35,
+  look: 0.6,
+  throw: { hop: 0.6, squash: 1.1, lean: 0.7, brow: 0.6, squint: 0.2, shut: 0.6, shout: 0.3 },
+  merge: { move: 'twirl', every: 0, len: 1, amp: 1, happy: true },
+  fear: { shake: 0.008, bounce: 0.5, brow: 1, wide: 0.05, squint: 0.2 },
+  win: { move: 'twirl', every: 1.6, len: 1.2, amp: 1, happy: true },
+};
+
+export const K2_TEMPERS: Record<Kind2, Temper> = { tide: TIDE, stone: STONE, umbra: UMBRA, amber: AMBER, comet: COMET, charm: CHARM };

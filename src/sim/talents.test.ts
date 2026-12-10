@@ -31,9 +31,10 @@ describe('talents', () => {
   });
 
   it('goes into a battle only for the lineup, only as far as its level reached', () => {
-    const levels = { arcane: 12, fire: 25, ice: 5, lightning: 1, poison: 30, wind: 30, light: 1, metal: 1, vine: 1, tide: 1, stone: 1, umbra: 1 };
-    expect(battleTalents({ fire: [0, 1, 0], ice: [1], poison: [0] }, ['fire', 'ice', 'arcane', 'wind'], levels)).toEqual({ fire: [0, 1] });
-    expect(battleTalents({}, ['fire'], levels)).toBeUndefined();
+    const levels = { arcane: 12, fire: 25, ice: 5, lightning: 1, poison: 30, wind: 30, light: 1, metal: 1, vine: 1 };
+    const all = { ...levels, tide: 1, stone: 1, umbra: 1, amber: 1, comet: 1, charm: 1 };
+    expect(battleTalents({ fire: [0, 1, 0], ice: [1], poison: [0] }, ['fire', 'ice', 'arcane', 'wind'], all)).toEqual({ fire: [0, 1] });
+    expect(battleTalents({}, ['fire'], all)).toBeUndefined();
   });
 
   it('starts the battle with the cards on, each up to its most', () => {

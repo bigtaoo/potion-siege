@@ -2,12 +2,21 @@
 import type { Kinds2Table } from './en';
 
 export const kinds2: Kinds2Table = {
-  hero: { tide: 'Tonik Ombak', stone: 'Tonik Batu', umbra: 'Tonik Bayangan' },
-  role: { tide: 'Ombak · membasahi', stone: 'Gempa · pingsan', umbra: 'Kutukan · eksekusi' },
+  hero: {
+    tide: 'Tonik Ombak', stone: 'Tonik Batu', umbra: 'Tonik Bayangan',
+    amber: 'Tonik Ambar', comet: 'Tonik Komet', charm: 'Tonik Pesona',
+  },
+  role: {
+    tide: 'Ombak · membasahi', stone: 'Gempa · pingsan', umbra: 'Kutukan · eksekusi',
+    amber: 'Aura · cepat', comet: 'Hujan · gerombolan jauh', charm: 'Pesona · berbalik',
+  },
   temper: {
     tide: 'Usil: bergelembung, terkikik, dan menyipratkan air padamu',
     stone: 'Keras kepala: alis turun, anggukan lambat, lebih suka duduk',
     umbra: 'Dingin: berkedip muncul dan hilang, lirikan sekilas, seringai pelan',
+    amber: 'Hangat: bersenandung, mengangguk, dan tersenyum pada tetangganya',
+    comet: 'Penasaran: selalu menatap ke atas, mata penuh bintang, sesekali berjinjit',
+    charm: 'Jatuh cinta: mata hati, mendesah, menutup wajah, melempar ciuman',
   },
   skill: {
     tideDamage: { name: 'Air Pasang', desc: 'Tonik Ombak +40% kerusakan' },
@@ -25,11 +34,29 @@ export const kinds2: Kinds2Table = {
     umbraReap: { name: 'Tuai', desc: 'Mengeksekusi musuh pada nyawa 3% lebih tinggi' },
     umbraNight: { name: 'Malam Tiba', desc: 'Eksekusi mengutuk semua yang ada di dekatnya' },
     umbraTwilight: { name: 'Remang', desc: 'Gerhana menghentikan bos 1d; sinar menembus musuh terkutuk dengan kekuatan penuh' },
+    amberAura: { name: 'Cahaya', desc: 'Aura Ambar +4%' },
+    amberDamage: { name: 'Getah Keras', desc: 'Tonik Ambar +40% kerusakan' },
+    amberSeal: { name: 'Segel', desc: 'Tiap lemparan ke-5 menyegel target dalam ambar 0,8d' },
+    amberHeart: { name: 'Hati Ambar', desc: 'Ramuan di samping Ambar juga memukul 10% lebih keras' },
+    amberElektron: { name: 'Elektron', desc: 'Statis melompat 4 kali, bukan 2' },
+    cometDamage: { name: 'Bilah Bintang', desc: 'Tonik Komet +40% kerusakan' },
+    cometReach: { name: 'Hantaman Luas', desc: 'Komet menghantam 15% lebih lebar' },
+    cometTwin: { name: 'Komet Kembar', desc: 'Tiap lemparan ke-4 menjatuhkan komet kedua ke kerumunan yang sama' },
+    cometCrater: { name: 'Kawah', desc: 'Komet meninggalkan kawah 2d: musuh di dalamnya 30% lebih lambat' },
+    cometChart: { name: 'Peta Bintang', desc: 'Rasi Bintang menjangkau 8 musuh dan mengabaikan pendinginannya' },
+    charmDamage: { name: 'Bilah Mawar', desc: 'Tonik Pesona +40% kerusakan' },
+    charmTime: { name: 'Tatapan Lama', desc: 'Pesona bertahan 0,5d lebih lama' },
+    charmCrowd: { name: 'Kencan Ganda', desc: 'Tiap lemparan ke-5 memikat dua sekaligus' },
+    charmBrute: { name: 'Cinta Buta', desc: 'Brute yang terpikat mendorong mundur satu langkah yang ditabraknya' },
+    charmRequiem: { name: 'Requiem', desc: 'Patah Hati 50% lebih kuat dan 30% lebih lebar' },
   },
   perk: {
     tidePlus: 'Basah memperlambat 5% lebih banyak',
     stonePlus: 'Pingsan 0,1d lebih lama',
     umbraPlus: 'Tonik Bayangan +15% kerusakan',
+    amberPlus: 'Aura Ambar +3%',
+    cometPlus: 'Komet mendarat 0,2d lebih cepat',
+    charmPlus: 'Hingga 4 terpikat sekaligus',
   },
   talent: {
     tide: {
@@ -50,6 +77,24 @@ export const kinds2: Kinds2Table = {
       c: { name: 'Penuai Malam', desc: 'Tiap eksekusi mengisi komandan 1' },
       d: { name: 'Bayangan Terbelah', desc: 'Tiap lemparan ke-6 mengenai 3 sasaran' },
     },
+    amber: {
+      a: { name: 'Cahaya Luas', desc: 'Aura menjangkau sudut juga (hingga 8 tetangga)' },
+      b: { name: 'Getah Tebal', desc: 'Aura Ambar +5%' },
+      c: { name: 'Simpati', desc: 'Reaksi tetangganya +25%' },
+      d: { name: 'Awetkan', desc: 'Tiap lemparan ke-6 menyegel target dalam ambar 1d' },
+    },
+    comet: {
+      a: { name: 'Jatuh Jauh', desc: 'Komet menghantam 25% lebih lebar' },
+      b: { name: 'Debu Panjang', desc: 'Debu bintang bertahan 3d lebih lama' },
+      c: { name: 'Bintang Kembar', desc: 'Tiap lemparan ke-4 juga menghantam kerumunan kedua' },
+      d: { name: 'Bintang Jatuh', desc: 'Komet yang membunuh 3 atau lebih mengisi komandan 2' },
+    },
+    charm: {
+      a: { name: 'Cinta Abadi', desc: 'Pesona bertahan 1d lebih lama' },
+      b: { name: 'Tergila-gila', desc: 'Elite juga bisa terpikat 1d (tetap sekali per musuh)' },
+      c: { name: 'Setia', desc: 'Musuh terpikat menabrak dua kali lebih keras' },
+      d: { name: 'Melangkah Maju', desc: 'Saat musuh terpikat mati, pesona berpindah ke yang terdekat yang belum pernah terpikat' },
+    },
   },
   codex: {
     rx: {
@@ -61,6 +106,12 @@ export const kinds2: Kinds2Table = {
       sandstorm: 'Badai Pasir',
       eclipse: 'Gerhana',
       blight: 'Layu',
+      static: 'Statis',
+      gild: 'Sepuhan',
+      meteor: 'Hujan Meteor',
+      constellation: 'Rasi Bintang',
+      heartbreak: 'Patah Hati',
+      waltz: 'Waltz',
     },
     rxDo: {
       conduct: 'Arus listrik mengalir lewat air: setiap musuh basah di sekitar tersambar',
@@ -71,6 +122,12 @@ export const kinds2: Kinds2Table = {
       sandstorm: 'Angin menerbangkan debu: musuh di sekitar buta dan membiarkan tembok',
       eclipse: 'Cahaya padam: musuh di sekitar berhenti, buta',
       blight: 'Musuh terkutuk yang keracunan menularkan racunnya saat mati',
+      static: 'Petir melompat dari getah: dua lompatan lagi yang tidak melemah',
+      gild: 'Cahaya lewat getah menyepuh musuh: mati dalam keadaan tersepuh, ia menjatuhkan koin panggil dua kali lipat',
+      meteor: 'Debu bintang yang terbakar pecah menjadi tiga meteor kecil di sekitar target',
+      constellation: 'Cahaya menjalar di sepanjang debu bintang: setiap musuh berdebu dalam jangkauan tersambar',
+      heartbreak: 'Hati musuh terkutuk patah saat pesonanya berakhir: ia dan yang di dekatnya terkena',
+      waltz: 'Angin memutar musuh yang terpikat: musuh di sekitarnya terdorong mundur',
     },
   },
 };

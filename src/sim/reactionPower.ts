@@ -28,6 +28,9 @@ export const REACTION_LEGENDS: Partial<Record<ReactionId, readonly SkillId[]>> =
   conduct: ['tideStorm'],
   magma: ['stoneVolcano'],
   eclipse: ['umbraTwilight'],
+  static: ['amberElektron'],
+  constellation: ['cometChart'],
+  heartbreak: ['charmRequiem'],
 };
 
 /** The reaction a legend recipe boosts; null for every other skill. */
@@ -56,13 +59,14 @@ export function legendBoosted(b: Battle, id: ReactionId): boolean {
 }
 
 /** What multiplies `id`'s damage, burn and slow time in `b` (power) and its radius (reach); `by`
- *  the potion that set it off, for its resonance rune. */
+ *  the potion that set it off, for its resonance rune and amber's resonance beside it (sim/kinds2/amber.ts). */
 export function reactionPower(b: Battle, id: ReactionId, by?: HeroKind): { power: number; reach: number } {
   const C = BALANCE.reactions;
   const legend = legendBoosted(b, id);
   const stars = Math.min(REACTION_MASTERY.length, Math.max(0, Math.trunc(b.setup.mastery?.[id] ?? 0)));
   const cat = catalystReaction(b.catalysts);
-  const scale = (b.setup.reactionScale ?? 1) * (b.setup.focus?.id === id ? b.setup.focus.power : 1) * (1 + fxOf(b.fixed.rune, by)[5] / 1000);
+  const rune = 1 + fxOf(b.fixed.rune, by)[5] / 1000;
+  const scale = (b.setup.reactionScale ?? 1) * (b.setup.focus?.id === id ? b.setup.focus.power : 1) * rune * ((by && b.k2?.tune?.[by]) || 1);
   return { power: (1 + C.masteryStep * stars) * (legend ? C.legendPower : 1) * cat.power * scale, reach: (legend ? C.legendReach : 1) * cat.reach };
 }
 

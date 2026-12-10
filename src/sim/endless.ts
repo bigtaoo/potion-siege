@@ -7,7 +7,8 @@ import { perkOf, reach } from './rebrew';
 import { battleSetup, type BattleSetup } from './battleSetup';
 import { earnCrystals, workshopValue } from './economy';
 import type { MetaSave } from './metaSchema';
-import { BALANCE } from './types';
+import { floorUnlocks, heroUnlocked, unlockHero } from './roster';
+import { BALANCE, type HeroKind } from './types';
 
 const E = BALANCE.endless;
 
@@ -28,6 +29,8 @@ export interface EndlessResult {
   record: boolean;
   /** Crystals the milestones this run reached first paid. */
   milestones: number;
+  /** Potions this run's floor unlocked (S18's batch 2: roster.ts unlockFloor). */
+  unlocked: HeroKind[];
 }
 
 export function newEndless(): EndlessSave {
@@ -87,7 +90,9 @@ export function bookEndless(m: MetaSave, wave: number): EndlessResult {
   for (let i = s.paid; i < reached; i++) milestones += E.milestones[i].reward;
   s.paid = Math.max(s.paid, reached);
   earnCrystals(m, milestones);
-  return { wave, before, record: wave > before, milestones };
+  const unlocked = floorUnlocks(wave).filter((k) => !heroUnlocked(m, k));
+  for (const k of unlocked) unlockHero(m, k);
+  return { wave, before, record: wave > before, milestones, unlocked };
 }
 
 /** The next milestone not paid yet, or null once all are. */

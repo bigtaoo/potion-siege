@@ -105,7 +105,10 @@
     },
     "tide": { "unlockStage": 15 },
     "stone": { "unlockStage": 25 },
-    "umbra": { "unlockStage": 35 }
+    "umbra": { "unlockStage": 35 },
+    "amber": { "unlockFloor": 40 },
+    "comet": { "unlockFloor": 50 },
+    "charm": { "unlockFloor": 70 }
   },
   "enemies": {
     "grunt": {
@@ -497,7 +500,7 @@
     "sweeps": 3,
     "sweepAds": 3,
     "sweepShare": 0.5,
-    "unlock": { "poison": 800, "wind": 1200, "light": 1600, "metal": 2000, "vine": 2400, "tide": 1400, "stone": 1800, "umbra": 2200 }
+    "unlock": { "poison": 800, "wind": 1200, "light": 1600, "metal": 2000, "vine": 2400, "tide": 1400, "stone": 1800, "umbra": 2200, "amber": 2600, "comet": 2800, "charm": 3000 }
   },
   "cards": {
     "bands": [3, 6, 9, 12, 15, 18, 23, 30],

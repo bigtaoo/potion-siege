@@ -31,7 +31,9 @@ export function stepHeroes(b: Battle): void {
       h.cooldown = (h.id % 5) * K.idleCooldown;
       continue;
     }
-    h.cooldown += K.interval[h.kind][h.star - 1];
+    // amber's aura quickens its neighbours (sim/kinds2/amber.ts)
+    const aura = b.k2?.aura?.[h.slot];
+    h.cooldown += aura ? times(K.interval[h.kind][h.star - 1], aura) : K.interval[h.kind][h.star - 1];
     if (isKind2(h.kind)) {
       // the new potions throw their own way (sim/kinds2)
       KINDS2.on!.fire(b, h, pick.pick(h.kind), pick);
@@ -86,18 +88,19 @@ export function stepProjectiles(b: Battle): void {
   const live: Projectile[] = [];
   for (const p of b.projectiles) {
     const t = b.enemies.find((e) => e.id === p.targetId && e.hp > 0 && !e.under);
-    if (t) {
+    if (t && !p.speed) {
       p.tx = t.x;
       p.ty = t.y;
     }
     const dx = p.tx - p.x;
     const dy = p.ty - p.y;
     const d = dist(dx, dy);
-    if (d <= reach) {
+    const step = p.speed ?? reach;
+    if (d <= step) {
       impact(b, p, t ?? null);
     } else {
-      p.x += muldiv(dx, reach, d);
-      p.y += muldiv(dy, reach, d);
+      p.x += muldiv(dx, step, d);
+      p.y += muldiv(dy, step, d);
       live.push(p);
     }
   }

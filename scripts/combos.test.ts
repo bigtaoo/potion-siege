@@ -6,11 +6,18 @@
 //   SHARD / OF: this shard's share of the lineups; KINDS (comma list) to pick the four from
 //   LINEUPS (a+b+c+d;...) instead of every four; TALENT kind:tier:pick forced on for that kind;
 //   BAL a JSON patch of balance.json to try a tune on; RUNES (a+b+c of runeSave's kinds) legendary on
-//   every potion of the four (npm run runes)
+//   every potion of the four (npm run runes); K2 a patch of src/sim/kinds2/kinds2.json (its heroes'
+//   damage and interval are copied into balance.json as the chunk loads: those go in BAL); PLACE=amber:
+//   after the bot, an amber steps to the free cell with the most other potions beside it
+//   (ref/design/s18-units-batch2.md 七, rule 5)
 // NB: not MODE, which vitest sets to "test".
 import { writeFileSync } from 'node:fs';
 import { it } from 'vitest';
-import { playOut } from '../src/sim/bot';
+import { Battle } from '../src/sim/battle';
+import { botAct } from '../src/sim/bot';
+import { besides } from '../src/sim/kinds2/amber';
+import { N } from '../src/sim/kinds2/state';
+import { TICK_RATE } from '../src/sim/math/fixed';
 import { endlessSetup } from '../src/sim/endless';
 import { battleSetup, buyWorkshop, heroCost, newMeta, raiseHero, workshopCost, type MetaSave, type WorkshopId } from '../src/sim/meta';
 import { RUNE_KINDS, runeOf, type RuneKind } from '../src/sim/runeCodes';
@@ -48,6 +55,43 @@ export function comboSave(budget: number, lineup: readonly HeroKind[]): MetaSave
   return m;
 }
 
+/** K2's patch, merged key by key at any depth into the live table (anything not an object replaced whole). */
+function patch(into: object, from: object): void {
+  for (const [k, v] of Object.entries(from)) {
+    const old: unknown = Reflect.get(into, k);
+    if (v && typeof v === 'object' && !Array.isArray(v) && old && typeof old === 'object') patch(old, v);
+    else Reflect.set(into, k, v);
+  }
+}
+
+/** Rule 5's player who places amber: one amber a tick steps to the free cell with more non-amber
+ *  potions beside it than it has now (the most such). */
+function placeAmber(b: Battle): void {
+  const near = (s: number, from: number) => besides(s, false).filter((n) => n !== from && b.slots[n] && b.slots[n]!.kind !== 'amber').length;
+  for (const a of b.slots) {
+    if (!a || a.kind !== 'amber') continue;
+    let to = -1;
+    let most = near(a.slot, a.slot);
+    for (const s of b.freeSlots()) {
+      const n = near(s, a.slot);
+      if (n > most) (most = n), (to = s);
+    }
+    if (to >= 0) return void b.move(a.slot, to);
+  }
+}
+
+/** The bot's battle (bot.ts playOut), with PLACE's step after the bot's. */
+function playOut(seed: number, maxSeconds: number, setup: ReturnType<typeof battleSetup>): Battle {
+  const b = new Battle(seed, setup);
+  for (let t = 0; t < maxSeconds * TICK_RATE && b.result === null; t++) {
+    botAct(b);
+    if (env.PLACE === 'amber') placeAmber(b);
+    b.step();
+    b.drain();
+  }
+  return b;
+}
+
 /** Every way to pick `n` of `from`, in order. */
 export function fours(n: number, from: readonly HeroKind[]): HeroKind[][] {
   if (n === 0) return [[]];
@@ -60,6 +104,7 @@ export function fours(n: number, from: readonly HeroKind[]): HeroKind[][] {
 
 it('plays its share of the lineups', () => {
   if (env.BAL) overrideBalance(JSON.parse(env.BAL));
+  if (env.K2) patch(N, JSON.parse(env.K2));
   const kinds = (env.KINDS ? env.KINDS.split(',') : [...HERO_KINDS]) as HeroKind[];
   const every = env.LINEUPS ? env.LINEUPS.split(';').map((l) => l.split('+') as HeroKind[]) : fours(4, kinds);
   const of = Number(env.OF ?? 1);

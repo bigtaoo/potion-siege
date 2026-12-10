@@ -164,6 +164,15 @@ describe('cues', () => {
     expect(a).not.toEqual(b);
     expect(b).not.toEqual(c);
   });
+
+  it("gives batch 2's amber, comet and charm hits of their own", () => {
+    const hit = (kind: string) => battleCues([{ type: 'hit', kind: kind as never, x: 540, y: 0, radius: 10 }])[0].id;
+    expect(['amber', 'comet', 'charm'].map(hit)).toEqual(['hitResin', 'hitComet', 'hitKiss']);
+    const [a, b, c] = (['hitResin', 'hitComet', 'hitKiss'] as const).map((id) => renderSfx(id, 22050));
+    expect(a).not.toEqual(b);
+    expect(b).not.toEqual(c);
+    for (const s of [a, b, c]) expect(s.some((v) => Math.abs(v) > 0.01)).toBe(true);
+  });
 });
 
 describe('the reward cues (S07)', () => {

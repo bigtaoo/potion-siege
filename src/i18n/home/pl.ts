@@ -7,7 +7,9 @@ import { potions } from '../potions/pl';
 export const home: Widen<typeof en> = {
   title: 'Potion Siege',
   crystals: 'Kryształy',
-  stage: 'Etap {n}',
+  stage: 'Etap {n}',
+  /** A potion the tower opens (S18's batch 2), on its locked card and codex row. */
+  floor: 'Wieża {n}',
   play: 'Graj',
   potions: 'Mikstury',
   workshop: 'Warsztat',
@@ -17,7 +19,8 @@ export const home: Widen<typeof en> = {
   bench: 'Rezerwa',
   lineupHint: 'Dotknij mikstury w składzie, by zamienić ją z rezerwą',
   lineupPick: 'Teraz dotknij mikstury, która ma zejść',
-  unlockAt: 'Ukończ etap {n}, by odblokować',
+  unlockAt: 'Ukończ etap {n}, by odblokować',
+  unlockFloor: 'Dotrzyj na piętro {n} wieży, by odblokować',
   rust: 'Trafienia wywołują rdzę na maszynach: każda warstwa to +{p}% obrażeń od wszystkiego, maks. warstw: {n}',
   soon: 'Wkrótce',
   damageNow: 'Obrażenia +{p}%',

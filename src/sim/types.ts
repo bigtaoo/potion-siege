@@ -6,10 +6,13 @@ export type { K2Battle } from './kinds2Hooks';
 /** What two potions' elements do when they meet on one enemy (reactions.ts). */
 export const REACTION_IDS = ['steam', 'superconduct', 'overload', 'electrolysis', 'combustion', 'firestorm', 'blizzard', 'resonance', 'prism', 'flare', 'magnetize', 'molten', 'spores', 'bramble',
   // the new potions' (sim/kinds2): tide with lightning, ice, vine and stone; stone with fire and wind; umbra with light and poison
-  'conduct', 'flashFreeze', 'overgrow', 'mud', 'magma', 'sandstorm', 'eclipse', 'blight'] as const;
+  'conduct', 'flashFreeze', 'overgrow', 'mud', 'magma', 'sandstorm', 'eclipse', 'blight',
+  // batch 2's: amber with lightning and light, comet with fire and light, charm with umbra and wind
+  'static', 'gild', 'meteor', 'constellation', 'heartbreak', 'waltz'] as const;
 export type ReactionId = (typeof REACTION_IDS)[number];
 
-export const HERO_KINDS = ['arcane', 'fire', 'ice', 'lightning', 'poison', 'wind', 'light', 'metal', 'vine', 'tide', 'stone', 'umbra'] as const;
+export const HERO_KINDS = ['arcane', 'fire', 'ice', 'lightning', 'poison', 'wind', 'light', 'metal', 'vine', 'tide', 'stone', 'umbra',
+  'amber', 'comet', 'charm'] as const;
 export type HeroKind = (typeof HERO_KINDS)[number];
 
 /** A count per potion kind, all at zero. */
@@ -215,6 +218,8 @@ export interface Projectile {
   gust?: boolean;
   /** A new potion's big throw (sim/kinds2): tide's surge, stone's boulder. */
   k2?: number;
+  /** A slow shell (the comet's): this many FP a tick to where it was thrown, not after its target. */
+  speed?: number;
 }
 
 /** The commander's three spells, cast in turn, each a flask thrown where the player drags it:

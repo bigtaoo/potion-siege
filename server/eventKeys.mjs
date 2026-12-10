@@ -42,7 +42,8 @@ export const NAMES = Object.freeze({
 });
 
 /** The potions a lineup event may field: src/sim/types.ts HERO_KINDS (server/test/eventKeys.test.ts holds them equal). */
-export const EVENT_HEROES = Object.freeze(['arcane', 'fire', 'ice', 'lightning', 'poison', 'wind', 'light', 'metal', 'vine', 'tide', 'stone', 'umbra']);
+export const EVENT_HEROES = Object.freeze(['arcane', 'fire', 'ice', 'lightning', 'poison', 'wind', 'light', 'metal', 'vine', 'tide', 'stone', 'umbra',
+  'amber', 'comet', 'charm']);
 /** The rules a tower event may set: src/sim/challenge.ts MODIFIER_IDS (the same test holds them equal). */
 export const EVENT_RULES = Object.freeze(['swift', 'ironWall', 'cheap', 'twinBoss', 'critDay', 'trial', 'solo', 'goldRain']);
 /** The tower's: all but twinBoss, as the endless field sends its own bosses (src/sim/waves.ts isBossWave). */

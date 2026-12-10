@@ -7,7 +7,7 @@
 
 import { Container, Graphics, type Text } from 'pixi.js';
 import { t } from '../../i18n';
-import { heroCost, heroUnlocked, unlockStage, type MetaSave } from '../../sim/meta';
+import { heroCost, heroUnlocked, unlockFloor, unlockStage, type MetaSave } from '../../sim/meta';
 import type { HeroKind } from '../../sim/types';
 import { bottle, fit as fitText, ink, inkWrapped, LIGHT, lock, P, paperCard, PillButton, tappable } from '../kit';
 import { HERO_COLORS, label } from '../ui';
@@ -102,13 +102,15 @@ function lockedCard(c: Container, kind: HeroKind, cw: number, ch: number): Conta
   );
   const name = fitText(label(t(`hero.${kind}`), 42, { stroke: { color: P.line, width: 7 } }), cw - 40);
   name.y = top + 50;
-  // padlock and stage centred in the space under the name plate, whatever the card's height
+  // padlock and stage (or tower floor) centred in the space under the name plate, whatever the card's height
   const mid = top + 94 + (ch - 94) / 2;
   const l = lock(P.locked, P.woodDark);
   l.scale.set(ch < CARD_H ? 1.2 : 1.5);
   l.y = mid - 20;
   const at = unlockStage(kind);
-  const note = fitText(label(at ? t('stage', { n: at }) : t('codex.locked'), 38, { fill: P.soft, stroke: { color: P.line, width: 6 } }), cw - 40);
+  const floor = unlockFloor(kind);
+  const shut = at ? t('stage', { n: at }) : floor ? t('floor', { n: floor }) : t('codex.locked');
+  const note = fitText(label(shut, 38, { fill: P.soft, stroke: { color: P.line, width: 6 } }), cw - 40);
   note.y = mid + (ch < CARD_H ? 62 : 90);
   c.addChild(name, l, note);
   return c;

@@ -4,12 +4,21 @@
 // matches it key for key.
 
 export const kinds2 = {
-  hero: { tide: 'Tide Tonic', stone: 'Stone Tonic', umbra: 'Umbra Tonic' },
-  role: { tide: 'Wave · soak', stone: 'Quake · stun', umbra: 'Hex · execute' },
+  hero: {
+    tide: 'Tide Tonic', stone: 'Stone Tonic', umbra: 'Umbra Tonic',
+    amber: 'Amber Tonic', comet: 'Comet Tonic', charm: 'Charm Tonic',
+  },
+  role: {
+    tide: 'Wave · soak', stone: 'Quake · stun', umbra: 'Hex · execute',
+    amber: 'Aura · haste', comet: 'Barrage · far crowd', charm: 'Charm · turncoat',
+  },
   temper: {
     tide: 'Playful: bubbles, giggles and flicks water at you',
     stone: 'Stubborn: brows down, a slow nod, would rather sit',
     umbra: 'Aloof: flickers in and out, a sidelong look, a slow grin',
+    amber: 'Warm-hearted: hums along, nods and beams at its neighbours',
+    comet: 'Curious: always gazing up, stars in its eyes, on tiptoe now and then',
+    charm: 'Lovestruck: heart eyes, sighs, hides its face, blows kisses',
   },
   skill: {
     tideDamage: { name: 'High Water', desc: 'Tide tonics +40% damage' },
@@ -27,11 +36,29 @@ export const kinds2 = {
     umbraReap: { name: 'Reap', desc: 'Executes 3% more of an enemy\'s health' },
     umbraNight: { name: 'Nightfall', desc: 'An execute hexes everything near it' },
     umbraTwilight: { name: 'Twilight', desc: 'Eclipse stops bosses for 1s; beams pierce hexed enemies at full strength' },
+    amberAura: { name: 'Glow', desc: 'Amber\'s aura +4%' },
+    amberDamage: { name: 'Hard Resin', desc: 'Amber tonics +40% damage' },
+    amberSeal: { name: 'Seal', desc: 'Every 5th throw seals the target in amber for 0.8s' },
+    amberHeart: { name: 'Amber Heart', desc: 'Potions beside an amber also hit 10% harder' },
+    amberElektron: { name: 'Elektron', desc: 'Static leaps 4 times instead of 2' },
+    cometDamage: { name: 'Star Blade', desc: 'Comet tonics +40% damage' },
+    cometReach: { name: 'Wide Impact', desc: 'Comets strike 15% wider' },
+    cometTwin: { name: 'Twin Comet', desc: 'Every 4th throw drops a second comet on the same crowd' },
+    cometCrater: { name: 'Crater', desc: 'Comets leave a crater for 2s: enemies in it are 30% slower' },
+    cometChart: { name: 'Star Chart', desc: 'Constellation reaches 8 enemies and ignores its cooldown' },
+    charmDamage: { name: 'Rose Blade', desc: 'Charm tonics +40% damage' },
+    charmTime: { name: 'Long Look', desc: 'Charm lasts 0.5s longer' },
+    charmCrowd: { name: 'Double Date', desc: 'Every 5th throw charms two at once' },
+    charmBrute: { name: 'Big Crush', desc: 'A charmed brute shoves those it bumps back a step' },
+    charmRequiem: { name: 'Requiem', desc: 'Heartbreak hits 50% harder and 30% wider' },
   },
   perk: {
     tidePlus: 'Soak slows 5% more',
     stonePlus: 'Stuns last 0.1s longer',
     umbraPlus: 'Umbra tonics +15% damage',
+    amberPlus: 'Amber\'s aura +3%',
+    cometPlus: 'Comets land 0.2s sooner',
+    charmPlus: 'Up to 4 charmed at once',
   },
   /** Talents by kind: a and b at Lv 10, c and d at Lv 20 (sim/kinds2 reads the picks itself). */
   talent: {
@@ -53,6 +80,24 @@ export const kinds2 = {
       c: { name: 'Night Reaper', desc: 'Each execute charges the commander by 1' },
       d: { name: 'Split Shadow', desc: 'Every 6th throw hits 3 targets' },
     },
+    amber: {
+      a: { name: 'Wide Glow', desc: 'The aura reaches the corners too (up to 8 neighbours)' },
+      b: { name: 'Thick Resin', desc: 'Amber\'s aura +5%' },
+      c: { name: 'Sympathy', desc: 'Reactions its neighbours set off +25%' },
+      d: { name: 'Preserve', desc: 'Every 6th throw seals the target in amber for 1s' },
+    },
+    comet: {
+      a: { name: 'Far Fall', desc: 'Comets strike 25% wider' },
+      b: { name: 'Long Dust', desc: 'Stardust lasts 3s longer' },
+      c: { name: 'Twin Stars', desc: 'Every 4th throw strikes a second crowd too' },
+      d: { name: 'Falling Star', desc: 'A comet that kills 3 or more charges the commander by 2' },
+    },
+    charm: {
+      a: { name: 'Lasting Love', desc: 'Charm lasts 1s longer' },
+      b: { name: 'Smitten', desc: 'Elites can be charmed too, for 1s (still once each)' },
+      c: { name: 'Devoted', desc: 'Charmed enemies bump twice as hard' },
+      d: { name: 'Moving On', desc: 'When a charmed enemy dies, the charm jumps to the nearest one never charmed' },
+    },
   },
   codex: {
     rx: {
@@ -64,6 +109,12 @@ export const kinds2 = {
       sandstorm: 'Sandstorm',
       eclipse: 'Eclipse',
       blight: 'Blight',
+      static: 'Static',
+      gild: 'Gild',
+      meteor: 'Meteor Shower',
+      constellation: 'Constellation',
+      heartbreak: 'Heartbreak',
+      waltz: 'Waltz',
     },
     rxDo: {
       conduct: 'The current runs through the water: every soaked enemy around is struck',
@@ -74,6 +125,12 @@ export const kinds2 = {
       sandstorm: 'The wind whips up dust: enemies around are blinded and leave the wall alone',
       eclipse: 'The light goes out: enemies around stop, blinded',
       blight: 'A hexed, poisoned enemy passes its poison on when it dies',
+      static: 'Lightning leaps off the resin: two more jumps that don\'t fade',
+      gild: 'Light through the resin gilds the enemy: killed gilded, it drops double summon coins',
+      meteor: 'Burning stardust breaks into three small meteors around the target',
+      constellation: 'Light runs along the stardust: every dusty enemy in reach is struck',
+      heartbreak: 'A hexed enemy\'s heart breaks when its charm ends: it and those near it are hit',
+      waltz: 'The wind spins the charmed enemy round: enemies around are pushed back',
     },
   },
 };

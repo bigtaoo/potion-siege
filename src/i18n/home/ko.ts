@@ -7,7 +7,9 @@ import { potions } from '../potions/ko';
 export const home: Widen<typeof en> = {
   title: '포션 시즈',
   crystals: '크리스탈',
-  stage: '스테이지 {n}',
+  stage: '스테이지 {n}',
+  /** A potion the tower opens (S18's batch 2), on its locked card and codex row. */
+  floor: '탑 {n}층',
   play: '출전',
   potions: '포션',
   workshop: '공방',
@@ -17,7 +19,8 @@ export const home: Widen<typeof en> = {
   bench: '대기',
   lineupHint: '편성된 포션을 눌러 대기 포션과 바꾸세요',
   lineupPick: '이제 뺄 포션을 누르세요',
-  unlockAt: '스테이지 {n} 클리어 시 해금',
+  unlockAt: '스테이지 {n} 클리어 시 해금',
+  unlockFloor: '탑 {n}층 도달 시 해금',
   rust: '맞은 기계를 녹슬게 해요: 중첩마다 받는 모든 피해 +{p}%, 최대 {n}중첩',
   soon: '곧 공개',
   damageNow: '피해 +{p}%',

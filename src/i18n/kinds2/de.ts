@@ -2,12 +2,21 @@
 import type { Kinds2Table } from './en';
 
 export const kinds2: Kinds2Table = {
-  hero: { tide: 'Gezeitentrank', stone: 'Steintrank', umbra: 'Schattentrank' },
-  role: { tide: 'Welle · Nässe', stone: 'Beben · Betäubung', umbra: 'Fluch · Hinrichtung' },
+  hero: {
+    tide: 'Gezeitentrank', stone: 'Steintrank', umbra: 'Schattentrank',
+    amber: 'Bernsteintrank', comet: 'Kometentrank', charm: 'Charmtrank',
+  },
+  role: {
+    tide: 'Welle · Nässe', stone: 'Beben · Betäubung', umbra: 'Fluch · Hinrichtung',
+    amber: 'Aura · Eile', comet: 'Salve · ferne Horde', charm: 'Betörung · Überläufer',
+  },
   temper: {
     tide: 'Verspielt: blubbert, kichert und spritzt dich nass',
     stone: 'Stur: Brauen runter, langsames Nicken, sitzt lieber',
     umbra: 'Distanziert: flackert ein und aus, ein Seitenblick, ein langsames Grinsen',
+    amber: 'Warmherzig: summt mit, nickt und strahlt seine Nachbarn an',
+    comet: 'Neugierig: schaut immer nach oben, Sterne in den Augen, steht auf Zehenspitzen',
+    charm: 'Verliebt: Herzaugen, seufzt, verbirgt das Gesicht, wirft Kusshände',
   },
   skill: {
     tideDamage: { name: 'Hochwasser', desc: 'Gezeitentränke +40% Schaden' },
@@ -25,11 +34,29 @@ export const kinds2: Kinds2Table = {
     umbraReap: { name: 'Sense', desc: 'Richtet 3% mehr der Lebenspunkte eines Feindes hin' },
     umbraNight: { name: 'Einbruch der Nacht', desc: 'Eine Hinrichtung verflucht alles in der Nähe' },
     umbraTwilight: { name: 'Zwielicht', desc: 'Finsternis stoppt Bosse 1 s lang; Strahlen durchdringen Verfluchte mit voller Stärke' },
+    amberAura: { name: 'Glühen', desc: 'Aura des Bernsteins +4%' },
+    amberDamage: { name: 'Hartharz', desc: 'Bernsteintränke +40% Schaden' },
+    amberSeal: { name: 'Siegel', desc: 'Jeder 5. Wurf versiegelt das Ziel 0,8 s in Bernstein' },
+    amberHeart: { name: 'Bernsteinherz', desc: 'Tränke neben einem Bernstein treffen auch 10% härter' },
+    amberElektron: { name: 'Elektron', desc: 'Statik springt 4-mal statt 2-mal' },
+    cometDamage: { name: 'Sternenklinge', desc: 'Kometentränke +40% Schaden' },
+    cometReach: { name: 'Weiter Einschlag', desc: 'Kometen schlagen 15% breiter ein' },
+    cometTwin: { name: 'Zwillingskomet', desc: 'Jeder 4. Wurf lässt einen zweiten Kometen auf dieselbe Horde fallen' },
+    cometCrater: { name: 'Krater', desc: 'Kometen hinterlassen 2 s einen Krater: Feinde darin sind 30% langsamer' },
+    cometChart: { name: 'Sternkarte', desc: 'Sternbild erreicht 8 Feinde und ignoriert seine Abklingzeit' },
+    charmDamage: { name: 'Rosenklinge', desc: 'Charmtränke +40% Schaden' },
+    charmTime: { name: 'Langer Blick', desc: 'Betörung hält 0,5 s länger' },
+    charmCrowd: { name: 'Doppeltes Date', desc: 'Jeder 5. Wurf betört zwei auf einmal' },
+    charmBrute: { name: 'Große Schwärmerei', desc: 'Ein betörter Brocken stößt alle, die er rammt, einen Schritt zurück' },
+    charmRequiem: { name: 'Requiem', desc: 'Herzschmerz trifft 50% härter und 30% breiter' },
   },
   perk: {
     tidePlus: 'Nässe bremst 5% stärker',
     stonePlus: 'Betäubung hält 0,1 s länger',
     umbraPlus: 'Schattentränke +15% Schaden',
+    amberPlus: 'Aura des Bernsteins +3%',
+    cometPlus: 'Kometen schlagen 0,2 s früher ein',
+    charmPlus: 'Bis zu 4 gleichzeitig betört',
   },
   talent: {
     tide: {
@@ -50,6 +77,24 @@ export const kinds2: Kinds2Table = {
       c: { name: 'Nachtschnitter', desc: 'Jede Hinrichtung lädt den Kommandanten um 1 auf' },
       d: { name: 'Gespaltener Schatten', desc: 'Jeder 6. Wurf trifft 3 Ziele' },
     },
+    amber: {
+      a: { name: 'Weites Glühen', desc: 'Die Aura reicht auch in die Ecken (bis zu 8 Nachbarn)' },
+      b: { name: 'Dickes Harz', desc: 'Aura des Bernsteins +5%' },
+      c: { name: 'Mitgefühl', desc: 'Reaktionen seiner Nachbarn +25%' },
+      d: { name: 'Konservieren', desc: 'Jeder 6. Wurf versiegelt das Ziel 1 s in Bernstein' },
+    },
+    comet: {
+      a: { name: 'Ferner Fall', desc: 'Kometen schlagen 25% breiter ein' },
+      b: { name: 'Langer Staub', desc: 'Sternenstaub hält 3 s länger' },
+      c: { name: 'Zwillingssterne', desc: 'Jeder 4. Wurf trifft auch eine zweite Horde' },
+      d: { name: 'Sternschnuppe', desc: 'Ein Komet, der 3 oder mehr tötet, lädt den Kommandanten um 2 auf' },
+    },
+    charm: {
+      a: { name: 'Bleibende Liebe', desc: 'Betörung hält 1 s länger' },
+      b: { name: 'Verknallt', desc: 'Auch Eliten lassen sich betören, 1 s lang (nur einmal je Feind)' },
+      c: { name: 'Ergeben', desc: 'Betörte Feinde rammen doppelt so hart' },
+      d: { name: 'Weiterziehen', desc: 'Stirbt ein betörter Feind, springt die Betörung zum nächsten, der nie betört war' },
+    },
   },
   codex: {
     rx: {
@@ -61,6 +106,12 @@ export const kinds2: Kinds2Table = {
       sandstorm: 'Sandsturm',
       eclipse: 'Finsternis',
       blight: 'Fäule',
+      static: 'Statik',
+      gild: 'Vergolden',
+      meteor: 'Meteorschauer',
+      constellation: 'Sternbild',
+      heartbreak: 'Herzschmerz',
+      waltz: 'Walzer',
     },
     rxDo: {
       conduct: 'Der Strom fließt durchs Wasser: jeder durchnässte Feind ringsum wird getroffen',
@@ -71,6 +122,12 @@ export const kinds2: Kinds2Table = {
       sandstorm: 'Der Wind wirbelt Staub auf: Feinde ringsum sind geblendet und lassen die Mauer in Ruhe',
       eclipse: 'Das Licht erlischt: Feinde ringsum bleiben geblendet stehen',
       blight: 'Ein verfluchter, vergifteter Feind gibt sein Gift beim Tod weiter',
+      static: 'Blitze springen vom Harz ab: zwei weitere Sprünge, die nicht abschwächen',
+      gild: 'Licht im Harz vergoldet den Feind: stirbt er vergoldet, lässt er doppelt so viele Beschwörungsmünzen fallen',
+      meteor: 'Brennender Sternenstaub zerplatzt in drei kleine Meteore um das Ziel',
+      constellation: 'Licht läuft am Sternenstaub entlang: jeder bestaubte Feind in Reichweite wird getroffen',
+      heartbreak: 'Das Herz eines verfluchten Feindes bricht, wenn seine Betörung endet: er und alle in der Nähe werden getroffen',
+      waltz: 'Der Wind wirbelt den betörten Feind herum: Feinde ringsum werden zurückgestoßen',
     },
   },
 };

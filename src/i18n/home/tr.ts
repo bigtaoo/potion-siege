@@ -7,7 +7,9 @@ import { potions } from '../potions/tr';
 export const home: Widen<typeof en> = {
   title: 'Potion Siege',
   crystals: 'Kristaller',
-  stage: 'Aşama {n}',
+  stage: 'Aşama {n}',
+  /** A potion the tower opens (S18's batch 2), on its locked card and codex row. */
+  floor: 'Kule {n}',
   play: 'Oyna',
   potions: 'İksirler',
   workshop: 'Atölye',
@@ -17,7 +19,8 @@ export const home: Widen<typeof en> = {
   bench: 'Yedek',
   lineupHint: 'Yedekle değiştirmek için kadrodaki bir iksire dokun',
   lineupPick: 'Şimdi çıkacak iksire dokun',
-  unlockAt: 'Açmak için {n}. aşamayı geç',
+  unlockAt: 'Açmak için {n}. aşamayı geç',
+  unlockFloor: 'Açmak için kulede {n}. kata ulaş',
   rust: 'Vuruşlar makineleri paslandırır: her katman alınan tüm hasarı +%{p} artırır, en fazla {n} katman',
   soon: 'Çok yakında',
   damageNow: 'Hasar +%{p}',

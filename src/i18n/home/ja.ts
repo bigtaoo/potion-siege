@@ -7,7 +7,9 @@ import { potions } from '../potions/ja';
 export const home: Widen<typeof en> = {
   title: 'ポーションシージ',
   crystals: 'クリスタル',
-  stage: 'ステージ {n}',
+  stage: 'ステージ {n}',
+  /** A potion the tower opens (S18's batch 2), on its locked card and codex row. */
+  floor: '塔 {n}階',
   play: '出陣',
   potions: 'ポーション',
   workshop: '工房',
@@ -17,7 +19,8 @@ export const home: Widen<typeof en> = {
   bench: '控え',
   lineupHint: '編成中のポーションをタップして控えと入れ替え',
   lineupPick: '次に外すポーションをタップ',
-  unlockAt: 'ステージ{n}クリアで解放',
+  unlockAt: 'ステージ{n}クリアで解放',
+  unlockFloor: '塔の{n}階到達で解放',
   rust: '命中した機械をサビさせる：1スタックごとに受けるダメージ +{p}%（最大{n}スタック）',
   soon: '近日公開',
   damageNow: 'ダメージ +{p}%',

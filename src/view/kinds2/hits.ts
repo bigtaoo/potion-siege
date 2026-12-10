@@ -5,6 +5,7 @@
 import type { Kind2 } from '../../sim/kinds2Hooks';
 import type { HitDraw } from '../effects';
 import { INK } from '../potionMarks';
+import { B2_HIT_TIME, B2_HITS } from './hits2';
 
 const WATER = 0x1fa3a8;
 const FOAM = 0xd8fbff;
@@ -71,7 +72,7 @@ const umbra: HitDraw = (g, x, y, radius, p, a, _e, seed) => {
   g.circle(x, y, r * 0.16).fill({ color: HEX_GLOW, alpha: a });
 };
 
-export const K2_HITS: Record<Kind2, HitDraw> = { tide, stone, umbra };
+export const K2_HITS: Record<Kind2, HitDraw> = { tide, stone, umbra, ...B2_HITS };
 
 /** How long each lasts, in seconds. */
-export const K2_HIT_TIME: Record<Kind2, number> = { tide: 0.4, stone: 0.45, umbra: 0.4 };
+export const K2_HIT_TIME: Record<Kind2, number> = { tide: 0.4, stone: 0.45, umbra: 0.4, ...B2_HIT_TIME };

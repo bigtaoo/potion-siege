@@ -121,7 +121,12 @@ export function bookEndlessRun(g: Booking, b: Battle, run: EndlessRun): void {
   const floor = bookWeekFloor(g.save, b.wave, run.week);
   if (floor && !g.autoplay) g.platform.leaderboard?.weekly?.(b.wave);
   // a revived run ending again: the best before the run still counts, milestones add up
-  run.result = run.result ? { ...booked, before: run.result.before, record: b.wave > run.result.before, milestones: run.result.milestones + booked.milestones } : booked;
+  const was = run.result;
+  run.result = was
+    ? { ...booked, before: was.before, record: b.wave > was.before, milestones: was.milestones + booked.milestones, unlocked: [...was.unlocked, ...booked.unlocked] }
+    : booked;
+  // a potion the floor unlocked is revealed on the home screen next, as a stage's is
+  if (!g.autoplay) revealLater(g, booked.unlocked);
   g.store();
   // a record goes to our board with its replay, which the server plays again (board/proofSend.ts)
   if ((booked.record || floor) && !g.autoplay) g.platform.leaderboard?.prove?.(b, run.week, JSON.stringify(g.save));
