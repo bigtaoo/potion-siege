@@ -108,7 +108,7 @@ function around(b: Battle, e: Enemy, radius: number, only?: (o: Enemy) => boolea
 }
 
 function setOff(b: Battle, e: Enemy, id: ReactionId, by: HeroKind, damage: number): void {
-  const { power, reach } = reactionPower(b, id);
+  const { power, reach } = reactionPower(b, id, by);
   const P = (x: number) => pm(x * power);
   const T = (x: number) => ticks(x * power);
   const R = (x: number) => toFp(Math.round(x * reach));

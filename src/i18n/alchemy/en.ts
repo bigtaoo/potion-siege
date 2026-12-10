@@ -23,6 +23,7 @@ export const alchemy = {
     full: 'Full',
   },
   replayCut: 'Replays of this stage today: half crystals',
+  runes: 'Runes',
   talents: {
     open: 'Talents',
     title: '{name}: talents',

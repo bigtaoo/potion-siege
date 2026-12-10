@@ -17,6 +17,7 @@ import { reach } from './rebrew';
 import { newSound, parseSound, type SoundSave } from './soundSave';
 import { newSweep, parseSweep, type SweepSave } from './sweepSave';
 import { newCardSave, parseCards, type CardSave } from './cardSave';
+import { newRunes, parseRunes, type RuneSave } from './runeSave';
 import { heroUnlocked, stageUnlocks } from './roster';
 import { BALANCE, HERO_KINDS, LINEUP, type HeroKind } from './types';
 
@@ -81,6 +82,8 @@ export interface MetaSave {
   sweep: SweepSave;
   /** Potion cards, shards, pity counts and chests waiting to open (cardSave.ts, v3). */
   cards: CardSave;
+  /** Runes: the bag, each potion's three slots, drops not rolled yet (runeSave.ts, S19). */
+  runes: RuneSave;
 }
 
 /** The home tabs whose dot lights once per new thing. */
@@ -128,6 +131,7 @@ export function newMeta(): MetaSave {
     alchemy: newAlchemy(),
     sweep: newSweep(),
     cards: newCardSave(),
+    runes: newRunes(),
   };
 }
 
@@ -199,6 +203,7 @@ export function parseMeta(raw: string | null): MetaSave {
   out.sweep = parseSweep(data.sweep);
   // a save from before cards (v2) that has played gets its potions' next level of cards, once
   out.cards = parseCards(data.cards, out, (k) => heroUnlocked(out, k));
+  out.runes = parseRunes(data.runes);
   // only a newer build's save has fields worth keeping; this build's own junk is dropped as before
   return newer ? carry(data, out) : out;
 }

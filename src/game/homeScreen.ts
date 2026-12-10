@@ -183,6 +183,8 @@ export function home(g: Game, panel: HomePanel = null): void {
       g.analytics.track('talent', { kind, tier, pick, run: g.save.runs });
       home(g, `talents_${kind}`);
     },
+    // the runes' rules, words and show load with the first tap or drop, out of the main chunk
+    rune: (kind, op, at) => void runeFlow().then((f) => (op && at ? f.runeTap(g, kind, op, at) : f.openRunes(g, kind))),
     lineup: (kind) => lineup(g, kind),
     workshop: (id) => buy(g, !paceHeld(g.save) && buyWorkshop(g.save, id), `shop_${id}`, g.save.workshop[id]),
     claimChest: (at) => {
@@ -263,20 +265,23 @@ export function home(g: Game, panel: HomePanel = null): void {
 /** The card chests' flow, fetched once. */
 const chests = () => import('./chestFlow');
 
-/** The chests' flow is on its way for the chests waiting. */
+/** The runes' flow (S19), fetched once. */
+const runeFlow = () => import('./runeFlow');
+
+/** A flow is on its way: the runes' for the drops waiting, else the chests' for the chests waiting. */
 let opening = false;
 
 /** A home frame `dt` seconds on: the idle hand (homeIdle.ts), and the card chests waiting opened
  *  as soon as no other show plays: those a battle queued, coming home (after a new potion's
  *  reveal), and those a claim on the page queued (a daily, task, star or chapter chest, a sweep),
- *  after its crystals. Their code is out of the main chunk (chestFlow.ts). */
+ *  after its crystals. Their code is out of the main chunk (chestFlow.ts); so is the runes' (runeFlow.ts),
+ *  whose drops show first. */
 export function homeFrame(g: Game, dt: number): void {
   idleFrame(g, dt);
-  if (opening || g.save.cards.pending.length === 0 || g.reward.playing || g.pause.open || !g.flow.home) return;
+  const runes = g.save.runes.pending.length > 0;
+  if (opening || g.reward.playing || g.pause.open || !g.flow.home || (!runes && g.save.cards.pending.length === 0)) return;
   opening = true;
-  void chests()
-    .then((f) => f.openWaiting(g))
-    .finally(() => (opening = false));
+  void (runes ? runeFlow().then((f) => f.rollWaiting(g)) : chests().then((f) => f.openWaiting(g))).finally(() => (opening = false));
 }
 
 /** The ad-free card and the ad privacy options, where the host has them (iOS), the link to

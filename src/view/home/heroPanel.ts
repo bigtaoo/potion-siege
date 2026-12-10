@@ -19,6 +19,7 @@ import { cardsShort } from '../../sim/cards';
 import { fillPrice } from '../../sim/chests';
 import { cardBar, fillButton } from './cardBar';
 import { pricedBuy } from './priced';
+import { runeButton } from './runeButton';
 import type { HomeActions } from './types';
 
 /** The panel's height at least; a language with long milestone lines makes it taller. */
@@ -50,6 +51,7 @@ export function heroPanel(m: MetaSave, act: HomeActions, kind: HeroKind, fit: Me
     if (talentsToPick(m.alchemy.talents, kind, lv) > 0) redDot(tb, 110, -36);
     box.addChild(tb);
   }
+  if (m.runes.seen) runeButton(box, m, act, kind, talentTiers(lv) > 0 ? top + 360 : top + 150);
 
   const head = ink(t('baseCards'), 38, { fill: P.brassDark });
   head.position.set(0, top + 420);

@@ -79,6 +79,8 @@
 | `run_hidden` | 战斗中页面被隐藏：整局摘要，`result: hidden` |
 | `run_quit` | 战斗中途离开：整局摘要加 `giveUp` |
 | `run_start` | 开战：`run`、`cause`、`stage`、`seed`、`lineup`、`levels` |
+| `rune` | 回主页时一个符文掉落掷出（S19）：`rune`（编码 = 种类 × 4 + 档）、`row`（掉率行：挑战档或无尽）、`gone`（背包满时分解掉的那个，没有为 -1）、`run` |
+| `rune_op` | 符文面板里一次操作（S19）：`op`（fit / off / refine / dismantle）、`kind`（药水）、`rune`、`shards`（操作后碎片）、`run` |
 | `session_end` | 页面隐藏或关闭：`secs`、可见秒数 `vis`、`runs`、`best`、当时所在界面 `screen` |
 | `session_start` | 页面启动：`loadMs`、`lang`、视口 `w`/`h`、`touch`、`device`（desktop/touch）、`gpu`（`software` 为机器人过滤依据）、平台附加字段 |
 | `share` | 结果条分享图（S22）：`how`（shared / cancelled / shown 长按图）、`tower`、`wave`、`stage` |

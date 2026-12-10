@@ -69,6 +69,8 @@ export const EVENT_NOTES: Record<string, string> = {
   friend_add: '加好友（S22）：`how`（code 输入好友码 / invite 邀请链接）、`friends`（加后人数）',
   duel_send: '无尽结果发对决给好友（S22）：`to`（人数）、`wave`',
   duel_answer: '应战对决打完：`wave`、`secs`、`whole`（打到结束而不是中途离开）',
+  rune: '回主页时一个符文掉落掷出（S19）：`rune`（编码 = 种类 × 4 + 档）、`row`（掉率行：挑战档或无尽）、`gone`（背包满时分解掉的那个，没有为 -1）、`run`',
+  rune_op: '符文面板里一次操作（S19）：`op`（fit / off / refine / dismantle）、`kind`（药水）、`rune`、`shards`（操作后碎片）、`run`',
 };
 
 /** `body` (the inside of an array literal) without its line and block comments. */

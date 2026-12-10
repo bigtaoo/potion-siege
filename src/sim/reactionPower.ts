@@ -8,7 +8,8 @@
 import type { Battle } from './battle';
 import type { MetaSave } from './metaSchema';
 import type { SkillId } from './skills';
-import { BALANCE, REACTION_IDS, type BattleEvent, type ReactionId } from './types';
+import { fxOf } from './runeMods';
+import { BALANCE, REACTION_IDS, type BattleEvent, type HeroKind, type ReactionId } from './types';
 import { catalystReaction } from './tower';
 
 /** How many times it takes for each mastery star of a reaction. */
@@ -54,13 +55,14 @@ export function legendBoosted(b: Battle, id: ReactionId): boolean {
   return !!REACTION_LEGENDS[id]?.some((s) => b.skills[s] > 0);
 }
 
-/** What multiplies `id`'s damage, burn and slow time in `b` (power) and its radius (reach). */
-export function reactionPower(b: Battle, id: ReactionId): { power: number; reach: number } {
+/** What multiplies `id`'s damage, burn and slow time in `b` (power) and its radius (reach); `by`
+ *  the potion that set it off, for its resonance rune. */
+export function reactionPower(b: Battle, id: ReactionId, by?: HeroKind): { power: number; reach: number } {
   const C = BALANCE.reactions;
   const legend = legendBoosted(b, id);
   const stars = Math.min(REACTION_MASTERY.length, Math.max(0, Math.trunc(b.setup.mastery?.[id] ?? 0)));
   const cat = catalystReaction(b.catalysts);
-  const scale = (b.setup.reactionScale ?? 1) * (b.setup.focus?.id === id ? b.setup.focus.power : 1);
+  const scale = (b.setup.reactionScale ?? 1) * (b.setup.focus?.id === id ? b.setup.focus.power : 1) * (1 + fxOf(b.fixed.rune, by)[5] / 1000);
   return { power: (1 + C.masteryStep * stars) * (legend ? C.legendPower : 1) * cat.power * scale, reach: (legend ? C.legendReach : 1) * cat.reach };
 }
 

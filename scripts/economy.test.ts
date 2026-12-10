@@ -19,6 +19,7 @@
 // Cards (ref/design/s17-collection.md): every chest the sources queue is opened at once, a hero
 // level needs its cards too (bought with shards when the pile is short and the shards cover it),
 // ADS=1 also watches the shop's daily ad chest; CARDS=0 levels on crystals alone, for a baseline.
+// Runes (S19): the challenge's drops are rolled, fitted and refined after it (economyRunes.ts); RUNES=0 plays without.
 import { openWorkshop } from '../src/sim/workshopOpen';
 import { it } from 'vitest';
 import { claimTier, recordChallenge, recordEvents, TRACK_IDS } from '../src/sim/achievements';
@@ -39,6 +40,7 @@ import { claimWelcome } from '../src/sim/welcome';
 import { openStarChests } from '../src/sim/starChest';
 import { CHAPTER_COUNT } from '../src/sim/chapters';
 import { offFrontier } from './economyStars';
+import { runeTally, tendRunes } from './economyRunes';
 import { claimRack, startRack } from '../src/sim/rack';
 import { bookReplay, shareOf } from '../src/sim/replayPay';
 import { bookStuck, stuckAssist } from '../src/sim/stuck';
@@ -54,6 +56,7 @@ interface Fs {
 const proc = (globalThis as unknown as { process: { env: Record<string, string | undefined>; getBuiltinModule(id: string): unknown } }).process;
 const env = proc.env;
 const CARDS = env.CARDS !== '0';
+const RUNES = env.RUNES !== '0';
 
 /** Session minutes a day, and the minutes a battle costs on top of its own length (the result
  *  screen, the upgrade screen, the walk back). A shop ad or the ×2 or revive ad is 0.5 min. */
@@ -95,6 +98,8 @@ interface Day {
   shards: number;
   chests: number;
   blocked: boolean;
+  /** The fielded four's runes by tier (S19). */
+  runes: number[];
 }
 
 /** `k`'s next level now: its cards (with shards when short) and crystals; null when the cards are missing. */
@@ -307,6 +312,8 @@ it('economy', () => {
           /* a purchase */
         }
       }
+      if (RUNES) tendRunes(m);
+      else m.runes.pending.length = 0;
 
       let frontierLosses = 0;
       let farm = m.cleared;
@@ -380,6 +387,7 @@ it('economy', () => {
         shards: m.cards.shards,
         chests: m.cards.n,
         blocked: cardBlocked(m),
+        runes: runeTally(m),
       });
       // a few days past maxing out are enough to see what follows
       if (log[log.length - 1].maxed && ++stop >= 3) break;

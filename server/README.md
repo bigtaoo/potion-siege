@@ -246,6 +246,14 @@ c368b1f39897d4670742cf637f3e235f19b0af59de974a91cf4b66e2269b7467  proofCheck.mjs
 f4edf1315bf8df301bf3de2a605ebb71c3fbd91b9ea0db30885d1c16f2339db0  saveVault.mjs
 ```
 
+S19 (runes) adds two event names to `collector.mjs`: `rune` (a drop rolled into the bag) and `rune_op`
+(fitted, taken off, refined, dismantled). Nothing else on the box changes; after the deploy, the box's
+`collector.mjs` reads
+
+```
+aa7512fd0a18ed1238bd440848b0d755ce82cdd04f50216af0342e683ec12121  collector.mjs  (2 event names, S19)
+```
+
 ## Remote config
 
 `GET /c` hands out a signed table of overrides (`server/remoteConfig.mjs`; the rules in

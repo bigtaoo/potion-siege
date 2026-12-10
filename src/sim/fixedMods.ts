@@ -3,6 +3,7 @@
 
 import { FP, pm, times } from './math/fixed';
 import type { BattleSetup } from './battleSetup';
+import { runeFx, type RuneFxs } from './runeMods';
 import type { Mods } from './skills';
 import { BALANCE as B, type HeroKind } from './types';
 
@@ -25,6 +26,8 @@ export interface Fixed {
   plasmaBurn: number;
   rustStep: number;
   push: number;
+  /** Each potion's rune bonuses in permille (runeMods.ts); empty without runes. */
+  rune: RuneFxs;
 }
 
 export function fixedMods(m: Mods, setup: BattleSetup): Fixed {
@@ -48,5 +51,6 @@ export function fixedMods(m: Mods, setup: BattleSetup): Fixed {
     plasmaBurn: pm(Math.max(m.burn, B.skills.plasmaBurn)),
     rustStep: pm(m.rustStep),
     push: pm(m.push),
+    rune: runeFx(setup.runes),
   };
 }

@@ -25,6 +25,7 @@ export const alchemy: Table['alchemy'] = {
     full: 'Полно',
   },
   replayCut: 'Повторы сегодня: половина кристаллов',
+  runes: 'Руны',
   talents: {
     open: 'Таланты',
     title: '{name}: таланты',

@@ -7,6 +7,7 @@ import type { Locale } from '../../i18n';
 import type { TrackId } from '../../sim/achievements';
 import type { PerkId } from '../../sim/rebrew';
 import type { TalentPick } from '../../sim/talents';
+import type { RuneAt } from '../../sim/runeRoll';
 import type { WeekTaskId } from '../../sim/week';
 import type { WorkshopId } from '../../sim/meta';
 import type { EnemyKind, HeroKind } from '../../sim/types';
@@ -15,7 +16,10 @@ import type { VolumeSet } from '../volumeRow';
 
 export type HomeTab = 'potions' | 'workshop' | 'battle' | 'codex' | 'shop';
 export const HOME_TABS: readonly HomeTab[] = ['potions', 'workshop', 'battle', 'codex', 'shop'];
-export type HomePanel = 'login' | 'welcome' | 'remind' | 'tasks' | 'settings' | 'comfort' | 'language' | 'challenge' | 'chapters' | 'privacy' | 'board' | 'rebrew' | 'rebrewSure' | 'week' | 'chests' | HeroKind | EnemyKind | `talents_${HeroKind}` | null;
+/** What a tap in the rune panel does to the rune it points at. */
+export type RuneOp = 'fit' | 'off' | 'refine' | 'dismantle';
+
+export type HomePanel = 'login' | 'welcome' | 'remind' | 'tasks' | 'settings' | 'comfort' | 'language' | 'challenge' | 'chapters' | 'privacy' | 'board' | 'rebrew' | 'rebrewSure' | 'week' | 'chests' | HeroKind | EnemyKind | `talents_${HeroKind}` | `runes_${HeroKind}` | null;
 
 export interface HomeActions {
   tab(tab: HomeTab): void;
@@ -45,6 +49,10 @@ export interface HomeActions {
   adChest?(): void;
   /** A talent card tapped (sim/talents.ts): -1 takes the tier's pick back. */
   talent(kind: HeroKind, tier: number, pick: TalentPick): void;
+  /** Without `op`, opens `kind`'s runes once their words are fetched (game/runeFlow.ts); with it,
+   *  the rune at `at` fitted on `kind`, taken off, refined or dismantled (sim/runeRoll.ts). One tap
+   *  for both, so the main chunk holds one fetch of the runes' flow. */
+  rune?(kind: HeroKind, op?: RuneOp, at?: RuneAt): void;
   /** A potion on the potions tab's lineup strip was tapped. */
   lineup(kind: HeroKind): void;
   workshop(id: WorkshopId): void;

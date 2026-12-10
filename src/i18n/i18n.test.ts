@@ -26,7 +26,9 @@ const SAME = new Set(['title', 'mvp', 'sound.policyPage', 'codex.hp', 'maxed', '
   // a name signs the same in every Latin script
   'story.intro.sign',
   // "Rare" is the word in French, Spanish, German and more
-  'cards.rarity.rare']);
+  'cards.rarity.rare',
+  // "Runes" is the word in French
+  'alchemy.runes']);
 
 /** The languages not written in Latin letters. */
 const OWN_SCRIPT = new Set<Locale>(['zh', 'ru', 'ja', 'ko', 'th']);

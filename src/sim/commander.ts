@@ -5,6 +5,7 @@
 import type { Battle } from './battle';
 import { K } from './field';
 import { FP, muldiv, TICK_RATE, ticks, times } from './math/fixed';
+import { fxOf } from './runeMods';
 import { within } from './targets';
 import { BALANCE, type CastHow, type CommanderSkill, type Enemy } from './types';
 
@@ -85,7 +86,7 @@ export function boardDps(b: Battle): number {
   let dps = 0;
   for (const h of b.slots) {
     if (!h) continue;
-    const speed = h.kind === 'wind' ? b.fixed.windSpeed : b.fixed.speed;
+    const speed = times(h.kind === 'wind' ? b.fixed.windSpeed : b.fixed.speed, 1000 + fxOf(b.fixed.rune, h.kind)[0]);
     dps += muldiv(b.fixed.damage[h.kind][h.star - 1], TICK_RATE * speed, K.interval[h.kind][h.star - 1]);
   }
   return dps;

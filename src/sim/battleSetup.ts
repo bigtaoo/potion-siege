@@ -9,6 +9,7 @@ import { newMeta, type MetaSave } from './metaSchema';
 import { masteryOf } from './reactionPower';
 import { perkOf } from './rebrew';
 import { activeRemote, type RemoteInEffect } from './remote';
+import { battleRunes } from './runeSave';
 import type { SkillId } from './skills';
 import { battleTalents, type TalentPicks } from './talents';
 import { BALANCE, type HeroKind, type ReactionId } from './types';
@@ -49,6 +50,8 @@ export interface BattleSetup {
   remote?: RemoteInEffect;
   /** The stage's goal in place of beating the waves (armyHooks.ts GOAL_STAGES); absent on most. */
   goal?: GoalId;
+  /** The runes on the lineup's potions, kind × 4 + tier (runeSave.ts, runeMods.ts); absent with none. */
+  runes?: Partial<Record<HeroKind, number[]>>;
 }
 
 /** What a daily challenge or a stage's chapter changes inside the battle (the wall, enemy hit
@@ -95,6 +98,7 @@ export function battleSetup(m: MetaSave, stage = m.stage): BattleSetup {
   const talents = battleTalents(m.alchemy.talents, m.lineup, m.heroes);
   const reactionScale = 1 + perkOf(m, 'reaction');
   const remote = activeRemote();
+  const runes = battleRunes(m.runes, m.lineup);
   return {
     stage,
     enemyHp: stageHp(stage),
@@ -109,6 +113,7 @@ export function battleSetup(m: MetaSave, stage = m.stage): BattleSetup {
     ...(reactionScale > 1 && { reactionScale }),
     ...(remote && { remote }),
     ...(GOAL_STAGES[stage] && { goal: GOAL_STAGES[stage] }),
+    ...(runes && { runes }),
   };
 }
 

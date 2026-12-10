@@ -25,6 +25,7 @@ export const alchemy: Table['alchemy'] = {
     full: '가득',
   },
   replayCut: '오늘 재도전: 크리스탈 절반',
+  runes: '룬',
   talents: {
     open: '특성',
     title: '{name}: 특성',

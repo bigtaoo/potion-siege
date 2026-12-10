@@ -5,7 +5,7 @@ import { ARMY } from './armyHooks';
 import type { Battle } from './battle';
 import { crack } from './bosses';
 import { resistOf } from './enemies';
-import { FP, muldiv, pm, ticks, times } from './math/fixed';
+import { FP, muldiv, pm, ticks, times, toFp } from './math/fixed';
 import { BALANCE, isBoss, type Enemy, type HeroKind } from './types';
 
 const B = BALANCE;
@@ -31,6 +31,12 @@ export function splash(e: Enemy): number {
  *  the acid pool, which eats at it. */
 export function harm(b: Battle, e: Enemy, damage: number, by: HeroKind | undefined, dot = false): void {
   if (e.guardTime) return;
+  const rune = by && b.fixed.rune[by];
+  if (rune) {
+    // sweep on the common enemies, hunter on bosses and elites, bulwark on those at the wall (runeMods.ts)
+    const near = e.atWall || e.bite || e.y + e.radius + toFp(B.targeting.wallNear) >= b.wallFront(e.x);
+    damage = times(damage, 1000 + (isBoss(e.kind) || e.elite ? rune[3] : rune[2]) + (near ? rune[4] : 0));
+  }
   if (e.plate) {
     damage = ARMY.on!.plate(b, e, damage, by, dot);
     if (damage <= 0) return;
