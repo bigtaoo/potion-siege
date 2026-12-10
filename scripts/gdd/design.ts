@@ -101,7 +101,8 @@ function reactions(): string {
       rows.push([`${a} + ${b}`, `\`${id}\``, R[id] ? pairs(R[id] as Obj) : '—']);
     }
   }
-  const NEW: Partial<Record<HeroKind, 'water' | 'earth' | 'hex'>> = { tide: 'water', stone: 'earth', umbra: 'hex' };
+  type Mine = 'water' | 'earth' | 'hex' | 'resin' | 'dust' | 'charm';
+  const NEW: Partial<Record<HeroKind, Mine>> = { tide: 'water', stone: 'earth', umbra: 'hex', amber: 'resin', comet: 'dust', charm: 'charm' };
   const X = N.reactions as Record<string, Obj>;
   const seen = new Set<string>();
   for (const a of HERO_KINDS) {
@@ -119,11 +120,15 @@ function reactions(): string {
 }
 
 /** S18's potions' talents are effects, not cards: the kinds2.json `talents` keys each pick reads
- *  (Lv 10 甲, 乙, Lv 20 甲, 乙), as `talent(b, kind, tier, opt)` in src/sim/kinds2 tests them. */
+ *  (Lv 10 甲, 乙, Lv 20 甲, 乙), as `talent(b, kind, tier, opt)` in src/sim/kinds2 tests them. A pick
+ *  with no number of its own goes by name: amber's aura on the diagonals too, the charm passed on. */
 const EFFECTS: Partial<Record<HeroKind, string[][]>> = {
   tide: [['farWave'], ['longSoak'], ['ebbHeal', 'ebbMin'], ['undertow']],
   stone: [['aftershock', 'aftershockPower'], ['fault'], ['guardHeal'], ['boulderEvery', 'boulderLane']],
   umbra: [['reap'], ['longHex'], ['nightCharge'], ['splitEvery', 'splitTargets']],
+  amber: [['diagonals'], ['thickAura'], ['tune'], ['sealEvery', 'sealTime']],
+  comet: [['farFall'], ['longDust'], ['twinStarEvery'], ['fallKills', 'fallCharge']],
+  charm: [['longCharm'], ['eliteCharm'], ['fondBump'], ['passOn']],
 };
 
 function talents(): string {
@@ -131,7 +136,7 @@ function talents(): string {
   const T = N.talents as Record<string, number>;
   const rows = HERO_KINDS.map((k) => {
     const effects = EFFECTS[k];
-    if (effects) return [`\`${k}\``, ...effects.map((keys) => keys.map((key) => `${key} ${num(T[key])}`).join(', '))];
+    if (effects) return [`\`${k}\``, ...effects.map((keys) => keys.map((key) => (key in T ? `${key} ${num(T[key])}` : key)).join(', '))];
     const [t10, t20] = TALENTS[k];
     return [`\`${k}\``, grant(t10[0]), grant(t10[1]), grant(t20[0]), grant(t20[1])];
   });

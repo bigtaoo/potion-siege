@@ -62,6 +62,9 @@
 | `tide` |  | 15 | 1400 | 5.5 | 1 | radius 120, splash 0.6, soakTime 3, soakSlow 0.15, bossSoakSlow 0.08 |
 | `stone` |  | 25 | 1800 | 14 | 1.8 | radius 90, stun 0.35, eliteStun 0.15, earthTime 2, popStun 0.8 |
 | `umbra` |  | 35 | 2200 | 14 | 1.2 | hex 0.12, hexMax 0.3, hexTime 3, execute 0.1 |
+| `amber` |  | — | 2600 | 12 | 1 | unlockFloor 40, aura 0.12 / 0.16 / 0.2 / 0.24, auraLevel 0.002, resinTime 3 |
+| `comet` |  | — | 2800 | 20 | 2.2 | unlockFloor 50, radius 100, flight 1, dustTime 3 |
+| `charm` |  | — | 3000 | 9 | 1.1 | unlockFloor 70, charmTime 2, back 0.6, eliteStop 0.4, max 3, bump 3, look 6 |
 
 | 星级 | ★1 | ★2 | ★3 | ★4 |
 | --- | --- | --- | --- | --- |
@@ -246,6 +249,12 @@
 | stone + wind | `sandstorm` | radius 110, blind 1 |
 | umbra + poison | `blight` | radius 90 |
 | umbra + light | `eclipse` | radius 100, blind 1, bossBlind 0.3, damage 0.4, twilightStop 1 |
+| umbra + charm | `heartbreak` | damage 1, radius 80, splash 0.5 |
+| amber + lightning | `static` | jumps 2, damage 0.8 |
+| amber + light | `gild` | time 3, gold 2 |
+| comet + fire | `meteor` | damage 0.4, radius 70, spread 120 |
+| comet + light | `constellation` | radius 300, damage 0.5, max 5 |
+| charm + wind | `waltz` | radius 100, push 30 |
 | arcane + 任一元素 | `resonance` | damage 0.3 |
 
 通用：cooldown 1.2, hpScale 1.08, frostTime 2.5, shockTime 2, glareTime 2.5, magnetTime 2.5, masteryStep 0.05, legendPower 1.5, legendReach 1.3, findReward 100。留下元素的药水：fire, ice, lightning, poison, light, metal, vine。
@@ -270,6 +279,9 @@
 | `tide` | farWave 0.25 | longSoak 2 | ebbHeal 0.003, ebbMin 5 | undertow 20 |
 | `stone` | aftershock 0.5, aftershockPower 0.4 | fault 0.2 | guardHeal 0.002 | boulderEvery 5, boulderLane 45 |
 | `umbra` | reap 0.04 | longHex 3 | nightCharge 1 | splitEvery 6, splitTargets 3 |
+| `amber` | diagonals | thickAura 0.05 | tune 0.25 | sealEvery 6, sealTime 1 |
+| `comet` | farFall 0.25 | longDust 3 | twinStarEvery 4 | fallKills 3, fallCharge 2 |
+| `charm` | longCharm 1 | eliteCharm 1 | fondBump 2 | passOn |
 
 Lv 30 取 Lv 10 的两个或 Lv 20 的两个。
 <!-- gdd:end talents -->
@@ -404,6 +416,9 @@ Lv 30 取 Lv 10 的两个或 Lv 20 的两个。
 | `shop.unlock.tide` | 1400 |
 | `shop.unlock.stone` | 1800 |
 | `shop.unlock.umbra` | 2200 |
+| `shop.unlock.amber` | 2600 |
+| `shop.unlock.comet` | 2800 |
+| `shop.unlock.charm` | 3000 |
 | `welcome.gifts` | 200 / 300 / 300 / 400 / 400 / 500 / 600 |
 | `welcome.potion` | poison |
 | `reminders.dailyHour` | 19 |
