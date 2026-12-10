@@ -7,7 +7,9 @@ import { potions } from '../potions/it';
 export const home: Widen<typeof en> = {
   title: 'Potion Siege',
   crystals: 'Cristalli',
-  stage: 'Livello {n}',
+  stage: 'Livello {n}',
+  /** A potion the tower opens (S18's batch 2), on its locked card and codex row. */
+  floor: 'Torre {n}',
   play: 'Gioca',
   potions: 'Pozioni',
   workshop: 'Bottega',
@@ -17,7 +19,8 @@ export const home: Widen<typeof en> = {
   bench: 'Riserva',
   lineupHint: 'Tocca una pozione in squadra per scambiarla con la riserva',
   lineupPick: 'Ora tocca la pozione da togliere',
-  unlockAt: 'Supera il livello {n} per sbloccare',
+  unlockAt: 'Supera il livello {n} per sbloccare',
+  unlockFloor: 'Raggiungi il piano {n} della torre per sbloccare',
   rust: 'Arrugginisce le macchine: ogni carica +{p}% danni subiti da tutto, fino a {n} cariche',
   soon: 'In arrivo',
   damageNow: 'Danni +{p}%',

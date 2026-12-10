@@ -18,7 +18,7 @@ import { newSound, parseSound, type SoundSave } from './soundSave';
 import { newSweep, parseSweep, type SweepSave } from './sweepSave';
 import { newCardSave, parseCards, type CardSave } from './cardSave';
 import { newRunes, parseRunes, type RuneSave } from './runeSave';
-import { heroUnlocked, stageUnlocks } from './roster';
+import { floorUnlocks, heroUnlocked, stageUnlocks } from './roster';
 import { BALANCE, HERO_KINDS, LINEUP, type HeroKind } from './types';
 
 /** The save's format. A build reading a save of a higher version (an OTA rollback) keeps what it
@@ -185,6 +185,10 @@ export function parseMeta(raw: string | null): MetaSave {
   out.challenge = parseChallenge(data.challenge);
   out.welcome = parseWelcome(data.welcome, out.runs);
   out.endless = parseEndless(data.endless);
+  // a tower floor reached before it unlocked a potion (S18's batch 2) gives it now, as reaching it would
+  const towered = floorUnlocks(out.endless.best).filter((k) => !out.unlocked.includes(k));
+  for (const k of towered) out.heroes[k] = unlockLevel(out, k);
+  out.unlocked = HERO_KINDS.filter((k) => out.unlocked.includes(k) || towered.includes(k));
   out.sound = parseSound(data.sound);
   out.alchemy = parseAlchemy(data.alchemy);
   out.achievements = parseAchievements(data.achievements, reach(out));

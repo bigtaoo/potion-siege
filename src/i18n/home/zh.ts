@@ -7,7 +7,9 @@ import { potions } from '../potions/zh';
 export const home: Widen<typeof en> = {
   title: '药水围城',
   crystals: '晶石',
-  stage: '第 {n} 关',
+  stage: '第 {n} 关',
+  /** A potion the tower opens (S18's batch 2), on its locked card and codex row. */
+  floor: '塔 {n} 层',
   play: '出战',
   potions: '药剂',
   workshop: '工坊',
@@ -17,7 +19,8 @@ export const home: Widen<typeof en> = {
   bench: '替补',
   lineupHint: '点击出战的药剂，与替补交换',
   lineupPick: '再点一瓶要换下的药剂',
-  unlockAt: '通关第 {n} 关解锁',
+  unlockAt: '通关第 {n} 关解锁',
+  unlockFloor: '炼金塔第 {n} 层解锁',
   rust: '命中使机械生锈：每层受到所有伤害 +{p}%，最多 {n} 层',
   soon: '即将开放',
   damageNow: '伤害 +{p}%',

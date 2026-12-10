@@ -49,12 +49,26 @@ export function stageUnlocks(stage: number): HeroKind[] {
   });
 }
 
+/** The tower floor whose first reaching unlocks a potion (S18's batch 2), or null. */
+export function unlockFloor(kind: HeroKind): number | null {
+  const h = BALANCE.heroes[kind];
+  return 'unlockFloor' in h ? h.unlockFloor : null;
+}
+
+/** The potions unlocked by reaching `floor` of the tower. */
+export function floorUnlocks(floor: number): HeroKind[] {
+  return HERO_KINDS.filter((k) => {
+    const f = unlockFloor(k);
+    return f !== null && f <= floor;
+  });
+}
+
 /** Whether a potion can be played and levelled: the starting four, and those unlocked since. */
 export function heroUnlocked(m: MetaSave, kind: HeroKind): boolean {
   return LINEUP.includes(kind) || m.unlocked.includes(kind);
 }
 
-/** The one place a potion gets unlocked: a stage's first clear, or the shop. False when it was
+/** The one place a potion gets unlocked: a stage's first clear, a tower floor, or the shop. False when it was
  *  open already. */
 export function unlockHero(m: MetaSave, kind: HeroKind): boolean {
   if (heroUnlocked(m, kind)) return false;

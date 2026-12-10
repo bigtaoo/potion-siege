@@ -14,6 +14,7 @@ import {
   chestReady,
   heroUnlocked,
   unlockPrice,
+  unlockFloor,
   unlockStage,
   type MetaSave,
 } from '../../sim/meta';
@@ -40,11 +41,14 @@ export function shopTab(root: Container, m: MetaSave, act: HomeActions, a: Area,
   }
   const room = bottom - top;
   const showAd = ads || hosted;
-  // the next few locked potions only, in the order they open (S18's tide opens before vine), the
-  // later ones turning up as these are bought or won; one with no stage and no price yet (S18's
-  // batch 2 until its tower floors and prices come in) is not shown
-  const opens = (k: HeroKind): number => unlockStage(k) ?? 0;
-  const known = (k: HeroKind): boolean => LINEUP.includes(k) || unlockStage(k) !== null || unlockPrice(k) !== null;
+  // the next few locked potions only, in the order they open (S18's tide opens before vine, its
+  // batch 2 on the tower after every stage's), the later ones turning up as these are bought or
+  // won; one with no stage, floor or price is not shown
+  const opens = (k: HeroKind): number => {
+    const floor = unlockFloor(k);
+    return unlockStage(k) ?? (floor === null ? 0 : 1000 + floor);
+  };
+  const known = (k: HeroKind): boolean => LINEUP.includes(k) || unlockStage(k) !== null || unlockFloor(k) !== null || unlockPrice(k) !== null;
   const locked = HERO_KINDS.filter((k) => !heroUnlocked(m, k) && known(k)).sort((a, b) => opens(a) - opens(b)).slice(0, SHOP_MOST);
   if (locked.length === 0) {
     // only the freebies: one calm panel a little above the middle
@@ -302,8 +306,10 @@ function unlockCard(m: MetaSave, act: HomeActions, kind: HeroKind, w: number, h:
     foot = b.y - bh / 2 - 14;
   }
   const at = unlockStage(kind);
+  const floor = unlockFloor(kind);
   const size = big ? 30 : 26;
-  const note = fitText(inkWrapped(at ? t('unlockAt', { n: at }) : t('codex.locked'), size, w - 40, { fill: P.inkSoft, lineHeight: size + 4 }), w - 24);
+  const how = at ? t('unlockAt', { n: at }) : floor ? t('unlockFloor', { n: floor }) : t('codex.locked');
+  const note = fitText(inkWrapped(how, size, w - 40, { fill: P.inkSoft, lineHeight: size + 4 }), w - 24);
   note.anchor.set(0.5, 1);
   note.y = foot;
   // the potion in what the name and a two-line note leave, so the potions side by side line up

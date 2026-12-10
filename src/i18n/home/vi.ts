@@ -7,7 +7,9 @@ import { potions } from '../potions/vi';
 export const home: Widen<typeof en> = {
   title: 'Potion Siege',
   crystals: 'Pha lê',
-  stage: 'Màn {n}',
+  stage: 'Màn {n}',
+  /** A potion the tower opens (S18's batch 2), on its locked card and codex row. */
+  floor: 'Tháp {n}',
   play: 'Chơi',
   potions: 'Bình thuốc',
   workshop: 'Xưởng',
@@ -17,7 +19,8 @@ export const home: Widen<typeof en> = {
   bench: 'Dự bị',
   lineupHint: 'Chạm một bình trong đội hình để đổi với bình dự bị',
   lineupPick: 'Giờ chạm vào bình muốn rút ra',
-  unlockAt: 'Qua màn {n} để mở khóa',
+  unlockAt: 'Qua màn {n} để mở khóa',
+  unlockFloor: 'Lên tầng {n} của tháp để mở khóa',
   rust: 'Đòn đánh làm máy móc gỉ sét: mỗi tầng +{p}% sát thương nhận từ mọi nguồn, tối đa {n} tầng',
   soon: 'Sắp ra mắt',
   damageNow: 'Sát thương +{p}%',

@@ -33,7 +33,7 @@ function challenge(wave: number, tier: number): ChallengeEnd {
 }
 
 const endless = (wave: number, best: number, record: boolean, next: EndlessEnd['next']): EndlessEnd => ({
-  result: { wave, before: best, record, milestones: 0 },
+  result: { wave, before: best, record, milestones: 0, unlocked: [] },
   best,
   next,
 });

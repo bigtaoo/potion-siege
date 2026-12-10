@@ -201,7 +201,7 @@ describe('endless save', () => {
     expect(first.record).toBe(true);
     expect(m.crystals).toBe(first.milestones);
     // a worse run, and the same run booked again after a revive, pay no milestone twice
-    expect(bookEndless(m, 12)).toMatchObject({ milestones: 0, record: false, before: 17 });
+    expect(bookEndless(m, 12)).toMatchObject({ milestones: 0, record: false, before: 17, unlocked: [] });
     expect(bookEndless(m, 17).milestones).toBe(0);
     const better = bookEndless(m, 21);
     expect(better.milestones).toBe(E.milestones[2].reward);

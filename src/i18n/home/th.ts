@@ -7,7 +7,9 @@ import { potions } from '../potions/th';
 export const home: Widen<typeof en> = {
   title: 'Potion Siege',
   crystals: 'คริสตัล',
-  stage: 'ด่าน {n}',
+  stage: 'ด่าน {n}',
+  /** A potion the tower opens (S18's batch 2), on its locked card and codex row. */
+  floor: 'หอ ชั้น {n}',
   play: 'เล่น',
   potions: 'โพชั่น',
   workshop: 'เวิร์กช็อป',
@@ -17,7 +19,8 @@ export const home: Widen<typeof en> = {
   bench: 'ตัวสำรอง',
   lineupHint: 'แตะโพชั่นในทีมเพื่อสลับกับตัวสำรอง',
   lineupPick: 'แตะโพชั่นที่จะเอาออก',
-  unlockAt: 'ผ่านด่าน {n} เพื่อปลดล็อก',
+  unlockAt: 'ผ่านด่าน {n} เพื่อปลดล็อก',
+  unlockFloor: 'ไปถึงชั้น {n} ของหอคอยเพื่อปลดล็อก',
   rust: 'โจมตีแล้วเครื่องจักรขึ้นสนิม: แต่ละชั้นรับความเสียหายจากทุกอย่าง +{p}% สูงสุด {n} ชั้น',
   soon: 'เร็ว ๆ นี้',
   damageNow: 'ความเสียหาย +{p}%',

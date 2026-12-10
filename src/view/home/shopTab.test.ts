@@ -33,7 +33,7 @@ const WIDE: Area = { x: 0, y: 0, w: 2400, h: 1000, wide: true };
 function save(open = false, crystals = 0, extra: HeroKind[] = []): MetaSave {
   const m = newMeta();
   m.crystals = crystals;
-  m.unlocked = open ? ['poison', 'wind', 'light', 'metal', 'vine', 'tide', 'stone', 'umbra'] : extra;
+  m.unlocked = open ? ['poison', 'wind', 'light', 'metal', 'vine', 'tide', 'stone', 'umbra', 'amber', 'comet', 'charm'] : extra;
   return m;
 }
 
@@ -126,8 +126,9 @@ describe('the potions for sale', () => {
     ['a wide page without', WIDE, false],
   ])('sell the two locked ones on %s, priced against the crystals', (_, a, ads) => {
     const poison = unlockPrice('poison')!;
-    // the late six bought, so only poison and wind are left
-    const { root, words, calls } = draw(save(false, poison, ['light', 'metal', 'vine', 'tide', 'stone', 'umbra']), a, ads, ads);
+    // the late nine bought, so only poison and wind are left
+    const late = ['light', 'metal', 'vine', 'tide', 'stone', 'umbra', 'amber', 'comet', 'charm'] as HeroKind[];
+    const { root, words, calls } = draw(save(false, poison, late), a, ads, ads);
     expect(words).toContain(t('store.unlocks'));
     expect(words).toContain(t('hero.poison'));
     expect(words).toContain(t('hero.wind'));
@@ -159,6 +160,17 @@ describe('the potions for sale', () => {
     const { words } = draw(m, PHONE, true, true);
     for (const k of ['tide', 'stone', 'umbra'] as const) expect(words).toContain(t(`hero.${k}`));
     expect(words).not.toContain(t('hero.vine'));
+  });
+
+  it("sell the tower's three after every stage's, saying the floor that opens each", () => {
+    const m = save(false, 99999);
+    m.unlocked = ['poison', 'wind', 'light', 'metal', 'vine', 'tide', 'stone'];
+    const { words } = draw(m, PHONE, true, true);
+    for (const k of ['umbra', 'amber', 'comet'] as const) expect(words).toContain(t(`hero.${k}`));
+    expect(words).not.toContain(t('hero.charm'));
+    const all = words.join(' ');
+    for (const n of [40, 50]) expect(all).toContain(t('unlockFloor', { n }).split(' ').slice(0, 2).join(' '));
+    expect(on(pill(draw(m, PHONE, true, true).root, String(unlockPrice('comet'))))).toBe(true);
   });
 
   it.each([

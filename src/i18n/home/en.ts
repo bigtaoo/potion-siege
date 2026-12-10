@@ -6,7 +6,9 @@ import { potions } from '../potions/en';
 export const home = {
   title: 'Potion Siege',
   crystals: 'Crystals',
-  stage: 'Stage {n}',
+  stage: 'Stage {n}',
+  /** A potion the tower opens (S18's batch 2), on its locked card and codex row. */
+  floor: 'Tower {n}',
   play: 'Play',
   potions: 'Potions',
   workshop: 'Workshop',
@@ -16,7 +18,8 @@ export const home = {
   bench: 'Reserve',
   lineupHint: 'Tap a potion in the lineup to swap it for the reserve',
   lineupPick: 'Now tap the potion to take out',
-  unlockAt: 'Clear stage {n} to unlock',
+  unlockAt: 'Clear stage {n} to unlock',
+  unlockFloor: 'Reach floor {n} of the tower to unlock',
   rust: 'Hits rust machines: each stack +{p}% damage taken from everything, up to {n} stacks',
   soon: 'Coming soon',
   damageNow: 'Damage +{p}%',

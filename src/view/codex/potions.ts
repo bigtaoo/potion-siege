@@ -4,7 +4,7 @@
 
 import { Container, Graphics, type Text } from 'pixi.js';
 import { t } from '../../i18n';
-import { heroUnlocked, unlockStage, type MetaSave } from '../../sim/meta';
+import { heroUnlocked, unlockFloor, unlockStage, type MetaSave } from '../../sim/meta';
 import { BALANCE, HERO_KINDS, type HeroKind } from '../../sim/types';
 import { potionLook } from '../art';
 import { scrollList } from '../scroll';
@@ -93,8 +93,10 @@ function heroRow(m: MetaSave, kind: HeroKind, rw: number, rh: number, name: Text
   r.addChild(new Graphics().roundRect(-rw / 2 + 10, -ph / 2, sw, ph, 16).fill(open ? HERO_COLORS[kind] : GREY).stroke({ width: 4, color: LIGHT.edge }));
   name.position.set(sx, -ph * 0.17);
   const at = unlockStage(kind);
-  const sub = fit(label(open ? t('level', { n: m.heroes[kind] }) : at ? t('stage', { n: at }) : t('codex.locked'), Math.min(30, rh * 0.25), { fill: P.cream, stroke: { color: P.line, width: 6 } }), sw - (open ? 24 : 64));
-  // a locked one's line is just the stage that opens it, short enough to stay big, with room on
+  const floor = unlockFloor(kind);
+  const shut = at ? t('stage', { n: at }) : floor ? t('floor', { n: floor }) : t('codex.locked');
+  const sub = fit(label(open ? t('level', { n: m.heroes[kind] }) : shut, Math.min(30, rh * 0.25), { fill: P.cream, stroke: { color: P.line, width: 6 } }), sw - (open ? 24 : 64));
+  // a locked one's line is just the stage (or tower floor) that opens it, short enough to stay big, with room on
   // its left for the lock
   sub.position.set(open ? sx : sx + 20, ph * 0.23);
   r.addChild(name, sub);

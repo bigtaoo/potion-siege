@@ -4,7 +4,8 @@
 
 import { baseSetup, type BattleSetup } from './battleSetup';
 export { SAVE_VERSION, WORKSHOP_IDS, SEEN_TABS, newMeta, parseMeta, maxStage, type MetaSave, type ShopSave, type SeenTab, type WorkshopId } from './metaSchema';
-export { heroCost, buyHero, canLevel, raiseHero, unlockStage, heroUnlocked, unlockHero, swapLineup, benched, unlockPrice, buyUnlock } from './roster';
+export { heroCost, buyHero, canLevel, raiseHero, unlockStage, unlockFloor, heroUnlocked, unlockHero } from './roster';
+export { swapLineup, benched, unlockPrice, buyUnlock } from './roster';
 export { workshopCost, workshopValue, buyWorkshop, runReward, applyRun, DOUBLES_PER_DAY, doublesLeft, Purse, endOffers, type RunResult, type Reward } from './economy';
 export { stageHp, heroDamage, battleSetup, baseSetup, type BattleSetup, type BattleModifiers } from './battleSetup';
 export { FIRST_SEED, firstSeed } from './firstSeed';
