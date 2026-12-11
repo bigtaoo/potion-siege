@@ -37,7 +37,11 @@ describe('the iap field', () => {
   });
 
   it('drops what does not fit', () => {
-    const iap = parseIap({ owned: ['noads', 'gems_l', 7, 'noads'], done: ['a', 'a', '', 3, 'x'.repeat(201)], unsent: [order('b'), { id: 'c' }, null, { ...order('d'), data: 'x'.repeat(4001) }] });
+    const iap = parseIap({
+      owned: ['noads', 'gems_l', 7, 'noads'],
+      done: ['a', 'a', '', 3, 'x'.repeat(201)],
+      unsent: [order('b'), { id: 'c' }, null, { ...order('d'), data: 'x'.repeat(4001) }],
+    });
     expect(iap).toEqual({ owned: ['noads'], done: ['a'], unsent: [order('b')] });
     for (const bad of [null, [], 'x', 3]) expect(parseIap(bad)).toEqual(newIap());
   });

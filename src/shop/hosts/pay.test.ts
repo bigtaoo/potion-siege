@@ -16,7 +16,8 @@ describe("Playgama's payments", () => {
       {
         purchase: (id: string) => Promise.resolve({ id, orderId: 'A1' }),
         consumePurchase: (id: string) => void consumed.push(id),
-        getCatalog: () => Promise.resolve([{ id: 'gems_s', price: '0.99 USD' }, { id: 'other', price: '1' }, { id: 'noads', priceValue: 3.99, priceCurrencyCode: 'USD' }]),
+        getCatalog: () =>
+          Promise.resolve([{ id: 'gems_s', price: '0.99 USD' }, { id: 'other', price: '1' }, { id: 'noads', priceValue: 3.99, priceCurrencyCode: 'USD' }]),
         getPurchases: () => Promise.resolve([{ id: 'noads', purchaseToken: 'T' }, { id: 'gems_s' }, 'junk']),
       },
       () => void flushed++,
@@ -50,7 +51,8 @@ describe("Yandex's payments", () => {
     const list = Object.assign([{ productID: 'gems_m', purchaseToken: 'tk2' }, { productID: 'nope', purchaseToken: 'x' }], { signature: 'SIG' });
     const p = yandexPay(
       {
-        purchase: (o: { id: string; developerPayload?: string }) => Promise.resolve({ purchaseData: {}, productID: o.id, purchaseToken: 'tk1', signature: `s-${o.developerPayload ?? ''}` }),
+        purchase: (o: { id: string; developerPayload?: string }) =>
+          Promise.resolve({ purchaseData: {}, productID: o.id, purchaseToken: 'tk1', signature: `s-${o.developerPayload ?? ''}` }),
         consumePurchase: (t: string) => Promise.resolve(void consumed.push(t)),
         getCatalog: () => Promise.resolve([{ id: 'gems_m', price: '399 YAN' }]),
         getPurchases: () => Promise.resolve(list),

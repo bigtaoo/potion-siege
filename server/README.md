@@ -71,8 +71,8 @@ that changes them recreates it). Every night at 03:00 UTC, and once at start whe
 pass is missing, it writes into `/home/deploy/potion-siege/backups`:
 
 - `events-YYYY-MM-DD.ndjson.gz`, each finished day's events, gzipped;
-- `state-YYYY-MM-DD.ndjson.gz`, a snapshot of every save copy (`data/saves`) and leaderboard
-  (`data/boards`): one line `{"path":"saves/<f>.json","mtime":<ms>,"body":"…"}` a file and a last
+- `state-YYYY-MM-DD.ndjson.gz`, a snapshot of every save copy (`data/saves`), leaderboard
+  (`data/boards`) and purchase record (`data/iap`, since S21): one line `{"path":"saves/<f>.json","mtime":<ms>,"body":"…"}` a file and a last
   line `{"end":true,"files":<n>}`, so a snapshot cut short is told from a whole one;
 - `status.json`, how the last pass went.
 
@@ -166,6 +166,10 @@ ssh blightbloom 'cd /home/deploy/potion-siege/backups && for f in events-*.ndjso
 A save copy deleted from `data/saves` is in no snapshot from the next night on; the older
 snapshots holding it go within 30 days, here and in the bucket.
 
+A copy's purchase record (`data/iap/<id>.json`, and its orders in `data/iap/orders.json`) is a
+record of a sale (S21). Whether a deletion request removes it, and what the privacy policy says
+about it, is the owner's to settle; until then it stays.
+
 ## Save copies
 
 The game also keeps a copy of each player's save here, whatever their statistics choice
@@ -253,6 +257,60 @@ S19 (runes) adds two event names to `collector.mjs`: `rune` (a drop rolled into 
 ```
 aa7512fd0a18ed1238bd440848b0d755ce82cdd04f50216af0342e683ec12121  collector.mjs  (2 event names, S19)
 ```
+
+## Purchases (S21, 2026-12-11)
+
+`POST /iap` (`server/iap.mjs`) keeps a web purchase the game has already handed out, with its
+host's proof: `{id, token, platform, product, order, data}`, the save copy's id and secret as
+`POST /l` takes them. The game grants first and sends after (it keeps the order in `iap.unsent`
+until the server answers 200, 400 or 422), so a check that fails takes nothing back: the server
+logs `iap: copy <id> marked: …` and that copy's scores stay off the leaderboards (`POST /l`
+answers 422). The checks:
+
+- `playgama`: the purchase as Bridge handed it back, sent to Playgama's
+  `https://playgama.com/api/bridge/v1/verify`; no answer or 5xx answers 503 and the game sends
+  again later.
+- `yandex`: the signed purchase (`signature.base64(JSON)`) checked with HMAC-SHA256 under
+  `YANDEX_IAP_KEY`, the key from the game's purchases page in the Yandex Games console. Put it in
+  `.env` on the box as `PS_YANDEX_IAP_KEY=<key>` (`docker-compose.yml` hands it to the collector);
+  without it Yandex purchases are kept unchecked.
+- `ios`: kept unchecked (the App Store checks its own receipts).
+
+An order counts once: the same copy sending it again hears 200, another copy hears 422 and is
+marked. Records are in `data/iap`: `<copy id>.json` (its orders, at most 500, and the mark) and
+`orders.json` (host:order to copy). They are in the nightly snapshot (`backup.mjs` `STATE_DIRS`)
+and never pruned. There is no `GET /iap`: a player's purchases come back from the host
+(`getPurchases`) and from the save copy, never by an id anyone could send. Budget: 10 requests
+and 256 KB a minute per address; a body is at most 64 KB, a proof 16 KB.
+
+**Install order.** `docker-compose.yml` changed (the collector's `environment`), and it is one of
+the three hand-installed files, so:
+
+1. Install the hand files as under "Installing the hand files" and check their hashes. A compose
+   file that names `PS_YANDEX_IAP_KEY` runs the old collector unchanged.
+2. Add `PS_YANDEX_IAP_KEY=<key>` to `/home/deploy/potion-siege/.env` (optional; leave it out
+   until Yandex purchases are switched on).
+3. Push: the deploy takes the modules (`iap.mjs` is new; the `Dockerfile` copies `*.mjs`) and
+   recreates the collector with the new environment. Check the box's `box-sha256` lines and the
+   running image against these (LF line ends, `tr -d '\r' < server/<f> | sha256sum`):
+
+   ```
+   4489f3932c99b1c58a791eb30a4cd152b4a1875e420b903d655ffb39c48d3c53  iap.mjs  (new)
+   b37dd05a329b147ed260c1a87b9179c8f03a413c7619c615d120f1c05851a61c  collector.mjs  (POST /iap, marked copies off the boards)
+   2e651ede8d215626414e6083ff7106d99d184b11a5ea981bd594d20eb4ce8a9d  collectorLimits.mjs  (iap budget)
+   4bca20ba88ed9c3b6b007e080d4858bbc64c1e03f338b62ce8d3dc0ae6a09007  backup.mjs  (iap/ in the snapshot)
+   29a918e7929babfe838be9018452a90be62bdefbed374f16ad0ead529a4d62cf  restore.mjs  (comment only)
+   234a546c1b4fd3c3fa007eb91ed289eb368c3bc75b2a014722a1f81cc8bb9479  docker-compose.yml  (hand file: YANDEX_IAP_KEY)
+   ```
+
+   ```bash
+   ssh blightbloom 'docker exec ps-collector sh -c "cd /app && sha256sum iap.mjs collector.mjs collectorLimits.mjs backup.mjs restore.mjs"'
+   curl -s -o /dev/null -w '%{http_code}\n' -X POST -d '{}' https://ps.gamestao.com/iap   # 400: the route is there
+   ```
+
+The web builds with a shop send to `/iap` only beside a server leaderboard; before this server is
+up they keep their orders in `iap.unsent` and send them later, so the order of install and release
+does not lose a purchase.
 
 ## Remote config
 

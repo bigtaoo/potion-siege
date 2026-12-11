@@ -16,6 +16,10 @@ services:
     volumes:
       # one NDJSON file per UTC day and replays/ (deploy user = uid 1000 = the image's `node`)
       - ./data:/data
+    environment:
+      # Yandex Games' purchase key (its console's purchases page) from .env: POST /iap checks signed
+      # purchases with it; unset, they are kept unchecked (server/iap.mjs, server/README.md "Purchases")
+      YANDEX_IAP_KEY: ${PS_YANDEX_IAP_KEY:-}
     logging: &logging
       driver: json-file
       options:

@@ -36,9 +36,9 @@ export const STALE_MS = 26 * 3600_000;
 const DAY_MS = 86_400_000;
 /** The backed-up files' names, with the day they belong to. */
 export const BACKUP_NAME = /^(events|state)-(\d{4}-\d{2}-\d{2})\.ndjson\.gz$/;
-/** The names of the files a snapshot takes from saves/ and boards/ (no folder, no temp file). */
+/** The names of the files a snapshot takes from saves/, boards/ and iap/ (no folder, no temp file). */
 export const FILE_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]*\.json$/;
-export const STATE_DIRS = /** @type {const} */ (['saves', 'boards']);
+export const STATE_DIRS = /** @type {const} */ (['saves', 'boards', 'iap']);
 
 /** @param {number} ms */
 export const dayOf = (ms) => new Date(ms).toISOString().slice(0, 10);

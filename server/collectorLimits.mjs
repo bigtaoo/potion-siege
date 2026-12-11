@@ -9,7 +9,7 @@ export const MAX_BODY = 64 * 1024;
 /** A battle's replay (POST /r), or a proof's with its save (POST /p): a long endless run's commands come to well under this. */
 export const MAX_REPLAY = 256 * 1024;
 
-/** @typedef {'events' | 'replays' | 'saves' | 'boards' | 'config' | 'proofs' | 'friends' | 'duels'} Rate */
+/** @typedef {'events' | 'replays' | 'saves' | 'boards' | 'config' | 'proofs' | 'friends' | 'duels' | 'iap'} Rate */
 /** @typedef {{ requests: number, bytes: number }} Budget */
 /** @typedef {import('node:http').IncomingMessage} Req */
 
@@ -34,6 +34,7 @@ export const RATES = {
   proofs: { requests: 20, bytes: 4 * 1024 * 1024 },
   friends: { requests: 30, bytes: 32 * 1024 },
   duels: { requests: 20, bytes: 4 * 1024 * 1024 },
+  iap: { requests: 10, bytes: 256 * 1024 },
 };
 
 /** The budget a request is charged to, from its method and path alone, or null for none. @param {string | undefined} method @param {string | undefined} url
@@ -48,6 +49,7 @@ export function rateOf(method, url) {
   if (method === 'POST' && url === '/p') return 'proofs';
   if (method === 'POST' && url === '/f') return 'friends';
   if (method === 'POST' && url === '/d') return 'duels';
+  if (method === 'POST' && url === '/iap') return 'iap';
   return null;
 }
 
