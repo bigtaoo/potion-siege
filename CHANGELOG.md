@@ -28,23 +28,27 @@ What each platform runs, and what changed between the builds players got. Newest
   `node scripts/symbolicate.mjs <build> <src>`, which fetches CI's targets when `maps/<build id>/` is missing
   or has no map for that chunk, for example
   `node scripts/symbolicate.mjs 1.0.0+abc1234 index-DxEFrbT0.js:412:10422`.
-- **Main chunk budget.** Every build fails when the entry chunk is over 316 KB gzipped
-  (scripts/bundleBudget.mjs; 305.4 KB on 2026-12-08, raised from 310 for S09/S11). Raise it only on purpose, with a line in docs/perf.md.
+- **Main chunk budget.** Every build fails when the entry chunk is over 318 KB gzipped
+  (scripts/bundleBudget.mjs; raised from 310 to 316 for S09/S11 and to 318 for S13). Raise it only on purpose, with a line in
+  docs/perf.md. The 1.0.0 sizes are in its section below.
 
-## Live now (2026-12-08)
+## Live now (2026-12-11)
 
 | Platform | Live commit | Build | Since | Source |
 | --- | --- | --- | --- | --- |
 | Web, p.gamestao.com | 89daf9f | 0.0.1+89daf9f | 2026-12-07 | the live page's beacon `b=` |
 | Playgama catalog | da29a68 | 0.0.1+da29a68 | 2026-12-03 12:33 UTC | Playgama console, release of archive `potion-siege-0.0.1-da29a68` |
 | Playgama sandbox | c5f65df | 0.0.1+c5f65df | 2026-10-28 | Playgama console (`get_publications`) |
-| CrazyGames | none: the Basic Launch was rejected on 2026-11-05 | 未知 (unknown) whether the build in review was e5dd0e2 or b2c38b7 | — | ref/store/crazygames/SUBMIT.md, telemetry |
-| Yandex Games | 未知 (unknown): no upload on record | — | — | ref/design/platforms-2026-12.md lists the upload as the owner's step |
+| CrazyGames | none: the Basic Launch was rejected on 2026-11-05. Which build was in review, e5dd0e2 or b2c38b7, was not written down at the time | — | — | ref/store/crazygames/SUBMIT.md, telemetry |
+| Yandex Games | none: no upload on record up to 2026-12-11 | — | — | ref/design/platforms-2026-12.md lists the upload as the owner's step |
 | iOS | not on the App Store; TestFlight 1.0 (18) | 0.0.1+828c7ed | 2026-10-22 | docs/ios.md |
+| Android | none: debug builds only, no Play account | — | — | docs/android.md |
 
-## 1.0.0 — not uploaded yet
+## 1.0.0 — packaged 2026-12-11, not uploaded yet
 
-The version the next platform upload carries. Since da29a68, the Playgama build:
+The version the next platform upload carries. Packages built and tagged locally (not pushed) in S23:
+`playgama-v1.0.0`, `cg-v1.0.0`, `yandex-v1.0.0`, `ios-v1.0.0`; build `1.0.0+<commit>` as the tags name it.
+Since da29a68, the Playgama build:
 
 - Visual polish: rigs and bar trims cost fewer sprites on a crowded field, fainter road marks, slower neck
   marks.
@@ -58,6 +62,26 @@ The version the next platform upload carries. Since da29a68, the Playgama build:
   shows the lab as a locked card until stage 50.
 - Releases: hidden source maps kept per build, `scripts/symbolicate.mjs`, the main chunk's gzip budget,
   Dependabot, and `npm audit` in CI. Most of this is already on the web as 0.0.1+89daf9f.
+- Sound: seven music loops that fade between scenes, sounds for the new potions and for rewards, and
+  separate music and effects volumes. On Playgama the sound files load after `game_ready`.
+- Rewards are shown: chests open, gains count up, and a new potion gets its own reveal.
+- The field reads better: enemies have an outline, the ground has detail, and critical hits show gold numbers.
+- Every hero card has a painted icon, and every star level has its own crowned bottle.
+- Story: the alchemist Merrick opens after the first battle, each chapter gets a title card, and bosses
+  taunt.
+- Speed ×1/×2/×3, auto-merge after stage 5, three-star sweeps, desktop keys, colourblind marks and large
+  text, all in a "Play and access" panel.
+- Six new potions: tide, stone and umbra by stage; amber, comet and charm by tower floor or in the shop.
+- New enemies (mole, shield, mortar, egg and mites) and stages with goals: hold, escort or light the beacon.
+- Potion cards and chests: a level needs crystals and that potion's cards. Runes in three slots, from
+  challenges and the tower.
+- A 28-day season pass with limited-time events, and a paid shop on Playgama and Yandex (no ads, a
+  starter pack, three crystal packs, the paid track). The Playgama Bridge config lists the six products.
+- A share picture, friend codes and duels against a friend's replay.
+- On Playgama, saves stay in Bridge only (rule 3.2.1).
+- Behind the scenes: one screen state machine, endless and weekly scores in the top 50 need a replay
+  proof, a remote table can tune numbers once its key is set, nightly backups to R2, and an Android shell
+  (debug builds). The save format is now version 5; an older build cannot read it.
 
 ## 0.0.1 builds that went out
 

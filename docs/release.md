@@ -10,7 +10,8 @@
 - [ ] 新事件、新存储键、新 SDK 已写进 [events.md](events.md)（`EVENT_NOTES`）和隐私政策 `public/privacy.html`
 - [ ] 改了 `server/` 的 Dockerfile、docker-compose.yml 或 ci-deploy.sh：先按 `server/README.md`「Installing the hand files」手装到服务器并核对哈希，再推送。CI 部署会核对每个发出文件的哈希，不符就失败（CI 只在变量打开时部署）
 - [ ] 商店文字（`store/<lang>/`）和游戏里的实际玩法一致：法术、药水数、关卡数
-- [ ] 记下这次的构建提交号
+- [ ] 记下这次的构建提交号；构建号是 `<版本>+<提交>`（`scripts/buildId.mjs`），包里带 `-dirty` 的不上传
+- [ ] 出包的提交上打本地附注标签 `<平台>-v<版本>`（`playgama-v`、`cg-v`、`yandex-v`、`ios-v`，见 [CHANGELOG.md](../CHANGELOG.md)「How a release is named」）。标签不推；`ios-v*` 推上去就开 TestFlight 构建
 
 ## 1. Playgama
 
@@ -24,6 +25,8 @@
 - [ ] 目录：`get_submission_state`（reviewType AUTO）→ `send_playgama_catalog_update`（**每次都要负责人点头**，它跳过审核）；更新说明存到 `ref/store/playgama_update_note_<sha>.txt`
 - [ ] 换了画面就重做宣传图和视频（`ref/store/playgama_assets/`）
 - [ ] 改 [store-listing.md](store-listing.md) 里「目录跑的是哪个构建」那句和 [STATUS.md](STATUS.md)
+- [ ] 内购（S21）：控制台建 6 个商品，ID 和包里 `playgama-bridge-config.json` 的 `payments`（`vite.playgama.config.js` 的 `BRIDGE_CONFIG`）一致：`noads`、`starter`、`gems_s`、`gems_m`、`gems_l`、`pass`；价格在控制台定（美元参考价见 `ref/design/s21-web-iap.md` 第零节、第三节）。没建的商品游戏里不显示
+- [ ] 规则审计 [`ref/design/playgama-rules-audit.md`](../ref/design/playgama-rules-audit.md)：3.3.2 的声音文件到位、八的跟进（1.2.4 收集器、1.2.5 外部请求、1.2.6 外链、3.4.2 语言、1.5.2 Esc）做完之前，不传新包
 
 ## 2. CrazyGames
 
@@ -41,7 +44,7 @@
 
 ## 3. Yandex Games
 
-来源：`ref/design/platforms-2026-12.md` (a)。到 2026-12-08 仓库里没有提交记录。
+来源：`ref/design/platforms-2026-12.md` (a)。到 2026-12-11 仓库里没有提交记录。
 
 - [ ] 负责人：签合同、开收款（外国个人要先注册 Yandex 广告网络，满 18 岁）
 - [ ] 负责人：Games Console 新建草稿（新账号同时只能有一个申请）
@@ -54,6 +57,7 @@
 - [ ] 自测：预览链接加 `?debug-mode=16`；或 `npm run dev:yandex` 套 Yandex 的开发代理
 - [ ] 遥测在 Yandex 上是关的（`COLLECTOR_ON_YANDEX = false`），同意面板也不显示（bbb4a87）。要打开遥测：先在草稿的 CSP 页申请 `ps.gamestao.com`
 - [ ] **被拒一次，下次的等待翻倍**（24 小时 → 2 天 → 4 天 …）：第一次就要过
+- [ ] 内购（S21）：Games Console 的商品页建 6 个商品，ID 和游戏一致：`noads`、`starter`、`gems_s`、`gems_m`、`gems_l`、`pass`（建议价见 `ref/design/s21-web-iap.md` 第三节）；打开消耗功能；把商品页的密钥放进服务器 `.env` 的 `PS_YANDEX_IAP_KEY`（第 7 节）
 - [ ] 审核一般 3～5 个工作日
 
 ## 4. iOS
@@ -114,3 +118,92 @@
 - [ ] Play Games 登录当存档主人（像 Game Center，桥版本 3）
 - [ ] Play Billing 去广告卡（S21）
 - [ ] 热更新：`ota-android` 工作流把网页层发到 `https://ps-ota.gamestao.com/android/manifest.json`（工作流和托管归 S12/S13），规则照 iOS
+
+## 7. 服务器手装（1.0.0，2026-12-11 核对）
+
+机器上的文件 = `origin/main` d0710e9。本地 `main` 推送之前，负责人按 `server/README.md`「Installing the hand files」先装三个手装文件并核对哈希，
+再推送；14 个新模块和 7 个从 `scripts/` 搬进 `server/` 的模块由 CI 部署（`Dockerfile` 复制 `*.mjs`），推送后核对 `box-sha256` 行。
+哈希按 LF 行尾算：`tr -d '\r' < server/<f> | sha256sum`。
+
+手装文件（3 个）：
+
+```
+80c128aa30552037709dae87a67646f98d8e9149a7cd1fa8b85761237e20775b  Dockerfile
+234a546c1b4fd3c3fa007eb91ed289eb368c3bc75b2a014722a1f81cc8bb9479  docker-compose.yml
+de89250e0cb73a2da33f9c32936d2742b067e0943e8ff70578a74b09c927597b  ci-deploy.sh
+```
+
+新模块（14 个，CI 部署）：
+
+```
+4bca20ba88ed9c3b6b007e080d4858bbc64c1e03f338b62ce8d3dc0ae6a09007  backup.mjs        S03 每晚备份
+b88354476fcec0abbbb08c0a98fdd657cb8d9cc95e808c7b3f5480159a33ab40  boardTrust.mjs    S13 / S21 不可信名单
+f56b98ee6d023a884518d2947edfcddb4c65e187226f7f6514ed397c507c1034  duels.mjs         S22 /d
+7563023892d1d63109439147641df6e9ca196a630786a62a990ca18ad82f4fdd  eventKeys.mjs     S18 事件字段
+c30ac0d3df0ea2614c5778df613fbe1808f0d6691cd1fcf0afb35f42ad45b483  friends.mjs       S22 /f
+4489f3932c99b1c58a791eb30a4cd152b4a1875e420b903d655ffb39c48d3c53  iap.mjs           S21 /iap
+c368b1f39897d4670742cf637f3e235f19b0af59de974a91cf4b66e2269b7467  proofCheck.mjs    S13 回放证明
+15c692e9988b380a306538b7c46fce1cb3eabe6ee8f4d5b62fb4ec1a42bcf6ba  proofDesk.mjs     S13 /p
+768086df299b035fd28da11c71a496ab90c4d3c6fee630b870e7ab30a09480ba  proofWorker.mjs   S13
+1d77273b75e34188e4ca54703cccd6910387ab293a1885fa85d37f595086cdaf  remoteConfig.mjs  S12 /c
+02ceb16672fa3e1a37e85e309e4ea1a917b6c202607d9feb5eb957392125b308  remoteKeys.mjs    S12
+29a918e7929babfe838be9018452a90be62bdefbed374f16ad0ead529a4d62cf  restore.mjs       S03 恢复
+cd31e728e5c5531bff766016fede9ff1da7291b0e0c6e539ff26acc605d86e53  s3.mjs            S03 R2 签名
+c53381b55c37f05c2855f8edd4e93dae166071ece6e9a88fa26cc763a06ae48e  socialStore.mjs   S22
+```
+
+搬家并改过的模块（7 个，原在 `scripts/`）：
+
+```
+916f68487bc0909fffa6096188bef20bcbd2754d9926119b22ea138ae64d8971  cgToken.mjs
+b37dd05a329b147ed260c1a87b9179c8f03a413c7619c615d120f1c05851a61c  collector.mjs
+2e651ede8d215626414e6083ff7106d99d184b11a5ea981bd594d20eb4ce8a9d  collectorLimits.mjs
+511cdde02a35086a6647fe733578b1beeb7b11874fdd0163ca7ad5a409b7c8d1  eventFiles.mjs
+6246f084bf5204af4d08625a42ac1498f06b82cb238eee04cdfa1b9731bcdd68  leaderboard.mjs
+ebec715a09cdeb6261c72916fec19a0035e7912ac2cbf6a0a83cdaa7ac5dfd0d  replayShelf.mjs
+f4edf1315bf8df301bf3de2a605ebb71c3fbd91b9ea0db30885d1c16f2339db0  saveVault.mjs
+```
+
+这些哈希是 2026-12-11 本地 `main` 的；推送前用上面的命令按要推的提交重算一遍，不要照抄。
+
+## 8. 1.0.0 负责人要做的事（2026-12-11）
+
+1.0.0 的四个包在 S23 打好、打了本地标签（见 [CHANGELOG.md](../CHANGELOG.md) 1.0.0 一节），**都没上传**。下面是代码做不了、只能负责人做的，按平台分。
+
+**服务器（所有平台共用，先做）**
+
+- [ ] 按第 7 节装三个手装文件、核对哈希，然后推送本地 `main`（推送才会部署 21 个模块和网页）
+- [ ] R2：按 `server/README.md`「Setting up the bucket (once)」建 EU 桶和只限该桶的令牌，把五行 `PS_R2_*` 写进机器上的 `.env`；然后做一次恢复演练（「Restoring, and the drill」，本地那一半 S03 做过）
+- [ ] 远程配置签名密钥（S12）：`node scripts/remoteConfig.mjs keygen <仓库外的文件夹>`，私钥放进密码管理器，公钥贴进 `src/remote/publicKey.ts` 的 `REMOTE_PUBLIC_KEY` 再出包。不设这一步，游戏不拉远程表，S20 的限时活动也不会开
+- [ ] 第一张活动表（S20）：密钥设好之后按 `server/README.md`「Limited-time events」签名并放到机器上
+
+**Playgama**
+
+- [ ] 控制台建 6 个商品并定价：`noads`、`starter`、`gems_s`、`gems_m`、`gems_l`、`pass`（`replace_in_app_products` 会替换整张表，要负责人点头）；确认内购分成合同
+- [ ] 规则 3.3.2：按 `ref/design/sound-list.md` 找 7 首曲子和 30 个音效（CC0 或付费工具），记下出处和授权，交给代码登记
+- [ ] 把 `ref/design/playgama-rules-audit.md` 第七节的问题发给 Playgama（审核联系渠道）
+- [ ] 规则审计第八节的改动（1.2.4 收集器、1.2.5 外部请求、1.2.6 外链、3.4.2 语言、1.5.2 Esc）还没写；写完、声音文件到位之后再上传新包，上传、沙盒、目录更新都要负责人点头
+
+**Yandex Games**
+
+- [ ] 签合同、开收款，新建草稿；建排行榜 `endless`、`stars`、`dailychallenge`，勾选云存档
+- [ ] 合同 Active 后建 6 个商品（扬价见 `ref/design/s21-web-iap.md` 第三节），打开消耗功能，加测试购买账号
+- [ ] 购买页的密钥写进机器 `.env` 的 `PS_YANDEX_IAP_KEY`
+- [ ] 在草稿的 CSP 页申请 `ps.gamestao.com`（批下来之前订单留在本机，遥测也是关的）
+- [ ] 上传 `potion-siege-yandex.zip`（标签 `yandex-v1.0.0`）、填商店页、提交审核（第 3 节）
+
+**CrazyGames**
+
+- [ ] 决定是否再提交：先过 [crazygames-retro.md](crazygames-retro.md) §6 的条件；1.0.0 包（`cg-v1.0.0`）没有付费商店（S21 只做 Playgama 和 Yandex）
+- [ ] 要提交的话按第 2 节：封面、预告片、打开 Progress Save、QA 工具
+
+**iOS**
+
+- [ ] 1.0.0 改了原生壳（Podfile 加了 CapacitorHaptics），所以要新的商店构建，不能只走热更新：推送 `ios-v1.0.0` 标签或手动跑 `release-ios.yml`，构建号 = 那次运行号（上一个是 18）
+- [ ] 真机核对测试广告、UMP 同意弹窗、沙盒购买和恢复免广告卡
+- [ ] 送审构建打开 AdMob `live`；商店页、隐私标签、截图；提交 App Review
+- [ ] 以后要在 iOS 卖水晶、新手包、付费轨，先在 App Store Connect 建商品
+
+**Android**
+
+- [ ] 第 6 节「账号和后台」「正式包」全部：Play 开发者账号、AdMob 应用和单元、上传密钥（仓库外）、隐私政策加 Android、数据安全表单、内部测试轨道
