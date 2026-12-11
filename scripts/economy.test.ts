@@ -42,6 +42,7 @@ import { CHAPTER_COUNT } from '../src/sim/chapters';
 import { offFrontier } from './economyStars';
 import { runeTally, tendRunes } from './economyRunes';
 import { EVENT_EXTRA, eventBattles, eventRun, LIVE, newBotLive, resultOf, tendPass } from './economyLive';
+import { buyToday } from './economyBuy';
 import { claimRack, startRack } from '../src/sim/rack';
 import { bookReplay, shareOf } from '../src/sim/replayPay';
 import { bookStuck, stuckAssist } from '../src/sim/stuck';
@@ -74,6 +75,7 @@ const SWEEP_MIN = 0.1;
 
 const SOURCES = [
   'runs', 'double', 'login', 'tasks', 'chest', 'ads', 'challenge', 'achievements', 'chapter', 'stars', 'endless', 'welcome', 'rack', 'sweep', 'pass', 'event',
+  'buy',
 ] as const;
 type Source = (typeof SOURCES)[number];
 
@@ -233,6 +235,7 @@ it('economy', () => {
     let seed = 100000 * (p + 1) + (ads ? 50000 : 0);
     const log: Day[] = [];
     const live = newBotLive();
+    const bought = new Set<string>();
     let stop = 0;
     for (let d = 0; d < days; d++) {
       const today = dayName(d);
@@ -275,6 +278,7 @@ it('economy', () => {
         const now = (d + 1) * DAY_MS;
         if (!startRack(m, now)) book('rack', claimRack(m, now));
       }
+      book('buy', buyToday(m, live, d, bought));
       book('login', claimLogin(m, today));
       book('chest', claimChest(m, today));
       book('welcome', claimWelcome(m, today)?.crystals ?? 0);
