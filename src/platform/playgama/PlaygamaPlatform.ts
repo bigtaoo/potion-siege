@@ -65,7 +65,7 @@ export class PlaygamaPlatform extends WebPlatform implements Platform {
       this.paused = paused;
       this.mute();
       if (!paused) return;
-      saves?.flush();
+      void saves?.flush();
       try {
         this.pauseListener?.();
       } catch {
@@ -78,8 +78,8 @@ export class PlaygamaPlatform extends WebPlatform implements Platform {
     });
     const flush = () => saves?.flush();
     this.flushSaves = flush;
-    doc.addEventListener('visibilitychange', () => doc.visibilityState === 'hidden' && flush());
-    win.addEventListener('pagehide', flush);
+    doc.addEventListener('visibilitychange', () => void (doc.visibilityState === 'hidden' && flush()));
+    win.addEventListener('pagehide', () => void flush());
   }
 
   static async create(bridge = new PlaygamaBridge(), doc: Document = document, win: Window = window): Promise<PlaygamaPlatform> {

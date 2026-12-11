@@ -36,7 +36,7 @@ export class BridgeStore implements KeyValueStore {
     if (this.hidden()) return void this.flush();
     if (this.queued) return;
     this.queued = true;
-    this.later(() => this.flush());
+    this.later(() => void this.flush());
   }
 
   /** Sends what waits; resolves once Bridge answered (the shop waits for it before consuming). */

@@ -59,7 +59,7 @@ export class YandexPlatform extends WebPlatform implements Platform {
     });
     // a hidden tab pauses the battle as well (the audio engine silences itself)
     doc.addEventListener('visibilitychange', () => doc.visibilityState === 'hidden' && this.hold());
-    win.addEventListener('pagehide', () => this.cloud?.flush());
+    win.addEventListener('pagehide', () => void this.cloud?.flush());
   }
 
   static async create(sdk = new YandexSdk(), doc: Document = document, win: Window = window, host = location.hostname): Promise<YandexPlatform> {
@@ -175,7 +175,7 @@ export class YandexPlatform extends WebPlatform implements Platform {
 
   /** The save goes now and the battle stops, except under an ad of ours (the battle is over then). */
   private hold(): void {
-    this.cloud?.flush();
+    void this.cloud?.flush();
     if (this.adOn) return;
     try {
       this.pauseListener?.();
