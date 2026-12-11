@@ -88,7 +88,7 @@
 | 覆盖率 | 有下限和夜间任务；数字看 `npm run coverage` |
 | 冒烟、画面回归 | `npm run smoke`（网页、CrazyGames、iOS、Playgama、Yandex 五个包，平台 SDK 用假实现）在 CI 每次推送跑；`npm run visual` 20 张基准图（`visual/win32/`，2026-12-11 为 S20 的通行证按钮重做了主页 11 张）。`nightly-browser.yml` 还没在 GitHub 的机器上跑过 |
 | 发布标识 | 1.0.0；每个平台包一个本地标签 `<平台>-v<版本>`，不推送（S02） |
-| 变异测试 | 手动，`npm run mutate`，约 1.5 小时；最近一次分数见 CHANGELOG 1.0.0 |
+| 变异测试 | 手动，`npm run mutate`，约 1.5 小时；S23（2026-12-11）机器忙、约 5 小时没跑完，没有新分数；上一次 src/sim 约 89.8% |
 
 ## 4. 怎么更新这张表
 

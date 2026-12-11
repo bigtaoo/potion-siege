@@ -83,6 +83,17 @@ Since da29a68, the Playgama build:
   proof, a remote table can tune numbers once its key is set, nightly backups to R2, and an Android shell
   (debug builds). The save format is now version 5; an older build cannot read it.
 
+Checked on 2026-12-11 (S23), on a machine busy with other projects:
+
+| Check | Result |
+| --- | --- |
+| `npm run check` | typecheck, lint, file length, line width, gdd, the quick guard and all five builds pass; 3995 of 3998 unit tests pass in the full run, the other 3 (`battleTips`, `collectorSocial`) time out under load and pass when run alone |
+| Main chunk, gzip (budget 318 KB) | web 304.4 · CrazyGames 306.4 · Yandex 307.3 · Playgama 308.2 · iOS 313.8 · Android 317.7 KB |
+| Guards and number suites | `check:balance`, `check:balance:slow`, lazy, early, bosses, stars, endless, chapters, goals, sweep, targeting, spells, gaps, onboard, combos, runes, economy and balance pass; `replays` needs `telemetry/replays`, which exists only in the main checkout; `late` was stopped after 90 minutes without output |
+| `npm run visual` | 20/20 scenes as the baselines |
+| `npm run smoke` | web, CrazyGames, Playgama, Yandex and iOS each fight cleanly when run alone; five at once stalled the canvas on the busy machine |
+| `npm run mutate` | not run to the end: about 5 hours of 2456 mutants on the busy machine; the last full run scored about 89.8% on `src/sim` |
+
 ## 0.0.1 builds that went out
 
 Commits are short hashes. "Playgama" means the catalog (playgama.com/game/potion-siege) unless the line
