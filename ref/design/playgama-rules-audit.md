@@ -225,6 +225,13 @@ export const KEYS = [SAVE_KEY, LANG_KEY, PLAYER_KEY, PRIVACY_KEY, REMINDERS_KEY,
 
 ## 八、相邻规则逐条查（只读，2026-12-11，代码未改）
 
+**店主决定（2026-12-11，原话 "Accept all three"，经主会话转达）**：A1、B、C 都按推荐；代码等 S23 合并后再写。
+- A1：Playgama 上统计关（`/e` `/b` `/r` `/c`），上传留（`/s` `/l` `/p` `/iap`）；周榜和好友/对战在 Playgama 上隐藏；
+  先把 collector 开关拆成“统计”和“上传”两个。
+- B：语言只取 Bridge，兜底英文；玩家在设置里手选的语言仍优先于 Bridge。
+- C：所有平台都去掉 Esc；P 照旧关暂停面板。
+- 不需决定的两条一起做：1.2.6 读 `isExternalLinksAllowed`（好友面板的隐私按钮也藏）；1.4.7 按键表只在 Bridge `device.type` 为 desktop 时显示。
+
 规则原文都取自 `get_game_checklist`（2026-12-11 读）。行号是 main ca319e3 上的。
 
 ### 1.2.4 外部统计 ✗
@@ -242,7 +249,7 @@ export const KEYS = [SAVE_KEY, LANG_KEY, PLAYER_KEY, PRIVACY_KEY, REMINDERS_KEY,
   现在 `PlaygamaPlatform.ts:101` 的 `vaultFor(platform.collectorBlocked)` 把两者绑在一起：直接让 `collectorBlocked = true`
   会连 `/s` 上传一起关，和店主的“Keep uploads”冲突，所以必须拆。Playgama 上统计关、上传开，统计只走 `BridgeSink`。
   - 代价：Playgama 玩家的数据不再进我们的 collector，以后看 Playgama 的数要用控制台遥测（`get_game_telemetry_*`），
-    `npm run report` 里就没有 Playgama 了。**店主决定 A**。
+    `npm run report` 里就没有 Playgama 了。**店主已定 A1**（见本节开头）。
 
 ### 1.2.5 外部资源 △（看 Playgama 怎么认“资源”）
 
@@ -259,7 +266,7 @@ export const KEYS = [SAVE_KEY, LANG_KEY, PLAYER_KEY, PRIVACY_KEY, REMINDERS_KEY,
   - 内购账本 `/iap`（`shop/send.ts:14-30`）。
 - 结论：游戏离线也能玩（这些请求失败都静默），没有“需要”的东西在包外；但 `weekly` 榜和好友/对战的内容来自服务器。
   `/s` `/l` `/p` `/iap` 只上传，不改游戏内容，最像“服务”而不是“资源”。
-- 改法（**店主决定 A**，和上一条一起定）：
+- 改法（**店主已定 A1**，和上一条一起）：
   - **A1（推荐）**：Playgama 上只关统计；保留 `/s` `/l` `/p` `/iap` 上传（“Keep uploads”的延续）；
     `weekly` 榜在 Playgama 上不显示（Bridge 没有周榜重置，见 long-term plan），好友/对战在 Playgama 上隐藏（`socialOf` 加 `playgama`）。
     这样 Playgama 上没有任何从我们服务器**读进游戏**的内容。
@@ -287,7 +294,7 @@ export const KEYS = [SAVE_KEY, LANG_KEY, PLAYER_KEY, PRIVACY_KEY, REMINDERS_KEY,
 - 现状：`game/keys.ts:27-38`：Esc 关暂停面板、跳过宝箱/新药水展示、关首页面板；`view/keyList.ts:14` 按键表列 `Esc`。
   （战斗里暂停是 P，不是 Esc。）
 - 改法：`keys.ts` 不再响应 `Escape`；暂停面板用 P 关（已支持），展示用空格或点击跳过，首页面板点 × 关；按键表去掉 Esc 行。
-- **店主决定 C**：只在 Playgama 上去掉，还是所有平台都去掉（推荐全去：按键表一份，全屏的浏览器行为各平台一样）。
+- **店主已定 C**：所有平台都去掉（按键表一份，全屏的浏览器行为各平台一样）。
 
 ### 3.4.2 语言 ✗
 
@@ -304,7 +311,7 @@ export const KEYS = [SAVE_KEY, LANG_KEY, PLAYER_KEY, PRIVACY_KEY, REMINDERS_KEY,
   - `startup.ts:109` 把 `navigator.languages` 记进 `session_start`：统计，不选语言，✓（Playgama 上统计关了也就没了）。
 - 改法：Playgama 上 `languages()` 只返回 `[bridge.language()]`（没有就空，`detectLocale` 兜底 `en`）；
   `main.playgama.ts` 预取改成英文（或不预取）；`bootFail` 在 Playgama 上不接浏览器语言。
-- **店主决定 B**：玩家在设置里手选的语言是否继续优先于 Bridge（推荐保留：3.4.4 允许语言选择器，规则管的是自动判断的来源）。
+- **店主已定 B**：玩家在设置里手选的语言继续优先于 Bridge（3.4.4 允许语言选择器，规则管的是自动判断的来源）。
   `?lang` 只在开发/QA 时有人带，保留。
 
 ### 1.4.7 手机不显示按键提示 △ / 1.5.4 桌面不显示触屏控件 ✓
@@ -341,5 +348,5 @@ S22 的玩家名是词表下标拼成的（`social/api.ts` `Name = number[]`）�
 
 - 没在手机上听渲染出的 MP3，也没试循环接缝（方案是标准做法，但没验）。
 - 没往 Playgama 传测试包看审核工具怎么判。
-- 三的改法已做（见三“已做”）；八只查了没改代码，等店主定 A（统计/外部请求）、B（手选语言）、C（Esc 范围）再写。
+- 三的改法已做（见三“已做”）；八只查了没改代码；店主已定 A1/B/C（2026-12-11），等 S23 合并后在新 worktree 里写。
 - 文件通路只有单元测试（假的 AudioContext）；还没有真文件，没在浏览器里听过。
