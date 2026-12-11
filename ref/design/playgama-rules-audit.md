@@ -172,10 +172,9 @@ export const KEYS = [SAVE_KEY, LANG_KEY, PLAYER_KEY, PRIVACY_KEY, REMINDERS_KEY,
 - `bootFail`：Playgama 的失败路径传 `() => null`，不读 `localStorage` 里的语言。
 - 好友备注走 Bridge，15 种语言的标签从“只存在本设备”改成“只有你能看到”（en `Note (only you see it)`）。
   `ref/design/s22-social.md:110/342` 还写着“只在本设备”，那是 S22 当时的快照，不改。
-- **偏离店主决定 4**：`/s` 在 Playgama 上**只关了读回**（`keepSaves` 的 `get` = 恒返回 null），上传还开着。
+- **决定 4 的改定（店主 2026-12-11 确认 “Keep uploads”）**：`/s` 在 Playgama 上**只关了读回**（`keepSaves` 的 `get` = 恒返回 null），上传还开着。
   原因：服务器拿上传的那份存档（`vault.copyOf`）校验排行榜 `/l`、证明 `/p`、好友 `/f`、对战 `/d` 和 S21 的支付账本 `/iap`；
-  全关会让这五样在 Playgama 上全部失效。规则管的是“存档只从 Bridge 读写”，上传副本不是读档。若店主要全关，改 `keepSaves` 的 `url` 为 null，
-  同时这五样在 Playgama 上要另想校验。
+  全关会让这五样在 Playgama 上全部失效。规则管的是“存档只从 Bridge 读写”，上传副本不是读档。
 - 守卫测试 `src/platform/playgama/storageGuard.test.ts`：`localStorage` / `sessionStorage` 换成记录并抛错的代理，
   覆盖 Bridge 正常 / 永不应答、存档 + 备注 + 邀请 + 重启标记 + 证明、`/s` 零读取、无频道时的标签锁；去掉 `NO_READ` 会让它失败（试过）。
   没在真浏览器里跑一局 Playgama 包看 DevTools 的 Storage。
@@ -186,10 +185,11 @@ export const KEYS = [SAVE_KEY, LANG_KEY, PLAYER_KEY, PRIVACY_KEY, REMINDERS_KEY,
 2. **`ps.social` 好友备注**在 Playgama 上走 Bridge；15 种语言里“只存在这个浏览器”的文案要改。
 3. **Bridge 初始化失败**：只存内存。
 4. **`/s` 保险库**在 Playgama 上关；`ps.copies` 镜像留在 Bridge 里。
+   **改定（2026-12-11，店主原话 “Keep uploads”，经主会话转达）**：Playgama 上只关读回，上传保留（理由见三“已做”）。
 5. **顺序**：3.2.1 的存储修改等 S21 合进本地 main 后再做（主会话通知）。
 6. 第五节跟进都做：1.2.4、1.2.5、3.4.2、1.4.7/1.5.4（结论见八）。
 
-## 五、相邻规则（没深查，列作跟进）
+## 五、相邻规则（起初的跟进清单，逐条查见八）
 
 - **1.2.4** 不用外部统计（如 GA4），用 Bridge analytics。我们自己的 collector 可能被算进去。
 - **1.2.5** 不加载外部资源。collector、`/l`、`/s`、`/c` 都是外部请求，要确认是否算“资源”。
@@ -223,21 +223,112 @@ export const KEYS = [SAVE_KEY, LANG_KEY, PLAYER_KEY, PRIVACY_KEY, REMINDERS_KEY,
 
 不管答复如何，A 都照做；答复只决定过渡期能不能先用预渲染（二的选项 B）。
 
-## 八、相邻规则逐条查（只读，2026-12-11）
+## 八、相邻规则逐条查（只读，2026-12-11，代码未改）
 
-| 规则 | 现状 | 结论 / 改法 |
-|---|---|---|
-| **1.2.4** 外部统计 | Playgama 正式环境（非 `playgama_sandbox`）`collectorBlocked` 为假：事件同时发到 Bridge analytics（`BridgeSink`）和我们的 collector（`BeaconSink`），战斗回放也上传 `/r`，启动信标 `/b` 也发（`startup.ts`） | ✗ 我们的 collector 就是“外部统计”。改：Playgama 上 `collectorBlocked = true`，只留 `BridgeSink` |
-| **1.2.5** 外部资源 | 文件音频、`rx_*`、美术、语言包、`lightingLazy` 都在包里（相对路径）。外部请求：collector `/e` `/r` `/b`、排行榜 `/l` `/p`、保险库 `/s`、好友/对战 `/f` `/d`、远程配置 `/c`（S12，公钥没设所以还没拉）、Bridge SDK 本身（平台要求的） | 字面上“资源”指游戏需要的东西；`/l` `/f` `/d` `/c` 都会改变游戏内容。最稳：Playgama 上全关（上一行一并关掉 collector 门控就关了 `/b` `/c` `/r` `/e`；`/s` 按决定 4 关；排行榜只用 Bridge 的；好友和对战在 Playgama 上隐藏） |
-| **1.2.6** 外链 | 隐私政策按钮在 Playgama 上用 `WebPlatform.openUrl`（`window.open`），不看 `isExternalLinksAllowed`；`bridge.ts` 还没读这个值 | ✗ 改：Bridge 说不允许时 `openUrl = undefined`（按钮已会自己隐藏，`homeScreen.ts` `policy: !!openUrl`）；同意面板里的纯文本网址也要藏 |
-| **3.4.2** 语言 | `PlaygamaPlatform.languages()` 在 Bridge 语言后面接 `navigator.languages`；`main.playgama.ts` 先按 `navigator.languages` 预取语言包；`boot.ts` 还看 `?lang` 和存档里玩家选的语言 | ✗ 改：Playgama 上只用 `[bridge.language()]`，没有就英文；预取也只按 Bridge 语言（Bridge 起来前不预取，或预取英文）。玩家在设置里手选的语言应可保留（3.4.4 允许选择器），`?lang` 只留开发用 |
-| **1.4.7** 手机不显示按键提示 | 按键表只在“游玩与辅助”面板，显示条件 `pointerKind() === 'desktop'`（`matchMedia('(pointer: coarse)')`）；教程、按钮上没有按键字样 | 基本合规，但判定没用 Bridge。改：Playgama 上用 `bridge.deviceType() === 'desktop'` |
-| **1.5.4** 桌面不显示触屏控件 | 没有虚拟摇杆；召唤/升级/施法按钮鼠标也能点，属普通界面按钮 | ✓（判定同上一行一起改成 `device.type`） |
-| **1.5.2** 不用 Esc | `game/keys.ts`：Esc 关面板、在战斗里暂停/关暂停面板；按键表列了 `Esc` | ✗ 改：Playgama 上不响应 Esc，按键表去掉 Esc 行（P 已能暂停） |
-| **4.1.12** 玩家文字过滤 | S22 的玩家名是词表下标拼成的（`social/api.ts` `Name = number[]`），好友码是代码；玩家写不了给别人看的自由文字 | ✓ 不涉及 |
+规则原文都取自 `get_game_checklist`（2026-12-11 读）。行号是 main ca319e3 上的。
 
-这几项都只动 Playgama 的平台代码和 `keys.ts`/`startup.ts` 的判断，和 3.2.1 一样要碰 S21 正在改的
-`PlaygamaPlatform.ts`、`bridge.ts`，所以放在 S21 合并之后一起做。
+### 1.2.4 外部统计 ✗
+
+> The game does not include external analytics systems such as Google Analytics (GA4) or similar — requests to them may be
+> blocked. To collect game analytics, use the built-in Bridge analytics module.
+
+- 现状：`PlaygamaPlatform.ts:64` 只在 `playgama_sandbox` 上 `collectorBlocked = true`；正式门户上为假，于是
+  - `startup.ts:95-97` 事件同时进 `BeaconSink`（我们的 `/e`）和 `BridgeSink`（`PlaygamaPlatform.ts:68`）；
+  - `startup.ts:99` 战斗回放上传 `/r`（`analytics/replayUpload.ts:43`）；
+  - `startup.ts:40-49` 启动信标 `/b`；`remote/remoteStart.ts:13` 远程配置 `/c`（公钥没设，所以还没真拉）。
+  - 页面内联的 `open_*` 信标 Playgama 包本来就没有（`vite.playgama.config.js:20`）。
+- 结论：`/e` `/b` `/r` 就是我们自己的统计系统，算“external analytics”。
+- 改法：把 `collectorBlocked` 拆成两个开关——统计（`/e` `/b` `/r` `/c`）和存档上传（`vaultFor`）。
+  现在 `PlaygamaPlatform.ts:101` 的 `vaultFor(platform.collectorBlocked)` 把两者绑在一起：直接让 `collectorBlocked = true`
+  会连 `/s` 上传一起关，和店主的“Keep uploads”冲突，所以必须拆。Playgama 上统计关、上传开，统计只走 `BridgeSink`。
+  - 代价：Playgama 玩家的数据不再进我们的 collector，以后看 Playgama 的数要用控制台遥测（`get_game_telemetry_*`），
+    `npm run report` 里就没有 Playgama 了。**店主决定 A**。
+
+### 1.2.5 外部资源 △（看 Playgama 怎么认“资源”）
+
+> The game loads no external resources: everything it needs ships inside the archive.
+
+- 包里的（相对路径）：美术、语言包、`sfx/`（`audio/fileAudio.ts:88`）、`lightingLazy` 等懒加载块。✓
+- Bridge SDK 从 `bridge.playgama.com` 拉（`vite.playgama.config.js:24`）：平台自己要求的。✓
+- 往外的请求（都是我们的服务器）：
+  - 统计 `/e` `/b` `/r` `/c`：按 1.2.4 关掉就没了；
+  - 存档上传 `/s`（`save/saveVault.ts:59-65`，只写不读，`NO_READ`）；
+  - 我们的排行榜 `/l` 写入 + 证明 `/p`（`board/serverBoard.ts:50`、`board/proofSend.ts:95`）；
+    `backedBoard.ts:21` 只有 `weekly` 榜从我们服务器**读**来显示，其余显示 Bridge 的；
+  - 好友/对战 `/f` `/d`（`social/api.ts:143-149`，Playgama 上开着）；
+  - 内购账本 `/iap`（`shop/send.ts:14-30`）。
+- 结论：游戏离线也能玩（这些请求失败都静默），没有“需要”的东西在包外；但 `weekly` 榜和好友/对战的内容来自服务器。
+  `/s` `/l` `/p` `/iap` 只上传，不改游戏内容，最像“服务”而不是“资源”。
+- 改法（**店主决定 A**，和上一条一起定）：
+  - **A1（推荐）**：Playgama 上只关统计；保留 `/s` `/l` `/p` `/iap` 上传（“Keep uploads”的延续）；
+    `weekly` 榜在 Playgama 上不显示（Bridge 没有周榜重置，见 long-term plan），好友/对战在 Playgama 上隐藏（`socialOf` 加 `playgama`）。
+    这样 Playgama 上没有任何从我们服务器**读进游戏**的内容。
+  - **A2**：A1 再加上好友/对战照开（读服务器内容，有被判 1.2.5 的风险）。
+  - **A3**：Playgama 上所有我们的请求都关，包括 `/s` 上传——推翻“Keep uploads”，排行榜备份、内购账本都没了。
+  - 也可以在七的问题里顺带问 Playgama：“上传存档副本和分数到我们服务器算不算 1.2.5？”（店主发）。
+
+### 1.2.6 外链 ✗
+
+> Links to social networks or third-party websites are shown only when `platform.isExternalLinksAllowed` is `true`;
+> otherwise the game hides them.
+
+- 现状：`PlaygamaPlatform` 继承 `web.ts:27` 的 `openUrl`（`window.open`），不看 `isExternalLinksAllowed`；`bridge.ts` 没读这个值。
+  - 首页隐私政策按钮：`homeScreen.ts:232/311`（`policy: !!openUrl`，没有 `openUrl` 时自己藏，改显纯文本网址）；
+  - 好友面板的隐私政策按钮：`social/open.ts:85`——**不看** `openUrl`，一直显示（没有 `openUrl` 时点了没反应）；
+  - 分享：`social/open.ts:155-175` 只带 Bridge 给的门户邀请链接（`portal.ts:15`），Playgama 上不带我们页面的链接。✓
+- 改法：`bridge.ts` 读 `platform.isExternalLinksAllowed`；`PlaygamaPlatform.openUrl` 在不允许时为 `undefined`；
+  `social/open.ts:85` 的按钮也按 `openUrl` 有无显示。纯文本网址（`consentPanel.ts:45`）不是链接，4.4.1 允许文字形式，保留。
+  不需店主决定。
+
+### 1.5.2 不用 Esc ✗
+
+> The game does not use the Esc key: the browser reserves it for exiting full screen.
+
+- 现状：`game/keys.ts:27-38`：Esc 关暂停面板、跳过宝箱/新药水展示、关首页面板；`view/keyList.ts:14` 按键表列 `Esc`。
+  （战斗里暂停是 P，不是 Esc。）
+- 改法：`keys.ts` 不再响应 `Escape`；暂停面板用 P 关（已支持），展示用空格或点击跳过，首页面板点 × 关；按键表去掉 Esc 行。
+- **店主决定 C**：只在 Playgama 上去掉，还是所有平台都去掉（推荐全去：按键表一份，全屏的浏览器行为各平台一样）。
+
+### 3.4.2 语言 ✗
+
+> The player's language is taken only from the Bridge, `platform.language` — never from the browser, the operating
+> system or the player's location. If the game supports that language, it starts in it.
+> （3.4.1：English is the default and the fallback language.）
+
+- 现状：
+  - `boot.ts:37`：`detectLocale([?lang, 存档里手选的语言, ...platform.languages()])`；
+  - `PlaygamaPlatform.ts:109-112`：`languages()` = Bridge 语言 + `web.ts:47` 的 `navigator.languages`——Bridge 语言不支持或为空时
+    落到浏览器语言，违规；
+  - `main.playgama.ts:17` Bridge 起来前按 `navigator.languages` 预取语言包（只是预取，不决定语言，但会多拉一个包）；
+  - `bootFail.ts:77` 启动失败页也接 `navigator.languages`。
+  - `startup.ts:109` 把 `navigator.languages` 记进 `session_start`：统计，不选语言，✓（Playgama 上统计关了也就没了）。
+- 改法：Playgama 上 `languages()` 只返回 `[bridge.language()]`（没有就空，`detectLocale` 兜底 `en`）；
+  `main.playgama.ts` 预取改成英文（或不预取）；`bootFail` 在 Playgama 上不接浏览器语言。
+- **店主决定 B**：玩家在设置里手选的语言是否继续优先于 Bridge（推荐保留：3.4.4 允许语言选择器，规则管的是自动判断的来源）。
+  `?lang` 只在开发/QA 时有人带，保留。
+
+### 1.4.7 手机不显示按键提示 △ / 1.5.4 桌面不显示触屏控件 ✓
+
+> 1.4.7: On mobile devices the game shows no keyboard or mouse hints … tutorials, buttons and tips name touch actions instead.
+> 1.5.4: On desktop devices the game shows no on-screen touch controls … The control scheme follows `device.type`,
+> not the screen width: a tablet in landscape still gets touch controls.
+
+- 现状：按键提示只在“游玩与辅助”面板（`comfortPanel.ts:21-26`），条件 `homeScreen.ts:313` `pointerKind() === 'desktop'`，
+  即 `startup.ts:28-30` 的 `matchMedia('(pointer: coarse)')`；教程文字、按钮上都没有按键字样（`tutorialTap.ts:35` 空格召唤是静默的）。
+  没有虚拟摇杆之类的触屏控件，召唤/升级/施法是普通按钮，鼠标照样点；拖动施法的手势提示鼠标也能拖。
+- 结论：1.5.4 ✓。1.4.7 实际不出错，但判定没按规则用 `device.type`（带触屏的笔记本、接鼠标的平板会判反）。
+- 改法：Platform 加一个可选的 `keyboard?: boolean`，Playgama 上 = `bridge.deviceType() === 'desktop'`
+  （`bridge.ts:182` 已有），其余平台退回 `pointerKind()`；`homeScreen.ts:313` 用它。不需店主决定。
+
+### 4.1.12 玩家文字过滤 ✓
+
+S22 的玩家名是词表下标拼成的（`social/api.ts` `Name = number[]`），好友码是代码；玩家写不了给别人看的自由文字。
+
+### 动哪些文件（以后做时）
+
+`PlaygamaPlatform.ts`、`bridge.ts`、`platform/types.ts`、`game/startup.ts`、`remote/remoteStart.ts`、`game/keys.ts`、
+`view/keyList.ts`、`social/api.ts`（`socialOf`）、`social/open.ts`、`board/backedBoard.ts`、`main.playgama.ts`、`bootFail.ts`、
+`game/homeScreen.ts`。不碰 S21 的付款代码和 `metaSchema.ts`；`/iap` 上传在 A1 下不动。
 
 ## 九、店主要做的事
 
@@ -250,5 +341,5 @@ export const KEYS = [SAVE_KEY, LANG_KEY, PLAYER_KEY, PRIVACY_KEY, REMINDERS_KEY,
 
 - 没在手机上听渲染出的 MP3，也没试循环接缝（方案是标准做法，但没验）。
 - 没往 Playgama 传测试包看审核工具怎么判。
-- 三的改法已做（见三“已做”）；八的跟进（1.2.4、1.2.5、1.2.6、3.4.2、1.4.7/1.5.4、1.5.2）还没写。
+- 三的改法已做（见三“已做”）；八只查了没改代码，等店主定 A（统计/外部请求）、B（手选语言）、C（Esc 范围）再写。
 - 文件通路只有单元测试（假的 AudioContext）；还没有真文件，没在浏览器里听过。
