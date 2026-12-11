@@ -196,17 +196,17 @@ export function samplesFor(job: RenderJob): Float32Array {
 }
 
 /** A game audio attached to a fake page, with `window` and `Worker` stubbed (undo with
- *  vi.unstubAllGlobals), and game_ready gone out unless `ready` is false. The context exists only
- *  after `tap()`. */
+ *  vi.unstubAllGlobals), and game_ready gone out on the web unless `ready` is false (`loaded`: the
+ *  files' chunk is in). The context exists only after `tap()`. */
 export function setupAudio(win: object = { AudioContext: FakeContext }, worker: unknown = FakeWorker, ready = true) {
   vi.stubGlobal('window', win);
   vi.stubGlobal('Worker', worker);
   const doc = new FakeDoc();
   const audio = new GameAudio();
   audio.attach(doc as unknown as Document);
-  if (ready) audio.ready();
+  const loaded = ready ? audio.ready('web') : Promise.resolve();
   const tap = (type = 'pointerdown'): void => doc.fire(type);
-  return { audio, doc, tap };
+  return { audio, doc, tap, loaded };
 }
 
 /** The context's buses, made in this order after the compressor: effects, wet, music, and the

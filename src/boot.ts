@@ -87,7 +87,7 @@ export async function boot(platform: Platform): Promise<GameHandle> {
   if (import.meta.env.DEV) Object.assign(window, { __game: game });
   platform.loaded();
   // the sound files load only after game_ready (Playgama 3.3.2)
-  game.audio.ready();
+  void game.audio.ready(platform.name);
   trackSessionStart(analytics, platform, app, lang);
   game.perf.anomalies.listen(window, app.canvas);
   for (const e of takeEarlyErrors()) game.perf.anomalies.report(e.kind, { ...e.props, place: 'boot' });

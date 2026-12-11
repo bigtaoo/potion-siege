@@ -13,7 +13,6 @@ import type { PrivacyChoice } from './analytics/privacy';
 import { PerfReport } from './analytics/perfReport';
 import { RunTracker } from './analytics/runTracker';
 import { GameAudio } from './audio/engine';
-import { synthOn } from './audio/audioFiles';
 import { AdPacing } from './platform/adPacing';
 import type { Platform } from './platform/types';
 import type { RemoteBoot } from './remote/remoteBoot';
@@ -130,7 +129,8 @@ export class Game {
     this.fault = faultHandler(this);
     this.beat = new Heartbeat(analytics, () => ({ ...this.place(), ...(this.session.tracker && this.battle ? { stage: this.battle.setup.stage } : {}) }), undefined, document.visibilityState !== 'hidden');
     this.audio.attach();
-    this.audio.useSynth(synthOn(platform.name));
+    // Playgama hears no synthesized sound until the files' chunk says it may (audioFiles.ts synthOn)
+    this.audio.useSynth(platform.name !== 'playgama');
     this.audio.prefs(this.save.sound);
     applyAccess(this.save.sound);
     platform.onHostMute((muted) => this.audio.host(muted));

@@ -1,9 +1,9 @@
-// The engine with sound files (audioFiles.ts, fileBank.ts): files load after game_ready, a sound
+// The engine with sound files (fileAudio.ts, a chunk loaded at game_ready), a sound
 // with a file is never synthesized, an effect's file plays at its recipe's level, a loop plays
 // between its pads, and a file that fails is synthesized, or silent where synthesis is off.
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { FILE_PEAK, LOOP_PAD } from './audioFiles';
+import { FILE_PEAK, LOOP_PAD, synthOn } from './audioFiles';
 import { answer, FakeContext, FakeGain, FakeSource, FakeWorker, lastOf, setupAudio } from './fakeAudio';
 import type { RenderJob } from './render.worker';
 import { SFX_IDS, SFX_META } from './sfxMeta';
@@ -12,6 +12,7 @@ vi.mock('./audioFiles', async (orig) => ({
   ...(await orig<typeof import('./audioFiles')>()),
   SFX_FILES: ['tap', 'win'],
   MUSIC_FILES: { workshop: 0.5, battle: 0.25 },
+  synthOn: vi.fn((await orig<typeof import('./audioFiles')>()).synthOn),
 }));
 
 afterEach(() => {
@@ -49,8 +50,8 @@ describe('the engine with sound files', () => {
     tap();
     await flush();
     expect(asked).toEqual([]);
-    audio.ready();
-    audio.ready();
+    void audio.ready('web');
+    await audio.ready('web');
     await flush();
     expect(own(asked)).toEqual(['/sfx/tap.mp3', '/sfx/win.mp3', '/music/workshop.mp3', '/music/battle.mp3']);
     expect(asked.some((u) => u.includes('rx_'))).toBe(true);
@@ -58,7 +59,8 @@ describe('the engine with sound files', () => {
 
   it('fetches the clips at the first tap when game_ready went out before it', async () => {
     const asked = serve();
-    const { tap } = setupAudio();
+    const { tap, loaded } = setupAudio();
+    await loaded;
     await flush();
     expect(asked.some((u) => u.includes('rx_'))).toBe(false);
     tap();
@@ -68,7 +70,8 @@ describe('the engine with sound files', () => {
 
   it('never renders what has a file', async () => {
     serve();
-    const { audio, tap } = setupAudio();
+    const { audio, tap, loaded } = setupAudio();
+    await loaded;
     audio.music('workshop');
     tap();
     answerAll();
@@ -81,7 +84,8 @@ describe('the engine with sound files', () => {
 
   it("plays an effect from its file at its recipe's level", async () => {
     serve();
-    const { audio, tap } = setupAudio();
+    const { audio, tap, loaded } = setupAudio();
+    await loaded;
     tap();
     const ctx = FakeContext.made[0];
     ctx.become('running');
@@ -95,7 +99,8 @@ describe('the engine with sound files', () => {
 
   it('loops a file between its pads, starting after the head pad', async () => {
     serve();
-    const { audio, tap } = setupAudio();
+    const { audio, tap, loaded } = setupAudio();
+    await loaded;
     audio.music('workshop');
     tap();
     const ctx = FakeContext.made[0];
@@ -108,7 +113,8 @@ describe('the engine with sound files', () => {
 
   it('a synthesized loop still plays whole', async () => {
     serve();
-    const { audio, tap } = setupAudio();
+    const { audio, tap, loaded } = setupAudio();
+    await loaded;
     audio.music('boss');
     tap();
     const ctx = FakeContext.made[0];
@@ -121,7 +127,8 @@ describe('the engine with sound files', () => {
 
   it('lets a loop from a file go once it is not near, and decodes it again from its bytes', async () => {
     const asked = serve();
-    const { audio, tap } = setupAudio();
+    const { audio, tap, loaded } = setupAudio();
+    await loaded;
     audio.music('workshop');
     tap();
     FakeContext.made[0].become('running');
@@ -141,7 +148,8 @@ describe('the engine with sound files', () => {
 
   it('synthesizes a sound whose file fails', async () => {
     serve((u) => u.includes('tap.mp3') || u.includes('workshop.mp3'));
-    const { audio, tap } = setupAudio();
+    const { audio, tap, loaded } = setupAudio();
+    await loaded;
     audio.music('workshop');
     tap();
     await flush();
@@ -155,8 +163,10 @@ describe('the engine with sound files', () => {
 
   it('with synthesis off renders nothing, and a sound without its file stays silent', async () => {
     serve((u) => u.includes('win.mp3'));
-    const { audio, tap } = setupAudio();
+    vi.mocked(synthOn).mockReturnValueOnce(false);
+    const { audio, tap } = setupAudio(undefined, undefined, false);
     audio.useSynth(false);
+    await audio.ready('playgama');
     tap();
     const ctx = FakeContext.made[0];
     ctx.become('running');
@@ -170,5 +180,18 @@ describe('the engine with sound files', () => {
     expect(ctx.of('source')).toHaveLength(before);
     audio.play('tap');
     expect(ctx.of('source')).toHaveLength(before + 1);
+  });
+
+  it('renders nothing while the files are unknown where synthesis waits for them', async () => {
+    serve();
+    const { audio, tap } = setupAudio(undefined, undefined, false);
+    audio.useSynth(false);
+    audio.music('workshop');
+    tap();
+    answerAll();
+    expect(jobs()).toEqual([]);
+    await audio.ready('web');
+    answerAll();
+    expect(jobs().length).toBeGreaterThan(0);
   });
 });
