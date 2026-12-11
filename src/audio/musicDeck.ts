@@ -42,8 +42,10 @@ export class MusicDeck {
   }
 
   /** Hands over to `id` (null: silence). `buf` is its loop, or undefined while it is still being
-   *  rendered: then the old loop fades and the new one comes in by a later call once it is in. */
-  play(id: TrackId | null, buf: AudioBuffer | undefined): void {
+   *  rendered or loaded: then the old loop fades and the new one comes in by a later call once it
+   *  is in. `loop` is where the loop sits inside a file's buffer (audioFiles.ts); without it the
+   *  whole buffer loops. */
+  play(id: TrackId | null, buf: AudioBuffer | undefined, loop?: readonly [number, number]): void {
     if (this.voice?.id === id && id) return;
     const t = this.ctx.currentTime;
     const old = this.voice;
@@ -63,11 +65,15 @@ export class MusicDeck {
     const src = this.ctx.createBufferSource();
     src.buffer = buf;
     src.loop = true;
+    if (loop) {
+      src.loopStart = loop[0];
+      src.loopEnd = loop[1];
+    }
     const gain = this.ctx.createGain();
     gain.gain.setValueAtTime(0, start);
     gain.gain.linearRampToValueAtTime(1, start + p.in);
     src.connect(gain).connect(this.bus);
-    src.start(start);
+    src.start(start, loop ? loop[0] : 0);
     this.voice = { id, src, gain };
   }
 

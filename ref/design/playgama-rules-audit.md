@@ -161,15 +161,14 @@ export const KEYS = [SAVE_KEY, LANG_KEY, PLAYER_KEY, PRIVACY_KEY, REMINDERS_KEY,
 9. **时机**：S21 也改 `src/platform/types.ts`、`PlaygamaPlatform.ts`、`bridge.ts` 和存档 schema，**等 S21 合进 main 之后再做**，避免冲突。
 10. 测试：加一个 Playgama 包的守卫测试——在 jsdom 里把 `localStorage` / `sessionStorage` 换成会抛错的代理，跑一遍启动 + 一局 + 排行榜提交 + 邀请，确认零次访问。
 
-## 四、店主要拍板的事
+## 四、店主的决定（2026-12-11，“全按推荐”）
 
-1. **音频来源**：A 制作/CC0 音频（推荐）/ B 预渲染合成音过渡 / C 先问 Playgama。另外：新文件是所有平台都用，还是 web/iOS/Android 保留合成？
-   （推荐所有平台都用同一套文件，只维护一条通路。）
-2. **`ps.social` 好友备注**在 Playgama 上：走 Bridge（改文案）/ 只内存 / 隐藏。
-3. **Bridge 初始化失败**：只内存（推荐，合规）/ 保留 `localStorage`。
-4. **服务器保险库 `/s`** 在 Playgama 上：关（推荐）/ 留。
-5. **顺序**：3.2.1 的修改等 S21 合并后再做（推荐）。
-6. 是否另开跟进（下节）。
+1. **音频**：A，所有平台用同一套制作/CC0 的文件；C 也做（店主自己发问题，见七），不等回复。
+2. **`ps.social` 好友备注**在 Playgama 上走 Bridge；15 种语言里“只存在这个浏览器”的文案要改。
+3. **Bridge 初始化失败**：只存内存。
+4. **`/s` 保险库**在 Playgama 上关；`ps.copies` 镜像留在 Bridge 里。
+5. **顺序**：3.2.1 的存储修改等 S21 合进本地 main 后再做（主会话通知）。
+6. 第五节跟进都做：1.2.4、1.2.5、3.4.2、1.4.7/1.5.4（结论见八）。
 
 ## 五、相邻规则（没深查，列作跟进）
 
@@ -179,8 +178,56 @@ export const KEYS = [SAVE_KEY, LANG_KEY, PLAYER_KEY, PRIVACY_KEY, REMINDERS_KEY,
   `PlaygamaPlatform.languages()` 会退到 `navigator.languages`，`main.playgama.ts` 也先按 `navigator.languages` 预取语言包。
 - **1.4.7 / 1.5.4** S10 的桌面按键提示要按 Bridge `device.type` 显示，不按屏幕宽度猜。
 
-## 六、没做的
+## 六、文件音频通路（已建，2026-12-11）
+
+- `src/audio/audioFiles.ts` 是清单：`SFX_FILES`、`MUSIC_FILES`（id → 循环长度），现在都空，声音全靠合成。
+  文件放 `public/sfx/<id>.mp3`、`public/music/<id>.mp3`，登记一行就用上；测试会查登记的文件都在盘上。
+- `src/audio/fileBank.ts`：`game_ready` 之前一个都不拉（`boot.ts` 在 `platform.loaded()` 后调 `audio.ready()`），
+  反应音效 `rx_*` 也一样；之后先拉音效，再拉当前场景的循环，再拉它的下一首，其余用到才拉；最多同时 4 个。
+  声音上下文要等第一次点击才建，之前拉到的字节先留着，建好再解码。拉失败的文件放弃，改用合成。
+- 循环按二节的包边做法播放（`loopStart`/`loopEnd` = [0.5, 0.5 + L]）；不在用的循环解码数据释放，字节留着重解。
+- `synthOn(platform)`：Playgama 上清单全到齐就不再合成；其他平台没文件的声音继续合成。
+- `tools/audio_files.sh sfx|loop <id> <原文件> [起 止]`：统一电平、转码、加包边，见 `sound-list.md`。
+- 要找的每个声音：`ref/design/sound-list.md`。
+
+## 七、发给 Playgama 的问题（店主发，草稿）
+
+> Hello, a question about requirement 3.3.2 for our game Potion Siege (live build da29a68).
+> The music and sound effects in that build are synthesized in code with Web Audio at runtime.
+> We are replacing them with recorded and CC0 audio files in the next update.
+> Until those are ready: would pre-rendered audio be acceptable — that is, our current synthesized
+> sounds rendered offline to MP3 files and shipped in the archive, with no synthesis at runtime?
+> Or does 3.3.2 rule out any sound whose source is code synthesis, however it is shipped?
+> Thank you.
+
+不管答复如何，A 都照做；答复只决定过渡期能不能先用预渲染（二的选项 B）。
+
+## 八、相邻规则逐条查（只读，2026-12-11）
+
+| 规则 | 现状 | 结论 / 改法 |
+|---|---|---|
+| **1.2.4** 外部统计 | Playgama 正式环境（非 `playgama_sandbox`）`collectorBlocked` 为假：事件同时发到 Bridge analytics（`BridgeSink`）和我们的 collector（`BeaconSink`），战斗回放也上传 `/r`，启动信标 `/b` 也发（`startup.ts`） | ✗ 我们的 collector 就是“外部统计”。改：Playgama 上 `collectorBlocked = true`，只留 `BridgeSink` |
+| **1.2.5** 外部资源 | 文件音频、`rx_*`、美术、语言包、`lightingLazy` 都在包里（相对路径）。外部请求：collector `/e` `/r` `/b`、排行榜 `/l` `/p`、保险库 `/s`、好友/对战 `/f` `/d`、远程配置 `/c`（S12，公钥没设所以还没拉）、Bridge SDK 本身（平台要求的） | 字面上“资源”指游戏需要的东西；`/l` `/f` `/d` `/c` 都会改变游戏内容。最稳：Playgama 上全关（上一行一并关掉 collector 门控就关了 `/b` `/c` `/r` `/e`；`/s` 按决定 4 关；排行榜只用 Bridge 的；好友和对战在 Playgama 上隐藏） |
+| **1.2.6** 外链 | 隐私政策按钮在 Playgama 上用 `WebPlatform.openUrl`（`window.open`），不看 `isExternalLinksAllowed`；`bridge.ts` 还没读这个值 | ✗ 改：Bridge 说不允许时 `openUrl = undefined`（按钮已会自己隐藏，`homeScreen.ts` `policy: !!openUrl`）；同意面板里的纯文本网址也要藏 |
+| **3.4.2** 语言 | `PlaygamaPlatform.languages()` 在 Bridge 语言后面接 `navigator.languages`；`main.playgama.ts` 先按 `navigator.languages` 预取语言包；`boot.ts` 还看 `?lang` 和存档里玩家选的语言 | ✗ 改：Playgama 上只用 `[bridge.language()]`，没有就英文；预取也只按 Bridge 语言（Bridge 起来前不预取，或预取英文）。玩家在设置里手选的语言应可保留（3.4.4 允许选择器），`?lang` 只留开发用 |
+| **1.4.7** 手机不显示按键提示 | 按键表只在“游玩与辅助”面板，显示条件 `pointerKind() === 'desktop'`（`matchMedia('(pointer: coarse)')`）；教程、按钮上没有按键字样 | 基本合规，但判定没用 Bridge。改：Playgama 上用 `bridge.deviceType() === 'desktop'` |
+| **1.5.4** 桌面不显示触屏控件 | 没有虚拟摇杆；召唤/升级/施法按钮鼠标也能点，属普通界面按钮 | ✓（判定同上一行一起改成 `device.type`） |
+| **1.5.2** 不用 Esc | `game/keys.ts`：Esc 关面板、在战斗里暂停/关暂停面板；按键表列了 `Esc` | ✗ 改：Playgama 上不响应 Esc，按键表去掉 Esc 行（P 已能暂停） |
+| **4.1.12** 玩家文字过滤 | S22 的玩家名是词表下标拼成的（`social/api.ts` `Name = number[]`），好友码是代码；玩家写不了给别人看的自由文字 | ✓ 不涉及 |
+
+这几项都只动 Playgama 的平台代码和 `keys.ts`/`startup.ts` 的判断，和 3.2.1 一样要碰 S21 正在改的
+`PlaygamaPlatform.ts`、`bridge.ts`，所以放在 S21 合并之后一起做。
+
+## 九、店主要做的事
+
+1. 按 `ref/design/sound-list.md` 挑或找人做 7 首曲子、30 个音效（Kenney、曲库下载，或付费生成工具，都由店主操作），
+   记下出处和授权。
+2. 把七的问题发给 Playgama（审核联系渠道）。
+3. 文件到手后交给我：转码、登记、试听循环接缝、打包。
+
+## 十、没做的
 
 - 没在手机上听渲染出的 MP3，也没试循环接缝（方案是标准做法，但没验）。
 - 没往 Playgama 传测试包看审核工具怎么判。
-- 第五节的相邻规则只读了原文，没对代码逐条查。
+- 第五节的相邻规则已在八逐条查过；八和三的改法都还没写，等 S21。
+- 文件通路只有单元测试（假的 AudioContext）；还没有真文件，没在浏览器里听过。

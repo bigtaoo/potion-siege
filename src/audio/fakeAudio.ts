@@ -66,14 +66,19 @@ export class FakeBuffer {
 export class FakeSource extends FakeNode {
   buffer: FakeBuffer | null = null;
   loop = false;
+  loopStart = 0;
+  loopEnd = 0;
   readonly playbackRate = new FakeParam(1);
   started: number | null = null;
+  /** Where in the buffer it started. */
+  offset = 0;
   stopped: number | null = null;
   constructor() {
     super('source');
   }
-  start(t = 0): void {
+  start(t = 0, offset = 0): void {
     this.started = t;
+    this.offset = offset;
   }
   stop(t = 0): void {
     this.stopped = t;
@@ -191,13 +196,15 @@ export function samplesFor(job: RenderJob): Float32Array {
 }
 
 /** A game audio attached to a fake page, with `window` and `Worker` stubbed (undo with
- *  vi.unstubAllGlobals). The context exists only after `tap()`. */
-export function setupAudio(win: object = { AudioContext: FakeContext }, worker: unknown = FakeWorker) {
+ *  vi.unstubAllGlobals), and game_ready gone out unless `ready` is false. The context exists only
+ *  after `tap()`. */
+export function setupAudio(win: object = { AudioContext: FakeContext }, worker: unknown = FakeWorker, ready = true) {
   vi.stubGlobal('window', win);
   vi.stubGlobal('Worker', worker);
   const doc = new FakeDoc();
   const audio = new GameAudio();
   audio.attach(doc as unknown as Document);
+  if (ready) audio.ready();
   const tap = (type = 'pointerdown'): void => doc.fire(type);
   return { audio, doc, tap };
 }
