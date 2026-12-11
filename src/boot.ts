@@ -110,7 +110,7 @@ export async function boot(platform: Platform): Promise<GameHandle> {
   await Promise.all([homeCode, armyCode]);
   game.start();
   // one tab plays: an older one stops, keeps its save off the newer one's, and says why
-  game.tabs = new TabLock(pageLink(), () => ((quality.stopped = true), game.audio.host(true), staleNotice(document.body)));
+  game.tabs = new TabLock(pageLink(window, platform.shelf === undefined), () => ((quality.stopped = true), game.audio.host(true), staleNotice(document.body)));
   // the first battle frame is on screen two animation frames later: the `loaded` checkpoint, and
   // the mark scripts/firstFrame.mjs times. Only then the art the first frame did not wait for,
   // so it does not share the line with the boot: screens built without it are built again.

@@ -12,12 +12,12 @@
 
 import { MAX_ENVELOPE, utf8Bytes, openEnvelope, setFor, verifyEnvelope, type RemoteTable } from '../../server/remoteKeys.mjs';
 import type { KeyValueStore } from '../platform/types';
+import { REMOTE_KEY } from '../core/keys';
 import type { ServerClock } from '../sim/live/liveTime';
 import type { RemoteInEffect } from '../sim/remote';
 import { clockFromHeaders } from './configClock';
 
-/** The kept envelope, as the collector served it. Not part of the save. */
-export const REMOTE_KEY = 'mb.remote';
+export { REMOTE_KEY };
 /** How long the request may take before the launch stops waiting for it. */
 export const FETCH_MS = 4000;
 

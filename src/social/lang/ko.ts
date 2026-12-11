@@ -25,7 +25,7 @@ export const social: SocialText = {
   stars: '{n}★',
   seen: '최근 플레이: {day}',
   fresh: 'NEW',
-  note: '메모 (이 기기에만 저장)',
+  note: '메모 (나만 볼 수 있음)',
   remove: '삭제',
   block: '차단',
   removeSure: '{name} 님을 삭제할까요?',

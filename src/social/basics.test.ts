@@ -90,7 +90,7 @@ const shelf = (start: string | null = null) => {
 };
 
 describe('friend notes', () => {
-  it('keeps notes on this device only, trimmed and cut', () => {
+  it('keeps notes on the shelf only, trimmed and cut', () => {
     const s = shelf();
     const n = new FriendNotes(s);
     n.set('ABC123', '  my brother  ');

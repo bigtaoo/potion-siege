@@ -10,7 +10,7 @@ import { home } from './homeScreen';
 
 /** The fault handler for `g`; never throws. */
 export function faultHandler(g: Game, reload: () => void = () => globalThis.location.reload()): (err: unknown) => void {
-  const guard = new FaultGuard(Date.now, () => !restartedLately());
+  const guard = new FaultGuard(Date.now, () => !restartedLately(g.platform.shelf));
   return (err) => {
     const { report, act } = guard.fault();
     if (report) {
@@ -19,7 +19,7 @@ export function faultHandler(g: Game, reload: () => void = () => globalThis.loca
     }
     if (act === 'wait') return;
     if (act === 'restart') {
-      markRestart();
+      markRestart(g.platform.shelf);
       reload();
       return;
     }

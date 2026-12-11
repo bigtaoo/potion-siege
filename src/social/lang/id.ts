@@ -25,7 +25,7 @@ export const social: SocialText = {
   stars: '{n}★',
   seen: 'Terakhir main: {day}',
   fresh: 'Baru',
-  note: 'Catatan (hanya di perangkat ini)',
+  note: 'Catatan (hanya kamu yang melihat)',
   remove: 'Hapus',
   block: 'Blokir',
   removeSure: 'Hapus {name}?',

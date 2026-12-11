@@ -1,14 +1,17 @@
-// The player's own notes on friends ("my brother", "Anna from work"): kept in this browser only
-// (localStorage ps.social), never sent, so a friend's real name never reaches our server. Keyed by
-// the friend's tag; a removed friend's note goes with them.
+// The player's own notes on friends ("my brother", "Anna from work"): kept on the platform's shelf
+// (localStorage ps.social; Bridge's store on Playgama, rule 3.2.1), never sent to our server, so a
+// friend's real name never reaches it. Keyed by the friend's tag; a removed friend's note goes with them.
 
-export const NOTES_KEY = 'ps.social';
+import { NOTES_KEY } from '../core/keys';
+import type { Platform } from '../platform/types';
+
+export { NOTES_KEY };
 /** The longest note kept. */
 export const NOTE_MAX = 40;
 
 type Shelf = Pick<Storage, 'getItem' | 'setItem'>;
 
-const shelf = (): Shelf | null => {
+const local = (): Shelf | null => {
   try {
     return globalThis.localStorage ?? null;
   } catch {
@@ -16,10 +19,13 @@ const shelf = (): Shelf | null => {
   }
 };
 
+/** The platform's shelf: its own store where it has one (Playgama), else the page's localStorage. */
+export const shelfOf = (p: Pick<Platform, 'shelf'>): Shelf | null => (p.shelf === undefined ? local() : p.shelf);
+
 export class FriendNotes {
   private readonly notes: Record<string, string> = {};
 
-  constructor(private readonly store: Shelf | null = shelf()) {
+  constructor(private readonly store: Shelf | null = local()) {
     try {
       const doc = JSON.parse(store?.getItem(NOTES_KEY) ?? '{}') as { notes?: unknown } | null;
       const notes = doc?.notes;

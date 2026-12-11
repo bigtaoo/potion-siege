@@ -25,7 +25,7 @@ export const social: SocialText = {
   stars: '{n}★',
   seen: '最終プレイ：{day}',
   fresh: 'NEW',
-  note: 'メモ（この端末のみ）',
+  note: 'メモ（自分だけに表示）',
   remove: '削除',
   block: 'ブロック',
   removeSure: '{name} を削除しますか？',

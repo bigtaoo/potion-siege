@@ -137,11 +137,11 @@ describe('the friends panel', () => {
     expect(calls).toContainEqual(['block', { tag: 'F00000' }]);
     expect(p.list?.friends).toHaveLength(1);
   });
-  it('keeps a note on this device', async () => {
+  it('keeps a note on the platform shelf', async () => {
     const { doc, p, store } = panel();
     await p.load();
     tap(doc, '✎');
-    const input = doc.body.all().find((e) => e.tagName === 'input' && e.placeholder === 'Note (this device only)');
+    const input = doc.body.all().find((e) => e.tagName === 'input' && e.placeholder === 'Note (only you see it)');
     if (!input) throw new Error('no note');
     input.value = 'my brother';
     tap(doc, '✓');

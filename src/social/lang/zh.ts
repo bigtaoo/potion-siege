@@ -25,7 +25,7 @@ export const social: SocialText = {
   stars: '{n}★',
   seen: '最近游玩 {day}',
   fresh: '新',
-  note: '备注（只存在本设备）',
+  note: '备注（只有你能看到）',
   remove: '移除',
   block: '屏蔽',
   removeSure: '移除 {name}？',

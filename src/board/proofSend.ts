@@ -69,8 +69,8 @@ export function readProofs(shelf: Shelf): Proof[] {
 
 function writeProofs(shelf: Shelf, list: Proof[]): void {
   try {
-    if (list.length) shelf.setItem(PROOF_KEY, JSON.stringify(list));
-    else shelf.removeItem(PROOF_KEY);
+    // an empty list is written, never removed: a host's store (Playgama's Bridge) has no remove
+    shelf.setItem(PROOF_KEY, JSON.stringify(list));
   } catch {
     // a full or closed storage: the proofs go with this page
   }

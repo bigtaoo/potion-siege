@@ -11,7 +11,7 @@ import { duelCards, friendCard } from './cards';
 import { showCode } from './codes';
 import { duelEnd, playDuel } from './duelPlay';
 import { addFriend, whyText } from './friendAdd';
-import { FriendNotes } from './notes';
+import { FriendNotes, shelfOf } from './notes';
 import { portalInvite } from './portal';
 import { Sheet, type Part } from './sheet';
 import { loadSocialText, nameOf, st } from './text';
@@ -25,7 +25,7 @@ export async function openSocial(g: Game, doc: Document = document): Promise<Soc
     sheet.show([sheet.el('p', '', st(api ? 'noCopy' : 'offline'))]);
     return null;
   }
-  const panel = new SocialPanel(g, api, sheet, new FriendNotes());
+  const panel = new SocialPanel(g, api, sheet, new FriendNotes(shelfOf(g.platform)));
   await panel.load();
   return panel;
 }

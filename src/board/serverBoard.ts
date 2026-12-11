@@ -7,6 +7,7 @@
 // also sends its replay (prove(), proofSend.ts, loaded only then), which the server plays again
 // before the score ranks among the top.
 
+import { PROOF_KEY } from '../core/keys';
 import type { Battle } from '../sim/battle';
 import { dayOf } from '../sim/daily';
 import { weekOf } from '../sim/week';
@@ -22,10 +23,10 @@ export const FETCH_MS = 6000;
 
 export type Get = (url: string, signal: AbortSignal) => Promise<unknown>;
 export type Post = (url: string, body: string) => void;
-export type Shelf = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
+/** Where proofs wait: the page's localStorage, or the platform's shelf (Platform.shelf). */
+export type Shelf = Pick<Storage, 'getItem' | 'setItem'>;
 
-/** Where proofs of record runs wait until the server has them (proofSend.ts). */
-export const PROOF_KEY = 'mb.proof';
+export { PROOF_KEY };
 
 export interface CopyKey {
   id: string;
@@ -73,7 +74,9 @@ export class ServerBoard implements Leaderboard {
   ) {
     // proofs left from an earlier visit (offline, or the page closed first)
     try {
-      if ((io.shelf === undefined ? globalThis.localStorage : io.shelf)?.getItem(PROOF_KEY)) this.later(() => this.proofs(), POST_MS);
+      const kept = (io.shelf === undefined ? globalThis.localStorage : io.shelf)?.getItem(PROOF_KEY);
+      // a third character: more than the empty list `[]` a sent round leaves
+      if (kept?.[2]) this.later(() => this.proofs(), POST_MS);
     } catch {
       // no storage: nothing waits
     }
@@ -155,5 +158,5 @@ export class ServerBoard implements Leaderboard {
 
 /** The server board for the save route `vault`, posting as `platform`, or null where no copy goes
  *  to our server. */
-export const serverBoard = (vault: string | null, copies: CopySource, platform = ''): ServerBoard | null =>
-  vault ? new ServerBoard(boardUrl(vault), copies, {}, platform) : null;
+export const serverBoard = (vault: string | null, copies: CopySource, platform = '', io: ProofIo = {}): ServerBoard | null =>
+  vault ? new ServerBoard(boardUrl(vault), copies, io, platform) : null;

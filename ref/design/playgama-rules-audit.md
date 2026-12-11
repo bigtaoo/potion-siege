@@ -161,6 +161,25 @@ export const KEYS = [SAVE_KEY, LANG_KEY, PLAYER_KEY, PRIVACY_KEY, REMINDERS_KEY,
 9. **时机**：S21 也改 `src/platform/types.ts`、`PlaygamaPlatform.ts`、`bridge.ts` 和存档 schema，**等 S21 合进 main 之后再做**，避免冲突。
 10. 测试：加一个 Playgama 包的守卫测试——在 jsdom 里把 `localStorage` / `sessionStorage` 换成会抛错的代理，跑一遍启动 + 一局 + 排行榜提交 + 邀请，确认零次访问。
 
+### 已做（2026-12-11，S21 合进来之后）
+
+- 键名都放进 `src/core/keys.ts`（`REMOTE_KEY`、`PROOF_KEY`、`INVITE_KEY`、`NOTES_KEY`、`RESTART_KEY`），Playgama 的 `KEYS` 收齐这五个，启动仍是一次 `storage.get`。
+- `Platform.shelf?: KeyValueStore | null`：没有 = 用页面自己的存储（其他平台不变）；Playgama 给它的 `SafeStore`（Bridge 或内存）。
+  `serverBoard` 的 `io.shelf`、`invite.ts`、`notes.ts`（`shelfOf(platform)`）、`faultRecover.ts` 的重启标记都读这个货架。
+- `mb.proof` 发完写 `'[]'`，不再删；`Shelf` 类型去掉 `removeItem`；开局只有列表非空才排发送。
+- Bridge 初始化失败：只用内存（日志写 `memory`），不再退回 `localStorage`。
+- `tabLock`：Playgama 上 `pageLink(window, false)`，只用 `BroadcastChannel`，没有就不锁。
+- `bootFail`：Playgama 的失败路径传 `() => null`，不读 `localStorage` 里的语言。
+- 好友备注走 Bridge，15 种语言的标签从“只存在本设备”改成“只有你能看到”（en `Note (only you see it)`）。
+  `ref/design/s22-social.md:110/342` 还写着“只在本设备”，那是 S22 当时的快照，不改。
+- **偏离店主决定 4**：`/s` 在 Playgama 上**只关了读回**（`keepSaves` 的 `get` = 恒返回 null），上传还开着。
+  原因：服务器拿上传的那份存档（`vault.copyOf`）校验排行榜 `/l`、证明 `/p`、好友 `/f`、对战 `/d` 和 S21 的支付账本 `/iap`；
+  全关会让这五样在 Playgama 上全部失效。规则管的是“存档只从 Bridge 读写”，上传副本不是读档。若店主要全关，改 `keepSaves` 的 `url` 为 null，
+  同时这五样在 Playgama 上要另想校验。
+- 守卫测试 `src/platform/playgama/storageGuard.test.ts`：`localStorage` / `sessionStorage` 换成记录并抛错的代理，
+  覆盖 Bridge 正常 / 永不应答、存档 + 备注 + 邀请 + 重启标记 + 证明、`/s` 零读取、无频道时的标签锁；去掉 `NO_READ` 会让它失败（试过）。
+  没在真浏览器里跑一局 Playgama 包看 DevTools 的 Storage。
+
 ## 四、店主的决定（2026-12-11，“全按推荐”）
 
 1. **音频**：A，所有平台用同一套制作/CC0 的文件；C 也做（店主自己发问题，见七），不等回复。
@@ -189,6 +208,8 @@ export const KEYS = [SAVE_KEY, LANG_KEY, PLAYER_KEY, PRIVACY_KEY, REMINDERS_KEY,
 - `synthOn(platform)`：Playgama 上清单全到齐就不再合成；其他平台没文件的声音继续合成。
 - `tools/audio_files.sh sfx|loop <id> <原文件> [起 止]`：统一电平、转码、加包边，见 `sound-list.md`。
 - 要找的每个声音：`ref/design/sound-list.md`。
+- 懒加载（84eee63）：`fileAudio.ts`（`fileBank` + 清单 + 播放）只在 `audio.ready()` 里 `import()`，主包只留一个空桩 `NO_FILES`；
+  合进 S21 后 Android 主包超了 318 KB，这样回到 317.6 KB 左右。
 
 ## 七、发给 Playgama 的问题（店主发，草稿）
 
@@ -229,5 +250,5 @@ export const KEYS = [SAVE_KEY, LANG_KEY, PLAYER_KEY, PRIVACY_KEY, REMINDERS_KEY,
 
 - 没在手机上听渲染出的 MP3，也没试循环接缝（方案是标准做法，但没验）。
 - 没往 Playgama 传测试包看审核工具怎么判。
-- 第五节的相邻规则已在八逐条查过；八和三的改法都还没写，等 S21。
+- 三的改法已做（见三“已做”）；八的跟进（1.2.4、1.2.5、1.2.6、3.4.2、1.4.7/1.5.4、1.5.2）还没写。
 - 文件通路只有单元测试（假的 AudioContext）；还没有真文件，没在浏览器里听过。

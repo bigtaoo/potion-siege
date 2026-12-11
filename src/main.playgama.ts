@@ -21,5 +21,6 @@ async function start(): Promise<void> {
 
 start().catch((err) => {
   console.error(err);
-  bootFailed(platform);
+  // Playgama keeps games out of the browser's storage (rule 3.2.1): Bridge's language or the browser's
+  bootFailed(platform, () => null);
 });

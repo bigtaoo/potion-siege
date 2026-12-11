@@ -25,7 +25,7 @@ export const social: SocialText = {
   stars: '{n}★',
   seen: 'Son oyun: {day}',
   fresh: 'Yeni',
-  note: 'Not (yalnızca bu cihazda)',
+  note: 'Not (yalnızca sen görürsün)',
   remove: 'Çıkar',
   block: 'Engelle',
   removeSure: '{name} çıkarılsın mı?',

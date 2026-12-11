@@ -7,14 +7,16 @@
 // came back), it rests for STRIKE_MS and then recovers again, so a fault hours later is still
 // recovered and a fault on every frame never turns into a reload loop. Pure.
 
+import { RESTART_KEY } from '../core/keys';
+
 export const REPORT_GAP_MS = 30_000;
 export const RECOVER_GAP_MS = 1_000;
 export const STRIKES = 4;
 export const STRIKE_MS = 20_000;
 /** A restart this soon after the last one is not tried again (the time is kept across the reload). */
 export const RESTART_GAP_MS = 10 * 60_000;
-/** sessionStorage key of the last restart's time. */
-export const RESTART_KEY = 'ps:faultRestart';
+/** sessionStorage key of the last restart's time (the platform's shelf where it has one). */
+export { RESTART_KEY };
 
 export type FaultAction = 'recover' | 'wait' | 'restart';
 
@@ -53,8 +55,11 @@ function session(): SessionStore | undefined {
   }
 }
 
+// `store`: the platform's shelf where it has one (Playgama keeps games out of the browser's storage,
+// rule 3.2.1; null: none), else this tab's sessionStorage.
+
 /** True when this tab restarted for a fault less than RESTART_GAP_MS ago. */
-export function restartedLately(store: SessionStore | undefined = session(), now = Date.now()): boolean {
+export function restartedLately(store: SessionStore | null | undefined = session(), now = Date.now()): boolean {
   try {
     const at = Number(store?.getItem(RESTART_KEY));
     return at > 0 && now - at < RESTART_GAP_MS;
@@ -64,7 +69,7 @@ export function restartedLately(store: SessionStore | undefined = session(), now
 }
 
 /** Notes a restart now, for restartedLately after the reload. */
-export function markRestart(store: SessionStore | undefined = session(), now = Date.now()): void {
+export function markRestart(store: SessionStore | null | undefined = session(), now = Date.now()): void {
   try {
     store?.setItem(RESTART_KEY, String(now));
   } catch {

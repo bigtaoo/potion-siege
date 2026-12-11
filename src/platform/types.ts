@@ -12,6 +12,10 @@ export interface Platform {
   /** Short id for telemetry, e.g. 'web' or 'crazygames'. */
   readonly name: string;
   storage: KeyValueStore;
+  /** Where the game's side keys live (proofs waiting, an invite answered, friend notes, a fault
+   *  restart): absent, the page's own storage; a host that keeps games out of it (Playgama, rule
+   *  3.2.1) gives its store, or null for none. */
+  readonly shelf?: KeyValueStore | null;
   /** Preferred languages, most preferred first. */
   languages(): string[];
   /** The game finished loading and can be played. */

@@ -25,7 +25,7 @@ export const social: SocialText = {
   stars: '{n}★',
   seen: 'Chơi gần nhất: {day}',
   fresh: 'Mới',
-  note: 'Ghi chú (chỉ trên thiết bị này)',
+  note: 'Ghi chú (chỉ bạn thấy)',
   remove: 'Xóa',
   block: 'Chặn',
   removeSure: 'Xóa {name}?',
