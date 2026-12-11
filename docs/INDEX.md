@@ -73,7 +73,7 @@
 
 | 文档 | 状态 | 内容 / 现在看哪里 |
 |---|---|---|
-| [playgama-rules-audit.md](../ref/design/playgama-rules-audit.md) | 快照（2026-12-11） | Playgama 规则 3.3.2（代码合成声音）、3.2.1（只用 Bridge 存档）和相邻规则的审计；店主决定、文件音频通路、给 Playgama 的问题 |
+| [playgama-rules-audit.md](../ref/design/playgama-rules-audit.md) | 快照（2026-12-11） | Playgama 规则 3.3.2（代码合成声音）、3.2.1（只用 Bridge 存档）和相邻规则的审计；店主决定、文件音频通路（懒加载块）、3.2.1 已做的改法和 `/s` 只关读回的偏离、给 Playgama 的问题 |
 | [sound-list.md](../ref/design/sound-list.md) | 常青（2026-12-11） | 要换成文件的 7 首曲子、30 个音效：用处、长度、听感；怎么放进来 |
 | [long-term-plan.md](../ref/design/long-term-plan.md) | 快照（2026-11-05） | 反应、图鉴、天赋、实验室、酿造架、炼金塔、重酿、周突变赛的方案；都已做完，现行规则看 [design.md](design.md) |
 | [visual-polish-plan.md](../ref/design/visual-polish-plan.md) | 快照（2026-12-03） | 质感五条线；第 1 节已升格为 [style.md](style.md) |
