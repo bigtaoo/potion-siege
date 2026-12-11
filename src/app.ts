@@ -129,6 +129,8 @@ export class Game {
     this.fault = faultHandler(this);
     this.beat = new Heartbeat(analytics, () => ({ ...this.place(), ...(this.session.tracker && this.battle ? { stage: this.battle.setup.stage } : {}) }), undefined, document.visibilityState !== 'hidden');
     this.audio.attach();
+    // Playgama hears no synthesized sound until the files' chunk says it may (audioFiles.ts synthOn)
+    this.audio.useSynth(platform.name !== 'playgama');
     this.audio.prefs(this.save.sound);
     applyAccess(this.save.sound);
     platform.onHostMute((muted) => this.audio.host(muted));

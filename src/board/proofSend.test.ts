@@ -17,7 +17,7 @@ afterEach(() => {
 /** A storage stand-in. */
 function shelf(): Shelf & { map: Map<string, string> } {
   const map = new Map<string, string>();
-  return { map, getItem: (k) => map.get(k) ?? null, setItem: (k, v) => void map.set(k, v), removeItem: (k) => void map.delete(k) };
+  return { map, getItem: (k) => map.get(k) ?? null, setItem: (k, v) => void map.set(k, v) };
 }
 
 /** A tower battle played `ticks` on `seed`. */
@@ -50,7 +50,7 @@ describe('proofs on the device', () => {
   it('keeps no proof the route would refuse as too big, and reads junk as none', () => {
     const s = shelf();
     keepProof(s, { ...proof(4), save: 'x'.repeat(MAX_PROOF) });
-    expect(s.map.has(PROOF_KEY)).toBe(false);
+    expect(s.map.get(PROOF_KEY) ?? '[]').toBe('[]');
     s.setItem(PROOF_KEY, 'not json');
     expect(readProofs(s)).toEqual([]);
     s.setItem(PROOF_KEY, JSON.stringify([{ wave: 'x' }, proof(2)]));
@@ -130,7 +130,7 @@ describe('ServerBoard.prove', () => {
     await vi.waitFor(() => expect(waiting.map(([, ms]) => ms)).toEqual([POST_MS]));
     expect(readProofs(s)).toHaveLength(1);
     run();
-    await vi.waitFor(() => expect(s.map.has(PROOF_KEY)).toBe(false));
+    await vi.waitFor(() => expect(s.map.get(PROOF_KEY)).toBe('[]'));
     expect(sent).toEqual(['/p 2026-10-12']);
   });
 

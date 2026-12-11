@@ -33,7 +33,7 @@ export class TabLock {
 }
 
 /** The page's link to its other tabs, or null where it has none. */
-export function pageLink(w: Window & typeof globalThis = window): TabLink | null {
+export function pageLink(w: Window & typeof globalThis = window, local = true): TabLink | null {
   try {
     if (typeof w.BroadcastChannel === 'function') {
       const channel = new w.BroadcastChannel(NAME);
@@ -42,7 +42,8 @@ export function pageLink(w: Window & typeof globalThis = window): TabLink | null
         hear: (listener) => channel.addEventListener('message', (e: MessageEvent) => typeof e.data === 'string' && listener(e.data)),
       };
     }
-    const store = w.localStorage;
+    // a host that keeps games out of the browser's storage (Playgama) gets no lock without a channel
+    const store = local ? w.localStorage : null;
     if (!store) return null;
     return {
       say: (id) => store.setItem(NAME, id),

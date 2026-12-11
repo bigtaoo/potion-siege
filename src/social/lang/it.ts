@@ -25,7 +25,7 @@ export const social: SocialText = {
   stars: '{n}★',
   seen: 'Ultima partita: {day}',
   fresh: 'Nuovo',
-  note: 'Nota (solo su questo dispositivo)',
+  note: 'Nota (la vedi solo tu)',
   remove: 'Rimuovi',
   block: 'Blocca',
   removeSure: 'Rimuovere {name}?',

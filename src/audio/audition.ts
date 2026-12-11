@@ -10,6 +10,7 @@ import { SFX_IDS, type SfxId } from './sfx';
 
 const audio = new GameAudio();
 audio.attach();
+void audio.ready('web');
 Object.assign(window, { __audio: audio });
 
 const plain = (id: SfxId): Cue => ({ id });

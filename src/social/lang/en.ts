@@ -26,7 +26,7 @@ export const social = {
   stars: '{n}★',
   seen: 'Last played {day}',
   fresh: 'New',
-  note: 'Note (this device only)',
+  note: 'Note (only you see it)',
   remove: 'Remove',
   block: 'Block',
   removeSure: 'Remove {name}?',

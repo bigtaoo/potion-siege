@@ -1,35 +1,47 @@
-// The game's sound: Web Audio buses for music and effects, the synthesized buffers (rendered in
-// a worker, renderQueue.ts), the loops (musicDeck.ts), and everything that silences it — the
-// player's volumes and mutes, ads, the portal's mute and a hidden tab. Nothing starts before the
+// The game's sound: Web Audio buses for music and effects, the sound files (fileAudio.ts, a chunk
+// loaded at game_ready), the synthesized buffers for the sounds without a file yet (rendered in a
+// worker, renderQueue.ts), the loops (musicDeck.ts), and everything that silences it — the
+// player's volumes and mutes, ads, the portal's mute and a hidden tab. Nothing plays before the
 // first tap or key (autoplay).
 
 import type { BattleEvent } from '../sim/types';
 import { battleCues, type Cue } from './cues';
+import type { FileHost, FileSide } from './fileAudio';
 import { Mix, Throttle, type SoundPrefs } from './mix';
 import { MUSIC_RATE, type TrackId } from './tracks';
 import { MusicDeck } from './musicDeck';
 import { FOLLOWS, keepNow, spare } from './musicPlan';
 import type { RenderDone, RenderJob } from './render.worker';
 import { RenderQueue } from './renderQueue';
-import { isSample, loadSamples, SAMPLES, type SampleId } from './samples';
+import { isSample, SAMPLES, type SampleId } from './samples';
 import { SFX_IDS, SFX_META, type SfxId } from './sfxMeta';
 
 const SFX_RATE = 44100;
 /** The music sits under the effects. */
 const MUSIC_LEVEL = 0.5;
+/** The files' side before its chunk is in (or when it failed): no files. Here, not in
+ *  fileAudio.ts, which would bring that chunk into the main one. */
+const NO_FILES: FileSide = { synth: true, sfx: () => false, music: () => false, gain: () => 1, loop: () => undefined, trim() {}, attach() {}, kick() {} };
 
-export class GameAudio {
+export class GameAudio implements FileHost {
   readonly mix = new Mix();
   private ctx: AudioContext | null = null;
   private musicBus!: GainNode;
   private sfxBus!: GainNode;
-  private readonly sfx = new Map<SfxId, AudioBuffer>();
-  private readonly clips = new Map<SampleId, AudioBuffer>();
-  private readonly tracks = new Map<TrackId, AudioBuffer>();
+  readonly sfx = new Map<SfxId, AudioBuffer>();
+  readonly clips = new Map<SampleId, AudioBuffer>();
+  readonly tracks = new Map<TrackId, AudioBuffer>();
+  /** Sounds without a file (or whose file failed) are synthesized; off: they stay silent. Until
+   *  the files' chunk says (fileAudio.ts synth), as useSynth set it. */
+  private synth = true;
+  /** The files' chunk, asked for at game_ready. */
+  private loading: Promise<void> | null = null;
+  /** The files' side; nothing until its chunk is in. */
+  private files: FileSide = NO_FILES;
   private readonly throttle = new Throttle();
   private want: TrackId | null = null;
   private deck: MusicDeck | null = null;
-  private readonly queue = new RenderQueue(
+  readonly queue = new RenderQueue(
     () => this.nextJob(),
     (d) => this.store(d),
   );
@@ -42,6 +54,27 @@ export class GameAudio {
       this.mix.hidden = doc.visibilityState === 'hidden';
       this.sync();
     });
+  }
+
+  /** game_ready has gone out on `platform`: the files' chunk comes in and they load, the effects
+   *  first, then the loop wanted, and the clips. Should the chunk fail, every sound is synthesized. */
+  ready(platform: string): Promise<void> {
+    return (this.loading ??= import('./fileAudio')
+      .then(
+        (m) => {
+          this.files = m.fileAudio(platform, this, this.ctx);
+          this.synth = this.files.synth;
+        },
+        () => {
+          this.synth = true;
+        },
+      )
+      .then(() => this.queue.kick()));
+  }
+
+  /** Whether sounds may be synthesized before the files' chunk is in (it then decides). */
+  useSynth(on: boolean): void {
+    this.synth = on;
   }
 
   prefs(p: SoundPrefs): void {
@@ -69,6 +102,7 @@ export class GameAudio {
     if (id === this.want) return;
     this.want = id;
     this.handOver();
+    this.files.kick();
     this.queue.kick();
   }
 
@@ -84,8 +118,10 @@ export class GameAudio {
     const buf = clip ? this.clips.get(id) : this.sfx.get(id);
     if (!ctx || !buf || ctx.state !== 'running' || !this.mix.sfxLevel) return;
     const spec = clip ? SAMPLES[id] : SFX_META[id];
-    // a synthesized effect has its level rendered in; a clip is played at its own
-    const level = (cue.gain ?? 1) * (clip ? SAMPLES[id].gain : 1);
+    // a synthesized effect has its level rendered in; a clip is played at its own, an effect's
+    // file at the level its recipe would have
+    const own = clip ? SAMPLES[id].gain : this.files.gain(id);
+    const level = (cue.gain ?? 1) * own;
     const rate = (cue.rate ?? 1) * (1 + (Math.random() * 2 - 1) * spec.vary);
     if (!this.throttle.admit(id, spec, ctx.currentTime, buf.duration / rate)) return;
     const src = ctx.createBufferSource();
@@ -158,18 +194,24 @@ export class GameAudio {
     this.sfxBus.gain.value = 0;
     ctx.addEventListener('statechange', () => this.sync());
     this.sync();
+    this.files.attach(ctx);
     this.queue.kick();
-    loadSamples(ctx, (id, buf) => this.clips.set(id, buf));
+  }
+
+  /** FileHost: the loop wanted now, else the one playing. */
+  lead(): TrackId | null {
+    return this.want ?? this.deck?.playing ?? null;
   }
 
   /** The short sounds first, then the loop wanted now, then those that may follow it. */
   private nextJob(): RenderJob | null {
     if (!this.ctx) return null;
-    const sfx = SFX_IDS.find((id) => !this.sfx.has(id));
+    if (!this.synth) return null;
+    const sfx = SFX_IDS.find((id) => !this.sfx.has(id) && !this.files.sfx(id));
     if (sfx) return { kind: 'sfx', id: sfx, sr: SFX_RATE };
-    const lead = this.want ?? this.deck?.playing ?? null;
+    const lead = this.lead();
     if (!lead) return null;
-    const id = [lead, ...FOLLOWS[lead]].find((t) => !this.tracks.has(t));
+    const id = [lead, ...FOLLOWS[lead]].find((t) => !this.tracks.has(t) && !this.files.music(t));
     return id ? { kind: 'music', id, sr: MUSIC_RATE } : null;
   }
 
@@ -179,11 +221,19 @@ export class GameAudio {
     const buf = ctx.createBuffer(1, done.data.length, done.sr);
     buf.getChannelData(0).set(done.data);
     if (done.kind === 'sfx') this.sfx.set(done.id, buf);
-    else {
-      this.tracks.set(done.id, buf);
-      for (const id of spare([...this.tracks.keys()], keepNow(this.want, this.deck?.playing ?? null))) this.tracks.delete(id);
-      if (done.id === this.want) this.handOver();
-    }
+    else this.keepTrack(done.id, buf);
+  }
+
+  /** Holds a loop that came in, lets go of those no longer likely, and starts it if it is wanted.
+   *  A loop from a file is kept only while wanted, playing or next (its bytes stay, so it decodes
+   *  again quickly); a synthesized one by keepNow and the cap. */
+  keepTrack(id: TrackId, buf: AudioBuffer): void {
+    this.tracks.set(id, buf);
+    const playing = this.deck?.playing ?? null;
+    const keep = keepNow(this.want, playing);
+    for (const t of spare([...this.tracks.keys()], keep)) this.tracks.delete(t);
+    this.files.trim(this.tracks, this.want, playing);
+    if (id === this.want) this.handOver();
   }
 
   /** Fades the playing loop out and the wanted one in. A loop not rendered yet comes in when
@@ -191,7 +241,7 @@ export class GameAudio {
   private handOver(): void {
     const deck = this.deck;
     if (!deck || deck.playing === this.want) return;
-    deck.play(this.want, this.want ? this.tracks.get(this.want) : undefined);
+    deck.play(this.want, this.want ? this.tracks.get(this.want) : undefined, this.files.loop(this.want));
   }
 
   /** Applies the mix: bus levels, and the context suspended whenever nothing can be heard. */

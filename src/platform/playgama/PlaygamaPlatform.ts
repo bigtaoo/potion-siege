@@ -5,7 +5,7 @@
 
 import { PLAYER_KEY, type Sink } from '../../analytics/analytics';
 import { PRIVACY_KEY } from '../../analytics/privacy';
-import { BUILD, LANG_KEY, REMINDERS_KEY, SAVE_KEY } from '../../core/keys';
+import { BUILD, INVITE_KEY, LANG_KEY, NOTES_KEY, PROOF_KEY, REMINDERS_KEY, REMOTE_KEY, RESTART_KEY, SAVE_KEY } from '../../core/keys';
 import { accountOwner, GUEST } from '../../save/saveCopies';
 import { backed } from '../../board/backedBoard';
 import { bridgeBoard } from '../../board/bridgeBoard';
@@ -18,9 +18,13 @@ import { PlaygamaBridge } from './bridge';
 import { BridgeSink, deviceFields } from './bridgeSink';
 import { BridgeStore } from './bridgeStore';
 
-/** Every key the game keeps in its store, read in one call at boot; our save copies too, since
- *  Playgama keeps games out of the browser's own storage (requirement 3.2.1). */
-export const KEYS = [SAVE_KEY, LANG_KEY, PLAYER_KEY, PRIVACY_KEY, REMINDERS_KEY, MIRROR_KEY];
+/** Every key the game keeps in its store, read in one call at boot; our save copies and the side keys
+ *  on its shelf too, since Playgama keeps games out of the browser's own storage (requirement 3.2.1). */
+export const KEYS = [SAVE_KEY, LANG_KEY, PLAYER_KEY, PRIVACY_KEY, REMINDERS_KEY, MIRROR_KEY, REMOTE_KEY, PROOF_KEY, INVITE_KEY, NOTES_KEY, RESTART_KEY];
+
+/** Our server's save copies are never read back here (3.2.1: saves load through Bridge only); they still
+ *  go up, as the boards, friends, duels and purchases name the copy the server holds. */
+const NO_READ = async (): Promise<null> => null;
 
 /** Bridge's stand-ins for a page that is no portal: a developer's own preview and the QA tool. */
 const TEST_PLATFORMS = new Set(['mock', 'qa_tool']);
@@ -33,6 +37,8 @@ export class PlaygamaPlatform extends WebPlatform implements Platform {
   /** The sandbox's CSP admits Playgama's own hosts only; the catalog may differ, so it stays on. */
   readonly collectorBlocked: boolean;
   readonly hostSink?: Sink;
+  /** Bridge's store, or memory where Bridge never answered: never the browser's (3.2.1). */
+  readonly shelf: SafeStore;
   private playing = false;
   /** game_ready has gone out; until then a gameplayStart only waits for it. */
   private ready = false;
@@ -56,7 +62,8 @@ export class PlaygamaPlatform extends WebPlatform implements Platform {
     const id = bridge.platformId();
     this.name = id && !TEST_PLATFORMS.has(id) ? 'playgama' : 'web';
     this.collectorBlocked = id === SANDBOX;
-    if (saves) this.storage = new SafeStore(saves);
+    // without Bridge the game plays from memory: rule 3.2.1 keeps it out of the browser's storage
+    this.storage = this.shelf = new SafeStore(saves);
     // only from the portal itself: a local preview and the QA tool stay out of its numbers
     if (this.name === 'playgama') this.hostSink = new BridgeSink(bridge, deviceFields(navigator.userAgent, navigator.maxTouchPoints || 0, bridge.deviceType()), BUILD);
     // the platform's pause (an overlay, the tab hidden) silences the game, stops a battle under
@@ -86,18 +93,17 @@ export class PlaygamaPlatform extends WebPlatform implements Platform {
     const ok = await bridge.init();
     const saves = ok ? await BridgeStore.create(bridge, KEYS) : null;
     const account = bridge.accountId();
-    console.info(`[potion-siege] Playgama Bridge: ${ok ? bridge.platformId() : 'unavailable'}, save: ${saves ? 'bridge' : 'localStorage'}, ${account ? 'signed in' : 'guest'}`);
-    // without Bridge the save stays where the browser keeps it (WebPlatform's storage)
+    console.info(`[potion-siege] Playgama Bridge: ${ok ? bridge.platformId() : 'unavailable'}, save: ${saves ? 'bridge' : 'memory'}, ${account ? 'signed in' : 'guest'}`);
     const platform = new PlaygamaPlatform(bridge, saves, doc, win);
     // our own copies beside the host's store, per owner: a portal account or this browser's guest;
-    // with Bridge they live in its store as one more key, so they follow its account like the save
-    const mirror = saves ? new SaveMirror(platform.storage) : undefined;
+    // they live in its store as one more key, so they follow its account like the save (memory without Bridge)
+    const mirror = new SaveMirror(platform.storage);
     const url = vaultFor(platform.collectorBlocked);
-    const keeper = await keepSaves(platform.storage, account ? accountOwner(account) : GUEST, { url, mirror, doc, win });
+    const keeper = await keepSaves(platform.storage, account ? accountOwner(account) : GUEST, { url, get: NO_READ, mirror, doc, win });
     platform.storage = new SafeStore(keeper);
     // Bridge's boards are the ones shown (its SaaS leaderboards, Playgama's players only); every score
     // also goes to ours, the record of all hosts, except where the sandbox's CSP keeps it out
-    platform.leaderboard = backed(ok ? bridgeBoard(bridge) : null, serverBoard(url, keeper, platform.name));
+    platform.leaderboard = backed(ok ? bridgeBoard(bridge) : null, serverBoard(url, keeper, platform.name, { shelf: platform.shelf }));
     if (keeper.restored) platform.restored = keeper.restored.adopted ? `${keeper.restored.source}-adopted` : keeper.restored.source;
     return platform;
   }

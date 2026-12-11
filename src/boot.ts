@@ -86,6 +86,8 @@ export async function boot(platform: Platform): Promise<GameHandle> {
   readFxTier(() => quality.settings.name);
   if (import.meta.env.DEV) Object.assign(window, { __game: game });
   platform.loaded();
+  // the sound files load only after game_ready (Playgama 3.3.2)
+  void game.audio.ready(platform.name);
   trackSessionStart(analytics, platform, app, lang);
   game.perf.anomalies.listen(window, app.canvas);
   for (const e of takeEarlyErrors()) game.perf.anomalies.report(e.kind, { ...e.props, place: 'boot' });
@@ -108,7 +110,7 @@ export async function boot(platform: Platform): Promise<GameHandle> {
   await Promise.all([homeCode, armyCode]);
   game.start();
   // one tab plays: an older one stops, keeps its save off the newer one's, and says why
-  game.tabs = new TabLock(pageLink(), () => ((quality.stopped = true), game.audio.host(true), staleNotice(document.body)));
+  game.tabs = new TabLock(pageLink(window, platform.shelf === undefined), () => ((quality.stopped = true), game.audio.host(true), staleNotice(document.body)));
   // the first battle frame is on screen two animation frames later: the `loaded` checkpoint, and
   // the mark scripts/firstFrame.mjs times. Only then the art the first frame did not wait for,
   // so it does not share the line with the boot: screens built without it are built again.

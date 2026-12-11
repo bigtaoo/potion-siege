@@ -5,7 +5,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { REACTION_IDS } from '../sim/types';
 import { battleCues } from './cues';
 import { answer, FakeContext, FakeGain, FakeSource, FakeWorker, setupAudio } from './fakeAudio';
-import { SAMPLE_IDS, SAMPLES, sampleUrl } from './samples';
+import { sampleUrl } from './fileAudio';
+import { SAMPLE_IDS, SAMPLES } from './samples';
 
 afterEach(() => {
   vi.unstubAllGlobals();
