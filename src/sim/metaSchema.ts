@@ -18,12 +18,13 @@ import { newSound, parseSound, type SoundSave } from './soundSave';
 import { newSweep, parseSweep, type SweepSave } from './sweepSave';
 import { newCardSave, parseCards, type CardSave } from './cardSave';
 import { newRunes, parseRunes, type RuneSave } from './runeSave';
+import { newIap, parseIap, type IapSave } from './iapSave';
 import { floorUnlocks, heroUnlocked, stageUnlocks } from './roster';
 import { BALANCE, HERO_KINDS, LINEUP, type HeroKind } from './types';
 
 /** The save's format. A build reading a save of a higher version (an OTA rollback) keeps what it
  *  does not know and never lowers what the newer one may allow higher (cleared, hero levels). */
-export const SAVE_VERSION = 4;
+export const SAVE_VERSION = 5;
 
 export const WORKSHOP_IDS = ['wall', 'startGold', 'crystals', 'lab'] as const;
 export type WorkshopId = (typeof WORKSHOP_IDS)[number];
@@ -84,6 +85,8 @@ export interface MetaSave {
   cards: CardSave;
   /** Runes: the bag, each potion's three slots, drops not rolled yet (runeSave.ts, S19). */
   runes: RuneSave;
+  /** Purchases: permanent products owned, orders granted and not yet sent (iapSave.ts, S21, v5). */
+  iap: IapSave;
   /** Events and the pass (S20, v4): parsed in the live chunk (sim/live/liveSave.ts); carried here as stored. */
   live?: unknown;
 }
@@ -134,6 +137,7 @@ export function newMeta(): MetaSave {
     sweep: newSweep(),
     cards: newCardSave(),
     runes: newRunes(),
+    iap: newIap(),
   };
 }
 
@@ -210,6 +214,7 @@ export function parseMeta(raw: string | null): MetaSave {
   // a save from before cards (v2) that has played gets its potions' next level of cards, once
   out.cards = parseCards(data.cards, out, (k) => heroUnlocked(out, k));
   out.runes = parseRunes(data.runes);
+  out.iap = parseIap(data.iap);
   const live = data.live;
   if (live && typeof live === 'object' && !Array.isArray(live)) out.live = live;
   // only a newer build's save has fields worth keeping; this build's own junk is dropped as before
