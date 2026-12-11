@@ -40,6 +40,8 @@ export interface YsdkShape {
     showRewardedVideo?: (opts: { callbacks: AdCallbacks }) => unknown;
   };
   getPlayer?: (opts?: { scopes?: boolean }) => unknown;
+  /** Payments (S21): read by the shop chunk (shop/hosts/yandexPay.ts), never here. */
+  getPayments?: (opts?: { signed?: boolean }) => unknown;
   /** A localStorage stand-in that survives where the browser wipes its own (iOS). */
   getStorage?: () => unknown;
   /** The boards API since 2024 (ysdk.leaderboards.setScore / getEntries). */
@@ -217,8 +219,16 @@ export class YandexSdk {
 
   /** Replaces the player's stored data with `data` (setData keeps no key left out); `flush` asks
    *  Yandex to write it at once rather than when it likes. */
-  save(data: Map<string, string>, flush: boolean): void {
-    void settle(() => this.player?.setData?.(Object.fromEntries(data), flush));
+  save(data: Map<string, string>, flush: boolean): Promise<unknown> {
+    return settle(() => this.player?.setData?.(Object.fromEntries(data), flush));
+  }
+
+  /** The signed payments object (getPayments({signed: true})), null without it or after PLAYER_WAIT_MS. */
+  async paymentsApi(): Promise<unknown> {
+    const sdk = this.sdk;
+    if (!sdk) return null;
+    const got = await bounded(settle(() => sdk.getPayments?.({ signed: true })), PLAYER_WAIT_MS, this.wait);
+    return got && typeof got === 'object' ? got : null;
   }
 
   adsHosted(): boolean {

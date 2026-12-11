@@ -15,7 +15,10 @@ export async function gameEvents(g: Game, onClose: () => void = () => {}): Promi
   return showEvents({ ...h, play: (e) => playEvent(g, h, e, (b, coins) => void eventEnd(g, e, b, coins)) }, onClose);
 }
 
-/** The pass panel. */
+/** The pass panel; where the host sells, its paid track's price and buy come from the shop chunk. */
 export async function gamePass(g: Game, onClose: () => void = () => {}): Promise<PassPanel> {
-  return showPass(await readyHost(g), onClose);
+  const h = await readyHost(g);
+  if (!g.platform.payments) return showPass(h, onClose);
+  const shop = () => import('../shop/entry');
+  return showPass({ ...h, passPrice: async () => (await shop()).priceOf(g, 'pass'), buyPass: async () => (await shop()).buyItem(g, 'pass') }, onClose);
 }

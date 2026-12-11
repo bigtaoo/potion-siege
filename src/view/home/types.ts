@@ -86,6 +86,10 @@ export interface HomeActions {
   /** The ad-free card: Apple's purchase sheet, and Restore. */
   buyAdFree(): void;
   restoreAdFree(): void;
+  /** A web shop card's price tapped (S21): the host's purchase sheet for product `id`. */
+  buyItem?(id: string): void;
+  /** The web shop's Restore purchases. */
+  restoreItems?(): void;
   /** Google's ad privacy options form. */
   adPrivacy(): void;
   /** Our privacy policy, in the browser. */
@@ -109,7 +113,35 @@ export type RemindState = 'on' | 'off' | 'blocked';
 
 /** What only some hosts have: the ad-free card for sale (iOS), Google's ad privacy options and
  *  a link out to our privacy policy (not on CrazyGames). */
+/** One card of the web shop (S21), its words already in the player's language (shop chunk). */
+export interface ShopCard {
+  id: string;
+  title: string;
+  line: string;
+  /** The host's price; null while it has not said (the button shows … and takes no tap). */
+  price: string | null;
+  owned: boolean;
+  /** The bigger packs' extra, '+20%'. */
+  tag?: string;
+}
+
+/** The web shop's paid cards (S21): none of it drawn where the host sells nothing. */
+export interface ShopView {
+  /** The paid cards' panel's title. */
+  head: string;
+  starter: ShopCard | null;
+  gems: ShopCard[];
+  noAds: ShopCard | null;
+  /** A purchase is under way: the cards take no taps. */
+  busy: boolean;
+  /** How the last purchase or restore went. */
+  note: string | null;
+  restore: string;
+}
+
 export interface HomeExtras {
+  /** The web shop's paid cards (S21), as the shop chunk last worked them out. */
+  shop?: ShopView | null;
   /** `price` null while the store cannot sell; `note` how the last buy or restore went. */
   adFree?: { price: string | null; owned: boolean; note: string | null };
   /** The host has rewarded ads, loaded or not: the shop's ad card then waits for one. */

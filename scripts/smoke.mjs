@@ -66,9 +66,12 @@ const FAKE_CRAZYGAMES = `(() => {
 })();`;
 
 // Playgama's Bridge v2 as the game uses it (src/platform/playgama/bridge.ts, testBridge.ts): a guest
-// with no ads to fill; its storage keeps to localStorage under pg:.
+// with no ads to fill; its storage keeps to localStorage under pg:. Its payments (S21) hold an
+// order paid before the tab closed and the ad-free card bought on another device: the settle after
+// the first frame has to hand both out and consume only the first (window.__pay, PAY_CHECK).
 const FAKE_PLAYGAMA = `(() => {
   const on = () => {};
+  const pay = window.__pay = { open: [{ id: 'gems_s', orderId: 'SMOKE-1' }, { id: 'noads', orderId: 'SMOKE-2' }], consumed: [] };
   window.bridge = {
     initialize: () => Promise.resolve(),
     version: '2.9.0',
@@ -83,12 +86,25 @@ const FAKE_PLAYGAMA = `(() => {
     player: { id: null, isAuthorized: false },
     analytics: { send() {} },
     leaderboards: { type: 'in_game', setScore: () => Promise.resolve(), getEntries: () => Promise.resolve([]) },
+    payments: { isSupported: true,
+      getCatalog: () => Promise.resolve([{ id: 'gems_s', price: '0.99 USD' }, { id: 'noads', price: '3.99 USD' }]),
+      getPurchases: () => Promise.resolve(pay.open.slice()),
+      purchase: () => Promise.reject(new Error('no sheet in the smoke')),
+      consumePurchase: (id) => { pay.consumed.push(id); pay.open = pay.open.filter((o) => o.id !== id); return Promise.resolve(); } },
   };
 })();`;
 
 // Yandex Games' SDK as the game uses it (src/platform/yandex/ysdk.ts, testYsdk.ts): a guest on .com
-// whose ads always fail; its player data keeps to localStorage under ya:.
+// whose ads always fail; its player data keeps to localStorage under ya:. Its signed payments
+// hold the same two orders as Playgama's, consumed by token.
 const FAKE_YANDEX = `(() => {
+  const pay = window.__pay = { open: [{ productID: 'gems_s', purchaseToken: 'smoke-1' }, { productID: 'noads', purchaseToken: 'smoke-2' }], consumed: [] };
+  const payments = {
+    getCatalog: () => Promise.resolve([{ id: 'gems_s', price: '79 YAN' }, { id: 'noads', price: '319 YAN' }]),
+    getPurchases: () => Promise.resolve(Object.assign(pay.open.slice(), { signature: 'smoke' })),
+    purchase: () => Promise.reject(new Error('no sheet in the smoke')),
+    consumePurchase: (t) => { pay.consumed.push(t); pay.open = pay.open.filter((o) => o.purchaseToken !== t); return Promise.resolve(); },
+  };
   const fail = ({ callbacks }) => setTimeout(() => { callbacks?.onError?.(new Error('no ads')); callbacks?.onClose?.(false); }, 0);
   const sdk = {
     environment: { i18n: { lang: 'en', tld: 'com' }, app: { id: '123' } },
@@ -101,6 +117,7 @@ const FAKE_YANDEX = `(() => {
       isAuthorized: () => false, getUniqueID: () => 'u-guest', getMode: () => 'lite',
     }),
     leaderboards: { setScore: () => Promise.resolve(), getEntries: () => Promise.resolve({ entries: [] }) },
+    getPayments: () => Promise.resolve(payments),
     on() {},
   };
   window.YaGames = { init: () => Promise.resolve(sdk) };
@@ -112,6 +129,13 @@ const FAKES = [[/^https:\/\/sdk\.crazygames\.com\//, FAKE_CRAZYGAMES], [/^https:
 const LOCAL_FAKES = { yandex: { '/sdk.js': FAKE_YANDEX } };
 /** The line a portal build logs once its SDK is up, so a pass shows the fake was the one in use. */
 const SDK_UP = { playgama: /Playgama Bridge: playgama,/, yandex: /Yandex SDK: up,/ };
+
+/** What the settle after the first frame must have consumed (the paid gems; the ad-free card is
+ *  kept), and the text the saved game must then hold (the card owned again). */
+const PAY_CHECK = { playgama: { consumed: ['gems_s'] }, yandex: { consumed: ['smoke-1'] } };
+/** Whether the save kept in localStorage owns the ad-free card (iapSave: iap.owned). */
+// (a save kept as a string inside the host's JSON has its quotes escaped)
+const ownsNoads = () => Object.keys(localStorage).some((k) => /owned\\*":\[[^\]]*noads/.test(localStorage.getItem(k) ?? ''));
 
 /** When the first battle frame was on screen (ms after navigation), or null. */
 const firstFrame = () => performance.getEntriesByName('first_frame')[0]?.startTime ?? null;
@@ -174,6 +198,12 @@ async function smoke(browser, name, root) {
   if (fought === null) problems.push(`no fight within ${SECONDS} s: the first battle frame never came`);
   else if (!moving) problems.push('the fight never moved on the canvas');
   if (!sdkUp) problems.push(`the ${name} SDK never came up (no ${SDK_UP[name]} on the console)`);
+  if (PAY_CHECK[name]) {
+    const pay = await page.evaluate(() => window.__pay).catch(() => null);
+    const want = PAY_CHECK[name].consumed;
+    if (JSON.stringify(pay?.consumed) !== JSON.stringify(want)) problems.push(`settle consumed ${JSON.stringify(pay?.consumed)}, not ${JSON.stringify(want)}`);
+    if (!(await page.evaluate(ownsNoads).catch(() => false))) problems.push('the ad-free card was not restored into the save');
+  }
   // the page stays open: closing Chrome's contexts can take longer than the test (main exits instead)
   server.closeAllConnections();
   return { name, problems, outside: [...outside], fought, ms: Date.now() - start };

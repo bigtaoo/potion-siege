@@ -12,7 +12,7 @@ import { bridgeBoard } from '../../board/bridgeBoard';
 import { serverBoard } from '../../board/serverBoard';
 import { keepSaves, vaultFor } from '../../save/saveKeeper';
 import { MIRROR_KEY, SaveMirror } from '../../save/saveMirror';
-import { SafeStore, type Platform } from '../types';
+import { SafeStore, type Payments, type Platform } from '../types';
 import { WebPlatform } from '../web';
 import { PlaygamaBridge } from './bridge';
 import { BridgeSink, deviceFields } from './bridgeSink';
@@ -43,6 +43,8 @@ export class PlaygamaPlatform extends WebPlatform implements Platform {
   private pauseListener: (() => void) | null = null;
   /** Where the save was restored from at boot ('none': the host's own was the best). */
   private restored = 'none';
+  /** Sends the save to Bridge (a purchase waits for it before it is consumed). */
+  private readonly flushSaves: () => unknown;
 
   private constructor(
     private readonly bridge: PlaygamaBridge,
@@ -63,7 +65,7 @@ export class PlaygamaPlatform extends WebPlatform implements Platform {
       this.paused = paused;
       this.mute();
       if (!paused) return;
-      saves?.flush();
+      void saves?.flush();
       try {
         this.pauseListener?.();
       } catch {
@@ -75,8 +77,9 @@ export class PlaygamaPlatform extends WebPlatform implements Platform {
       this.mute();
     });
     const flush = () => saves?.flush();
-    doc.addEventListener('visibilitychange', () => doc.visibilityState === 'hidden' && flush());
-    win.addEventListener('pagehide', flush);
+    this.flushSaves = flush;
+    doc.addEventListener('visibilitychange', () => void (doc.visibilityState === 'hidden' && flush()));
+    win.addEventListener('pagehide', () => void flush());
   }
 
   static async create(bridge = new PlaygamaBridge(), doc: Document = document, win: Window = window): Promise<PlaygamaPlatform> {
@@ -138,6 +141,14 @@ export class PlaygamaPlatform extends WebPlatform implements Platform {
 
   override celebrate(): void {
     this.bridge.send('player_got_achievement');
+  }
+
+  /** Bridge's payments (S21), where the portal underneath sells; the adapter is in the shop chunk. */
+  async payments(): Promise<Payments | null> {
+    const api = this.bridge.paymentsApi();
+    if (!api) return null;
+    const { playgamaPay } = await import('../../shop/hosts/playgamaPay');
+    return playgamaPay(api, this.flushSaves);
   }
 
   /** Hidden under an adblocker and where the platform has no rewarded ads. */

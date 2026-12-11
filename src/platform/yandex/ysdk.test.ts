@@ -29,7 +29,7 @@ describe('YandexSdk', () => {
     expect([none.isReady(), none.language(), none.accountId(), none.adsHosted(), await none.rewarded()]).toEqual([false, null, null, false, false]);
     none.ready();
     none.gameplay(true);
-    none.save(new Map([['a', '1']]), true);
+    void none.save(new Map([['a', '1']]), true);
     expect(await none.load()).toEqual(new Map());
     expect(await none.entries('stars', { quantityTop: 1, includeUser: false, quantityAround: 1 })).toBeNull();
     const throws: YaGlobal = { YaGames: { init: () => Promise.reject(new Error('blocked')) } };
@@ -53,7 +53,7 @@ describe('YandexSdk', () => {
   it('reads the stored data as strings and writes the whole object back', async () => {
     const { f, sdk } = await ready({ stored: { 'mb.save': '{"v":1}', n: 3, gone: null } });
     expect(await sdk.load()).toEqual(new Map([['mb.save', '{"v":1}'], ['n', '3']]));
-    sdk.save(new Map([['a', '1'], ['b', '2']]), true);
+    void sdk.save(new Map([['a', '1'], ['b', '2']]), true);
     await Promise.resolve();
     expect(f.saved).toEqual([[{ a: '1', b: '2' }, true]]);
   });

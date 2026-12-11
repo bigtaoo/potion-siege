@@ -115,6 +115,14 @@ describe('a pass', () => {
     expect(lines.at(-1)).toBe('backup 2026-12-08: 2 event days, 3 save and board files, 3 sent off-site, 0 deleted there');
   });
 
+  it('takes the purchase records (iap/) into the snapshot', async () => {
+    put('iap/0123456789abcdef01234567.json', '{"orders":[]}');
+    put('iap/orders.json', '{}');
+    await pass({ dataDir: data, backupDir: backups, store: new Bucket(s3.cfg), now: NOW, log });
+    const paths = snapshotOf(join(backups, 'state-2026-12-08.ndjson.gz')).map((l) => l.path ?? 'end');
+    expect(paths.slice(-3)).toEqual(['iap/0123456789abcdef01234567.json', 'iap/orders.json', 'end']);
+  });
+
   it("sends again what the bucket lacks or holds at another size, and today's snapshot", async () => {
     const store = new Bucket(s3.cfg);
     await pass({ dataDir: data, backupDir: backups, store, now: NOW, log });

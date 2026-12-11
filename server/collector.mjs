@@ -37,7 +37,9 @@
 // signed-in account's back to the device it is bound to (server/saveVault.mjs). POST /l puts a save copy's scores on the leaderboards and
 // GET /l?board=<endless|stars> reads one (server/leaderboard.mjs); POST /p brings the replay that proves a tower run's score
 // for the endless and weekly boards' top rows (server/proofDesk.mjs). POST /f answers the friends panel (codes, adds, the list:
-// server/friends.mjs) and POST /d friend duels (server/duels.mjs), all under <dir>/social. Every route but /health is charged to a per-address budget
+// server/friends.mjs) and POST /d friend duels (server/duels.mjs), all under <dir>/social.
+// POST /iap keeps a web purchase with its host's proof (server/iap.mjs, <dir>/iap); a copy whose
+// purchase did not check out posts no scores. Every route but /health is charged to a per-address budget
 // before its body is read (server/collectorLimits.mjs). GET /c serves the signed remote config table
 // from <dir>/remote.json (server/remoteConfig.mjs).
 
@@ -56,6 +58,7 @@ import { ProofBook, ProofDesk } from './proofDesk.mjs';
 import { SocialStore } from './socialStore.mjs';
 import { Friends, MAX_FRIEND_POST } from './friends.mjs';
 import { Duels } from './duels.mjs';
+import { IapLedger } from './iap.mjs';
 
 /** @typedef {import('node:http').IncomingMessage} Req */
 /** @typedef {import('node:http').ServerResponse} Res */
@@ -89,6 +92,7 @@ const social = new SocialStore(join(dir ?? dirname(single), 'social'), { heldAt:
 const friends = new Friends({ store: social, vault });
 const duels = new Duels(join(dir ?? dirname(single), 'social'), { store: social, vault, desk });
 desk.duels = duels;
+const iap = new IapLedger(join(dir ?? dirname(single), 'iap'), vault);
 const remote = new RemoteConfig(join(dir ?? dirname(single), CONFIG_FILE));
 let replaysPrunedAt = -1;
 /** Drops the replays past their days and the save copies and board entries past their months, once an hour. @param {number} now */
@@ -332,6 +336,8 @@ function boardPost(text, res) {
   const save = vault.saveOf(post.id, post.token);
   // no copy yet (it goes up a little after a change), or not this device's
   if (!save) return res.writeHead(404, cors).end();
+  // a purchase of this copy's did not check out (server/iap.mjs): its scores stay off the boards
+  if (iap.marked(post.id)) return res.writeHead(422, cors).end();
   try {
     return res.writeHead(boards.post(post.id, save, Date.now(), post.platform) === 'posted' ? 204 : 422, cors).end();
   } catch (err) {
@@ -407,6 +413,7 @@ function handle(req, res) {
       else if (big) replay(text, res);
       else if (rate === 'saves') out = req.url === '/s/get' ? accountCopy(text, res) : saveCopy(text, res, ip);
       else if (rate === 'boards') boardPost(text, res);
+      else if (rate === 'iap') out = iap.answer(text).then((a) => answered(res, a));
       else events(text, res, countryOf(req));
       // a request that checks a CrazyGames token answers later
       if (out instanceof Promise) out.catch((e) => failed(res, e));

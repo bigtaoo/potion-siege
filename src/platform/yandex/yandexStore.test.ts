@@ -33,7 +33,7 @@ describe('YandexStore', () => {
     expect(s.saved).toEqual([[{ a: '1', b: '2', c: '3' }, false]]);
     // nothing new, nothing sent
     store.setItem('c', '3');
-    store.flush();
+    void store.flush();
     expect(s.saved.length).toBe(1);
   });
 
@@ -45,7 +45,7 @@ describe('YandexStore', () => {
     store.setItem('a', '1');
     hidden = false;
     store.setItem('b', '2');
-    store.flush();
+    void store.flush();
     c.run();
     expect(s.saved).toEqual([
       [{ a: '1' }, true],

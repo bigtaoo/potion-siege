@@ -14,10 +14,11 @@ const DAYS = { casual: Number(process.env.DAYS_CASUAL ?? 180), regular: Number(p
 const PLAYERS = Number(process.env.PLAYERS ?? 3);
 const SOURCES = [
   'runs', 'double', 'login', 'tasks', 'chest', 'ads', 'challenge', 'achievements', 'chapter', 'stars', 'endless', 'welcome', 'rack', 'sweep', 'pass', 'event',
+  'buy',
 ];
 const SOURCE_NAMES = {
   runs: '战斗', double: '×2', login: '登录', tasks: '任务', chest: '宝箱', ads: '广告', challenge: '挑战', achievements: '成就',
-  chapter: '章节', stars: '星箱', endless: '无尽', welcome: '欢迎', rack: '酿造架', sweep: '扫荡', pass: '通行证', event: '活动',
+  chapter: '章节', stars: '星箱', endless: '无尽', welcome: '欢迎', rack: '酿造架', sweep: '扫荡', pass: '通行证', event: '活动', buy: '购买',
 };
 
 function runShard(env) {
@@ -193,7 +194,8 @@ if (args[0] === 'report') {
 } else {
   const tag = process.env.TAG ?? 'base';
   await play(tag);
-  const text = `# 水晶经济 (${tag})${process.env.BAL ? ` BAL=${process.env.BAL}` : ''}${process.env.STAGES ? ` STAGES=${process.env.STAGES}` : ''}${process.env.ENDLESS ? ` ENDLESS=${process.env.ENDLESS}` : ''}${process.env.CARDS === '0' ? ' CARDS=0' : ''}\n\n${section(tag, stageCount)}`;
+  const buyTag = process.env.BUY ? ` BUY=${process.env.BUY}` : '';
+  const text = `# 水晶经济 (${tag})${process.env.BAL ? ` BAL=${process.env.BAL}` : ''}${process.env.STAGES ? ` STAGES=${process.env.STAGES}` : ''}${process.env.ENDLESS ? ` ENDLESS=${process.env.ENDLESS}` : ''}${process.env.CARDS === '0' ? ' CARDS=0' : ''}${buyTag}\n\n${section(tag, stageCount)}`;
   writeFileSync(`${DIR}/${tag}.md`, text + '\n');
   console.log(text);
 }
