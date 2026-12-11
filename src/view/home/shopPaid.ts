@@ -6,7 +6,7 @@
 import { Container, Graphics } from 'pixi.js';
 import { t } from '../../i18n';
 import type { MetaSave } from '../../sim/meta';
-import { chestIcon, fit as fitText, ink, LIGHT, lightTile, P, PillButton, tappable } from '../kit';
+import { balanced, chestIcon, fit as fitText, ink, LIGHT, lightTile, P, PillButton, tappable } from '../kit';
 import { scrollList } from '../scroll';
 import { gem } from '../ui';
 import type { Area } from './shared';
@@ -24,11 +24,13 @@ export function scrollShop(): void {
 
 const GAP = 50;
 const EDGE = 50;
-const ROW_H = 220;
+const ROW_H = 250;
 const GEM_H = 400;
 const HEAD = 110;
 const NOTE_H = 56;
 const RESTORE_H = 80;
+/** A row card's line: four lines at most before it shrinks (the narrow column of a wide page). */
+const LINE_MAX_H = 148;
 
 export function webShop(root: Container, m: MetaSave, act: HomeActions, a: Area, today: string, ads: boolean, hosted: boolean, shop: ShopView): void {
   const showAd = ads || hosted;
@@ -144,15 +146,20 @@ function rowCard(card: ShopCard, w: number, art: Container, button: (c: ShopCard
   const disc = new Container();
   disc.addChild(new Graphics().circle(0, 0, 80).fill({ color: P.brass, alpha: 0.18 }), art);
   disc.x = -w / 2 + 110;
-  const bw = Math.min(300, w * 0.3);
+  const bw = Math.min(300, w * 0.28);
   const x0 = -w / 2 + 210;
   const tw = w / 2 - bw - 50 - x0;
   const name = fitText(ink(card.title, 42), tw);
   name.anchor.set(0, 0.5);
-  name.position.set(x0, -34);
-  const line = fitText(ink(card.line, 30, { fill: P.inkSoft }), tw);
-  line.anchor.set(0, 0.5);
-  line.position.set(x0, 22);
+  // the line wraps (four lines at most) at a size a phone can read; only a longer one shrinks
+  const line = balanced(card.line, 30, tw, { fill: P.inkSoft, lineHeight: 36, align: 'left' });
+  if (line.height > LINE_MAX_H) line.scale.set(LINE_MAX_H / line.height);
+  if (line.width > tw) line.scale.set(Math.min(line.scale.x, tw / line.width));
+  line.anchor.set(0, 0);
+  // the name and its line as one block, centred in the card
+  const block = 50 + line.height;
+  name.position.set(x0, -block / 2 + 21);
+  line.position.set(x0, -block / 2 + 50);
   const b = button(card, bw);
   b.x = w / 2 - bw / 2 - 30;
   c.addChild(disc, name, line, b);
