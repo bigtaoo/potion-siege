@@ -16,11 +16,11 @@
 // The text is in system fonts, so a new Windows image on the runner can move them: refresh the
 // baselines from the workflow's own pictures (run it by hand with `update`, see the workflow).
 
-import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
+import { startVite } from './devServer.mjs';
 import { BLOCK, BLOCK_LIMIT, FAIL_SHARE, compareImages, decodePng, encodePng } from './png.mjs';
 import { pageInit, runScene, veteranSave } from './visualPage.mjs';
 import { SCENES, SIZES } from './visualScenes.mjs';
@@ -40,40 +40,6 @@ const keep = args.includes('--keep');
 const filters = args.filter((a) => !a.startsWith('--'));
 const scenes = SCENES.filter((s) => !filters.length || filters.some((f) => s.name.includes(f)));
 if (!scenes.length) throw new Error(`no scene matches ${filters.join(', ')}; the scenes: ${SCENES.map((s) => s.name).join(', ')}`);
-
-/** Our own dev server, once it says it is up: with --strictPort it stops when PORT is taken (another
- *  checkout's `npm run visual`, say), and whatever answers there then is not this code. */
-async function startVite() {
-  const vite = spawn(process.execPath, ['node_modules/vite/bin/vite.js', '--port', String(PORT), '--strictPort'], { cwd: ROOT });
-  let said = '';
-  let ready = false;
-  let exit = null;
-  vite.stdout.on('data', (d) => {
-    if (!ready) said += d;
-    ready ||= /ready in|Local:/.test(said);
-  });
-  vite.stderr.on('data', (d) => (said += d));
-  vite.on('exit', (code) => (exit = code ?? 'signal'));
-  const origin = `http://localhost:${PORT}`;
-  for (let i = 0; ; i++) {
-    if (exit !== null) {
-      const why = said.split('\n').find((l) => /error/i.test(l))?.trim() ?? '';
-      throw new Error(`the dev server stopped (exit ${exit}); is port ${PORT} taken by another one? ${why}`);
-    }
-    if (ready) {
-      try {
-        if ((await fetch(origin)).ok) return { vite, origin };
-      } catch {
-        // up but not answering yet: ask again
-      }
-    }
-    if (i > 150) {
-      vite.kill();
-      throw new Error('the dev server never came up');
-    }
-    await new Promise((r) => setTimeout(r, 200));
-  }
-}
 
 /** A context that answers every outside request empty: nothing leaves the machine. */
 async function newContext(browser, origin, size, locale, save) {
@@ -158,7 +124,7 @@ async function main() {
   mkdirSync(OUT, { recursive: true });
   mkdirSync(BASE, { recursive: true });
   const t0 = Date.now();
-  const { vite, origin } = await startVite();
+  const { vite, origin } = await startVite(ROOT, PORT);
   const flags = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio'];
   const browser = await chromium.launch({ channel: 'chrome', headless: true, args: flags });
   const results = [];
