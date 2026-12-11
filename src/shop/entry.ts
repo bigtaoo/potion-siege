@@ -87,10 +87,22 @@ export async function open(g: ShopGame): Promise<void> {
   show(g);
 }
 
-/** A card's price tapped. */
-export async function buyItem(g: ShopGame, id: string): Promise<void> {
+/** The host's price of `id` (the catalog asked once a launch), or null where it does not sell it. */
+export async function priceOf(g: ShopGame, id: string): Promise<string | null> {
   const pay = await payOf(g);
-  if (!pay || busy) return;
+  if (!pay) return null;
+  if (!items || items.length === 0) {
+    const list = await pay.catalog();
+    items = list.length > 0 ? list : items;
+  }
+  return items?.find((i) => i.id === id)?.price ?? null;
+}
+
+/** A card's price tapped: the note shown after it, or null when nothing was tried. */
+export async function buyItem(g: ShopGame, id: string): Promise<string | null> {
+  const pay = await payOf(g);
+  if (!pay || busy) return null;
+  await loadShopText();
   busy = true;
   note = null;
   show(g);
@@ -107,6 +119,7 @@ export async function buyItem(g: ShopGame, id: string): Promise<void> {
   note = r.got ? gotNote(r.got) : r.outcome === 'owned' ? st('owned') : word ? st(word) : null;
   if (r.got) g.platform.celebrate();
   show(g);
+  return note;
 }
 
 /** Restore purchases on the web: the host's open orders and owned products settled now. */
