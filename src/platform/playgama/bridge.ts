@@ -37,6 +37,8 @@ export interface BridgeShape {
   device?: { type?: string };
   player?: { id?: string | null; isAuthorized?: boolean };
   analytics?: { send?: (event: string, data?: BridgeData) => unknown };
+  /** Payments (S21): read by the shop chunk (shop/hosts/playgamaPay.ts), never here. */
+  payments?: unknown;
   leaderboards?: {
     type?: string;
     setScore?: (id: string, score: number) => unknown;
@@ -243,8 +245,14 @@ export class PlaygamaBridge {
     return out;
   }
 
-  save(entries: Map<string, string>): void {
-    void settle(() => this.sdk?.storage?.set?.([...entries.keys()], [...entries.values()]));
+  /** Bridge's payments object while it says it supports them, else null. */
+  paymentsApi(): unknown {
+    const p = this.sdk?.payments as { isSupported?: unknown } | undefined;
+    return p && p.isSupported === true ? p : null;
+  }
+
+  save(entries: Map<string, string>): Promise<unknown> {
+    return settle(() => this.sdk?.storage?.set?.([...entries.keys()], [...entries.values()]));
   }
 
   hasAdblock(): boolean {

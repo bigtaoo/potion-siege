@@ -41,15 +41,7 @@ export function shopTab(root: Container, m: MetaSave, act: HomeActions, a: Area,
   }
   const room = bottom - top;
   const showAd = ads || hosted;
-  // the next few locked potions only, in the order they open (S18's tide opens before vine, its
-  // batch 2 on the tower after every stage's), the later ones turning up as these are bought or
-  // won; one with no stage, floor or price is not shown
-  const opens = (k: HeroKind): number => {
-    const floor = unlockFloor(k);
-    return unlockStage(k) ?? (floor === null ? 0 : 1000 + floor);
-  };
-  const known = (k: HeroKind): boolean => LINEUP.includes(k) || unlockStage(k) !== null || unlockFloor(k) !== null || unlockPrice(k) !== null;
-  const locked = HERO_KINDS.filter((k) => !heroUnlocked(m, k) && known(k)).sort((a, b) => opens(a) - opens(b)).slice(0, SHOP_MOST);
+  const locked = lockedForSale(m);
   if (locked.length === 0) {
     // only the freebies: one calm panel a little above the middle
     const w = Math.min(a.wide ? 1200 : 1000, a.w - 60);
@@ -83,18 +75,30 @@ export function shopTab(root: Container, m: MetaSave, act: HomeActions, a: Area,
   unlockPanel(root, m, act, locked, cols, cx, y0 + dh + gap + uh / 2, pw, uh, cardH(cols));
 }
 
+/** The next few locked potions only, in the order they open (S18's tide opens before vine, its
+ *  batch 2 on the tower after every stage's), the later ones turning up as these are bought or
+ *  won; one with no stage, floor or price is not shown. */
+export function lockedForSale(m: MetaSave): HeroKind[] {
+  const opens = (k: HeroKind): number => {
+    const floor = unlockFloor(k);
+    return unlockStage(k) ?? (floor === null ? 0 : 1000 + floor);
+  };
+  const known = (k: HeroKind): boolean => LINEUP.includes(k) || unlockStage(k) !== null || unlockFloor(k) !== null || unlockPrice(k) !== null;
+  return HERO_KINDS.filter((k) => !heroUnlocked(m, k) && known(k)).sort((a, b) => opens(a) - opens(b)).slice(0, SHOP_MOST);
+}
+
 const STRIP_H = 200;
 /** The most locked potions on sale at once. */
 const SHOP_MOST = 3;
 /** The daily panel with the free chest on its own, as one low card across. */
-const CHEST_ALONE_H = 400;
+export const CHEST_ALONE_H = 400;
 /** Over the unlock cards the title plate and the hint under it, and a margin below them. */
 const PANEL_HEAD = 130;
-const PANEL_PAD = PANEL_HEAD + 34;
-const CARD_GAP = 24;
-const cardH = (cols: number) => (cols === 2 ? 540 : 440);
+export const PANEL_PAD = PANEL_HEAD + 34;
+export const CARD_GAP = 24;
+export const cardH = (cols: number) => (cols === 2 ? 540 : 440);
 
-function titledPanel(root: Container, title: string, x: number, y: number, w: number, h: number): Container {
+export function titledPanel(root: Container, title: string, x: number, y: number, w: number, h: number): Container {
   const c = new Container();
   c.position.set(x, y);
   const p = plate(title, 40, 280);
@@ -142,7 +146,7 @@ function adFreeStrip(root: Container, act: HomeActions, info: NonNullable<HomeEx
 }
 
 /** The ad icon's screen with a red bar across it. */
-function noAdsIcon(): Container {
+export function noAdsIcon(): Container {
   const c = new Container();
   const bar = new Graphics()
     .circle(0, 0, 66)
@@ -157,7 +161,7 @@ function noAdsIcon(): Container {
 
 /** Today's free chest and the ad for crystals as two cards side by side; without the ad the
  *  chest alone across the panel. The button into the chests panel sits on its top right. */
-function dailyPanel(root: Container, m: MetaSave, act: HomeActions, today: string, ads: boolean, showAd: boolean, x: number, y: number, w: number, h: number): void {
+export function dailyPanel(root: Container, m: MetaSave, act: HomeActions, today: string, ads: boolean, showAd: boolean, x: number, y: number, w: number, h: number): void {
   const c = titledPanel(root, t('store.daily'), x, y, w, h);
   const n = showAd ? 2 : 1;
   const cw = (w - 80 - 30 * (n - 1)) / n;
@@ -198,7 +202,7 @@ function chestsButton(m: MetaSave, act: HomeActions, today: string, showAd: bool
 }
 
 /** A ring with a gap, turning while it is on screen. */
-function spinner(r: number): Graphics {
+export function spinner(r: number): Graphics {
   const g = new Graphics()
     .arc(0, 0, r, 0, Math.PI * 1.5)
     .stroke({ width: r * 0.34 + 8, color: P.line, cap: 'round' })
@@ -267,7 +271,7 @@ function offerCard(cw: number, ch: number, icon: Container, name: string, desc: 
 
 /** The potions still locked, a card each with the hint as the panel's subtitle: `cols` to a row,
  *  at most `most` tall, the rows in the middle of the room under the title. */
-function unlockPanel(root: Container, m: MetaSave, act: HomeActions, locked: HeroKind[], cols: number, x: number, y: number, w: number, h: number, most: number): void {
+export function unlockPanel(root: Container, m: MetaSave, act: HomeActions, locked: HeroKind[], cols: number, x: number, y: number, w: number, h: number, most: number): void {
   const c = titledPanel(root, t('store.unlocks'), x, y, w, h);
   const sub = fitText(ink(t('store.unlockHint'), 30, { fill: P.inkSoft }), w - 100);
   sub.y = -h / 2 + 84;

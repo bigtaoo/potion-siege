@@ -25,12 +25,12 @@ describe('BridgeStore', () => {
     const { saved, made } = store(hidden);
     const s = await made;
     s.setItem('a', '1');
-    s.flush();
+    void s.flush();
     expect(saved).toEqual([[['a', '1']]]);
     hidden.now = true;
     s.setItem('b', '2');
     expect(saved).toEqual([[['a', '1']], [['b', '2']]]);
-    s.flush();
+    void s.flush();
     expect(saved).toHaveLength(2);
   });
 });

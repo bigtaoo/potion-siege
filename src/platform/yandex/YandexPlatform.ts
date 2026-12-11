@@ -8,7 +8,7 @@ import { serverBoard } from '../../board/serverBoard';
 import { accountOwner, GUEST } from '../../save/saveCopies';
 import { keepSaves, vaultFor } from '../../save/saveKeeper';
 import { SaveMirror } from '../../save/saveMirror';
-import { SafeStore, type Platform } from '../types';
+import { SafeStore, type Payments, type Platform } from '../types';
 import { WebPlatform } from '../web';
 import { YandexBoard } from './yandexBoard';
 import { YandexStore } from './yandexStore';
@@ -59,7 +59,7 @@ export class YandexPlatform extends WebPlatform implements Platform {
     });
     // a hidden tab pauses the battle as well (the audio engine silences itself)
     doc.addEventListener('visibilitychange', () => doc.visibilityState === 'hidden' && this.hold());
-    win.addEventListener('pagehide', () => this.cloud?.flush());
+    win.addEventListener('pagehide', () => void this.cloud?.flush());
   }
 
   static async create(sdk = new YandexSdk(), doc: Document = document, win: Window = window, host = location.hostname): Promise<YandexPlatform> {
@@ -165,9 +165,17 @@ export class YandexPlatform extends WebPlatform implements Platform {
     }
   }
 
+  /** Yandex's signed payments (S21); the adapter is in the shop chunk. */
+  async payments(): Promise<Payments | null> {
+    const api = await this.sdk.paymentsApi();
+    if (!api) return null;
+    const { yandexPay } = await import('../../shop/hosts/yandexPay');
+    return yandexPay(api, () => this.cloud?.flush());
+  }
+
   /** The save goes now and the battle stops, except under an ad of ours (the battle is over then). */
   private hold(): void {
-    this.cloud?.flush();
+    void this.cloud?.flush();
     if (this.adOn) return;
     try {
       this.pauseListener?.();

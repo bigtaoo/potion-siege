@@ -65,6 +65,39 @@ export interface Platform {
   readonly hostSink?: Sink;
   /** The leaderboards the home screen shows (board/types.ts); absent or null: no board button. */
   leaderboard?: Leaderboard | null;
+  /** The host's web purchases (Playgama, Yandex: src/shop/), loading the shop chunk's adapter;
+   *  absent, or null once loaded, where the host sells nothing. */
+  payments?(): Promise<Payments | null>;
+}
+
+/** One paid order as the host handed it back: our product id, the host's order id (or token,
+ *  what consuming names) and the host's record of it, for our server to check (POST /iap). */
+export interface PayOrder {
+  product: string;
+  order: string;
+  proof: string;
+}
+
+/** A product the host sells, with its price as the host writes it ('$1.99', '149 YAN'). */
+export interface PayItem {
+  id: string;
+  price: string;
+}
+
+/** A web host's purchases (S21, ref/design/s21-web-iap.md): every call resolves, never throws. */
+export interface Payments {
+  /** The host as our server knows it ('playgama', 'yandex'). */
+  readonly host: string;
+  /** Our products the host sells; [] while it cannot answer. */
+  catalog(): Promise<PayItem[]>;
+  /** The purchase sheet, from a tap: the paid order, or null (cancelled, failed). */
+  buy(id: string, payload?: string): Promise<PayOrder | null>;
+  /** Orders paid and not consumed, and the permanent products owned; null while the host cannot say. */
+  orders(): Promise<PayOrder[] | null>;
+  /** Marks a consumable order used, once it is granted and saved. */
+  consume(o: PayOrder): Promise<boolean>;
+  /** Sends the save to where the host keeps it and resolves once it went (or could not). */
+  flush(): Promise<void>;
 }
 
 /** Hot updates of the game itself (docs/ios.md "Hot updates"), offered on the home screen (view/updatePrompt.ts). */

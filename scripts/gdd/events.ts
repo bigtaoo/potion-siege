@@ -61,7 +61,9 @@ export const EVENT_NOTES: Record<string, string> = {
   ad_challenge: '看广告换挑战次数：`ok`',
   ad_midgame: '两局之间插屏广告播了',
   ad_paced: '插屏因间隔未到被跳过：`secs`',
-  iap: '内购（iOS 去广告）：`op`（buy/restore）、`outcome`',
+  iap:
+    '内购：iOS 去广告卡 `op`（buy/restore）、`outcome`；网页商店（S21）另有 `product`、`host`（playgama/yandex），' +
+    '`op` 为 buy/settle/restore，buy 的 `outcome` 为 granted/cancelled/failed…，settle/restore 每发一件记一条 granted',
   feedback_shown: '网页版第 3 局后的一次性评分问题出现',
   feedback: '评分提交：`rating`、`text`',
   feedback_skip: '评分被关掉：`how`',

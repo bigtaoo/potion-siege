@@ -37,7 +37,7 @@ export function pickSnapshot(names, day) {
 }
 
 /** Writes the files of the snapshot `file` into `dir`, each with its time; how many. Rejects a
- *  line that names a path outside saves/ and boards/, and a snapshot without its end line or whose
+ *  line that names a path outside saves/, boards/ and iap/, and a snapshot without its end line or whose
  *  end line counts other than what came.
  *  @param {string} file @param {string} dir */
 export async function unpack(file, dir) {

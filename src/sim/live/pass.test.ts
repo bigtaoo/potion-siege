@@ -18,8 +18,9 @@ describe('the free track', () => {
     const chests = FREE.map((r) => r.chest).filter(Boolean);
     expect(['pouch', 'wood', 'silver', 'gold'].map((id) => chests.filter((c) => c === id).length)).toEqual([4, 3, 3, 2]);
     expect(FREE.filter((r) => r.badge)).toEqual([FREE[29]]);
-    // the paid track waits for S21
-    expect(paidOwned(newPass(3, base, [], 's3'), 3)).toBe(false);
+    // the paid track is S21's (passPaid.test.ts)
+    expect(paidOwned(newPass(3, base, [], 's3'), 3)).toBe(true);
+    expect(paidOwned(newPass(3, base), 3)).toBe(false);
   });
 
   it('gives level 1 on unlocking, one level per 120 XP, 30 at most', () => {

@@ -22,6 +22,9 @@ import { readFxTier } from './view/battleView/impactTier';
 import { patchGraphicsDestroy } from './view/graphicsDestroy';
 import { loadHome, whenHomeLate } from './view/Home';
 import { loadArmyAll } from './game/armyLoad';
+import { webAdFree } from './game/adFree';
+import { shop } from './shop/lazy';
+import { owns } from './sim/iapSave';
 import { densityCap, levelRange, QUALITY_MODES, type QualityMode } from './view/quality';
 import { QualityRuntime } from './view/qualityRuntime';
 import { COLORS } from './view/ui';
@@ -71,6 +74,7 @@ export async function boot(platform: Platform): Promise<GameHandle> {
   // event (session_start), so every event of the launch carries its cfg: track nothing above here
   await applyAtBoot(remote, analytics);
   const game = new Game(app, platform, params, analytics, privacy);
+  webAdFree(platform, () => owns(game.save.iap, 'noads'));
   game.remote = remote;
   tapToSummon(game);
   listenKeys(game);
@@ -117,6 +121,8 @@ export async function boot(platform: Platform): Promise<GameHandle> {
       void loadHome().then((late) => late && game.refresh(), () => {});
       // S18's potions' names and looks come with it: a home already up is drawn again
       void loadArmyAll().then(() => game.refresh(), () => {});
+      // purchases paid and not handed out (a tab closed mid-purchase), where the host sells
+      if (platform.payments) shop((m) => m.launch(game));
     }),
   );
   return gameHandle(game, platform.updates);

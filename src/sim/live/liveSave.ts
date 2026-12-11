@@ -39,14 +39,17 @@ function parseCounters(raw: unknown): Counters {
 function parsePass(raw: unknown): PassSave | undefined {
   if (!plain(raw)) return undefined;
   const mask = (1 << LEVELS) - 1;
-  const badges = Array.isArray(raw.badges) ? [...new Set(raw.badges.filter((b): b is number => Number.isInteger(b) && b >= 0 && b <= 9999))].slice(-200) : [];
+  const seasons = (v: unknown): number[] =>
+    Array.isArray(v) ? [...new Set(v.filter((b): b is number => Number.isInteger(b) && b >= 0 && b <= 9999))].slice(-200) : [];
+  const frames = seasons(raw.frames);
   return {
     season: int(raw.season, 0, 9999, 0),
     snap: parseCounters(raw.snap),
     got: int(raw.got, 0, mask, 0) & mask,
     quests: int(raw.quests, 0, 255, 0),
-    ...(typeof raw.paid === 'string' && raw.paid.length <= 16 ? { paid: raw.paid } : {}),
-    badges,
+    ...(typeof raw.paid === 'string' && raw.paid.length <= 16 ? { paid: raw.paid, pgot: int(raw.pgot, 0, mask, 0) & mask } : {}),
+    badges: seasons(raw.badges),
+    ...(frames.length ? { frames } : {}),
   };
 }
 

@@ -16,14 +16,14 @@ export class YandexStore implements KeyValueStore {
   private queued = false;
 
   private constructor(
-    private readonly sdk: Pick<YandexSdk, 'save'>,
+    private readonly sdk: { save(data: Map<string, string>, flush: boolean): unknown },
     private readonly cache: Map<string, string>,
     private readonly later: (fn: () => void, ms: number) => void,
     private readonly hidden: () => boolean,
   ) {}
 
   static async create(
-    sdk: Pick<YandexSdk, 'save' | 'load'>,
+    sdk: Pick<YandexSdk, 'load'> & { save(data: Map<string, string>, flush: boolean): unknown },
     later: (fn: () => void, ms: number) => void = (fn, ms) => void setTimeout(fn, ms),
     hidden: () => boolean = () => typeof document !== 'undefined' && document.visibilityState === 'hidden',
   ): Promise<YandexStore> {
@@ -38,21 +38,22 @@ export class YandexStore implements KeyValueStore {
     if (this.cache.get(key) === value) return;
     this.cache.set(key, value);
     this.dirty = true;
-    if (this.hidden()) return this.flush();
+    if (this.hidden()) return void this.flush();
     if (this.queued) return;
     this.queued = true;
-    this.later(() => this.send(false), SAVE_MS);
+    this.later(() => void this.send(false), SAVE_MS);
   }
 
-  /** Sends what waits now, asking Yandex to write it at once (the page is going away). */
-  flush(): void {
-    this.send(true);
+  /** Sends what waits now, asking Yandex to write it at once (the page is going away, or a
+   *  purchase was granted); resolves once Yandex answered. */
+  flush(): Promise<void> {
+    return this.send(true);
   }
 
-  private send(now: boolean): void {
+  private async send(now: boolean): Promise<void> {
     this.queued = false;
     if (!this.dirty) return;
     this.dirty = false;
-    this.sdk.save(new Map(this.cache), now);
+    await this.sdk.save(new Map(this.cache), now);
   }
 }

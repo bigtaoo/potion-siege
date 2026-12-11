@@ -39,6 +39,10 @@ export interface LiveHost {
   passOn(): boolean;
   /** Hands out a reward: crystals, shards, or one chest queued for the home screen. */
   grant(r: PassReward): void;
+  /** The paid track's price where the host sells it (S21; the shop chunk), or null. */
+  passPrice?(): Promise<string | null>;
+  /** Buys the paid track (S21): the note to show after it, or null. */
+  buyPass?(): Promise<string | null>;
   /** An analytics event. */
   track(name: string, props: Record<string, string | number | boolean>): void;
 }

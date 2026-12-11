@@ -25,7 +25,7 @@ describe('collector setup', () => {
   it('writes one file per UTC day under COLLECTOR_DIR, on PORT', async () => {
     const handler = await load({ COLLECTOR_DIR: DIR, PORT: '9001' });
     expect(state.port).toBe(9001);
-    const subs = ['replays', 'saves', 'boards', 'proofs', 'social', 'social/duels', 'social/held'];
+    const subs = ['replays', 'saves', 'boards', 'proofs', 'social', 'social/duels', 'social/held', 'iap'];
     expect(state.dirs).toEqual([DIR, ...subs.map((d) => `${DIR}/${d}`)]);
     request(handler, 'POST', '/e', JSON.stringify([{ name: 'run_start', uid: 'u' }]));
     vi.setSystemTime(NOON + 86_400_000);
@@ -37,7 +37,7 @@ describe('collector setup', () => {
   it('defaults to port 8787 and a single file, or takes both from the command line', async () => {
     const handler = await load({});
     expect(state.port).toBe(8787);
-    const subs = ['replays', 'saves', 'boards', 'proofs', 'social', 'social/duels', 'social/held'];
+    const subs = ['replays', 'saves', 'boards', 'proofs', 'social', 'social/duels', 'social/held', 'iap'];
     expect(state.dirs).toEqual(['telemetry', ...subs.map((d) => `telemetry/${d}`)]);
     request(handler, 'POST', '/e', JSON.stringify([{ name: 'run_start', uid: 'u' }]));
     expect(lines('telemetry/events.ndjson')).toHaveLength(1);
@@ -45,7 +45,7 @@ describe('collector setup', () => {
     state.dirs.length = 0;
     const custom = await load({}, ['9100', 'out/x.ndjson']);
     expect(state.port).toBe(9100);
-    expect(state.dirs).toEqual(['out', 'out/replays', 'out/saves', 'out/boards', 'out/proofs', 'out/social', 'out/social/duels', 'out/social/held']);
+    expect(state.dirs).toEqual(['out', 'out/replays', 'out/saves', 'out/boards', 'out/proofs', 'out/social', 'out/social/duels', 'out/social/held', 'out/iap']);
     request(custom, 'POST', '/e', JSON.stringify([{ name: 'run_start', uid: 'u' }]));
     expect(lines('out/x.ndjson')).toHaveLength(1);
   });

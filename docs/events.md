@@ -69,7 +69,7 @@
 | `hint_upgrade_done` | 按提示升级了：`bought` |
 | `hint_upgrade_tab` | 第一次在别的页看到指向药水页的升级提示 |
 | `home_view` | 进主页或切页：`tab`、`from`（enter/tab） |
-| `iap` | 内购（iOS 去广告）：`op`（buy/restore）、`outcome` |
+| `iap` | 内购：iOS 去广告卡 `op`（buy/restore）、`outcome`；网页商店（S21）另有 `product`、`host`（playgama/yandex），`op` 为 buy/settle/restore，buy 的 `outcome` 为 granted/cancelled/failed…，settle/restore 每发一件记一条 granted |
 | `idle_hint` | 闲置提示：`where`（home/battle）、`target`、`result`（shown/followed…） |
 | `language` | 玩家换语言：`lang`、`from` |
 | `lineup` | 换上阵药水：`out`、`in` |

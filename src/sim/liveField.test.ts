@@ -7,10 +7,10 @@ import { claimWeekTask, parseWeek, rollWeek, WEEK_TASKS } from './week';
 // pass, and the version one up so an older build (an OTA rollback) keeps `live` through `carry`.
 
 describe('the live field', () => {
-  it('is v4: a v3 save reads with no live field and is written back as v4', () => {
-    expect(SAVE_VERSION).toBe(4);
+  it('a v3 save reads with no live field and is written back at this version', () => {
+    expect(SAVE_VERSION).toBeGreaterThanOrEqual(4);
     const m = parseMeta(JSON.stringify({ ...newMeta(), v: 3, live: undefined }));
-    expect(m.v).toBe(4);
+    expect(m.v).toBe(SAVE_VERSION);
     expect('live' in m).toBe(false);
   });
 
