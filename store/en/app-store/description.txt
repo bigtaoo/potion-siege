@@ -8,12 +8,13 @@ Between battles, level up your potions, upgrade the workshop and push through fi
 
 FEATURES
 • Quick merge-defense battles that last a few minutes
-• 9 potion heroes, 30+ skill cards, ultimate potions with bonus skills
-• 5 clockwork enemy types, each with its own weaknesses
+• 15 potion heroes, 30+ skill cards, ultimate potions with bonus skills
+• 9 clockwork enemy types, each with its own weaknesses
 • 5 bosses, each with its own trick
 • 50 stages in 5 chapters
 • 1–3 stars per stage by how much wall is left; 24 stars in a chapter open its hard mode
 • Endless mode: how many waves can your wall hold?
 • Daily challenge, daily tasks and daily rewards
 • Workshop upgrades, a codex and achievements
+• Potion cards and chests, runes, a season pass and stages with goals: hold, escort, light the beacon
 • Plays in 15 languages

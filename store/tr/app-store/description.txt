@@ -8,12 +8,13 @@ Savaşlar arasında iksirlerinin seviyesini yükselt, atölyeyi geliştir ve Fab
 
 ÖNE ÇIKANLAR
 • Birkaç dakikalık birleştir-savun savaşları
-• 9 iksir kahramanı, 30'dan fazla yetenek kartı, bonus yetenekli nihai iksirler
-• Her biri kendi zayıflıklarına sahip 5 kurmalı düşman türü
+• 15 iksir kahramanı, 30'dan fazla yetenek kartı, bonus yetenekli nihai iksirler
+• Her biri kendi zayıflıklarına sahip 9 kurmalı düşman türü
 • Her biri kendi hilesine sahip 5 patron
 • 5 bölümde 50 aşama
 • Kalan sura göre her aşamada 1–3 yıldız; bir bölümde 24 yıldız o bölümün zor modunu açar
 • Sonsuz Mod: surun kaç dalgaya dayanabilir?
 • Günlük Meydan Okuma, günlük görevler ve günlük ödüller
 • Atölye geliştirmeleri, kodeks ve başarımlar
+• İksir kartları ve sandıklar, rünler, sezon kartı ve görevli bölümler: dayan, eşlik et, işareti yak
 • 15 dilde oynanabilir

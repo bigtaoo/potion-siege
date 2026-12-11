@@ -27,11 +27,14 @@ const PORTAL_ENTRY = '/src/main.playgama.ts';
 
 /** Interstitials no closer than a minute apart (Bridge's own default, made explicit). The three
  *  leaderboards (src/board/bridgeBoard.ts) run on Playgama's SaaS backend, which the portal
- *  itself has no native board for. */
+ *  itself has no native board for. The web shop's products (S21) under `payments`. */
 export const BRIDGE_CONFIG = {
   advertisement: { minimumDelayBetweenInterstitial: 60 },
   saas: { publicToken: 'cmvpgdscx066aqz0hdg590l59', leaderboards: { platforms: ['playgama', 'qa_tool'] } },
   leaderboards: [{ id: 'daily_challenge' }, { id: 'endless', isMain: true }, { id: 'stars' }],
+  // Bridge buys only the ids listed here (wiki api/payments); prices and titles live in the
+  // console. The same ids as src/shop/catalog.ts PRODUCTS (src/shop/bridgeConfig.test.ts).
+  payments: ['noads', 'starter', 'gems_s', 'gems_m', 'gems_l', 'pass'].map((id) => ({ id })),
 };
 
 export function rewritePlaygamaHtml(html) {
