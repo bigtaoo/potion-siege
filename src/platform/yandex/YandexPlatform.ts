@@ -8,7 +8,7 @@ import { serverBoard } from '../../board/serverBoard';
 import { accountOwner, GUEST } from '../../save/saveCopies';
 import { keepSaves, vaultFor } from '../../save/saveKeeper';
 import { SaveMirror } from '../../save/saveMirror';
-import { SafeStore, type Platform } from '../types';
+import { SafeStore, type Payments, type Platform } from '../types';
 import { WebPlatform } from '../web';
 import { YandexBoard } from './yandexBoard';
 import { YandexStore } from './yandexStore';
@@ -163,6 +163,14 @@ export class YandexPlatform extends WebPlatform implements Platform {
       this.mute();
       if (was) this.gameplayStart();
     }
+  }
+
+  /** Yandex's signed payments (S21); the adapter is in the shop chunk. */
+  async payments(): Promise<Payments | null> {
+    const api = await this.sdk.paymentsApi();
+    if (!api) return null;
+    const { yandexPay } = await import('../../shop/hosts/yandexPay');
+    return yandexPay(api, () => this.cloud?.flush());
   }
 
   /** The save goes now and the battle stops, except under an ad of ours (the battle is over then). */

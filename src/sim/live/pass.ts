@@ -14,6 +14,8 @@ export interface PassReward {
   chest?: string;
   /** The season's badge, kept in PassSave.badges. */
   badge?: boolean;
+  /** The season's badge frame (the paid track's last level, S21), kept in PassSave.frames. */
+  frame?: boolean;
 }
 
 export interface PassQuest {
@@ -35,10 +37,14 @@ export interface PassSave {
   got: number;
   /** The season's quests done, bit = slot in questsOf(season). */
   quests: number;
-  /** The season id of a bought paid track (S21); nothing writes it in v1. */
+  /** The season id of a bought paid track (S21): 's' + season. */
   paid?: string;
+  /** Paid levels claimed, bit lv - 1 (S21). */
+  pgot?: number;
   /** Seasons whose badge was earned. */
   badges: number[];
+  /** Seasons whose badge frame was earned (S21). */
+  frames?: number[];
 }
 
 export const LEVELS: number = PASS.levels;
@@ -47,7 +53,21 @@ export const UNLOCK_CLEARED: number = PASS.unlockCleared;
 export const QUESTS: readonly PassQuest[] = PASS.quests;
 export const FREE: readonly PassReward[] = PASS.free;
 /** The paid track is drawn only when this is true (S21). */
-export const PAID_TRACK = false;
+export const PAID_TRACK = true;
+/** The paid track (S21): crystals every level, shards every few, the badge frame on the last. */
+export const PAID: readonly PassReward[] = Array.from({ length: LEVELS }, (_, i) => {
+  const lv = i + 1;
+  const r: PassReward = { crystals: PASS.paid.crystals };
+  if (lv % PASS.paid.shardsEvery === 0) r.shards = PASS.paid.shards;
+  if (lv === PASS.paid.frameAt) r.frame = true;
+  return r;
+});
+/** The whole paid track in crystals and shards: what a bought pass with no season to go on
+ *  pays at once (S21). */
+export const PAID_TOTAL = {
+  crystals: PAID.reduce((n, r) => n + (r.crystals ?? 0), 0),
+  shards: PAID.reduce((n, r) => n + (r.shards ?? 0), 0),
+};
 
 const bit = (i: number) => 1 << i;
 const has = (bits: number, i: number) => (bits & bit(i)) !== 0;
@@ -96,11 +116,26 @@ export function passXp(p: PassSave, c: Counters, quests = doneQuests(p, c)): num
 /** The level reached: 1 on unlocking (the welcome reward), one more per XP_PER_LEVEL, up to LEVELS. */
 export const levelOf = (xp: number): number => Math.min(LEVELS, 1 + Math.floor(Math.max(0, xp) / XP_PER_LEVEL));
 
-/** Levels reached and not claimed, lowest first. */
+/** Whether `p`'s own season has its paid track bought. */
+const paidOn = (p: PassSave): boolean => PAID_TRACK && p.paid === `s${p.season}`;
+
+/** Whether level `lv` has something to claim: its free reward, or the paid one once bought. */
+const open = (p: PassSave, lv: number): boolean => !has(p.got, lv - 1) || (paidOn(p) && !has(p.pgot ?? 0, lv - 1));
+
+/** Levels reached with something not claimed, lowest first. */
 export function claimable(p: PassSave, level: number): number[] {
   const out: number[] = [];
-  for (let lv = 1; lv <= Math.min(level, LEVELS); lv++) if (!has(p.got, lv - 1)) out.push(lv);
+  for (let lv = 1; lv <= Math.min(level, LEVELS); lv++) if (open(p, lv)) out.push(lv);
   return out;
+}
+
+/** Two rewards as one. */
+function joined(a: PassReward | null, b: PassReward | null): PassReward {
+  const r: PassReward = { ...(a ?? {}) };
+  if (b?.crystals) r.crystals = (r.crystals ?? 0) + b.crystals;
+  if (b?.shards) r.shards = (r.shards ?? 0) + b.shards;
+  if (b?.frame) r.frame = true;
+  return r;
 }
 
 /** A new pass for `season`, counting from `c`: on unlocking it, and on each new season. */
@@ -110,10 +145,29 @@ export function newPass(season: number, c: Counters, badges: number[] = [], paid
 
 /** Claims `lv` when it is reached and not claimed yet: the pass after it and its reward, or null. */
 export function claimLevel(p: PassSave, lv: number, level: number): { pass: PassSave; reward: PassReward } | null {
-  if (!Number.isInteger(lv) || lv < 1 || lv > Math.min(level, LEVELS) || has(p.got, lv - 1)) return null;
-  const reward = FREE[lv - 1];
+  if (!Number.isInteger(lv) || lv < 1 || lv > Math.min(level, LEVELS) || !open(p, lv)) return null;
+  const free = has(p.got, lv - 1) ? null : FREE[lv - 1];
+  const paid = paidOn(p) && !has(p.pgot ?? 0, lv - 1) ? PAID[lv - 1] : null;
+  const reward = joined(free, paid);
   const badges = reward.badge && !p.badges.includes(p.season) ? [...p.badges, p.season] : p.badges;
-  return { pass: { ...p, got: p.got | bit(lv - 1), badges }, reward };
+  const next: PassSave = { ...p, got: p.got | bit(lv - 1), badges };
+  if (paid) next.pgot = (p.pgot ?? 0) | bit(lv - 1);
+  if (paid?.frame && !(p.frames ?? []).includes(p.season)) next.frames = [...(p.frames ?? []), p.season];
+  return { pass: next, reward };
+}
+
+/** The paid track of `p`'s season bought (S21): the pass with it and the paid rewards of the
+ *  levels already reached, handed out at once; null when it already has it. */
+export function buyPaid(p: PassSave, level = 0): { pass: PassSave; reward: PassReward } | null {
+  if (paidOn(p)) return null;
+  let pass: PassSave = { ...p, paid: `s${p.season}`, pgot: 0 };
+  let reward: PassReward = {};
+  for (let lv = 1; lv <= Math.min(level, LEVELS); lv++) {
+    reward = joined(reward, PAID[lv - 1]);
+    pass = { ...pass, pgot: (pass.pgot ?? 0) | bit(lv - 1) };
+    if (PAID[lv - 1].frame && !(pass.frames ?? []).includes(p.season)) pass.frames = [...(pass.frames ?? []), p.season];
+  }
+  return { pass, reward };
 }
 
 /** Every level reached and not claimed, claimed at once (the season's end, §3.5). */
@@ -136,8 +190,9 @@ export function rollSeason(p: PassSave, season: number, c: Counters): { pass: Pa
   if (season <= p.season) return { pass: p, rewards: [] };
   const quests = doneQuests(p, c);
   const { pass: old, rewards } = claimAll({ ...p, quests }, levelOf(passXp(p, c, quests)));
-  return { pass: newPass(season, c, old.badges, p.paid), rewards };
+  const next = newPass(season, c, old.badges);
+  return { pass: old.frames ? { ...next, frames: old.frames } : next, rewards };
 }
 
-/** Whether the paid track of `season` was bought (S21; always false in v1). */
+/** Whether the paid track of `season` was bought (S21). */
 export const paidOwned = (p: PassSave | undefined, season: number): boolean => PAID_TRACK && p?.paid === `s${season}`;

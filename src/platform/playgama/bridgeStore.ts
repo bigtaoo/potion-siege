@@ -11,14 +11,14 @@ export class BridgeStore implements KeyValueStore {
   private queued = false;
 
   private constructor(
-    private readonly bridge: Pick<PlaygamaBridge, 'save'>,
+    private readonly bridge: { save(entries: Map<string, string>): unknown },
     private readonly cache: Map<string, string>,
     private readonly later: (fn: () => void) => void,
     private readonly hidden: () => boolean,
   ) {}
 
   static async create(
-    bridge: Pick<PlaygamaBridge, 'save' | 'load'>,
+    bridge: Pick<PlaygamaBridge, 'load'> & { save(entries: Map<string, string>): unknown },
     keys: string[],
     later: (fn: () => void) => void = (fn) => void setTimeout(fn, 0),
     hidden: () => boolean = () => typeof document !== 'undefined' && document.visibilityState === 'hidden',
@@ -33,17 +33,18 @@ export class BridgeStore implements KeyValueStore {
   setItem(key: string, value: string): void {
     this.cache.set(key, value);
     this.pending.set(key, value);
-    if (this.hidden()) return this.flush();
+    if (this.hidden()) return void this.flush();
     if (this.queued) return;
     this.queued = true;
     this.later(() => this.flush());
   }
 
-  flush(): void {
+  /** Sends what waits; resolves once Bridge answered (the shop waits for it before consuming). */
+  async flush(): Promise<void> {
     this.queued = false;
     if (this.pending.size === 0) return;
     const batch = this.pending;
     this.pending = new Map();
-    this.bridge.save(batch);
+    await this.bridge.save(batch);
   }
 }

@@ -5,7 +5,7 @@
 import type { Container } from 'pixi.js';
 import type { HeroKind } from '../sim/types';
 import type { HomePanel, HomeTab } from '../view/Home';
-import type { LiveBar } from '../view/home/types';
+import type { LiveBar, ShopView } from '../view/home/types';
 import type { MenuFit } from '../view/viewport';
 
 export class HomeUi {
@@ -15,6 +15,8 @@ export class HomeUi {
   menuFit: MenuFit | null = null;
   /** How the last buy or restore of the ad-free card went, on its strip until the tab changes. */
   storeNote: string | null = null;
+  /** The web shop's paid cards (S21), built by the shop chunk once the host's catalog is in. */
+  shop: ShopView | null = null;
   /** A reserve potion tapped on the lineup row, waiting for the one it replaces. */
   picked: HeroKind | null = null;
   /** The day the login panel last opened by itself. */

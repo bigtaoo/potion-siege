@@ -33,6 +33,7 @@ import { revealWaiting } from './rewardFlow';
 import { pointerKind } from './startup';
 import { applyAccess } from '../view/access';
 import { social } from '../social/lazy';
+import { shop as shopChunk } from '../shop/lazy';
 import { live as liveChunk, LIVE_FROM } from '../live/lazy';
 
 /** The home screen over an idle battle of the chosen stage; the login reward opens by itself
@@ -106,6 +107,8 @@ export function home(g: Game, panel: HomePanel = null): void {
       g.homeUi.storeNote = null;
       g.analytics.track('home_view', { tab, from: 'tab', run: g.save.runs });
       home(g);
+      // the web shop's cards: … at once, then the host's prices (shop/entry.ts)
+      if (tab === 'shop' && g.platform.payments) shopChunk((m) => m.open(g));
     },
     panel: (p) => {
       const old = panel;
@@ -223,6 +226,8 @@ export function home(g: Game, panel: HomePanel = null): void {
     language: (l) => void language(g, l),
     buyAdFree: () => void buyAdFree(g),
     restoreAdFree: () => void restoreAdFree(g),
+    buyItem: (id) => shopChunk((m) => m.buyItem(g, id)),
+    restoreItems: () => shopChunk((m) => m.restore(g)),
     adPrivacy: () => g.platform.adPrivacy?.open(),
     privacyPolicy: () => g.platform.openUrl?.(t('sound.policyPage')),
     shareData: (on) => {
@@ -311,6 +316,7 @@ export function extras(g: Pick<Game, 'platform' | 'homeUi' | 'autoplay' | 'analy
     remind: reminderBook(g)?.state(),
     board: boardView(g),
     live: g.homeUi.live ?? undefined,
+    shop: g.homeUi.shop,
     rack: rackOpen(g.save) ? { fill: rackFill(g.save, g.now().getTime()), full: rackFull(g.save, g.now().getTime()) } : undefined,
   };
 }

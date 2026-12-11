@@ -34,6 +34,7 @@ import { potionsTab, scrollPotions } from './home/potionsTab';
 import { settingsPanel } from './home/settingsPanel';
 import type { Area } from './home/shared';
 import { shopTab } from './home/shopTab';
+import { scrollShop, webShop } from './home/shopPaid';
 import { tasksPanel } from './home/tasksPanel';
 import { barEnd, topBar } from './home/topBar';
 import type { HomeActions, HomeExtras, HomePanel, HomeTab } from './home/types';
@@ -77,6 +78,7 @@ export function buildHome(
     const bar = left + barEnd(m, wide, !!extras.board, !!extras.live?.medal);
     root.addChild(buildCodex(m, { ...area, bar }, act.claimTier, act.panel));
   }
+  else if (extras.shop) webShop(root, m, act, area, today, ads, ads || !!extras.adsHosted, extras.shop);
   else shopTab(root, m, act, area, today, ads, ads || !!extras.adsHosted, extras.adFree ?? null);
   // the achievements are sorted afresh, and every list opens from the top, when its tab is opened again
   if (tab !== 'codex') {
@@ -84,6 +86,7 @@ export function buildHome(
     scrollForms();
   }
   if (tab !== 'potions') scrollPotions();
+  if (tab !== 'shop') scrollShop();
   if (panel !== 'chapters') scrollChapters();
   topBar(root, m, act, left, w, wide, dots, !!extras.board, extras.live?.medal);
   nav(root, act, tab, fit, { ...dots, [tab]: false }, hint !== null && tab !== 'potions' && !panel);
