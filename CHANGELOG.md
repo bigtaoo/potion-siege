@@ -48,8 +48,10 @@ What each platform runs, and what changed between the builds players got. Newest
 
 The version the next platform upload carries. Packages built and tagged locally (not pushed) in S23:
 `playgama-v1.0.0`, `cg-v1.0.0`, `yandex-v1.0.0`, `ios-v1.0.0`; build `1.0.0+<commit>` as the tags name it.
-The tags sit on 1a6e91a. The Playgama rule changes of 2026-12-12 came after it and change every build (Esc on
-all of them), so the packages have to be built again before an upload; the owner decides where the tags go.
+On 2026-12-12 the owner had the tags moved from 1a6e91a to 23f2d7f (after the Playgama rule changes, which
+change every build: Esc on all of them). All four packages were built again there: build 1.0.0+23f2d7f, clean,
+zips `potion-siege-playgama.zip`, `potion-siege-yandex.zip`, `potion-siege-crazygames.zip` (main chunk gzip as
+vite prints it: Playgama 309.5, CrazyGames 307.6, Yandex 308.6, iOS 315.0 kB).
 Since da29a68, the Playgama build:
 
 - Visual polish: rigs and bar trims cost fewer sprites on a crowded field, fainter road marks, slower neck
