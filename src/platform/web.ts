@@ -13,6 +13,9 @@ export function browserStorage(): KeyValueStore | null {
   }
 }
 
+/** A page in a new tab, from a tap. */
+export const openTab = (url: string): void => void window.open(url, '_blank', 'noopener');
+
 /** Plain web: local storage, no portal, and with `?ads=fake` (dev builds) a pretend ad that lasts a
  *  second; `?ota=fake` (or `fail`) stands in for the iOS app's hot updates and `?notify=fake`
  *  sends its reminders to the console. */
@@ -24,7 +27,7 @@ export class WebPlatform implements Platform {
   readonly updates?: AppUpdates = updatesSwitch(urlSwitches(location.search));
   readonly notify: Notifier | null = devNotifier();
   /** A new tab; inside a portal's iframe too, since it comes from a tap. */
-  readonly openUrl: ((url: string) => void) | undefined = (url) => void window.open(url, '_blank', 'noopener');
+  readonly openUrl: ((url: string) => void) | undefined = openTab;
   /** A phone's browser; desktop Chrome has the call too but nothing to buzz. */
   readonly vibrate: ((strong: boolean) => void) | undefined =
     typeof navigator.vibrate === 'function' && navigator.maxTouchPoints > 0 ? (strong) => void navigator.vibrate(strong ? 40 : 15) : undefined;

@@ -25,6 +25,7 @@ describe('remote config in the launch', () => {
     expect(remoteUrl(page(), none, 'https://c.example/')).toBe('https://c.example/c');
     expect(remoteUrl(page(), none, undefined)).toBeNull();
     expect(remoteUrl(page({ collectorBlocked: true }), none, 'https://c.example/e')).toBeNull();
+    expect(remoteUrl(page({ statsBlocked: true }), none, 'https://c.example/e')).toBeNull();
     expect(remoteUrl(page(), new URLSearchParams('autoplay'), 'https://c.example/e')).toBeNull();
   });
 

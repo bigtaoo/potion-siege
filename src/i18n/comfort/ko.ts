@@ -18,7 +18,6 @@ export const comfort: Widen<typeof en> = {
       cast: '주문: 무리 · 맨 앞 · 가장 강한 적',
       pick: '카드 선택',
       pause: '일시정지',
-      close: '패널 닫기',
       speed: '속도',
     },
   },

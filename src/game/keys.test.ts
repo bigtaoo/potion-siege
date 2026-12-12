@@ -62,41 +62,39 @@ describe('the keyboard alone', () => {
     expect(b.flasks[b.flasks.length - 1]).toMatchObject({ x: tough.x });
   });
 
-  it('pauses on P and plays on with P or Esc; S steps the speed', () => {
+  it('pauses on P and plays on with P alone, never Esc (rule 1.5.2); S steps the speed', () => {
     const w = on(20);
     play(w);
     const g = w.game;
     expect(pressKey(g, 'KeyP')).toBe(true);
     expect(g.pause.open).toBe(true);
     expect(pressKey(g, 'Space')).toBe(false);
-    expect(pressKey(g, 'Escape')).toBe(true);
-    expect(g.pause.open).toBe(false);
-    pressKey(g, 'KeyP');
+    expect(pressKey(g, 'Escape')).toBe(false);
+    expect(g.pause.open).toBe(true);
     pressKey(g, 'KeyP');
     expect(g.pause.open).toBe(false);
     expect(pressKey(g, 'KeyS')).toBe(true);
     expect(g.hud.speed).toBe(2);
   });
 
-  it('closes a panel over the home screen on Esc, and takes no battle keys there', () => {
+  it('takes no key over the home screen: a panel closes with its × alone, not Esc', () => {
     const w = on(20);
     const g = w.game;
     home(g, 'settings');
     expect(g.homeUi.panel).toBe('settings');
     expect(pressKey(g, 'Space')).toBe(false);
-    expect(pressKey(g, 'Escape')).toBe(true);
-    expect(g.homeUi.panel).toBeNull();
     expect(pressKey(g, 'Escape')).toBe(false);
+    expect(g.homeUi.panel).toBe('settings');
   });
 
-  it('skips a chest show on Esc, as a tap does, and leaves the panel under it', () => {
+  it('skips a chest show on the space bar, as a tap does, and leaves the panel under it', () => {
     const w = on(20);
     const g = w.game;
     home(g, 'settings');
     claimed(g, 'starChest_1', 80, 'settings');
     expect(g.reward.blocking).toBe(true);
-    expect(pressKey(g, 'Space')).toBe(false);
-    expect(pressKey(g, 'Escape')).toBe(true);
+    expect(pressKey(g, 'Escape')).toBe(false);
+    expect(pressKey(g, 'Space')).toBe(true);
     expect([g.reward.playing, g.homeUi.panel]).toEqual([null, 'settings']);
   });
 

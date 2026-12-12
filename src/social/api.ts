@@ -4,7 +4,7 @@
 // first battle there is none and the panel says so. Plain-text posts, so the browser sends no
 // preflight; every answer comes back as `ok` with its body or as a reason the panel can word.
 
-import { BackedBoard } from '../board/backedBoard';
+import { BackedBoard, hidesOurs } from '../board/backedBoard';
 import { ServerBoard, type CopySource } from '../board/serverBoard';
 import type { Leaderboard } from '../board/types';
 
@@ -141,7 +141,7 @@ export class SocialApi {
 
 /** The collector's friends and duels beside `board`, or null where there are none. */
 export function socialOf(board: Leaderboard | null | undefined, platform: string): SocialApi | null {
-  if (platform === 'yandex') return null;
+  if (platform === 'yandex' || hidesOurs(board)) return null;
   const ours = board instanceof BackedBoard ? board.backup : board;
   if (!(ours instanceof ServerBoard)) return null;
   const base = ours.url.replace(/\/l$/, '');

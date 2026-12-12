@@ -10,7 +10,7 @@ import { replayUrl, ReplayUpload } from '../analytics/replayUpload';
 import { BeaconSink, ConsoleSink, MemorySink } from '../analytics/sinks';
 import { sourceOf } from '../analytics/source';
 import { t, type Locale } from '../i18n';
-import type { Platform } from '../platform/types';
+import { statsOff, type Platform } from '../platform/types';
 import type { DeviceInfo } from '../view/quality';
 import { gpuName } from '../view/qualityRuntime';
 import { BUILD } from '../core/keys';
@@ -37,7 +37,7 @@ export function pointerKind(): 'touch' | 'desktop' {
  *  no id, sent whatever the privacy state, split by touch/desktop, new player or not, and source. */
 export function loadedBeacon(platform: Platform, analytics: Analytics): void {
   const url = import.meta.env.VITE_ANALYTICS_URL as string | undefined;
-  if (!url || platform.collectorBlocked || urlSwitches(location.search).has('autoplay')) return;
+  if (!url || statsOff(platform) || urlSwitches(location.search).has('autoplay')) return;
   const host = platform.name;
   // a local preview of a production build counts nothing, like the open beacon (the iOS app's
   // page is capacitor://localhost, and does count)
@@ -82,7 +82,7 @@ export function safeDevice(app: Application): ReturnType<typeof deviceProps> {
  *  (Yandex) nothing goes out, so nothing is asked. */
 export function privacyFor(platform: Platform): PrivacyChoice {
   const region = privacyRegion(platform.country?.() ?? null, deviceTimeZone());
-  return new PrivacyChoice(platform.storage, region, !!platform.collectorBlocked && !platform.hostSink);
+  return new PrivacyChoice(platform.storage, region, statsOff(platform) && !platform.hostSink);
 }
 
 /** Console with `?track`, an in-memory log in dev, the collector when VITE_ANALYTICS_URL is set
@@ -92,7 +92,7 @@ export function createAnalytics(platform: Platform, params: URLSearchParams, pri
   if (import.meta.env.DEV) sinks.push(new MemorySink());
   if (params.has('track')) sinks.push(new ConsoleSink());
   const url = import.meta.env.VITE_ANALYTICS_URL as string | undefined;
-  const collect = !!url && !params.has('autoplay') && !platform.collectorBlocked;
+  const collect = !!url && !params.has('autoplay') && !statsOff(platform);
   if (collect) sinks.push(new BeaconSink(url));
   if (platform.hostSink) sinks.push(platform.hostSink);
   // a first visit records where the player came from (analytics/source.ts)

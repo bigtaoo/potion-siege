@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BackedBoard } from '../board/backedBoard';
+import { BackedBoard, sendOnly } from '../board/backedBoard';
 import { ServerBoard, type CopySource } from '../board/serverBoard';
 import type { Leaderboard } from '../board/types';
 import { SocialApi, socialOf, type Fetch } from './api';
@@ -88,5 +88,10 @@ describe('where the social calls go', () => {
     expect(socialOf(null, 'web')).toBeNull();
     expect(socialOf(undefined, 'web')).toBeNull();
     expect(socialOf({ submit: () => {} } as unknown as Leaderboard, 'web')).toBeNull();
+  });
+  it("none where the host shows nothing of ours (Playgama's 1.2.5), even on its QA tool", () => {
+    const portal = { submit: () => {}, top: () => Promise.resolve(null) } as unknown as Leaderboard;
+    expect(socialOf(sendOnly(portal, ours), 'web')).toBeNull();
+    expect(socialOf(sendOnly(null, ours), 'playgama')).toBeNull();
   });
 });

@@ -64,6 +64,8 @@ describe('the failed start', () => {
     // an SDK whose store and languages throw: the browser's storage, then its languages
     const broken = { storage: { getItem: () => { throw new Error('sdk down'); } }, languages: () => { throw new Error('sdk down'); } } as never;
     expect(bootFailText(bootFailPlace('', broken, local, browser))).toBe(BOOT_FAIL.de);
+    // Playgama: no browser languages (rule 3.4.2), so English where Bridge has none
+    expect(bootFailText(bootFailPlace('', undefined, () => null, () => []))).toBe(BOOT_FAIL.en);
   });
 
   it('has its words in every language', () => {

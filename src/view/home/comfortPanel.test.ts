@@ -65,7 +65,7 @@ describe('the play and access panel', () => {
     expect(shown).toContain(t('comfort.keys'));
     for (const [, words] of KEY_LIST) expect(shown).toContain(t(words));
     expect(shown).toContain(t('comfort.key.space'));
-    expect(shown).toContain('Esc');
+    expect(shown).not.toContain('Esc');
   });
 
   it('closes with its close button', () => {

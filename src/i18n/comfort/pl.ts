@@ -18,7 +18,6 @@ export const comfort: Widen<typeof en> = {
       cast: 'Czar: tłum · przód · najsilniejszy',
       pick: 'Wybierz kartę',
       pause: 'Pauza',
-      close: 'Zamknij panel',
       speed: 'Tempo',
     },
   },

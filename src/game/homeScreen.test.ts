@@ -90,6 +90,11 @@ describe('what the host offers', () => {
     expect(x.data?.copy).toBe(true);
   });
 
+  it("lists the keys by the host's word on the device, else by the pointer (1.4.7)", () => {
+    expect(extras(world(veteran(), (h) => Object.assign(h, { keyboard: false })).game).keys).toBe(false);
+    expect(extras(world(veteran(), (h) => Object.assign(h, { keyboard: true })).game).keys).toBe(true);
+  });
+
   it("fills the rack by the game's clock", () => {
     const now = new Date('2026-12-04T12:00:00Z');
     const w = world(veteran(), () => {}, 'speed=200', now);

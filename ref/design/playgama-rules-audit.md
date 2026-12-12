@@ -223,7 +223,7 @@ export const KEYS = [SAVE_KEY, LANG_KEY, PLAYER_KEY, PRIVACY_KEY, REMINDERS_KEY,
 
 不管答复如何，A 都照做；答复只决定过渡期能不能先用预渲染（二的选项 B）。
 
-## 八、相邻规则逐条查（只读，2026-12-11，代码未改）
+## 八、相邻规则逐条查（2026-12-11 只读查；2026-12-12 代码已改，见本节末“已做”）
 
 **店主决定（2026-12-11，原话 "Accept all three"，经主会话转达）**：A1、B、C 都按推荐；代码等 S23 合并后再写。
 - A1：Playgama 上统计关（`/e` `/b` `/r` `/c`），上传留（`/s` `/l` `/p` `/iap`）；周榜和好友/对战在 Playgama 上隐藏；
@@ -337,6 +337,23 @@ S22 的玩家名是词表下标拼成的（`social/api.ts` `Name = number[]`）�
 `view/keyList.ts`、`social/api.ts`（`socialOf`）、`social/open.ts`、`board/backedBoard.ts`、`main.playgama.ts`、`bootFail.ts`、
 `game/homeScreen.ts`。不碰 S21 的付款代码和 `metaSchema.ts`；`/iap` 上传在 A1 下不动。
 
+### 已做（2026-12-12，分支 `claude/playgama-rules-8`，合进本地 main，未推）
+
+- **A1（1.2.4 / 1.2.5）**：`Platform` 多了 `statsBlocked`，`statsOff()` = `collectorBlocked || statsBlocked`；
+  启动信标、`/e` 事件、`/r` 回放、`/c` 远程配置、统计同意页都看它。`collectorBlocked` 只剩“上传也关”（沙盒、Yandex）。
+  Playgama 上 `statsBlocked = true`：事件只进 `BridgeSink`，`/s` `/l` `/p` `/iap` 照旧上传。
+  排行榜改成 `sendOnly()`（`board/backedBoard.ts`）：显示的只有 Bridge 的 `endless`、`stars`，分数仍抄送我们的 `/l`；
+  `weekly` 标签不出现（`Leaderboard.boards`，首页榜单只画这些标签）；没有 Bridge 榜时榜单按钮也没了。
+  `hidesOurs()` 为真时好友/对战按钮不显示、`socialOf` 返回 null。
+- **B（3.4.2）**：`PlaygamaPlatform.languages()` 只返回 Bridge 语言（没有就空，`detectLocale` 兜底英文）；
+  `main.playgama.ts` 只在带 `?lang` 时预取；启动失败页在 Playgama 上不看浏览器语言。设置里手选的语言仍优先。
+- **C（1.5.2）**：所有平台不响应 Esc；P 关暂停，空格跳过奖励展示，首页面板点 × 关；按键表和 15 种语言的 `close` 行删了。
+- **1.2.6**：`bridge.linksAllowed()` 读 `platform.isExternalLinksAllowed`（只有 `true` 才算允许）；不允许时
+  `PlaygamaPlatform.openUrl` 为空，首页显示纯文本网址，好友面板的隐私政策按钮不画（`social/open.ts`，各平台都按 `openUrl`）。
+- **1.4.7**：`Platform.keyboard`，Playgama 上 = Bridge `device.type === 'desktop'`（没给就不设）；
+  `homeScreen.ts` 用 `keyboard ?? pointerKind() === 'desktop'` 决定按键表。
+- 目录页（控制台 `get_application`，2026-12-12 读）的简介和玩法说明没有 Esc、周榜、好友字样；仓库 `store/` 没有 Playgama 文本。
+
 ## 九、店主要做的事
 
 1. 按 `ref/design/sound-list.md` 挑或找人做 7 首曲子、30 个音效（Kenney、曲库下载，或付费生成工具，都由店主操作），
@@ -348,5 +365,5 @@ S22 的玩家名是词表下标拼成的（`social/api.ts` `Name = number[]`）�
 
 - 没在手机上听渲染出的 MP3，也没试循环接缝（方案是标准做法，但没验）。
 - 没往 Playgama 传测试包看审核工具怎么判。
-- 三的改法已做（见三“已做”）；八只查了没改代码；店主已定 A1/B/C（2026-12-11），等 S23 合并后在新 worktree 里写。
+- 三、八的改法都已做（见三、八的“已做”）；`isExternalLinksAllowed`、`device.type` 只用假 Bridge 测过，没在真门户上看实际值。
 - 文件通路只有单元测试（假的 AudioContext）；还没有真文件，没在浏览器里听过。

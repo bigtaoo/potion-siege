@@ -14,7 +14,22 @@ export interface FakeBridge {
   scores: [string, number][];
 }
 
-export function fakeBridge(opts: { id?: string; stored?: Record<string, unknown>; adblock?: boolean; audio?: boolean; rewarded?: boolean; interstitial?: boolean; language?: string; boards?: string; player?: { id?: string | null; isAuthorized?: boolean } } = {}): FakeBridge {
+/** What the fake portal reports: `links` its isExternalLinksAllowed, `device` its device.type. */
+export interface FakeOpts {
+  id?: string;
+  stored?: Record<string, unknown>;
+  adblock?: boolean;
+  audio?: boolean;
+  rewarded?: boolean;
+  interstitial?: boolean;
+  language?: string;
+  boards?: string;
+  player?: { id?: string | null; isAuthorized?: boolean };
+  links?: boolean;
+  device?: string;
+}
+
+export function fakeBridge(opts: FakeOpts = {}): FakeBridge {
   const listeners = new Map<string, ((v: unknown) => void)[]>();
   const on = (event: string, cb: (v: unknown) => void) => void listeners.set(event, [...(listeners.get(event) ?? []), cb]);
   const fake: FakeBridge = {
@@ -29,7 +44,14 @@ export function fakeBridge(opts: { id?: string; stored?: Record<string, unknown>
   const bridge: BridgeShape = {
     initialize: async () => {},
     version: '2.9.0',
-    platform: { id: opts.id ?? 'playgama', language: opts.language, isAudioEnabled: opts.audio ?? true, on, sendMessage: (m) => void fake.messages.push(m) },
+    platform: {
+      id: opts.id ?? 'playgama',
+      language: opts.language,
+      isAudioEnabled: opts.audio ?? true,
+      isExternalLinksAllowed: opts.links,
+      on,
+      sendMessage: (m) => void fake.messages.push(m),
+    },
     storage: {
       get: async (keys) => keys.map((k) => opts.stored?.[k] ?? null),
       set: async (keys, values) => void fake.saved.push([keys, values]),
@@ -42,7 +64,7 @@ export function fakeBridge(opts: { id?: string; stored?: Record<string, unknown>
       showInterstitial: () => void fake.shown.push('interstitial'),
       on,
     },
-    device: { type: 'desktop' },
+    device: { type: opts.device ?? 'desktop' },
     player: opts.player ?? { id: null, isAuthorized: false },
     analytics: { send: (e, d) => void fake.tracked.push([e, d]) },
     leaderboards: { type: opts.boards ?? 'in_game', setScore: async (id, score) => void fake.scores.push([id, score]) },

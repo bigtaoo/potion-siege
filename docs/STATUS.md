@@ -1,7 +1,7 @@
 # 现状表
 
-**常青，每次合并或上线后更新。** 最后核对：2026-12-11（S23），本地 `main` 上 S00～S22 和 Playgama 规则修改都已合并；
-`origin/main` = d0710e9（2026-12-07），本地 `main` 比它多 219 个提交，**一个都没推送**。
+**常青，每次合并或上线后更新。** 最后核对：2026-12-12（Playgama 规则审计第八节 A1/B/C 合并后），本地 `main` 上 S00～S23 和 Playgama 规则修改都已合并；
+`origin/main` = d0710e9（2026-12-07），本地 `main` 比它多 232 个提交，**一个都没推送**。
 
 这张表取代散落在各份报告里的「还没做」「未合并」清单。规则：
 
@@ -56,7 +56,7 @@
 | 符文 | S19 013d55f；未推 | 不在 | `src/sim/runeSave.ts`、`runeRoll.ts`、`runeMods.ts` | — |
 | 限时活动 + 赛季通行证 | S20 9072686；未推 | 不在 | `src/sim/live/` | 存档 3 → 4；活动要等远程表的公钥 |
 | 网页内购和商店 | S21 eb8faf8；未推 | 不在 | `src/shop/`、`server/iap*.mjs` | 存档 4 → 5；平台后台的商品还没建 |
-| 社交（分享图、好友码、对决） | S22 24933ac + 868d50a；未推 | 不在 | `src/social/`、`server/friends.mjs`、`duels.mjs` | Yandex 只开分享图 |
+| 社交（分享图、好友码、对决） | S22 24933ac + 868d50a；未推 | 不在 | `src/social/`、`server/friends.mjs`、`duels.mjs` | Yandex 只开分享图；Playgama 上隐藏（规则 1.2.5，2026-12-12） |
 | 连败补偿 | 是 | 在 | `src/sim/lossStreak.ts` | — |
 | 买东西的节奏（前三局每局两次） | 是（4782aec，12-04，已推） | 不在 | `src/sim/buyPace.ts` | — |
 | 成就 | 是 | 在 | `src/sim/achievements.ts` | — |
@@ -67,16 +67,16 @@
 | 服务器备份、恢复、部署核对 | S03 d92f5cd + c69f3ef；未推 | 服务器上没装 | `server/backup.mjs`、`restore.mjs`、`ci-deploy.sh` | 等 R2 桶 |
 | 远程配置和分组 | S12 f24e837 + d942144；未推 | 不在 | `server/remoteConfig.mjs`、`src/remote/` | 公钥没设（`REMOTE_PUBLIC_KEY = null`），游戏不拉表 |
 | 广告 | 是 | 在 | `src/platform/adPacing.ts` | — |
-| 15 种语言 | 是 | 在 | `src/i18n/` | 术语表 [i18n.md](i18n.md) |
+| 15 种语言 | 是 | 在 | `src/i18n/` | 术语表 [i18n.md](i18n.md)；Playgama 上只取 Bridge 语言，兜底英文（规则 3.4.2） |
 | 隐私同意 | 是 | 在 | `src/view/home/consentPanel.ts` | Yandex 上不显示（bbb4a87，已推，不在 da29a68） |
-| 遥测 | 是 | 在 | `src/analytics/`、`server/collector.mjs` | 字典 [events.md](events.md) |
+| 遥测 | 是 | 在 | `src/analytics/`、`server/collector.mjs` | 字典 [events.md](events.md)；Playgama 上只走 Bridge 统计，我们的收集器只收上传（规则 1.2.4，2026-12-12） |
 | 美术：切图骨骼、药水性格、视觉打磨 | 是 | 在（12-05～07 的对比度和德语排版不在） | `src/view/` | 战场可读性 S09 a09545e，未推 |
 | 宽屏横置战场 | 是 | 在 | `src/game/battleLayout.ts` | — |
 | 音频：合成音 + 反应音效 | 是 | 在 | `src/audio/` | 七首曲、换场淡变、音量滑块 S06 0677d07 + 5d317f5，未推；Playgama 文件音频路径 84eee63（本地 main ca319e3，未推） |
 | 奖励演出 | S07 79b8e38 + dc33e20；未推 | 不在 | `src/view/reward/`、`src/game/rewardFlow.ts` | — |
 | 故事（墨里克开场白、章节卡、首领台词） | S11 7d43ccc；未推 | 不在 | `src/game/storyBeats.ts`、`src/i18n/story/` | [world.md](world.md) |
 | 屏幕状态机 | S14 7f2f289；未推 | 不在 | `src/game/screen.ts` | — |
-| 键位、无障碍 | S10 d9d636d；未推 | 部分（`src/game/keys.ts` 旧版在） | `src/game/keys.ts`、`src/view/access.ts`、`kindMarks.ts` | 「游玩与辅助」面板 |
+| 键位、无障碍 | S10 d9d636d；未推 | 部分（`src/game/keys.ts` 旧版在） | `src/game/keys.ts`、`src/view/access.ts`、`kindMarks.ts` | 「游玩与辅助」面板；Esc 各平台都不响应（规则 1.5.2）；Playgama 上按 Bridge `device.type` 决定显不显示按键表 |
 | 安卓壳 | S15 5824d47 + 1c1cdb0；未推 | — | `android/`、`src/platform/android/` | 调试包 |
 
 ## 3. 工程

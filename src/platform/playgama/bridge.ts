@@ -21,6 +21,7 @@ export interface BridgeShape {
     id?: string;
     language?: string;
     isAudioEnabled?: boolean;
+    isExternalLinksAllowed?: boolean;
     sendMessage?: (message: string) => unknown;
   };
   storage?: {
@@ -176,6 +177,11 @@ export class PlaygamaBridge {
   language(): string | null {
     const v = this.sdk?.platform?.language;
     return typeof v === 'string' && v !== '' ? v : null;
+  }
+
+  /** Whether the portal lets the game show links to other sites (rule 1.2.6); no only when it says so is false. */
+  linksAllowed(): boolean {
+    return this.sdk?.platform?.isExternalLinksAllowed === true;
   }
 
   /** 'mobile', 'tablet', 'desktop' or 'tv'; null without it. */

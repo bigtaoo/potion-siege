@@ -4,7 +4,6 @@
 import { Container, Graphics } from 'pixi.js';
 import { t } from '../../i18n';
 import type { BoardId, BoardRow } from '../../board/types';
-import { BOARD_IDS } from '../../board/types';
 import { balanced, fit as fitText, ink, LIGHT, lightTile, P, PillButton } from '../kit';
 import type { MenuFit } from '../viewport';
 import { frame } from './frame';
@@ -62,10 +61,10 @@ export function boardPanel(act: HomeActions, fit: MenuFit, view: BoardView): Con
   const h = act.social ? 1250 : 1140;
   const { panel, box } = frame(act, t('board.title'), h, fit);
   const top = -h / 2;
-  BOARD_IDS.forEach((id, i) => {
+  view.tabs.forEach((id, i) => {
     const on = id === view.tab;
     const pill = new PillButton(t(`board.${id}`), 270, 100, on ? 'green' : 'brass', () => act.boardTab(id), 38);
-    pill.position.set((i - (BOARD_IDS.length - 1) / 2) * 284, top + 150);
+    pill.position.set((i - (view.tabs.length - 1) / 2) * 284, top + 150);
     pill.alpha = on ? 1 : 0.8;
     box.addChild(pill);
   });

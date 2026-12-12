@@ -202,6 +202,12 @@ describe('the friends panel', () => {
     expect(doc.body.text()).toContain('ABCD-EF12');
     expect(doc.body.text()).not.toContain('Friends keeps');
   });
+  it('shows no policy link where the host allows none (Playgama 1.2.6)', async () => {
+    const { doc, p } = panel(fake({ ok: true, doc: { me: null, friends: [] } }));
+    await p.load();
+    expect(doc.body.text()).toContain('Friends keeps your friend code');
+    expect(buttons(doc).map((b) => b.textContent)).not.toContain('Privacy policy');
+  });
   it('opens only where the save has a copy on our server', async () => {
     const doc = new FakeDoc();
     const g = (leaderboard: unknown) => ({ platform: { name: 'web', leaderboard } }) as unknown as Game;

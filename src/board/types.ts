@@ -31,6 +31,8 @@ export interface BoardPage {
 export type Scores = Record<ScoreId, number>;
 
 export interface Leaderboard {
+  /** The boards the panel shows; absent: all of BOARD_IDS, none: no board button. */
+  readonly boards?: readonly BoardId[];
   /** Puts this player's scores on the boards (after a battle, at boot); never throws. */
   submit(scores: Scores): void;
   /** The top rows of `board` and this player's own; null when they cannot be had (offline). */

@@ -18,7 +18,6 @@ export const comfort: Widen<typeof en> = {
       cast: 'Заклинание: толпа · фронт · сильнейший',
       pick: 'Выбрать карту',
       pause: 'Пауза',
-      close: 'Закрыть окно',
       speed: 'Скорость',
     },
   },

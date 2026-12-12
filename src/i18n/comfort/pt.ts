@@ -18,7 +18,6 @@ export const comfort: Widen<typeof en> = {
       cast: 'Feitiço: grupo · frente · o mais forte',
       pick: 'Escolher carta',
       pause: 'Pausa',
-      close: 'Fechar um painel',
       speed: 'Velocidade',
     },
   },

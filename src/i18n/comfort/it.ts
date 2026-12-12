@@ -18,7 +18,6 @@ export const comfort: Widen<typeof en> = {
       cast: 'Incantesimo: folla · fronte · il più forte',
       pick: 'Scegli una carta',
       pause: 'Pausa',
-      close: 'Chiudi un pannello',
       speed: 'Velocità',
     },
   },

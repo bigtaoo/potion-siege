@@ -182,7 +182,8 @@ f4edf1315bf8df301bf3de2a605ebb71c3fbd91b9ea0db30885d1c16f2339db0  saveVault.mjs
 - [ ] 控制台建 6 个商品并定价：`noads`、`starter`、`gems_s`、`gems_m`、`gems_l`、`pass`（`replace_in_app_products` 会替换整张表，要负责人点头）；确认内购分成合同
 - [ ] 规则 3.3.2：按 `ref/design/sound-list.md` 找 7 首曲子和 30 个音效（CC0 或付费工具），记下出处和授权，交给代码登记
 - [ ] 把 `ref/design/playgama-rules-audit.md` 第七节的问题发给 Playgama（审核联系渠道）
-- [ ] 规则审计第八节的改动（1.2.4 收集器、1.2.5 外部请求、1.2.6 外链、3.4.2 语言、1.5.2 Esc）还没写；写完、声音文件到位之后再上传新包，上传、沙盒、目录更新都要负责人点头
+- [ ] 规则审计第八节的改动（1.2.4 收集器、1.2.5 外部请求、1.2.6 外链、3.4.2 语言、1.5.2 Esc、1.4.7 按键表）已在本地 `main`（2026-12-12），但在 `playgama-v1.0.0` 标签（1a6e91a）之后：上传前要从新提交重新打包，并决定标签挪不挪；声音文件到位之后再上传，上传、沙盒、目录更新都要负责人点头
+- [ ] 新包上线后，Playgama 的数据只在控制台遥测（`get_game_telemetry_*`）里，`npm run report` 不再有 Playgama 的事件和回放
 
 **Yandex Games**
 

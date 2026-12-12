@@ -18,7 +18,6 @@ export const comfort: Widen<typeof en> = {
       cast: 'Sort : foule · devant · le plus fort',
       pick: 'Choisir une carte',
       pause: 'Mettre en pause',
-      close: 'Fermer un panneau',
       speed: 'Vitesse',
     },
   },

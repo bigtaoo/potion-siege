@@ -7,13 +7,13 @@ import { PLAYER_KEY, type Sink } from '../../analytics/analytics';
 import { PRIVACY_KEY } from '../../analytics/privacy';
 import { BUILD, INVITE_KEY, LANG_KEY, NOTES_KEY, PROOF_KEY, REMINDERS_KEY, REMOTE_KEY, RESTART_KEY, SAVE_KEY } from '../../core/keys';
 import { accountOwner, GUEST } from '../../save/saveCopies';
-import { backed } from '../../board/backedBoard';
+import { sendOnly } from '../../board/backedBoard';
 import { bridgeBoard } from '../../board/bridgeBoard';
 import { serverBoard } from '../../board/serverBoard';
 import { keepSaves, vaultFor } from '../../save/saveKeeper';
 import { MIRROR_KEY, SaveMirror } from '../../save/saveMirror';
 import { SafeStore, type Payments, type Platform } from '../types';
-import { WebPlatform } from '../web';
+import { openTab, WebPlatform } from '../web';
 import { PlaygamaBridge } from './bridge';
 import { BridgeSink, deviceFields } from './bridgeSink';
 import { BridgeStore } from './bridgeStore';
@@ -36,6 +36,14 @@ export class PlaygamaPlatform extends WebPlatform implements Platform {
   override readonly name: string;
   /** The sandbox's CSP admits Playgama's own hosts only; the catalog may differ, so it stays on. */
   readonly collectorBlocked: boolean;
+  /** Rule 1.2.4 (owner 2026-12-11): no play statistics, replays, beacons or remote config of ours;
+   *  Bridge's telemetry is the game's. Saves, scores, proofs and purchases still go to our server. */
+  readonly statsBlocked = true;
+  /** Links to other sites (the privacy policy) only where the portal allows them (rule 1.2.6); the
+   *  home screen then shows the policy's address as plain text. */
+  override readonly openUrl: ((url: string) => void) | undefined;
+  /** Bridge's device.type is desktop (rule 1.4.7: no key hints on a phone or tablet). */
+  readonly keyboard?: boolean;
   readonly hostSink?: Sink;
   /** Bridge's store, or memory where Bridge never answered: never the browser's (3.2.1). */
   readonly shelf: SafeStore;
@@ -62,6 +70,9 @@ export class PlaygamaPlatform extends WebPlatform implements Platform {
     const id = bridge.platformId();
     this.name = id && !TEST_PLATFORMS.has(id) ? 'playgama' : 'web';
     this.collectorBlocked = id === SANDBOX;
+    this.openUrl = bridge.linksAllowed() ? openTab : undefined;
+    const device = bridge.deviceType();
+    if (device) this.keyboard = device === 'desktop';
     // without Bridge the game plays from memory: rule 3.2.1 keeps it out of the browser's storage
     this.storage = this.shelf = new SafeStore(saves);
     // only from the portal itself: a local preview and the QA tool stay out of its numbers
@@ -101,17 +112,19 @@ export class PlaygamaPlatform extends WebPlatform implements Platform {
     const url = vaultFor(platform.collectorBlocked);
     const keeper = await keepSaves(platform.storage, account ? accountOwner(account) : GUEST, { url, get: NO_READ, mirror, doc, win });
     platform.storage = new SafeStore(keeper);
-    // Bridge's boards are the ones shown (its SaaS leaderboards, Playgama's players only); every score
-    // also goes to ours, the record of all hosts, except where the sandbox's CSP keeps it out
-    platform.leaderboard = backed(ok ? bridgeBoard(bridge) : null, serverBoard(url, keeper, platform.name, { shelf: platform.shelf }));
+    // Bridge's boards are the only ones shown (its SaaS leaderboards, Playgama's players only; rule
+    // 1.2.5 keeps ours off the page, the week's board too); every score also goes to ours, the
+    // record of all hosts, except where the sandbox's CSP keeps it out
+    platform.leaderboard = sendOnly(ok ? bridgeBoard(bridge) : null, serverBoard(url, keeper, platform.name, { shelf: platform.shelf }));
     if (keeper.restored) platform.restored = keeper.restored.adopted ? `${keeper.restored.source}-adopted` : keeper.restored.source;
     return platform;
   }
 
-  /** The platform's language first, then the browser's. */
+  /** Bridge's language alone, never the browser's (rule 3.4.2, owner 2026-12-11): without it the
+   *  game speaks English. A language picked in the game's settings still comes first (boot.ts). */
   override languages(): string[] {
     const lang = this.bridge.language();
-    return lang ? [lang, ...super.languages()] : super.languages();
+    return lang ? [lang] : [];
   }
 
   /** Which platform Bridge found and its version, whether the player is signed in to the portal

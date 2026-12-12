@@ -60,6 +60,7 @@ export class SocialPanel {
     const s = this.sheet;
     const me = this.list.me;
     const parts: Part[] = [];
+    const open = this.g.platform.openUrl;
     if (me) {
       parts.push(
         s.row(
@@ -82,7 +83,8 @@ export class SocialPanel {
         s.row(
           'ps-so-row',
           s.button(st('getCode'), () => void this.call(this.api.friends('me')), 'ps-so-go'),
-          s.button(t('sound.policy'), () => this.g.platform.openUrl?.(t('sound.policyPage'))),
+          // a link to our page only where the host allows links (Playgama's rule 1.2.6)
+          ...(open ? [s.button(t('sound.policy'), () => open(t('sound.policyPage')))] : []),
         ),
       );
     }

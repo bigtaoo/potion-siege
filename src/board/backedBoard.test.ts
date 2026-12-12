@@ -1,7 +1,7 @@
 // The host's boards shown, ours fed beside them (backedBoard.ts).
 
 import { describe, expect, it } from 'vitest';
-import { BackedBoard, backed } from './backedBoard';
+import { BackedBoard, backed, hidesOurs, sendOnly } from './backedBoard';
 import type { BoardPage, Leaderboard, Scores } from './types';
 
 function stub(name: string, daily = true) {
@@ -51,5 +51,30 @@ describe('BackedBoard', () => {
     expect(backed(a, null)).toBe(a);
     expect(backed(null, b)).toBe(b);
     expect(backed(null, null)).toBeNull();
+  });
+
+  it("sends to ours but shows only the host's standing boards (Playgama, rule 1.2.5)", async () => {
+    const shown = stub('host');
+    const backup = stub('ours');
+    const b = sendOnly(shown.b, backup.b) as BackedBoard;
+    expect([b.boards, hidesOurs(b)]).toEqual([['endless', 'stars'], true]);
+    b.submit({ endless: 2, stars: 3 });
+    b.weekly(5);
+    expect(backup.got).toEqual([{ endless: 2, stars: 3 }]);
+    expect(await b.top('weekly')).toBeNull();
+    expect((await b.top('stars'))?.rows[0].name).toBe('host');
+  });
+
+  it('sends to ours with no board shown where the host has none', async () => {
+    const backup = stub('ours');
+    const b = sendOnly(null, backup.b) as BackedBoard;
+    expect(b.boards).toEqual([]);
+    b.submit({ endless: 1, stars: 1 });
+    expect(backup.got).toHaveLength(1);
+    expect(await b.top('endless')).toBeNull();
+    const host = stub('host').b;
+    expect(sendOnly(host, null)).toBe(host);
+    expect(sendOnly(null, null)).toBeNull();
+    expect([hidesOurs(new BackedBoard(host, backup.b)), hidesOurs(host), hidesOurs(null)]).toEqual([false, false, false]);
   });
 });

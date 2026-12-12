@@ -10,17 +10,19 @@ import { loadArt } from './view/art';
 let platform: Platform | undefined;
 
 async function start(): Promise<void> {
-  // the first battle's art and the likely language's table come in while Bridge starts (up to
-  // its timeout); boot() picks both up where they are. Bridge's own language and the save can name
-  // another language: boot() then fetches that one too.
+  // the first battle's art comes in while Bridge starts (up to its timeout); boot() picks it up where
+  // it is. The language is Bridge's or the save's pick, never the browser's (rule 3.4.2): boot()
+  // fetches its table once Bridge is up; English, the fallback, is built in.
   void loadArt();
-  void loadLocale(detectLocale([urlSwitches(location.search).get('lang'), ...navigator.languages]));
+  const asked = urlSwitches(location.search).get('lang');
+  if (asked) void loadLocale(detectLocale([asked]));
   platform = await PlaygamaPlatform.create();
   await boot(platform);
 }
 
 start().catch((err) => {
   console.error(err);
-  // Playgama keeps games out of the browser's storage (rule 3.2.1): Bridge's language or the browser's
-  bootFailed(platform, () => null);
+  // Playgama keeps games out of the browser's storage (rule 3.2.1), and its language is Bridge's or
+  // English (rule 3.4.2), never the browser's
+  bootFailed(platform, () => null, () => []);
 });
