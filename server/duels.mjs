@@ -67,7 +67,7 @@ export class Duels {
   /**
    * @param {string} dir <data>/social
    * @param {{ store: SocialStore, vault: { copyOf: (id: string, token: string) => unknown },
-   *   desk: { enqueue: (name: string, job: Job) => number }, now?: () => number, log?: (line: string) => void }} deps
+   *   desk: { enqueue: (name: string, job: Job, from?: string) => number }, now?: () => number, log?: (line: string) => void }} deps
    */
   constructor(dir, { store, vault, desk, now = Date.now, log = console.log }) {
     this.dir = join(dir, 'duels');
@@ -98,8 +98,9 @@ export class Duels {
     renameSync(`${path}.tmp`, path);
   }
 
-  /** POST /d. @param {string} text @returns {Answer} */
-  answer(text) {
+  /** POST /d from the address `from` (its proofs count against that source's queue, proofDesk.mjs).
+   *  @param {string} text @param {string} [from] @returns {Answer} */
+  answer(text, from) {
     let b = null;
     try {
       b = JSON.parse(text);
@@ -110,13 +111,13 @@ export class Duels {
     if (!this.vault.copyOf(b.id, b.token)) return { status: 404 };
     const now = this.now();
     if (b.op === 'inbox') return { status: 200, doc: this.inbox(b.id, now) };
-    if (b.op === 'send') return this.send(b, now);
-    if (b.op === 'answer') return this.play(b, now);
+    if (b.op === 'send') return this.send(b, now, from);
+    if (b.op === 'answer') return this.play(b, now, from);
     return { status: 400 };
   }
 
-  /** @param {Record<string, any>} b @param {number} now @returns {Answer} */
-  send(b, now) {
+  /** @param {Record<string, any>} b @param {number} now @param {string} [from] @returns {Answer} */
+  send(b, now, from) {
     const proof = cleanProof(b, now);
     const claim = claimOf(b);
     if (!proof || !claim || !Array.isArray(b.to) || !b.to.length || b.to.length > MAX_TO) return { status: 400 };
@@ -139,7 +140,7 @@ export class Duels {
     this.store.put(p, now);
     for (const id of /** @type {string[]} */ (to)) this.listOn(id, cid);
     const job = { id: p.id, platform: proof.platform, week: proof.week, save: proof.save, replay: proof.replay, at: now };
-    this.queue(d, d.a, { ...job, kind: 'duel', cid, side: p.id });
+    this.queue(d, d.a, { ...job, kind: 'duel', cid, side: p.id }, from);
     return { status: 202, doc: { cid } };
   }
 
@@ -151,8 +152,8 @@ export class Duels {
     this.store.put(other, other.seen);
   }
 
-  /** @param {Record<string, any>} b @param {number} now @returns {Answer} */
-  play(b, now) {
+  /** @param {Record<string, any>} b @param {number} now @param {string} [from] @returns {Answer} */
+  play(b, now, from) {
     const d = typeof b.cid === 'string' ? this.get(b.cid) : null;
     if (!d) return { status: 404 };
     const side = d.to.find((s) => s.id === b.id);
@@ -169,13 +170,14 @@ export class Duels {
     Object.assign(side, { state: 'proving', ...claim, at: now });
     this.put(d);
     this.queue(d, side, { id: b.id, platform: proof.platform, week: d.week, save: proof.save, replay: proof.replay, at: now, kind: 'duel', cid: d.cid,
-      side: b.id, want: { seed: d.seed, remote: d.remote } });
+      side: b.id, want: { seed: d.seed, remote: d.remote } }, from);
     return { status: 202 };
   }
 
-  /** Queues a side's run; one the desk cannot take now waits with the held ones. @param {Duel} d @param {Side} side @param {Job} job */
-  queue(d, side, job) {
-    if (this.desk.enqueue(fileOf(job, job.at), job) === 202) return;
+  /** Queues a side's run; one the desk cannot take now (or not from `from`) waits with the held ones.
+   *  @param {Duel} d @param {Side} side @param {Job} job @param {string} [from] */
+  queue(d, side, job, from) {
+    if (this.desk.enqueue(fileOf(job, job.at), job, from) === 202) return;
     this.hold(job);
     side.state = 'held';
     this.put(d);
