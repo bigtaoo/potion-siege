@@ -165,6 +165,27 @@ describe('leaderboards', () => {
     expect(again.top('stars', 10).total).toBe(0);
   });
 
+  it('writes a board when a row changes, and a post that only moves its time on the next flush', () => {
+    const b = new Leaderboards(freshDir(), () => {});
+    b.post(ID, save({ best: 20 }), NOW);
+    const written = () => JSON.parse(String(state.files.get(`${DIR}/endless.json`))).entries[0];
+    expect(written()).toMatchObject({ score: 20, at: NOW });
+    state.files.delete(`${DIR}/endless.json`);
+    b.post(ID, save({ best: 20 }), NOW + 60_000);
+    // the same score again: nothing written yet
+    expect(state.files.has(`${DIR}/endless.json`)).toBe(false);
+    expect(b.dirty.has('endless')).toBe(true);
+    b.flush();
+    expect(written()).toMatchObject({ score: 20, at: NOW + 60_000 });
+    expect(b.dirty.size).toBe(0);
+    state.files.delete(`${DIR}/endless.json`);
+    b.flush();
+    expect(state.files.has(`${DIR}/endless.json`)).toBe(false);
+    // a new score is written at once
+    b.post(ID, save({ best: 21 }), NOW + 120_000);
+    expect(written()).toMatchObject({ score: 21, at: NOW + 120_000 });
+  });
+
   it('forgets the entries not posted for 14 months', () => {
     const logs: string[] = [];
     const b = new Leaderboards(freshDir(), (l: string) => logs.push(l));

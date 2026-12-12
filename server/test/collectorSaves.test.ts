@@ -8,7 +8,7 @@ import { accountHash } from '../cgToken.mjs';
 import { cleanSave, KEEP_MONTHS } from '../saveVault.mjs';
 import { fetchCopy, VaultUpload } from '../../src/save/saveVault';
 import { saveWith } from '../../src/save/testSaves';
-import { load, NOON, request, resetState, state, type FakeRes, type Handler } from './collectorHarness';
+import { hourlyTimers, hourPasses, load, NOON, request, resetState, state, type FakeRes, type Handler } from './collectorHarness';
 import { jwtSigner } from './testJwt.mjs';
 
 vi.mock('node:http', async () => (await import('./collectorHarness')).fakeHttp);
@@ -165,14 +165,15 @@ describe('save copies on the collector', () => {
   });
 
   it(`drops copies ${KEEP_MONTHS} months after their last change`, async () => {
+    hourlyTimers();
     const handler = await load();
+    hourPasses(NOON);
     post(handler, body());
     const old = NOON - 430 * 86_400_000;
     for (const f of [`${SAVES}/${ID}.json`, `${SAVES}/acct-${ACCT}.json`]) state.mtimes.set(f, old);
     post(handler, body({ id: 'f'.repeat(24), acct: undefined }));
-    // pruned on the next hour's first request
-    vi.setSystemTime(NOON + 3600_000);
-    request(handler, 'GET', '/health');
+    // pruned on the next hour's chores
+    hourPasses(NOON + 3600_000);
     post(handler, body({ id: 'f'.repeat(24), acct: undefined }));
     expect([...state.files.keys()].filter((f) => f.startsWith(SAVES))).toEqual([`${SAVES}/${'f'.repeat(24)}.json`]);
     expect(read(handler, { acct: ACCT, ...A }).status).toBe(204);

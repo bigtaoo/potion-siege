@@ -6,7 +6,7 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanIap, IapLedger, MAX_ORDERS, PLAYGAMA_VERIFY, playgamaCheck, yandexCheck } from '../iap.mjs';
+import { cleanIap, IapLedger, MAX_ORDERS, PLAYGAMA_VERIFY, playgamaCheck, playgamaOrder, yandexCheck } from '../iap.mjs';
 
 const A = { id: 'a'.repeat(24), token: 'b'.repeat(32) };
 const B = { id: 'c'.repeat(24), token: 'd'.repeat(32) };
@@ -138,13 +138,41 @@ describe('IapLedger', () => {
 
   it("asks Playgama, keeps nothing while it does not answer, and lets the game send again", async () => {
     let up = false;
-    const l = ledger({ fetch: async () => (up ? answer(200, { success: true }) : answer(503, null)) });
+    const l = ledger({ fetch: async () => (up ? answer(200, { success: true, orderId: 'pg1' }) : answer(503, null)) });
     const p = post(A, { platform: 'playgama', product: 'gems_s', order: 'pg1', data: '{"id":"gems_s"}' });
     expect(await l.answer(p)).toEqual({ status: 503 });
     expect(l.recordOf(A.id).orders).toEqual([]);
     up = true;
     expect(await l.answer(p)).toEqual({ status: 200 });
     expect(l.recordOf(A.id).orders[0]).toMatchObject({ o: 'pg1', c: 'ok' });
+  });
+
+  it("keeps a Playgama order under the id Playgama's check names, never the post's own", async () => {
+    const l = ledger({ fetch: async () => answer(200, { success: true, orderId: 'real-1', productId: 'gems_l' }) });
+    const p = (order: string) => post(A, { platform: 'playgama', product: 'gems_l', order, data: '{"id":"gems_l","orderId":"real-1"}' });
+    expect(await l.answer(p('made-up-1'))).toEqual({ status: 200 });
+    // the same purchase sent again under new order ids is the one order
+    expect(await l.answer(p('made-up-2'))).toEqual({ status: 200 });
+    expect(await l.answer(p('made-up-3'))).toEqual({ status: 200 });
+    expect(l.recordOf(A.id).orders).toEqual([{ o: 'real-1', p: 'gems_l', h: 'playgama', at: NOW, c: 'ok' }]);
+    expect(JSON.parse(readFileSync(join(dir, 'orders.json'), 'utf8'))).toEqual({ 'playgama:real-1': A.id });
+    // another copy sending it under any name is marked
+    expect(await l.answer(post(B, { platform: 'playgama', product: 'gems_l', order: 'mine', data: '{"id":"gems_l","orderId":"real-1"}' }))).toEqual({
+      status: 422,
+    });
+    expect(l.marked(B.id)).toBe(true);
+  });
+
+  it("names a Playgama order by the checked purchase when the check's answer has no order id", () => {
+    expect(playgamaOrder({ success: true, orderId: 'x1' }, { orderId: 'other' })).toBe('x1');
+    expect(playgamaOrder({ success: true, data: { orderId: 'x2' } }, {})).toBe('x2');
+    expect(playgamaOrder({ success: true }, { orderId: 'x3' })).toBe('x3');
+    const a = playgamaOrder({ success: true }, { id: 'gems_s', token: 't', n: [1, { b: 2, a: 1 }] });
+    expect(a).toMatch(/^sha256:[0-9a-f]{64}$/);
+    // the same purchase with its keys in another order is the same order
+    expect(playgamaOrder({ success: true }, { n: [1, { a: 1, b: 2 }], token: 't', id: 'gems_s' })).toBe(a);
+    expect(playgamaOrder({ success: true }, { id: 'gems_s', token: 'u' })).not.toBe(a);
+    expect(playgamaOrder({ success: true, orderId: 'has space' }, null)).toMatch(/^sha256:/);
   });
 
   it('answers a second post of an order being checked with 503, and a full record with 429', async () => {

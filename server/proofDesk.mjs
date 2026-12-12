@@ -11,15 +11,24 @@
 // plays a real run proves that run (no economy check). A friend duel's run (server/duels.mjs) waits
 // in the same queue (kind 'duel', with the seed and remote overrides the duel was set on) and its
 // verdict goes back to the duels, not to the boards.
+//
+// A board run's remote overrides must be none or ones this collector serves (deps.served: what
+// the remote config's tables set). One address (subscriberOf: an IPv6 /64) may have PER_SOURCE proofs
+// waiting, counted in memory only (the address is not written). A verdict is booked before its
+// proof leaves the disk, so a crash between keeps the proof, not loses it. The checks down (no sim
+// bundle, a verdict that could not be booked) hold the queue; the hourly tick clears that and
+// tries again, and drops proofs past WAIT_MS.
 
 import { appendFileSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { cleanPost, datesAt, KEEP_MONTHS, mondayOf } from './leaderboard.mjs';
 import { checkRun } from './proofCheck.mjs';
-import { MAX_SAVE } from './saveVault.mjs';
+import { MAX_SAVE, subscriberOf } from './saveVault.mjs';
 
 /** Proofs waiting for one copy, and for all, at most. */
 export const PER_ID = 3;
+/** Proofs waiting from one address (subscriberOf), so one source cannot fill the queue. */
+export const PER_SOURCE = 10;
 export const MAX_QUEUE = 200;
 /** A proof waiting longer than this (the checks down) goes. */
 export const WAIT_MS = 2 * 86_400_000;
@@ -141,14 +150,17 @@ export class ProofDesk {
    * @param {string} dir where proofs wait (<data>/proofs)
    * @param {{ book: ProofBook, boards: { post: (id: string, save: string, now: number, platform?: string) => string },
    *   vault: { copyOf: (id: string, token: string) => unknown, heldOf: (id: string) => string | null },
-   *   check?: (job: Job) => Promise<Verdict>, log?: (line: string) => void, now?: () => number }} deps
+   *   check?: (job: Job & { served?: unknown[] }) => Promise<Verdict>, served?: () => unknown[],
+   *   log?: (line: string) => void, now?: () => number }} deps
    */
-  constructor(dir, { book, boards, vault, check = checkRun, log = console.log, now = Date.now }) {
+  constructor(dir, { book, boards, vault, check = checkRun, served = () => [], log = console.log, now = Date.now }) {
     this.dir = dir;
     this.book = book;
     this.boards = boards;
     this.vault = vault;
     this.check = check;
+    /** The overrides a board run may have been on (remoteConfig.mjs served()). */
+    this.served = served;
     this.log = log;
     this.now = now;
     /** Where duels' verdicts go (collector.mjs sets it). @type {DuelDesk | null} */
@@ -156,7 +168,7 @@ export class ProofDesk {
     /** Why the checks cannot run here (no sim bundle), or null while they can. @type {string | null} */
     this.down = null;
     this.busy = false;
-    /** @type {{ file: string, job: Job }[]} */
+    /** @type {{ file: string, job: Job, source?: string }[]} */
     this.queue = [];
     /** @type {Set<string>} */
     this.seen = new Set();
@@ -190,9 +202,9 @@ export class ProofDesk {
   }
 
   /** POST /p: 202 queued (or already), 400 not a proof, 404 no such copy (or not this secret),
-   *  429 too many waiting for this copy, 503 the checks down or the queue full.
-   *  @param {string} text @returns {number} */
-  take(text) {
+   *  429 too many waiting for this copy or from this address, 503 the checks down or the queue full.
+   *  @param {string} text @param {string} [from] the sender's address @returns {number} */
+  take(text, from) {
     const now = this.now();
     let proof = null;
     try {
@@ -203,20 +215,23 @@ export class ProofDesk {
     if (!proof) return 400;
     if (!this.vault.copyOf(proof.id, proof.token)) return 404;
     const job = { id: proof.id, platform: proof.platform, week: proof.week, save: proof.save, replay: proof.replay, at: now };
-    return this.enqueue(`${proof.id}-${proof.key}.json`, job);
+    return this.enqueue(`${proof.id}-${proof.key}.json`, job, from);
   }
 
-  /** Queues `job` as the file `name`: 202 queued (or already), 429 too many for its copy, 503 the
-   *  checks down or the queue full. The duels queue theirs here. @param {string} name @param {Job} job @returns {number} */
-  enqueue(name, job) {
+  /** Queues `job` as the file `name`: 202 queued (or already), 429 too many for its copy or from its
+   *  address `from`, 503 the checks down or the queue full. The duels queue theirs here.
+   *  @param {string} name @param {Job} job @param {string} [from] @returns {number} */
+  enqueue(name, job, from) {
     if (this.down) return 503;
     if (this.seen.has(name)) return 202;
     if (this.queue.filter((q) => q.job.id === job.id).length >= PER_ID) return 429;
+    const source = from ? subscriberOf(from) : undefined;
+    if (source && this.queue.filter((q) => q.source === source).length >= PER_SOURCE) return 429;
     if (this.queue.length >= MAX_QUEUE) return 503;
     const file = join(this.dir, name);
     writeFileSync(`${file}.tmp`, JSON.stringify(job));
     renameSync(`${file}.tmp`, file);
-    this.queue.push({ file, job });
+    this.queue.push({ file, job, ...(source && { source }) });
     this.remember(name);
     this.pump();
     return 202;
@@ -239,35 +254,54 @@ export class ProofDesk {
     }
     if (!this.wake) this.idle = new Promise((resolve) => (this.wake = resolve));
     this.busy = true;
-    this.check(next.job)
+    this.check({ ...next.job, served: this.served() })
       .catch((err) => /** @type {Verdict} */ ({ ok: false, why: `check failed: ${err}` }))
       .then((v) => this.settle(next, v))
-      .catch((err) => this.log(`collector: a proof could not be booked: ${err}`))
+      .catch((err) => this.stop(`a verdict could not be booked: ${err}`))
       .finally(() => {
         this.busy = false;
         this.pump();
       });
   }
 
+  /** Holds the queue (the proofs stay on disk) until the hourly tick tries again. @param {string} why */
+  stop(why) {
+    this.down = why;
+    this.log(`collector: proofs cannot be checked: ${why}`);
+    this.wake?.();
+    this.wake = null;
+  }
+
+  /** The hourly tick: proofs past WAIT_MS go, and checks that were down are tried again (once an
+   *  hour, so a sim that stays missing costs one failed check an hour). @param {number} now */
+  tick(now) {
+    for (const q of this.queue.filter((x) => now - x.job.at > WAIT_MS)) {
+      this.queue.splice(this.queue.indexOf(q), 1);
+      this.unlink(q.file);
+    }
+    if (!this.down) return;
+    this.log(`collector: trying the proofs again (down since: ${this.down})`);
+    this.down = null;
+    this.pump();
+  }
+
   /** Books one verdict: a proof's wave, or the rejection logged; the copy's scores posted again
-   *  either way. The checks down keep the proof waiting. @param {{ file: string, job: Job }} q @param {Verdict} v */
+   *  either way. The proof leaves the queue and the disk only once its verdict is booked. The checks
+   *  down keep the proof waiting. @param {{ file: string, job: Job }} q @param {Verdict} v */
   settle(q, v) {
     const { job } = q;
-    if ('down' in v) {
-      this.down = v.down;
-      this.log(`collector: proofs cannot be checked: ${v.down}`);
-      this.wake?.();
-      this.wake = null;
-      return;
-    }
-    this.queue.shift();
-    this.unlink(q.file);
+    if ('down' in v) return this.stop(v.down);
     const now = this.now();
-    if (job.kind === 'duel') return this.duels?.settled(job, v);
-    if (v.ok) {
+    if (job.kind === 'duel') this.duels?.settled(job, v);
+    else if (v.ok) {
       this.book.record(job.id, job.week, v.wave, now);
       this.log(`collector: proof of ${job.id.slice(0, 6)} holds: wave ${v.wave} in week ${job.week}`);
     } else this.reject(job, v.why, now);
+    // by itself, not the head: the hourly tick may have dropped proofs meanwhile
+    const at = this.queue.indexOf(q);
+    if (at >= 0) this.queue.splice(at, 1);
+    this.unlink(q.file);
+    if (job.kind === 'duel') return;
     const save = this.vault.heldOf(job.id);
     if (save) this.boards.post(job.id, save, now, job.platform);
   }
