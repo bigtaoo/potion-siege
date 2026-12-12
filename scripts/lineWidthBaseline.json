@@ -149,7 +149,7 @@
   "src/sim/spawn.ts": 1,
   "src/sim/stars.test.ts": 1,
   "src/sim/types.ts": 1,
-  "src/view/BattleView.ts": 4,
+  "src/view/BattleView.ts": 3,
   "src/view/Hud.ts": 3,
   "src/view/Overlay.ts": 2,
   "src/view/SideInfo.test.ts": 1,
