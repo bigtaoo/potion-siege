@@ -205,17 +205,53 @@ day and platform only up to what a replay proved; an unproven one is capped just
 row (0 while a board has fewer than 50 others), so on today's boards it does not show at all. The
 game sends a proof after every record run (a new endless best, or the week's best floor;
 `src/board/proofSend.ts`): `POST /p` with the copy's id and secret, the week, the save after the
-run and the run's replay. The collector queues it (`data/proofs`, three per copy, 200 in all,
-2 days at most) and plays it again in a worker (`server/proofCheck.mjs`, 3 minutes and 96 MB
-each) with the game's own sim, `server/runCheck.mjs`, built from `src/sim/runProof.ts` by
+run and the run's replay. The collector queues it (`data/proofs`, three per copy, ten per
+subscriber address (an IPv6 /64, kept in memory only, never on disk), 200 in all, 2 days at most)
+and plays it again in a worker (`server/proofCheck.mjs`, 10 s and 48 MB each since T01: the
+longest legal run measured, about 55,000 ticks to wave 75, plays in under 0.6 s and 48 MB) with
+the game's own sim, `server/runCheck.mjs`, built from `src/sim/runProof.ts` by
 `npm run build:runcheck` (CI builds it before each deploy; it is not in git). The replay must be
-set up as that save sets up a tower run under the week's rule and play back to its hash; the wave
+set up as that save sets up a tower run under the week's rule and play back to its hash, and its
+remote overrides must be none or what this server hands out on `GET /c` (the table served now or
+the one before it, for any bucket; else `remote`); the wave
 it ends on is the proven score, kept per copy in `data/boards/proofs.json`, and the copy's scores
-are posted again. A proof that fails changes nothing and is logged (`collector: proof … rejected
+are posted again; the verdict is written before the proof leaves `data/proofs`, so a crash keeps
+the proof rather than losing it. A proof that fails changes nothing and is logged (`collector: proof … rejected
 (<why>)` and `data/proofs/rejected.ndjson`). Answers: 202 taken, 400 malformed, 404 no such copy,
-429 three already wait, 503 busy or no sim bundle (the game keeps the proof and sends it later).
-Entries on the boards when `proofs.json` first appears count as proven. The daily challenge board
-has no proofs.
+429 three already wait for the copy or ten from the address, 503 busy or no sim bundle (the game
+keeps the proof and sends it later). With no sim bundle the checks stop; since T01 the hourly
+chores try them again once an hour (`collector: trying the proofs again`) instead of waiting for a
+restart. Entries on the boards when `proofs.json` first appears count as proven. The daily
+challenge board has no proofs: its setup is fixed by the day, so the server could play one, but the
+game sends none for it (that is client code in the main chunk).
+
+The hourly chores (`server/hourly.mjs`, since T01) run on a timer, one per turn of the event loop,
+no longer in the first request of each hour: pruning replays, save copies, board entries, proofs
+and social records, writing the boards whose rows did not change but whose last post time did (a
+post that changes no row writes nothing at once; a restart loses at most an hour of such times),
+trying held proofs again, then the duels' tick.
+
+T01 (2026-12-12) changes no hand-installed file (`Dockerfile`, `docker-compose.yml` and
+`ci-deploy.sh` are as before, and the Dockerfile copies every `*.mjs`, the new `hourly.mjs` too):
+CI deploys the modules on the next green push to `main` and builds `runCheck.mjs` as before. To
+check the box after that deploy, compare its `box-sha256` lines with these (LF line ends,
+`tr -d '\r' < f | sha256sum`):
+
+```
+f04988ccbbaaf7d7267ccab199010baabc618dce58b8ad8e5f1bcdc8973119df  hourly.mjs  (new)
+cafe25697540265730f77ec9ec058ca215ce32b8d43af4cc032f867b0771189f  collector.mjs
+b9ccbab86530abc37bbe321e9a0bb861d05c3e0ab9e3d005bc0d977d0cb97c9b  duels.mjs
+3c0877b514db38f7aaed062593839c996392752cdd36f3ff81aff3808418ed21  iap.mjs
+d2f03c357482d71e67f314ad01ba2d06c3b3884af87b6150cc3ea4fa7e7f69ec  leaderboard.mjs
+3f3266a5cedb71df374d66f498cb3c810311ed0b86e6ab605b457fff8b0bc0c6  proofCheck.mjs
+55e7098047d29442be80dc1d524b66a480129d1b67bd5abe7c2d6e96a9535c02  proofDesk.mjs
+8b5dead1e12e67bb79df9c48bb81b35ecf063e349e7c79236ed90f3d22a8f461  proofWorker.mjs
+67be293767cd621c2a3b844db73940e123738328b9b7bfdfa76903e8e753416b  remoteConfig.mjs
+```
+
+```
+ssh blightbloom 'docker exec ps-collector sh -c "cd /app && sha256sum hourly.mjs collector.mjs duels.mjs iap.mjs leaderboard.mjs proof*.mjs remoteConfig.mjs"'
+```
 
 `stars` has no replay; a post is held instead, the entry left as it was, when the copy's runs fell,
 when it gained more than 3 stars per run since its last post, or more runs than one per 20 s since
@@ -269,7 +305,9 @@ answers 422). The checks:
 
 - `playgama`: the purchase as Bridge handed it back, sent to Playgama's
   `https://playgama.com/api/bridge/v1/verify`; no answer or 5xx answers 503 and the game sends
-  again later.
+  again later. Since T01 the order is the one the check names (its `orderId`), else the checked
+  purchase's own `orderId`, else `sha256:` of the purchase (keys sorted), never the post's `order`:
+  one purchase sent again under made-up order ids is still the one order.
 - `yandex`: the signed purchase (`signature.base64(JSON)`) checked with HMAC-SHA256 under
   `YANDEX_IAP_KEY`, the key from the game's purchases page in the Yandex Games console. Put it in
   `.env` on the box as `PS_YANDEX_IAP_KEY=<key>` (`docker-compose.yml` hands it to the collector);

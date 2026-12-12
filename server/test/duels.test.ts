@@ -30,7 +30,8 @@ function world(n = 4) {
   const jobs: { name: string; job: Job }[] = [];
   const store = new SocialStore(join(dir, 'social'));
   const vault = { copyOf: (pid: string, tok: string) => (tok === token(parseInt(pid, 16)) ? {} : null) };
-  const desk = { enqueue: (name: string, job: Job) => (refuse || (jobs.push({ name, job }), 202)) };
+  const froms: (string | undefined)[] = [];
+  const desk = { enqueue: (name: string, job: Job, from?: string) => (refuse || (jobs.push({ name, job }), froms.push(from), 202)) };
   const lines: string[] = [];
   const duels = new Duels(join(dir, 'social'), { store, vault, desk, now: () => now, log: (l: string) => lines.push(l) });
   const people = Array.from({ length: n }, (_, i) => store.open(id(i + 1), NOW));
@@ -41,7 +42,7 @@ function world(n = 4) {
   }
   store.put(people[0], NOW);
   const call = (i: number, op: string, more: Record<string, unknown> = {}) =>
-    duels.answer(JSON.stringify({ op, id: id(i), token: token(i), ...more })) as { status: number; doc?: any };
+    duels.answer(JSON.stringify({ op, id: id(i), token: token(i), ...more }), `10.0.0.${i}`) as { status: number; doc?: any };
   const replay = (seed = 77, over: Record<string, unknown> = {}) => ({ version: 3, seed, hash: 5, setup: { remote: REMOTE }, ...over });
   const send = (to: number[], more: Record<string, unknown> = {}) =>
     call(1, 'send', { platform: 'web', week: WEEK, save: '{"runs":3}', replay: replay(), wave: 30, ticks: 900, to: to.map((i) => tagOf(id(i))), ...more });
@@ -49,7 +50,7 @@ function world(n = 4) {
     call(i, 'answer', { cid, save: '{"runs":4}', replay: replay(), wave, ticks, ...more });
   const inbox = (i: number) => call(i, 'inbox').doc;
   const settle = (k: number, v: Verdict) => duels.settled(jobs[k].job, v);
-  return { duels, store, jobs, lines, call, send, play, inbox, settle, at: (t: number) => (now = t), refuse: (s: number) => (refuse = s) };
+  return { duels, store, jobs, froms, lines, call, send, play, inbox, settle, at: (t: number) => (now = t), refuse: (s: number) => (refuse = s) };
 }
 
 const ok = (wave: number, ticks: number): Verdict => ({ ok: true, wave, ticks });
@@ -71,6 +72,8 @@ describe('sending a duel', () => {
     const job = expect.objectContaining({ kind: 'duel', cid, side: id(1) });
     expect(w.jobs).toEqual([{ name: expect.stringMatching(new RegExp(`^${id(1)}-d${cid}`)), job }]);
     expect(w.jobs[0].job.want).toBeUndefined();
+    // charged to the sender's address on the desk's per-source limit
+    expect(w.froms).toEqual(['10.0.0.1']);
     expect(w.inbox(2).duels).toEqual([]);
     expect(w.inbox(1).duels[0]).toMatchObject({ cid, mine: true, a: { state: 'proving', wave: 30 }, to: [{ state: 'open' }, { state: 'open' }] });
     w.settle(0, ok(31, 950));

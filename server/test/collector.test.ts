@@ -199,6 +199,12 @@ describe('collector GET /b load checkpoints', () => {
     expect(lines(TODAY)).toMatchObject([{ name: 'beacon', step: 'open_touch', host: 'android', build: '1.0.0+5824d47' }]);
   });
 
+  it('takes a loaded checkpoint from the Yandex build', async () => {
+    const handler = await load();
+    expect(request(handler, 'GET', '/b?h=yandex&s=loaded_desktop&b=1.0.0%2B23f2d7f').res.status).toBe(204);
+    expect(lines(TODAY)).toMatchObject([{ name: 'beacon', step: 'loaded_desktop', host: 'yandex', build: '1.0.0+23f2d7f' }]);
+  });
+
   it('rejects an unknown step, host or a missing or malformed build', async () => {
     const handler = await load();
     const bad = ['h=web&s=closed_desktop&b=1', 'h=itch&s=open_desktop&b=1', 'h=web&s=open_desktop', 'h=web&s=open_desktop&b=a%20b'];
