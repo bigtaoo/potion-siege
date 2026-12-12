@@ -42,6 +42,7 @@
 | `cast` | 指挥官法术施放：`skill`（bomb/frost/acid）、`how`（拖/点/自动）、命中数 `hits` |
 | `challenge_end` | 每日挑战结束：`day`、`wave`、`tier`、`gain`、`attempt` |
 | `challenge_start` | 每日挑战开始：`day`、`stage`、`mods`、`ad`、`streak` |
+| `chest_open` | 开一个宝箱（S17，每箱一条，开箱演出那一刻）：`id`（starter/wood/…）、`cards`（含转碎片的）、`shards`、`pity`、`run` |
 | `crystals` | 一局结算拿到水晶：`gain`、`total`、`stage`、`first`、`share`；×2 广告时 `double` |
 | `daily_claim` | 领每日登录、任务、欢迎礼或扫荡（item 为 sweep / sweep_ad）：`item`、`crystals`、`total` |
 | `dialog` | 弹窗：`id`（login/welcome/remind…）、`action`（open/claim/yes/no）、`auto` |
@@ -173,3 +174,31 @@ CG 的参照线：桌面转化 0.63、触屏 0.2857、时长 12 分钟（`CG` �
 ### 6.3 留存（`scripts/report.mjs`）
 
 D1 / D7 = 在安装后自然日第 1 / 第 7 天出现 `session_start` 的玩家比例，自然日由事件的 `day` 字段给出。
+
+### 6.4 系统到达率（`scripts/reportReach.mjs`）——草稿，T04 写，交给 T06 合进正文
+
+**分母：** 主线（`run_start` 的 `cause` 为 first / again / next / autoplay）开过第 5 关或更后面的玩家。挑战、无尽、对决、活动的局不算。
+
+| 行 | 用过 = 这个玩家有过 |
+| --- | --- |
+| pass claimed | `pass_claim` |
+| live event | `event_open` 或 `event_run` |
+| rune fitted | `rune_op` 且 `op: fit` |
+| chest opened | `chest_open`，不算 `id: starter`（第一份礼物人人都开，说明不了系统） |
+| shop opened | `home_view` 且 `tab: shop` |
+| shop bought | `iap` 且 `outcome: granted` |
+| friend added | `friend_add` |
+| duel | `duel_send` 或 `duel_answer` |
+| shared | `share` |
+| goal stage | 主线开过目标关（`stage` 是 `GOAL_STAGES` 里的关：15、19、25、29、35、39、45、49） |
+
+每行给出：分母里用过的人数、占比、Wilson 95% 区间，以及全体玩家里用过的人数（有的系统第 5 关前就能用）。数据文件里一条都没有的事件标 `(no such event in this file)`：多半是发它之前的老包，不是没人用。表下一行是目标关按种类「开打 / 赢过」的人数；种类由关号推出，`run_start` 不另带字段（加字段会让主包变大）。
+
+**每版 10～30 人时怎么读（data-check 方法）：**
+- 看人数，不看百分比。20 人里 4 人的真实比例在 8%～42% 之间，表里的区间就是这个意思。
+- 某一行有 3 人以上是线索，分母过半是结论。0～2 人不说明系统没人用，也不说明有人用。
+- 两个版本对比，每版 20 人时要差约 40 个百分点才算不同。系统没改过的几个版本可以合起来读。
+- 分母先去掉爬虫（默认）、自己和测试机（手动，见第 5 节）。只玩了一两天的玩家还没机会走到后面的系统：新版本上线头几天，目标关、通行证这类后期行偏低是正常的。
+- 不能下结论的情况：分母不到 10 人；该行事件标了 `no such event`；版本中途换过（同一个人前后两个包）；样本里大半是同一来源的试玩。
+
+**Playgama：** 规则 1.2.4 之后 Playgama 包只经 Bridge 发统计，不进我们的收集器，所以这张表在 Playgama 上读不出来。现在 `src/platform/playgama/bridgeSink.ts` 只把 `tutorial_step`、`tutorial_end`、`guide_step`、`idle_hint`、`first_input`、`run_start`、`run_end`、`run_quit`、`run_hidden` 映射给 Bridge，上表要的事件一个都没有。控制台的总览（开发者控制台 MCP `get_game_telemetry_analytics`，或控制台「Telemetry」页）按事件名给 `unique_users`，按字段取值的分布只给事件数、不给人数。所以要在 Playgama 读这张表，得在 Bridge 上每个系统各发一个只在存档到过第 5 关后、每页最多一次的事件（建议名 `reach_stage5`、`system_pass`、`system_event`、`system_rune`、`system_chest`、`system_shop`、`system_buy`、`system_friend`、`system_duel`、`system_share`、`system_goal`）。这要改 Playgama 包的主包，T02 腾出预算之前不做。做了以后的固定查询：对该游戏调用 `get_game_telemetry_analytics`，时间从该版上线时刻（UTC）到现在，读 `reach_stage5` 的 `unique_users` 作分母、各 `system_*` 的 `unique_users` 作分子，再按上面的读法读。
