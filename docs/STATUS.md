@@ -1,7 +1,7 @@
 # 现状表
 
 **常青，每次合并或上线后更新。** 最后核对：2026-12-12（Playgama 规则审计第八节 A1/B/C 合并后），本地 `main` 上 S00～S23 和 Playgama 规则修改都已合并；
-`origin/main` = d0710e9（2026-12-07），本地 `main` 比它多 232 个提交，**一个都没推送**。
+`origin/main` = d0710e9（2026-12-07），本地 `main`（5cfd8d1，第二轮方案）比它多 234 个提交，**一个都没推送**。
 
 这张表取代散落在各份报告里的「还没做」「未合并」清单。规则：
 
@@ -36,12 +36,12 @@
 | 合成、召唤、守墙 | 是 | 在 | `src/sim/battle.ts`、`mergeKind.ts` | — |
 | 加速 ×1/×2/×3、自动合成、三星扫荡 | S10 d9d636d + aaf4894、扫荡 8492bd0；未推 | 不在 | `src/sim/battleSpeed.ts`、`autoMerge.ts`、`sweep.ts` | 扫荡每天 3 次免费 + 3 次广告，付一场胜利的一半水晶 |
 | 关卡长度（第 1～4 关 6/7/8/9 波） | 是 | 在 | `src/sim/waves.ts` | 判据见 live-data-2026-11 §五，真人样本不够 |
-| 药水：最早 9 瓶 | 是 | 在 | `src/sim/balance.json`、`heroUnlock.ts` | — |
+| 药水：最早 9 瓶（S18 后共 15 瓶，`HERO_KINDS`；S18 第三批没做，见 plan-2026-12 S18） | 是 | 在 | `src/sim/balance.json`、`heroUnlock.ts` | — |
 | 药水：tide、stone、umbra | S18 第一批 c7b64f2，美术 8a616a1；未推 | 不在 | `src/sim/kinds2/` | 毒、藤重调（`REPLAY_VERSION` 11） |
 | 药水：amber、comet、charm | S18 第二批 bdb52f0；未推 | 不在 | `src/sim/kinds2/` | 塔 40/50/70 层或商店 2600～3000 解锁 |
 | 指挥官法术（炸弹、冰霜、酸） | 是 | 在 | `src/sim/commander.ts` | 技能卡图标 S08 b4ce50d，未推 |
 | 敌人（步兵、快兵、重兵、飞行、发条 + 精英） | 是 | 在 | `src/sim/enemies.ts` | — |
-| 新敌人（鼹鼠、盾龟、高跷炮、铜蛋）+ 守住/护送/信标目标关 | S16 5f0276d；未推 | 不在 | `src/sim/army/`、`src/sim/goals/` | 护送比相邻关容易（已记在设计稿） |
+| 新敌人（鼹鼠、盾龟、高跷炮、铜蛋和它孵出的齿轮螨）+ 守住/护送/信标目标关 | S16 5f0276d；未推 | 不在 | `src/sim/army/`、`src/sim/goals/` | 护送比相邻关容易（已记在设计稿） |
 | 第 2～4 关新敌人登场（debuts） | 是（fdce435，12-04，已推） | 不在 | `src/sim/debuts.ts` | 上线后按 live-data-2026-11 §九 判 |
 | 首领（钟、三脚架、铁砧、齿轮） | 是 | 在 | `src/sim/bosses.ts` | — |
 | 反应 + 配方图鉴 | 是 | 在 | `src/sim/reactions.ts`、`src/view/codex/` | 星级形态、图鉴性格 S08 b4ce50d，未推 |
@@ -88,6 +88,8 @@
 | 覆盖率 | 有下限和夜间任务；数字看 `npm run coverage` |
 | 冒烟、画面回归 | `npm run smoke`（网页、CrazyGames、iOS、Playgama、Yandex 五个包，平台 SDK 用假实现）在 CI 每次推送跑；`npm run visual` 20 张基准图（`visual/win32/`，2026-12-11 为 S20 的通行证按钮重做了主页 11 张）。`nightly-browser.yml` 还没在 GitHub 的机器上跑过 |
 | 发布标识 | 1.0.0；每个平台包一个本地标签 `<平台>-v<版本>`，不推送（S02） |
+| 回放版本 | `REPLAY_VERSION` 12（`src/sim/replay.ts`）：11 来自毒、藤重调 589cd5b，12 来自 S19 符文 18e6de9；版本不同的回放放不了，服务器的证明也认不了（`runProof.ts`） |
+| 存档版本和迁移链 | `SAVE_VERSION` 5（`src/sim/metaSchema.ts`），旧档一路迁上来：1（没有版本号的老档）→ 2（线上 da29a68 就是 2）→ 3 S17 卡和宝箱 24e3c38 → 4 S20 活动和通行证 c1474ab → 5 S21 内购 e1a1a51。S19 符文没有升版本 |
 | 变异测试 | 手动，`npm run mutate`，约 1.5 小时；S23（2026-12-11）机器忙、约 5 小时没跑完，没有新分数；上一次 src/sim 约 89.8% |
 
 ## 4. 怎么更新这张表

@@ -110,16 +110,27 @@
 
 ## 4 收集器的路由
 
-收集器是 `server/collector.mjs`，无依赖，在 VPS 上的容器里跑，经 Cloudflare Tunnel 挂在 `https://ps.gamestao.com`。限流和路由分类在 `server/collectorLimits.mjs` 的 `rateOf`。
+收集器是 `server/collector.mjs`，无依赖，在 VPS 上的容器里跑，经 Cloudflare Tunnel 挂在 `https://ps.gamestao.com`。限流和路由分类在 `server/collectorLimits.mjs` 的 `rateOf` 和 `RATES`；下表由 `npm run gdd` 从那里生成（`scripts/gdd/routes.ts`），每分钟每个客户端地址（Cloudflare 给的 `CF-Connecting-IP`）各算各的，超了回 429。没列的路由回 404，`OPTIONS` 回 204。
 
-| 路由 | 做什么 |
-| --- | --- |
-| `POST /e` | 一批玩家事件，按上面的白名单清洗后追加 |
-| `GET /b?…` | 加载信标，见第 3 节 |
-| `POST /r` | 一局的回放（`server/replayShelf.mjs`），过期按天删 |
-| `POST /s`、`POST /s/get` | 存档副本（`server/saveVault.mjs`）。旧的 `GET /s?acct=` 只回 204，不再给出任何存档 |
-| `POST /l`、`GET /l?board=…` | 我们自己的排行榜（`server/leaderboard.mjs`），每个分数都带平台 |
-| `GET /health` | 目录可写且磁盘剩余足够时 200，否则 503，给容器健康检查用 |
+<!-- gdd:begin routes -->
+| 路由 | 限额组 | 每分钟每地址 | 做什么 |
+| --- | --- | --- | --- |
+| `POST /e` | `events` | 240 次 · 1 MB | 一批玩家事件，按第 2 节的白名单清洗后追加 |
+| `GET /b?…` | `events` | 240 次 · 1 MB | 加载信标，见第 3 节 |
+| `POST /r` | `replays` | 20 次 · 4 MB | 一局的回放（`server/replayShelf.mjs`），过期按天删 |
+| `POST /s` | `saves` | 60 次 · 1 MB | 存一份存档副本（`server/saveVault.mjs`） |
+| `POST /s/get` | `saves` | 60 次 · 1 MB | 取回存档副本（凭副本 id 和密钥） |
+| `GET /s?…` | `saves` | 60 次 · 1 MB | 旧的按账号取存档，只回 204，不再给出任何存档 |
+| `POST /l` | `boards` | 30 次 · 32 KB | 提交分数到我们自己的排行榜（`server/leaderboard.mjs`），每个分数都带平台；内购核对不过的副本回 422 |
+| `GET /l?…` | `boards` | 30 次 · 32 KB | 读一张榜（`?board=…`） |
+| `GET /c` | `config` | 30 次 · 无请求体 | 远程配置：负责人签过名的表（`server/remoteConfig.mjs`，`remote.json`），没有或被拒时 204；暴露 `Date` 和 `Age` 给游戏当服务器时间 |
+| `GET /c?…` | `config` | 30 次 · 无请求体 | 同上，带查询串时 |
+| `POST /p` | `proofs` | 20 次 · 4 MB | 无尽和周榜前 50 的回放证明：塔的回放 + 存档 + 周，排队在 `proofs/`，在工作线程里用游戏的模拟重放（`server/proofDesk.mjs`） |
+| `POST /f` | `friends` | 30 次 · 32 KB | 好友码和好友列表（`server/friends.mjs`）：`me`、`list`、`add`、`remove`、`block`、`reset`、`rename` |
+| `POST /d` | `duels` | 20 次 · 4 MB | 好友对决（`server/duels.mjs`）：`send`、`inbox`、`answer`；每局先进证明队列重放 |
+| `POST /iap` | `iap` | 10 次 · 256 KB | 网页内购的订单和平台凭证（`server/iap.mjs`）：Playgama 转其核对接口，Yandex 用 HMAC，iOS 不核对；同一订单只认一次 |
+| `GET /health` | — | — | 目录可写且磁盘剩余足够时 200，否则 503，给容器健康检查用；不计入任何限额 |
+<!-- gdd:end routes -->
 
 设了 `COLLECTOR_DIR`（容器里设了）时每个 UTC 日一个文件 `events-YYYY-MM-DD.ndjson`，超过 14 个月的日文件在每个 UTC 日的第一个请求时删掉，这是隐私政策 §8 承诺的保留期。单日文件和总量另有上限（`server/eventFiles.mjs`，`COLLECTOR_EVENT_BYTES`）。
 

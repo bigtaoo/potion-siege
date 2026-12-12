@@ -1,5 +1,7 @@
 # 平台调研 2026-12：Yandex Games、CrazyGames 重新提交、Poki
 
+> **快照。** 写于 2026-12-04，正文反映当时。上架清单已搬进 `docs/release.md`（Yandex 第 3 节、CrazyGames 第 2 节、负责人待办第 8 节）；之后 Yandex 加了网页内购（S21，`ref/design/s21-web-iap.md`）、只留分享图的社交（S22），1.0.0 的 Yandex 包标签是 `yandex-v1.0.0`。各平台的现状看 `docs/STATUS.md`，线上是哪个提交看 `CHANGELOG.md`。2026-12-12 补这一行。
+
 调研日期：2026-12-04 · 分支 `claude/yandex-build-71e8b5` · 依据各平台开发者文档（当日抓取，只摘要不长引）
 标记：✅ 已做（本分支） · 👤 需要你手动处理 · ⚠️ 风险 / 需要你决定 · ❓ 文档没写清，未确认
 

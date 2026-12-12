@@ -29,8 +29,9 @@ What each platform runs, and what changed between the builds players got. Newest
   or has no map for that chunk, for example
   `node scripts/symbolicate.mjs 1.0.0+abc1234 index-DxEFrbT0.js:412:10422`.
 - **Main chunk budget.** Every build fails when the entry chunk is over 318 KB gzipped
-  (scripts/bundleBudget.mjs; raised from 310 to 316 for S09/S11 and to 318 for S13). Raise it only on purpose, with a line in
-  docs/perf.md. The 1.0.0 sizes are in its section below.
+  (scripts/bundleBudget.mjs). S02 set it at 310 KB; the owner raised it to 316 KB on 2026-12-08 (43c851b: S09's particle
+  atlas and ground detail, S11's story) and to 318 KB the same day (9570b77: S13's proof hooks on top of S10 and S15).
+  docs/perf.md says what the bytes bought. Raise it only on purpose, with a line there. The 1.0.0 sizes are in the 1.0.0 section below.
 
 ## Live now (2026-12-11)
 
@@ -76,7 +77,7 @@ Since da29a68, the Playgama build:
 - Speed ×1/×2/×3, auto-merge after stage 5, three-star sweeps, desktop keys, colourblind marks and large
   text, all in a "Play and access" panel.
 - Six new potions: tide, stone and umbra by stage; amber, comet and charm by tower floor or in the shop.
-- New enemies (mole, shield, mortar, egg and mites) and stages with goals: hold, escort or light the beacon.
+- New enemies (mole, shield, mortar, egg and mites) and stages with goals: hold, escort or break the beacon.
 - Potion cards and chests: a level needs crystals and that potion's cards. Runes in three slots, from
   challenges and the tower.
 - A 28-day season pass with limited-time events, and a paid shop on Playgama and Yandex (no ads, a

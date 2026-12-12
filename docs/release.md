@@ -26,7 +26,7 @@
 - [ ] 换了画面就重做宣传图和视频（`ref/store/playgama_assets/`）
 - [ ] 改 [store-listing.md](store-listing.md) 里「目录跑的是哪个构建」那句和 [STATUS.md](STATUS.md)
 - [ ] 内购（S21）：控制台建 6 个商品，ID 和包里 `playgama-bridge-config.json` 的 `payments`（`vite.playgama.config.js` 的 `BRIDGE_CONFIG`）一致：`noads`、`starter`、`gems_s`、`gems_m`、`gems_l`、`pass`；价格在控制台定（美元参考价见 `ref/design/s21-web-iap.md` 第零节、第三节）。没建的商品游戏里不显示
-- [ ] 规则审计 [`ref/design/playgama-rules-audit.md`](../ref/design/playgama-rules-audit.md)：3.3.2 的声音文件到位、八的跟进（1.2.4 收集器、1.2.5 外部请求、1.2.6 外链、3.4.2 语言、1.5.2 Esc）做完之前，不传新包
+- [ ] 规则审计 [`ref/design/playgama-rules-audit.md`](../ref/design/playgama-rules-audit.md)：第八节的跟进（1.2.4 收集器、1.2.5 外部请求、1.2.6 外链、3.4.2 语言、1.5.2 Esc、1.4.7 按键表）已在本地 `main`（23f2d7f，2026-12-12，第 8 节）；还差 3.3.2 的声音文件，到位之前不传新包
 
 ## 2. CrazyGames
 
@@ -202,9 +202,18 @@ f4edf1315bf8df301bf3de2a605ebb71c3fbd91b9ea0db30885d1c16f2339db0  saveVault.mjs
 
 - [ ] 1.0.0 改了原生壳（Podfile 加了 CapacitorHaptics），所以要新的商店构建，不能只走热更新：推送 `ios-v1.0.0` 标签或手动跑 `release-ios.yml`，构建号 = 那次运行号（上一个是 18）
 - [ ] 真机核对测试广告、UMP 同意弹窗、沙盒购买和恢复免广告卡
+- [ ] 新壳装到真机上摸一下触感反馈（合成、城墙挨打、首领登场和倒下、城墙被破）：S15 只在 Android 真机上试过，iOS 的 `CapacitorHaptics` 没在 iPhone 上跑过
 - [ ] 送审构建打开 AdMob `live`；商店页、隐私标签、截图；提交 App Review
 - [ ] 以后要在 iOS 卖水晶、新手包、付费轨，先在 App Store Connect 建商品
 
 **Android**
 
 - [ ] 第 6 节「账号和后台」「正式包」全部：Play 开发者账号、AdMob 应用和单元、上传密钥（仓库外）、隐私政策加 Android、数据安全表单、内部测试轨道
+- [ ] 定谁管 Android 的热更新：壳会读 `ps-ota.gamestao.com/android/manifest.json`，但清单、托管和 `ota-android` 工作流都没有，现在 Android 收不到热更新（[android.md](android.md) 第 5 节；第二轮 T09 写工作流或写明不做）
+
+**所有平台（发版前，代码做不了的确认）**
+
+- [ ] 隐私政策 `public/privacy.html`：网页内购（Playgama、Yandex、`/iap` 的订单字段、退款）、社交（好友码、对决）、Android 几段要负责人过目，必要时加服务条款和经营者信息；第二轮 T08 起草，负责人看过再合，开内购之前要上线
+- [ ] 翻译没人校过：15 种语言的游戏文字、商店文案（`store/`）、S11 故事和 S22 社交的文字都是写代码的会话出的，至少找人看一遍 de、fr、es、ja、ko、ru、zh（[i18n.md](i18n.md)）
+- [ ] 夜间画面回归 `nightly-browser.yml` 从没在 GitHub 上跑过：推送后手动跑一次；基准图是本机显卡出的，runner 上预计是红的（第二轮 T09）
+- [ ] `npm run mutate`（约 5 小时，2456 个变异体）和 `npm run late` 在 S23 都没跑完：找一台空闲机器通宵各跑一次，把分数和结果记进 [CHANGELOG.md](../CHANGELOG.md)
