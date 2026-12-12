@@ -48,6 +48,8 @@ What each platform runs, and what changed between the builds players got. Newest
 
 The version the next platform upload carries. Packages built and tagged locally (not pushed) in S23:
 `playgama-v1.0.0`, `cg-v1.0.0`, `yandex-v1.0.0`, `ios-v1.0.0`; build `1.0.0+<commit>` as the tags name it.
+The tags sit on 1a6e91a. The Playgama rule changes of 2026-12-12 came after it and change every build (Esc on
+all of them), so the packages have to be built again before an upload; the owner decides where the tags go.
 Since da29a68, the Playgama build:
 
 - Visual polish: rigs and bar trims cost fewer sprites on a crowded field, fainter road marks, slower neck
@@ -79,6 +81,11 @@ Since da29a68, the Playgama build:
   starter pack, three crystal packs, the paid track). The Playgama Bridge config lists the six products.
 - A share picture, friend codes and duels against a friend's replay.
 - On Playgama, saves stay in Bridge only (rule 3.2.1).
+- Playgama rules, 2026-12-12 (after the tags, see below): play statistics go to Bridge only, while save
+  copies, scores, proofs and purchases still go to our server; the weekly board and friends and duels are
+  hidden; the language comes from Bridge alone, English when it gives none; links to other sites show only
+  when Bridge allows them; the key list shows when Bridge says desktop. On every platform Esc does nothing
+  now: P closes the pause, Space skips a reward show.
 - Behind the scenes: one screen state machine, endless and weekly scores in the top 50 need a replay
   proof, a remote table can tune numbers once its key is set, nightly backups to R2, and an Android shell
   (debug builds). The save format is now version 5; an older build cannot read it.
@@ -93,6 +100,11 @@ Checked on 2026-12-11 (S23), on a machine busy with other projects:
 | `npm run visual` | 20/20 scenes as the baselines |
 | `npm run smoke` | web, CrazyGames, Playgama, Yandex and iOS each fight cleanly when run alone; five at once stalled the canvas on the busy machine |
 | `npm run mutate` | not run to the end: about 5 hours of 2456 mutants on the busy machine; the last full run scored about 89.8% on `src/sim` |
+
+After the Playgama rule changes (2026-12-12): typecheck, lint, file length, line width and gdd pass; 4006 of
+4006 unit tests; main chunk web 304.6 · CrazyGames 306.6 · Yandex 307.5 · Playgama 308.4 · iOS 314.0 ·
+Android 317.9 KB; `npm run visual` 20/20 as the baselines; `npm run smoke` clean on each of the five builds, run
+one at a time.
 
 ## 0.0.1 builds that went out
 

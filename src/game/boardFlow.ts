@@ -3,7 +3,7 @@
 // its board is switched, then drawn again if the panel is still open.
 
 import type { Game } from '../app';
-import type { BoardId, Scores } from '../board/types';
+import { BOARD_IDS, type BoardId, type Scores } from '../board/types';
 import type { MetaSave } from '../sim/meta';
 import { totalStars } from '../sim/stars';
 import type { BoardView } from '../view/home/types';
@@ -56,9 +56,10 @@ export function fetchBoard(g: BoardHost, tab: BoardId, redraw: () => void): void
   );
 }
 
-/** What the panel shows, where the host has leaderboards. */
+/** What the panel shows, where the host has leaderboards it shows. */
 export function boardView(g: Pick<Game, 'platform'>): BoardView | undefined {
-  if (!g.platform.leaderboard) return undefined;
+  const tabs = g.platform.leaderboard ? (g.platform.leaderboard.boards ?? BOARD_IDS) : [];
+  if (tabs.length === 0) return undefined;
   const s = stateOf(g);
-  return { tab: s.tab, page: s.page };
+  return { tabs, tab: s.tab, page: s.page };
 }

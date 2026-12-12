@@ -100,7 +100,7 @@ export function buildHome(
   else if (panel === 'language') root.addChild(languagePanel(act, fit));
   else if (panel === 'challenge') root.addChild(challengePanel(m, act, today, ads, fit));
   else if (panel === 'chapters') root.addChild(chaptersPanel(m, act, fit));
-  else if (panel === 'board') root.addChild(boardPanel(act, fit, extras.board ?? { tab: 'endless', page: 'offline' }));
+  else if (panel === 'board') root.addChild(boardPanel(act, fit, extras.board ?? { tabs: [], tab: 'endless', page: 'offline' }));
   else if (panel === 'rebrew' || panel === 'rebrewSure') root.addChild(rebrewPanel(m, act, fit, panel === 'rebrewSure'));
   else if (panel === 'chests') root.addChild(chestsPanel(m, act, today, ads, ads || !!extras.adsHosted, fit));
   else if (panel === 'week') root.addChild(weekPanel(m, act, today, endlessOpen(m), fit));

@@ -117,7 +117,6 @@
   "src/platform/playgama/PlaygamaPlatform.ts": 3,
   "src/platform/playgama/bridgeSink.test.ts": 11,
   "src/platform/playgama/bridgeSink.ts": 1,
-  "src/platform/playgama/testBridge.ts": 1,
   "src/platform/web.test.ts": 1,
   "src/platform/yandex/YandexPlatform.ts": 2,
   "src/platform/yandex/ysdk.ts": 1,

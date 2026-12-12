@@ -128,6 +128,7 @@ describe('loadedBeacon', () => {
     const cases: [string, Partial<Platform>, boolean][] = [
       ['https://potionsiege.example/', {}, false],
       ['https://potionsiege.example/', { collectorBlocked: true }, true],
+      ['https://potionsiege.example/', { statsBlocked: true }, true],
       ['https://potionsiege.example/?autoplay', {}, true],
       ['http://localhost:4173/', {}, true],
       ['http://127.0.0.1:4173/', {}, true],
@@ -226,11 +227,13 @@ describe('createAnalytics', () => {
     vi.stubEnv('VITE_ANALYTICS_URL', COLLECTOR);
     page();
     const blocked = platform({ collectorBlocked: true }).p;
+    const uploadsOnly = platform({ statsBlocked: true }).p;
     const open = platform().p;
     const quiet = [createAnalytics(blocked, params(), privacy(blocked)), createAnalytics(open, params('?autoplay'), privacy(open))];
+    quiet.push(createAnalytics(uploadsOnly, params(), privacy(uploadsOnly)));
     for (const a of quiet) a.track('hello');
     await vi.advanceTimersByTimeAsync(15_000);
-    expect(quiet.map((a) => a.replays)).toEqual([null, null]);
+    expect(quiet.map((a) => a.replays)).toEqual([null, null, null]);
     expect(fetches).toEqual([]);
   });
 

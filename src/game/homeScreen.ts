@@ -20,6 +20,7 @@ import { loginPops, markSeen, upgradeHintKind } from '../view/nudges';
 import { flipSwitch } from '../view/soundSwitches';
 import { fitMenu } from '../view/viewport';
 import { boardView, fetchBoard, submitScores } from './boardFlow';
+import { hidesOurs } from '../board/backedBoard';
 import { buy, buyAdFree, claimed, hintDone, language, lineup, restoreAdFree, shopAd } from './homeActions';
 import { drawGuide, guideActs, guideAim, guideSkip } from './homeGuide';
 import { homeFrame as idleFrame, idleActs, idleHome } from './homeIdle';
@@ -121,9 +122,9 @@ export function home(g: Game, panel: HomePanel = null): void {
       fetchBoard(g, b, () => home(g, 'board'));
       home(g, 'board');
     },
-    // friends and duels (S22): not on Yandex, and only where the collector keeps the save's copy
+    // friends and duels (S22): not on Yandex or Playgama, and only where the collector keeps the save's copy
     social:
-      g.platform.name === 'yandex' || !g.platform.leaderboard
+      g.platform.name === 'yandex' || !g.platform.leaderboard || hidesOurs(g.platform.leaderboard)
         ? undefined
         : () => social((m) => m.openSocial(g)),
     live: (which) => liveChunk((m) => m.liveOpen(g, which)),
@@ -310,7 +311,7 @@ export function extras(g: Pick<Game, 'platform' | 'homeUi' | 'autoplay' | 'analy
     privacy: g.platform.adPrivacy?.offered() ?? false,
     policy: !!g.platform.openUrl,
     vibrate: !!g.platform.vibrate,
-    keys: pointerKind() === 'desktop',
+    keys: g.platform.keyboard ?? pointerKind() === 'desktop',
     // no switch where nothing would be sent anyway (privacy.ts `unsent`)
     data: g.privacy.unsent ? undefined : { sending: g.analytics.sending, id: g.analytics.playerId, copy: !!g.platform.copyText, note: g.homeUi.idNote },
     remind: reminderBook(g)?.state(),

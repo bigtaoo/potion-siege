@@ -18,7 +18,6 @@ export const comfort: Widen<typeof en> = {
       cast: 'Sihir: kerumunan · depan · terkuat',
       pick: 'Pilih kartu',
       pause: 'Jeda',
-      close: 'Tutup panel',
       speed: 'Kecepatan',
     },
   },

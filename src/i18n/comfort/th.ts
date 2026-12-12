@@ -18,7 +18,6 @@ export const comfort: Widen<typeof en> = {
       cast: 'ร่ายเวท: กลุ่ม · หน้าสุด · แกร่งสุด',
       pick: 'เลือกการ์ด',
       pause: 'หยุดชั่วคราว',
-      close: 'ปิดหน้าต่าง',
       speed: 'ความเร็ว',
     },
   },

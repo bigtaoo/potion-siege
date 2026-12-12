@@ -17,7 +17,6 @@ export const comfort = {
       cast: 'Cast: crowd · front · strongest',
       pick: 'Pick a card',
       pause: 'Pause',
-      close: 'Close a panel',
       speed: 'Speed',
     },
   },

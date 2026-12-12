@@ -1,10 +1,10 @@
 // The desktop keys. Space summons, U upgrades, 1/2/3 cast the charged spell (on the thickest
 // crowd, on the enemy nearest the wall, on the toughest one) or, with an offer up, pick its first,
-// second or third card; S steps the speed, P pauses and plays on, Esc closes the pause or a panel
-// over the home screen. Each key goes the way a tap goes, so it is refused just where a tap is.
-// Listed in the play and access panel (view/home/comfortPanel.ts).
+// second or third card; S steps the speed, P pauses and plays on. No Esc: the browser keeps it for
+// leaving full screen (Playgama's rule 1.5.2, owner 2026-12-11, every host). Each key goes the way
+// a tap goes, so it is refused just where a tap is. Listed in the play and access panel
+// (view/home/comfortPanel.ts).
 
-import type { Container } from 'pixi.js';
 import type { Game } from '../app';
 import { aimAt } from '../sim/commander';
 import type { Enemy } from '../sim/types';
@@ -25,17 +25,18 @@ function target(g: Game, n: number): Enemy | null {
 /** A key pressed (its `KeyboardEvent.code`); whether the game took it. */
 export function pressKey(g: Game, code: string): boolean {
   if (g.pause.open) {
-    if (code !== 'KeyP' && code !== 'Escape') return false;
+    if (code !== 'KeyP') return false;
     resume(g);
     return true;
   }
-  // a chest or a new potion showing takes the page's taps, and Esc skips it as a tap does
+  // a chest or a new potion showing takes the page's taps, and the space bar skips it as a tap does
   if (g.reward.blocking) {
-    if (code !== 'Escape') return false;
+    if (code !== 'Space') return false;
     g.reward.skip();
     return true;
   }
-  if (g.flow.home) return code === 'Escape' && closePanel(g.menu);
+  // a panel over the home screen closes with its × alone
+  if (g.flow.home) return false;
   const b = g.battle;
   if (!b || !g.root.visible || g.session.ended) return false;
   const digit = DIGITS.indexOf(code);
@@ -61,14 +62,6 @@ export function pressKey(g: Game, code: string): boolean {
   else if (code === 'KeyP') g.hud.press('pause');
   else if (code === 'KeyS') return g.hud.faster();
   else return false;
-  return true;
-}
-
-/** Taps a panel's close button over the home screen, when one shows; whether there was one. */
-function closePanel(menu: Container): boolean {
-  const close = menu.getChildByLabel('panel_close', true);
-  if (!close?.visible) return false;
-  close.emit('pointertap', { stopPropagation() {} } as never);
   return true;
 }
 

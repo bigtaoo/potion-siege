@@ -18,7 +18,6 @@ export const comfort: Widen<typeof en> = {
       cast: 'Phép: đám đông · phía trước · mạnh nhất',
       pick: 'Chọn thẻ',
       pause: 'Tạm dừng',
-      close: 'Đóng bảng',
       speed: 'Tốc độ',
     },
   },

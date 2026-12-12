@@ -65,6 +65,12 @@ export interface Platform {
   /** The host's page admits no request to our collector (Playgama's sandbox CSP): no play
    *  statistics, replays or beacons are sent there. */
   readonly collectorBlocked?: boolean;
+  /** No play statistics, replays, launch beacons or remote config go to our collector, though saves,
+   *  scores and purchases still may (Playgama's rule 1.2.5, owner 2026-12-11; statsOff below). */
+  readonly statsBlocked?: boolean;
+  /** Whether the host says the player is on a desktop, so has a keyboard (Playgama's device.type,
+   *  rule 1.4.7); absent where it does not say, and the pointer decides (startup.ts pointerKind). */
+  readonly keyboard?: boolean;
   /** The host's own telemetry, one more analytics sink (Playgama's Bridge events). */
   readonly hostSink?: Sink;
   /** The leaderboards the home screen shows (board/types.ts); absent or null: no board button. */
@@ -179,3 +185,7 @@ export class SafeStore implements KeyValueStore {
     }
   }
 }
+
+/** Nothing of play statistics goes to our collector from this host: its page blocks the collector,
+ *  or the host wants only the uploads (`statsBlocked`). */
+export const statsOff = (p: Pick<Platform, 'collectorBlocked' | 'statsBlocked'>): boolean => !!(p.collectorBlocked || p.statsBlocked);

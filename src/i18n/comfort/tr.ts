@@ -18,7 +18,6 @@ export const comfort: Widen<typeof en> = {
       cast: 'Büyü: kalabalık · ön · en güçlü',
       pick: 'Kart seç',
       pause: 'Duraklat',
-      close: 'Paneli kapat',
       speed: 'Hız',
     },
   },

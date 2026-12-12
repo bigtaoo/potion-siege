@@ -18,7 +18,6 @@ export const comfort: Widen<typeof en> = {
       cast: 'Zauber: Menge · vorne · Stärkster',
       pick: 'Karte wählen',
       pause: 'Pause',
-      close: 'Fenster schließen',
       speed: 'Tempo',
     },
   },

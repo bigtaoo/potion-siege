@@ -73,7 +73,11 @@ export function bootFailPlace(search: string, platform: Pick<Platform, 'storage'
 }
 
 /** The entries' catch, given the platform if it got made: the card in the player's language, the retry a fresh load. */
-export function bootFailed(platform?: Pick<Platform, 'storage' | 'languages'>, local = (): string | null => localStorage.getItem(LANG_KEY)): void {
-  const at = bootFailPlace(location.search, platform, local, () => navigator.languages ?? []);
+export function bootFailed(
+  platform?: Pick<Platform, 'storage' | 'languages'>,
+  local = (): string | null => localStorage.getItem(LANG_KEY),
+  browser = (): readonly string[] => navigator.languages ?? [],
+): void {
+  const at = bootFailPlace(location.search, platform, local, browser);
   showBootFail(document, bootFailText(at), () => location.reload());
 }

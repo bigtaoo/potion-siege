@@ -180,6 +180,8 @@ export interface LiveBar {
 
 /** What the leaderboard panel shows: the board picked, and its page, or where it is at. */
 export interface BoardView {
+  /** The boards to switch between (the host's `Leaderboard.boards`). */
+  tabs: readonly BoardId[];
   tab: BoardId;
   page: BoardPage | 'loading' | 'offline';
 }

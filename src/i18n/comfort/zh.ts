@@ -18,7 +18,6 @@ export const comfort: Widen<typeof en> = {
       cast: '施法：人群 · 最前 · 最强',
       pick: '选卡',
       pause: '暂停',
-      close: '关闭面板',
       speed: '加速',
     },
   },

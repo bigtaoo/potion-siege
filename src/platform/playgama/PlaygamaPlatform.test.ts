@@ -1,7 +1,9 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { BackedBoard, hidesOurs } from '../../board/backedBoard';
 import { SAVE_KEY } from '../../core/keys';
 import { MIRROR_KEY } from '../../save/saveMirror';
 import { saveWith } from '../../save/testSaves';
+import { statsOff } from '../types';
 import { PlaygamaBridge } from './bridge';
 import { KEYS, PlaygamaPlatform } from './PlaygamaPlatform';
 import { fakeBridge, type FakeBridge } from './testBridge';
@@ -38,6 +40,22 @@ describe('PlaygamaPlatform', () => {
   it('keeps our collector out of the sandbox only', async () => {
     expect((await platform(fakeBridge({ id: 'playgama_sandbox' }))).collectorBlocked).toBe(true);
     expect((await platform(fakeBridge())).collectorBlocked).toBe(false);
+  });
+
+  it("sends none of our play statistics but keeps the uploads and only the host's boards (1.2.5)", async () => {
+    vi.stubEnv('VITE_ANALYTICS_URL', 'https://c.example/e');
+    vi.stubGlobal('location', { search: '', hostname: 'game.example', protocol: 'https:' });
+    vi.stubGlobal('fetch', () => Promise.reject(new Error('offline')));
+    try {
+      const p = await platform(fakeBridge());
+      expect([p.statsBlocked, statsOff(p)]).toEqual([true, true]);
+      expect(hidesOurs(p.leaderboard)).toBe(true);
+      expect((p.leaderboard as BackedBoard).boards).toEqual(['endless', 'stars']);
+      expect(((await platform(null)).leaderboard as BackedBoard).boards).toEqual([]);
+    } finally {
+      vi.unstubAllEnvs();
+      vi.unstubAllGlobals();
+    }
   });
 
   it('reads every kept key through Bridge at boot and saves back through it', async () => {
@@ -124,8 +142,28 @@ describe('PlaygamaPlatform', () => {
     expect([clean.rewardedAvailable(), clean.adBlocked()]).toEqual([true, false]);
   });
 
-  it("puts the platform's language first", async () => {
-    expect((await platform(fakeBridge({ language: 'tr' }))).languages()[0]).toBe('tr');
+  it('links to other sites only where the portal allows them (1.2.6)', async () => {
+    expect((await platform(fakeBridge({ links: true }))).openUrl).toBeTypeOf('function');
+    expect((await platform(fakeBridge({ links: false }))).openUrl).toBeUndefined();
+    expect((await platform(fakeBridge())).openUrl).toBeUndefined();
+    expect((await platform(null)).openUrl).toBeUndefined();
+  });
+
+  it("says there is a keyboard by Bridge's device type alone (1.4.7)", async () => {
+    expect((await platform(fakeBridge())).keyboard).toBe(true);
+    for (const device of ['mobile', 'tablet', 'tv']) expect((await platform(fakeBridge({ device }))).keyboard).toBe(false);
+    expect((await platform(fakeBridge({ device: '' }))).keyboard).toBeUndefined();
+  });
+
+  it("takes Bridge's language alone, never the browser's (3.4.2): English without it", async () => {
+    vi.stubGlobal('navigator', { ...navigator, languages: ['de-DE'], language: 'de-DE' });
+    try {
+      expect((await platform(fakeBridge({ language: 'tr' }))).languages()).toEqual(['tr']);
+      expect((await platform(fakeBridge())).languages()).toEqual([]);
+      expect((await platform(null)).languages()).toEqual([]);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it('names the platform, the script version and the sign-in for session_start', async () => {

@@ -18,7 +18,6 @@ export const comfort: Widen<typeof en> = {
       cast: '魔法：群れ・最前・最強',
       pick: 'カードを選ぶ',
       pause: '一時停止',
-      close: 'パネルを閉じる',
       speed: '速度',
     },
   },

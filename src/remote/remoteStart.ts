@@ -8,9 +8,10 @@ import { REMOTE_PUBLIC_KEY } from './publicKey';
 import { cfgOf, RemoteBoot } from './remoteBoot';
 
 /** GET /c on the collector, or null where play statistics do not go (no collector, an autoplay
- *  run, or a host that blocks our collector such as Yandex): the same rule as the events'. */
+ *  run, a host that blocks our collector such as Yandex, or one that takes only uploads such as
+ *  Playgama): the same rule as the events'. */
 export function remoteUrl(platform: Platform, params: URLSearchParams, url = import.meta.env.VITE_ANALYTICS_URL as string | undefined): string | null {
-  if (!url || params.has('autoplay') || platform.collectorBlocked) return null;
+  if (!url || params.has('autoplay') || platform.collectorBlocked || platform.statsBlocked) return null;
   return `${url.replace(/\/+$/, '').replace(/\/e$/, '')}/c`;
 }
 

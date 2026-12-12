@@ -18,7 +18,6 @@ export const comfort: Widen<typeof en> = {
       cast: 'Hechizo: grupo · frente · el más fuerte',
       pick: 'Elegir carta',
       pause: 'Pausa',
-      close: 'Cerrar un panel',
       speed: 'Velocidad',
     },
   },

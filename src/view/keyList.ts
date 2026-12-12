@@ -11,7 +11,6 @@ export const KEY_LIST: readonly (readonly [cap: string, words: TextKey])[] = [
   ['1 2 3', 'comfort.key.pick'],
   ['S', 'comfort.key.speed'],
   ['P', 'comfort.key.pause'],
-  ['Esc', 'comfort.key.close'],
 ];
 
 /** A key's cap as printed: the space bar's in the player's language, the others as they are. */
