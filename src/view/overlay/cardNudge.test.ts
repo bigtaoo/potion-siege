@@ -4,6 +4,7 @@ import { Container, Graphics, Sprite, Text, type Texture } from 'pixi.js';
 import { t } from '../../i18n';
 import { fillColors, picture } from '../kit/kitTestBits';
 import { Overlay } from '../Overlay';
+import { showEnd } from './endBoard';
 import { PillButton } from '../kit';
 import { CARD_NUDGE, CardNudge, nudgeOn, tapPose, topTag } from './cardNudge';
 
@@ -131,7 +132,7 @@ describe("the result's way on", () => {
   function result(pointOn: boolean, next: boolean): { nudge: CardNudge | undefined; main: Container } {
     const o = new Overlay();
     o.layout(1080, 1920);
-    o.showEnd(true, 'stats', { crystals: 10, firstClear: false, unlocked: [] }, () => {}, null, {
+    showEnd(o, true, 'stats', { crystals: 10, firstClear: false, unlocked: [] }, () => {}, null, {
       onDouble: null,
       doubled: false,
       dealt: [],
@@ -162,7 +163,7 @@ describe("the result's way on", () => {
     for (const ready of ['workshop', null] as const) {
       const o = new Overlay();
       o.layout(1080, 1920);
-      o.showEnd(false, 'stats', { crystals: 10, firstClear: false, unlocked: [] }, () => {}, null, {
+      showEnd(o, false, 'stats', { crystals: 10, firstClear: false, unlocked: [] }, () => {}, null, {
         onDouble: null,
         doubled: false,
         dealt: [],
@@ -188,7 +189,7 @@ describe("the result's way on", () => {
     for (const won of [true, false]) {
       const o = new Overlay();
       o.layout(1920, 1080);
-      o.showEnd(won, 'stats', { crystals: 10, firstClear: false, unlocked: [] }, () => {}, null, {
+      showEnd(o, won, 'stats', { crystals: 10, firstClear: false, unlocked: [] }, () => {}, null, {
         onDouble: null,
         doubled: false,
         dealt: [{ kind: 'fire', damage: 3 }, { kind: 'ice', damage: 1 }],

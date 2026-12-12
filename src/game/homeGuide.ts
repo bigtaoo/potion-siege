@@ -32,9 +32,8 @@ import {
 import type { HeroKind } from "../sim/types";
 import { canClaimWelcome, welcomeOn } from "../sim/welcome";
 import { setCodexPage } from "../view/codex/page";
-import type { HomeActions, HomePanel, HomeTab } from "../view/Home";
+import { guideDrawing, type HomeActions, type HomePanel, type HomeTab } from "../view/Home";
 import { challengeShown, lineupUpgrade } from "../view/nudges";
-import { guideMark } from "../view/home/guideMark";
 import { inPanel, onTab, type Rule } from "./guideRules";
 import { LATER_RULES, liveShown } from "./homeGuideLate";
 
@@ -395,8 +394,9 @@ export function guideSkip(g: Game, step?: GuideStep | GuideLater): void {
   for (const step of left.slice(0, -1)) guideMarked(g, step, "skipped");
 }
 
-/** The hand and the line on the screen just built (`root`), at the step's target. The upgrade steps' hand is the potions tab's own. The
- *  top-bar panels' claim buttons have them from below, clear of the panel. False when there is nothing to point at. */
+/** The hand and the line on the screen just built (`root`), at the step's target (their code is the home chunk's).
+ *  The upgrade steps' hand is the potions tab's own. The top-bar panels' claim buttons have them from below, clear of
+ *  the panel. False when there is nothing to point at (or the home chunk is not in yet). */
 export function drawGuide(
   g: Game,
   root: Container,
@@ -404,11 +404,12 @@ export function drawGuide(
   onSkip: () => void,
   dock = 0,
 ): boolean {
-  if (!aim?.target || !g.homeUi.menuFit) return false;
+  const draw = guideDrawing();
+  if (!draw || !aim?.target || !g.homeUi.menuFit) return false;
   const target = root.getChildByLabel(aim.target, true);
   if (!target) return false;
   const skip = aim.step.startsWith("toBattle") ? null : onSkip;
-  guideMark(
+  draw.guideMark(
     root,
     target,
     aim.text,

@@ -46,6 +46,11 @@ import { chestsPanel } from './home/chestsPanel';
 /** `picked`: a reserve potion tapped on the potions tab's lineup strip, waiting for the one it replaces; `ads`:
  *  a rewarded ad can be offered; `hint`: the potion whose upgrade the one-time pointer is after
  *  (a hand on the potions tab, then on that potion's button). */
+/** The guide's hand and line (home/guideMark.ts and what places them), drawn on a home built by
+ *  this chunk: Home.ts hands them out (guideDrawing). */
+export { guideMark } from './home/guideMark';
+export { dockRoom, docks, lineRoom } from './home/guideDock';
+
 export function buildHome(
   m: MetaSave,
   act: HomeActions,

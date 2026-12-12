@@ -4,6 +4,7 @@ import { Text } from 'pixi.js';
 import { t } from '../../i18n';
 import { englishPage } from '../../game/testWorld';
 import { Overlay } from '../Overlay';
+import { showEnd } from './endBoard';
 import { ROLL } from '../reward/countRoll';
 import { HOLD, OPEN } from './endShow';
 
@@ -21,7 +22,7 @@ describe('the result board’s crystals rolling up', () => {
     o.layout(1080, 1920);
     const cues: string[] = [];
     o.sound = (c) => cues.push(c);
-    o.showEnd(true, 'stats', { crystals, firstClear: false, unlocked: [] }, () => {}, null, extras);
+    showEnd(o, true, 'stats', { crystals, firstClear: false, unlocked: [] }, () => {}, null, extras);
     return { o, cues };
   }
 
@@ -45,7 +46,7 @@ describe('the result board’s crystals rolling up', () => {
   it('after the ×2, rolls from what the board showed to the doubled amount', () => {
     const { o } = result(240);
     o.land();
-    o.showEnd(true, 'stats', { crystals: 480, firstClear: false, unlocked: [] }, () => {}, null, { ...extras, onDouble: null, doubled: true });
+    showEnd(o, true, 'stats', { crystals: 480, firstClear: false, unlocked: [] }, () => {}, null, { ...extras, onDouble: null, doubled: true });
     expect(count(o).text).toBe(t('reward', { n: 240 }));
     o.tick(ROLL + 0.3);
     expect(count(o).text).toBe(t('reward', { n: 480 }));

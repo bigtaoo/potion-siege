@@ -16,6 +16,7 @@ import { Battle } from '../../sim/battle';
 import { buildHome, HOME_TABS, type HomeActions, type HomePanel } from '../Home';
 import { CODEX_PAGES, scrollFeats, setCodexPage } from '../codex';
 import { Overlay } from '../Overlay';
+import { showEnd } from '../overlay/endBoard';
 import { Hud } from '../Hud';
 import { pausePanel, uprightCover, type PauseActions } from '../pausePanel';
 import { PillButton } from '../kit';
@@ -120,7 +121,7 @@ function overlayScreens(): Screen[] {
         w: fit.w,
         h: fit.h,
         build: overlay((o) =>
-          o.showEnd(won, stats, { crystals: 1234, firstClear: won, unlocked: won ? ['poison'] : [], chest: won ? 300 : 0 }, () => {}, won ? null : () => {}, {
+          showEnd(o, won, stats, { crystals: 1234, firstClear: won, unlocked: won ? ['poison'] : [], chest: won ? 300 : 0 }, () => {}, won ? null : () => {}, {
             onDouble: () => {},
             doubled: false,
             doublesLeft: 2,
@@ -137,7 +138,7 @@ function overlayScreens(): Screen[] {
       w: fit.w,
       h: fit.h,
       build: overlay((o) =>
-        o.showEnd(true, stats, { crystals: 120, firstClear: true, unlocked: [] }, () => {}, null, {
+        showEnd(o, true, stats, { crystals: 120, firstClear: true, unlocked: [] }, () => {}, null, {
           onDouble: () => {},
           doubled: false,
           doublesLeft: 2,
@@ -155,14 +156,14 @@ function overlayScreens(): Screen[] {
       name: `${fitName}/end lost adblock`,
       w: fit.w,
       h: fit.h,
-      build: overlay((o) => o.showEnd(false, stats, { crystals: 640, firstClear: false, unlocked: [] }, () => {}, null, { onDouble: null, doubled: false, dealt, onTip: () => {}, adBlocked: true })),
+      build: overlay((o) => showEnd(o, false, stats, { crystals: 640, firstClear: false, unlocked: [] }, () => {}, null, { onDouble: null, doubled: false, dealt, onTip: () => {}, adBlocked: true })),
     });
     out.push({
       name: `${fitName}/end challenge`,
       w: fit.w,
       h: fit.h,
       build: overlay((o) =>
-        o.showEnd(false, stats, { crystals: 0, firstClear: false, unlocked: [] }, () => {}, null, {
+        showEnd(o, false, stats, { crystals: 0, firstClear: false, unlocked: [] }, () => {}, null, {
           onDouble: null,
           doubled: false,
           dealt,
@@ -176,7 +177,7 @@ function overlayScreens(): Screen[] {
       w: fit.w,
       h: fit.h,
       build: overlay((o) =>
-        o.showEnd(false, stats, { crystals: 640, firstClear: false, unlocked: [] }, () => {}, () => {}, {
+        showEnd(o, false, stats, { crystals: 640, firstClear: false, unlocked: [] }, () => {}, () => {}, {
           onDouble: () => {},
           doubled: false,
           doublesLeft: 0,
