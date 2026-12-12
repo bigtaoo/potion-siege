@@ -76,4 +76,20 @@ export const social: SocialText = {
   full: 'Arkadaş listesi dolu (50).',
   failed: 'Olmadı. Daha sonra tekrar dene.',
   nameFmt: '{a} {n} {d}',
+  adj: [
+    'Cesur', 'Köpüklü', 'Zeki', 'Kozmik', 'Kızıl', 'Sersem', 'Gazlı', 'Ayazlı',
+    'Nazik', 'Altın', 'Telaşlı', 'Neşeli', 'Şanslı', 'Kudretli', 'Puslu', 'Asil',
+    'Yiğit', 'Çabuk', 'Sessiz', 'Paslı', 'Parlak', 'Gümüş', 'Kurnaz', 'Atik',
+    'Işıltılı', 'Fırtınalı', 'Güneşli', 'Hızlı', 'Minik', 'Vahşi', 'Esprili', 'Baharatlı',
+  ],
+  noun: [
+    'İmbik', 'Kehribar', 'Örs', 'Porsuk', 'Beher', 'Körük', 'Kazan', 'Kuyrukluyıldız',
+    'Bakır', 'Kristal', 'Ejder', 'Kor', 'Şahin', 'Eğrelti', 'Matara', 'Tilki',
+    'Çark', 'Geko', 'Zencefil', 'Kadeh', 'Grifon', 'Çekiç', 'Kirpi', 'Balıkçıl',
+    'Çaydanlık', 'Fener', 'Kertenkele', 'Vaşak', 'Havan', 'Pervane', 'Triton', 'Kunduz',
+    'Baykuş', 'Biber', 'Şişecik', 'Peri', 'Kuvars', 'Kuzgun', 'Semender', 'Adaçayı',
+    'Parşömen', 'Serçe', 'Kıvılcım', 'Filiz', 'Sincap', 'Tamirci', 'Karakurbağa', 'İksir',
+    'Meşale', 'Şalgam', 'Tüp', 'Mors', 'Gelincik', 'Bıyık', 'Söğüt', 'Büyücü',
+    'Kurt', 'Çitkuşu', 'Yak', 'Meltem', 'Palamut', 'Böcek', 'Yonca', 'Köstebek',
+  ],
 };

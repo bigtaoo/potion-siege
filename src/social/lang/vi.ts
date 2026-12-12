@@ -75,5 +75,21 @@ export const social: SocialText = {
   self: 'Đây là mã của chính bạn.',
   full: 'Danh sách bạn bè đã đầy (50).',
   failed: 'Không thành công. Hãy thử lại sau.',
-  nameFmt: '{a} {n} {d}',
+  nameFmt: '{n} {a} {d}',
+  adj: [
+    'Dũng Cảm', 'Sôi Nổi', 'Thông Minh', 'Vũ Trụ', 'Đỏ Thắm', 'Choáng Váng', 'Sủi Bọt', 'Băng Giá',
+    'Hiền Lành', 'Vàng Óng', 'Hấp Tấp', 'Vui Vẻ', 'May Mắn', 'Hùng Mạnh', 'Mờ Sương', 'Cao Quý',
+    'Gan Dạ', 'Nhanh Nhẹn', 'Trầm Lặng', 'Han Gỉ', 'Sáng Bóng', 'Ánh Bạc', 'Ranh Mãnh', 'Lanh Lợi',
+    'Lấp Lánh', 'Bão Tố', 'Rạng Rỡ', 'Thần Tốc', 'Tí Hon', 'Hoang Dã', 'Hóm Hỉnh', 'Cay Nồng',
+  ],
+  noun: [
+    'Bình Cất', 'Hổ Phách', 'Đe', 'Lửng', 'Cốc', 'Ống Bễ', 'Vạc', 'Sao Chổi',
+    'Đồng', 'Pha Lê', 'Rồng', 'Than Hồng', 'Chim Ưng', 'Dương Xỉ', 'Bình Cầu', 'Cáo',
+    'Bánh Răng', 'Tắc Kè', 'Gừng', 'Ly', 'Điểu Sư', 'Búa', 'Nhím', 'Diệc',
+    'Ấm', 'Đèn Lồng', 'Thằn Lằn', 'Linh Miêu', 'Cối', 'Bướm Đêm', 'Sa Giông', 'Rái Cá',
+    'Cú Mèo', 'Hạt Tiêu', 'Lọ Thuốc', 'Yêu Tinh', 'Thạch Anh', 'Quạ', 'Kỳ Nhông', 'Xô Thơm',
+    'Cuộn Thư', 'Chim Sẻ', 'Tia Lửa', 'Mầm Non', 'Sóc', 'Thợ Hàn', 'Cóc', 'Thuốc Bổ',
+    'Đuốc', 'Củ Cải', 'Ống Nghiệm', 'Hải Mã', 'Chồn', 'Ria Mép', 'Liễu', 'Phù Thủy',
+    'Sói', 'Chích Bông', 'Bò Yak', 'Gió Xuân', 'Hạt Dẻ', 'Bọ Hung', 'Cỏ Ba Lá', 'Chuột Chũi',
+  ],
 };

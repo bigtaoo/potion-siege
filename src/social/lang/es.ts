@@ -75,5 +75,21 @@ export const social: SocialText = {
   self: 'Ese es tu propio código.',
   full: 'Una lista de amigos está llena (50).',
   failed: 'No funcionó. Inténtalo más tarde.',
-  nameFmt: '{a} {n} {d}',
+  nameFmt: '{n} {a} {d}',
+  adj: [
+    'Valiente', 'Burbujeante', 'Listo', 'Cósmico', 'Carmesí', 'Mareado', 'Efervescente', 'Helado',
+    'Tierno', 'Dorado', 'Apresurado', 'Alegre', 'Afortunado', 'Poderoso', 'Brumoso', 'Noble',
+    'Audaz', 'Rápido', 'Callado', 'Oxidado', 'Brillante', 'Plateado', 'Astuto', 'Vivaz',
+    'Chispeante', 'Tormentoso', 'Soleado', 'Veloz', 'Diminuto', 'Salvaje', 'Ingenioso', 'Picante',
+  ],
+  noun: [
+    'Alambique', 'Ámbar', 'Yunque', 'Tejón', 'Vaso', 'Fuelle', 'Caldero', 'Cometa',
+    'Cobre', 'Cristal', 'Dragón', 'Tizón', 'Halcón', 'Helecho', 'Matraz', 'Zorro',
+    'Engranaje', 'Geco', 'Jengibre', 'Cáliz', 'Grifo', 'Martillo', 'Erizo', 'Ibis',
+    'Hervidor', 'Farol', 'Lagarto', 'Lince', 'Mortero', 'Grillo', 'Tritón', 'Castor',
+    'Búho', 'Pimiento', 'Frasco', 'Duende', 'Cuarzo', 'Cuervo', 'Ajolote', 'Romero',
+    'Pergamino', 'Gorrión', 'Destello', 'Brote', 'Lirón', 'Inventor', 'Sapo', 'Tónico',
+    'Candil', 'Nabo', 'Vial', 'Narval', 'Hurón', 'Bigote', 'Sauce', 'Mago',
+    'Lobo', 'Chochín', 'Yak', 'Céfiro', 'Piñón', 'Escarabajo', 'Trébol', 'Topo',
+  ],
 };
