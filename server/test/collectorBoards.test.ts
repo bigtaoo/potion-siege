@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { rateOf } from '../collectorLimits.mjs';
 import { MAX_POST, tagOf } from '../leaderboard.mjs';
 import { newMeta } from '../../src/sim/meta';
-import { load, NOON, request, resetState, state, type Handler } from './collectorHarness';
+import { hourlyTimers, hourPasses, load, NOON, request, resetState, state, type Handler } from './collectorHarness';
 
 vi.mock('node:http', async () => (await import('./collectorHarness')).fakeHttp);
 vi.mock('node:fs', async () => (await import('./collectorHarness')).fakeFs);
@@ -140,13 +140,19 @@ describe('leaderboards on the collector', () => {
     expect(request(handler, 'GET', '/l?board=stars', undefined, { 'cf-connecting-ip': '5.6.7.8' }).res.status).toBe(200);
   });
 
-  it('forgets an entry 14 months after its last post, on the hourly prune', async () => {
+  it('forgets an entry 14 months after its last post, on the hourly chores and not in a request', async () => {
+    hourlyTimers();
     const handler = await load();
+    hourPasses(NOON);
     copy(handler, save(10));
     vi.setSystemTime(NOON - 430 * 86_400_000);
     post(handler);
+    expect(rows(handler, 'board=endless').page.total).toBe(1);
+    // a request in the new hour prunes nothing itself
     vi.setSystemTime(NOON + 3600_000);
     request(handler, 'GET', '/health');
+    expect(rows(handler, 'board=endless').page.total).toBe(1);
+    hourPasses(NOON + 3600_000);
     expect(rows(handler, 'board=endless').page.total).toBe(0);
   });
 });

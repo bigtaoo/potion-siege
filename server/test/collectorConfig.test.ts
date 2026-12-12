@@ -4,7 +4,7 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { rateOf } from '../collectorLimits.mjs';
-import { CONFIG_MAX_AGE } from '../remoteConfig.mjs';
+import { CONFIG_MAX_AGE, RemoteConfig, servedSets } from '../remoteConfig.mjs';
 import { generateKeys, signTable } from '../../scripts/remoteConfig.mjs';
 import { DIR, lines, load, NOON, request, resetState, state, TODAY } from './collectorHarness';
 import { goodEvent } from './eventFixtures';
@@ -83,6 +83,37 @@ describe('GET /c', () => {
     for (let i = 0; i < 30; i++) expect(request(handler, 'GET', '/c', undefined, ip).res.status).toBe(204);
     expect(request(handler, 'GET', '/c', undefined, ip).res.status).toBe(429);
     expect(request(handler, 'POST', '/c', '{}').res.status).toBe(404);
+  });
+});
+
+describe('the tables a board run may use', () => {
+  it('are the table served now and the one before it, read again when the file changes', async () => {
+    const config = new RemoteConfig(FILE, () => {});
+    expect(config.tables()).toEqual([null, null]);
+    const { privateJwk } = await generateKeys();
+    const a = { id: 'easy', set: { 'endless.hpScale': 0.9 } };
+    put(JSON.stringify(await signTable(a, privateJwk)));
+    expect(config.tables()).toEqual([a, null]);
+    // the same table signed again is no new table
+    put(JSON.stringify(await signTable(a, privateJwk)), Date.now() + 1000);
+    expect(config.tables()).toEqual([a, null]);
+    const b = { id: 'ramp6', set: { 'waves.ramp': [6] } };
+    put(JSON.stringify(await signTable(b, privateJwk)), Date.now() + 2000);
+    expect(config.tables()).toEqual([b, a]);
+    state.files.delete(FILE);
+    expect(config.tables()).toEqual([null, b]);
+    put('not json', Date.now() + 3000);
+    expect(config.tables()).toEqual([null, b]);
+    expect(config.served()).toEqual([{ id: 'ramp6', set: { 'waves.ramp': [6] } }]);
+  });
+
+  it('serve each table’s own set and each bucket’s set with its arm, once each', () => {
+    const t = { id: 'live', set: { 'meta.reward.perWave': 3 }, buckets: { '0-4': { 'endless.hpScale': 1.2 } } };
+    expect(servedSets([t, null, t])).toEqual([
+      { id: 'live', set: { 'meta.reward.perWave': 3 } },
+      { id: 'live', set: { 'meta.reward.perWave': 3, 'endless.hpScale': 1.2 }, arm: '0-4' },
+    ]);
+    expect(servedSets([null, null])).toEqual([]);
   });
 });
 

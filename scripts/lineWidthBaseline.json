@@ -151,7 +151,7 @@
   "src/sim/types.ts": 1,
   "src/view/BattleView.ts": 3,
   "src/view/Hud.ts": 3,
-  "src/view/Overlay.ts": 2,
+  "src/view/Overlay.ts": 1,
   "src/view/SideInfo.test.ts": 1,
   "src/view/Tutorial.ts": 3,
   "src/view/battleView/ambient.ts": 2,

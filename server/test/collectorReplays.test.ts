@@ -8,7 +8,7 @@ import { Battle } from '../../src/sim/battle';
 import { botAct } from '../../src/sim/bot';
 import { hashBattle } from '../../src/sim/hash';
 import { checkReplay, playReplay } from '../../src/sim/replay';
-import { load, NOON, request, resetState, state, type Handler } from './collectorHarness';
+import { hourlyTimers, hourPasses, load, NOON, request, resetState, state, type Handler } from './collectorHarness';
 import { ReplayUpload, type ReplayPost } from '../../src/analytics/replayUpload';
 
 vi.mock('node:http', async () => (await import('./collectorHarness')).fakeHttp);
@@ -107,13 +107,13 @@ describe('replays from the game to the shelf', () => {
   });
 
   it(`drops replays ${KEEP_DAYS} days old`, async () => {
+    hourlyTimers();
     const handler = await load();
     expect(request(handler, 'POST', '/r', post({ uid: 'old' })).res.status).toBe(204);
     vi.setSystemTime(NOON + 3 * 24 * 3600_000);
     expect(request(handler, 'POST', '/r', post({ uid: 'new' })).res.status).toBe(204);
-    // the hourly prune, once the first is over KEEP_DAYS old
-    vi.setSystemTime(NOON + (KEEP_DAYS * 24 + 1) * 3600_000);
-    request(handler, 'GET', '/health');
+    // the hourly chores, once the first is over KEEP_DAYS old
+    hourPasses(NOON + (KEEP_DAYS * 24 + 1) * 3600_000);
     expect(state.files.has(`${SHELF}/old-1.json.gz`)).toBe(false);
     expect(state.files.has(`${SHELF}/new-1.json.gz`)).toBe(true);
   });
