@@ -11,6 +11,8 @@ export const settings = {
   /** The language's own name, for the picker. */
   lang: { name: 'English' },
   sound: { language: 'Language', settings: 'Settings', music: 'Music', sfx: 'Sound', shake: 'Reduce shake', haptics: 'Vibration', hints: 'Hints', hintsEarly: 'On anyway in the first {n} battles', on: 'ON', off: 'OFF', privacy: 'Ad privacy choices', policy: 'Privacy policy', policyPage: 'https://p.gamestao.com/privacy' },
+  /** The terms of service and the imprint beside the privacy policy (view/home/legalLinks.ts). */
+  legal: { terms: 'Terms', imprint: 'Imprint' },
   rotate: 'Turn your phone upright',
   /** The consent panel and the play statistics part of the settings (analytics/privacy.ts). */
   privacy: {

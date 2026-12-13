@@ -11,6 +11,7 @@ export const settings: Widen<typeof en> = {
   },
   lang: { name: '日本語' },
   sound: { language: '言語', settings: '設定', music: '音楽', sfx: '効果音', shake: '揺れを減らす', haptics: '振動', hints: 'ヒント', hintsEarly: '最初の{n}戦は常にオン', on: 'オン', off: 'オフ', privacy: '広告のプライバシー設定', policy: 'プライバシーポリシー', policyPage: 'https://p.gamestao.com/privacy' },
+  legal: { terms: '利用規約', imprint: '運営者情報' },
   rotate: 'スマホを縦向きにしてください',
   privacy: {
     title: 'プレイ統計',

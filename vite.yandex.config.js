@@ -16,8 +16,8 @@ import { DEV_SDK_STUB, isYandexHtml, rewriteYandexHtml } from './scripts/yandexH
 //  3. Yandex's SDK, <script src="/sdk.js">, goes right ahead of the entry (scripts/yandexHtml.mjs);
 //  4. new players are tagged src=yandex.
 // No inline `open_*` beacon and no collector: Yandex's CSP blocks hosts its console has not
-// approved (COLLECTOR_ON_YANDEX in src/platform/yandex/YandexPlatform.ts). privacy.html is left
-// out: Yandex allows no links out of the game. The build fails if the HTML was never rewritten.
+// approved (COLLECTOR_ON_YANDEX in src/platform/yandex/YandexPlatform.ts). privacy.html, terms.html and
+// imprint.html are left out: Yandex allows no links out of the game. The build fails if the HTML was never rewritten.
 //
 // Local play: `npm run dev:yandex` alone runs the game as plain web (DEV_SDK_STUB); for Yandex's
 // mocks of ads, player data and boards put the SDK's dev proxy in front of it:
@@ -54,7 +54,7 @@ const yandex = () => {
     configurePreviewServer: serveStub,
     closeBundle() {
       if (!applied) throw new Error('vite.yandex.config.js: index.html was never rewritten for Yandex');
-      rmSync(join(outDir, 'privacy.html'), { force: true });
+      for (const page of ['privacy.html', 'terms.html', 'imprint.html']) rmSync(join(outDir, page), { force: true });
     },
   };
 };

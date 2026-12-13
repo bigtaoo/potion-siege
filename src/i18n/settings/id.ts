@@ -11,6 +11,7 @@ export const settings: Widen<typeof en> = {
   },
   lang: { name: 'Bahasa Indonesia' },
   sound: { language: 'Bahasa', settings: 'Pengaturan', music: 'Musik', sfx: 'Suara', shake: 'Kurangi getar layar', haptics: 'Getaran', hints: 'Petunjuk', hintsEarly: 'Selalu aktif di {n} pertempuran pertama', on: 'AKTIF', off: 'MATI', privacy: 'Pilihan privasi iklan', policy: 'Kebijakan privasi', policyPage: 'https://p.gamestao.com/privacy' },
+  legal: { terms: 'Ketentuan', imprint: 'Info pengelola' },
   rotate: 'Putar ponsel ke posisi tegak',
   privacy: {
     title: 'Statistik permainan',

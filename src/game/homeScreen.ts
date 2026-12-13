@@ -17,6 +17,7 @@ import { claimRack, rackFill, rackFull, rackOpen, startRack } from '../sim/rack'
 import { buildHome, guideDrawing, type HomeExtras, type HomePanel } from '../view/Home';
 import { loginPops, markSeen, upgradeHintKind } from '../view/nudges';
 import { flipSwitch } from '../view/soundSwitches';
+import { legalUrl } from '../view/home/legalLinks';
 import { fitMenu } from '../view/viewport';
 import { boardView, fetchBoard, submitScores } from './boardFlow';
 import { hidesOurs } from '../board/backedBoard';
@@ -233,6 +234,7 @@ export function home(g: Game, panel: HomePanel = null): void {
     restoreItems: () => shopChunk((m) => m.restore(g)),
     adPrivacy: () => g.platform.adPrivacy?.open(),
     privacyPolicy: () => g.platform.openUrl?.(t('sound.policyPage')),
+    legalPage: (page) => g.platform.openUrl?.(legalUrl(page)),
     shareData: (on) => {
       const asked = panel === 'privacy';
       g.privacy.set(on);

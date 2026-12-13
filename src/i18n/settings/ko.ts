@@ -11,6 +11,7 @@ export const settings: Widen<typeof en> = {
   },
   lang: { name: '한국어' },
   sound: { language: '언어', settings: '설정', music: '음악', sfx: '효과음', shake: '흔들림 줄이기', haptics: '진동', hints: '도움말', hintsEarly: '처음 {n}번의 전투에서는 항상 켜져 있어요', on: '켬', off: '끔', privacy: '광고 개인정보 설정', policy: '개인정보 처리방침', policyPage: 'https://p.gamestao.com/privacy' },
+  legal: { terms: '이용약관', imprint: '운영자 정보' },
   rotate: '휴대폰을 세로로 돌려 주세요',
   privacy: {
     title: '플레이 통계',

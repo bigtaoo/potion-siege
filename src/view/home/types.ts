@@ -19,6 +19,9 @@ export const HOME_TABS: readonly HomeTab[] = ['potions', 'workshop', 'battle', '
 /** What a tap in the rune panel does to the rune it points at. */
 export type RuneOp = 'fit' | 'off' | 'refine' | 'dismantle';
 
+/** The pages beside the privacy policy on p.gamestao.com (public/terms.html, public/imprint.html). */
+export type LegalPage = 'terms' | 'imprint';
+
 export type HomePanel = 'login' | 'welcome' | 'remind' | 'tasks' | 'settings' | 'comfort' | 'language' | 'challenge' | 'chapters' | 'privacy' | 'board' | 'rebrew' | 'rebrewSure' | 'week' | 'chests' | HeroKind | EnemyKind | `talents_${HeroKind}` | `runes_${HeroKind}` | null;
 
 export interface HomeActions {
@@ -94,6 +97,8 @@ export interface HomeActions {
   adPrivacy(): void;
   /** Our privacy policy, in the browser. */
   privacyPolicy(): void;
+  /** Our terms of service or imprint, in the browser (legalLinks.ts). */
+  legalPage?(page: LegalPage): void;
   /** The player's answer on sending play statistics: the consent panel, or the settings switch. */
   shareData(on: boolean): void;
   /** Puts the player ID on the clipboard. */

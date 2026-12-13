@@ -11,6 +11,7 @@ export const settings: Widen<typeof en> = {
   },
   lang: { name: 'Türkçe' },
   sound: { language: 'Dil', settings: 'Ayarlar', music: 'Müzik', sfx: 'Ses', shake: 'Sarsıntıyı azalt', haptics: 'Titreşim', hints: 'İpuçları', hintsEarly: 'İlk {n} savaşta hep açık', on: 'AÇIK', off: 'KAPALI', privacy: 'Reklam gizliliği seçenekleri', policy: 'Gizlilik politikası', policyPage: 'https://p.gamestao.com/privacy' },
+  legal: { terms: 'Koşullar', imprint: 'Künye' },
   rotate: 'Telefonu dik tutun',
   privacy: {
     title: 'Oyun istatistikleri',

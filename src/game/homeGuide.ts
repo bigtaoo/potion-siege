@@ -227,6 +227,7 @@ const NEUTRAL = new Set([
   "remind",
   "adPrivacy",
   "privacyPolicy",
+  "legalPage",
   "boardTab",
   "social",
   "stage",

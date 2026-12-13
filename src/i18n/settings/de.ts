@@ -11,6 +11,7 @@ export const settings: Widen<typeof en> = {
   },
   lang: { name: 'Deutsch' },
   sound: { language: 'Sprache', settings: 'Einstellungen', music: 'Musik', sfx: 'Effekte', shake: 'Weniger Wackeln', haptics: 'Vibration', hints: 'Hinweise', hintsEarly: 'In den ersten {n} Kämpfen immer an', on: 'AN', off: 'AUS', privacy: 'Werbung & Datenschutz', policy: 'Datenschutz', policyPage: 'https://p.gamestao.com/privacy' },
+  legal: { terms: 'AGB', imprint: 'Impressum' },
   rotate: 'Bitte das Handy hochkant halten',
   privacy: {
     title: 'Spielstatistik',

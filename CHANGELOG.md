@@ -49,8 +49,8 @@ the sizes after round two (T02 took about 10.4 KB off every build) under Unrelea
 ## Unreleased — local main after the 1.0.0 tags (round two, 2026-12-12 to 12-13)
 
 Round two's first wave (docs/plan-2026-12b.md, T01 to T06) merged into local main after the tags at 23f2d7f.
-Nothing here is pushed, packaged or uploaded; the 1.0.0 packages do not have it. T07 (unlock pacing) and T08
-(privacy page, remote tables) are still on their own branches.
+Nothing here is pushed, packaged or uploaded; the 1.0.0 packages do not have it. T08 (legal pages, packaged
+remote table) merged after T06; T07 (unlock pacing) is still on its own branch.
 
 - A lazy chunk that fails to load is tried again after 2, 4, 8, 16 and 30 s, and the player sees a note in
   their language while it is missing (T02, 7a6a5d6).
@@ -72,6 +72,14 @@ Nothing here is pushed, packaged or uploaded; the 1.0.0 packages do not have it.
   each new system (T04, 5f8282a; docs/events.md 6.4).
 - Docs aligned with the code: README, STATUS, INDEX, the event routes as a generated table, the glossary,
   the server's hand-install hashes in docs/release.md section 7 (T06).
+- The privacy page's section 6 covers the web purchases on Playgama and Yandex (what the server keeps of an
+  order, refunds); new terms and imprint pages are linked from it and from the settings panel, as a link where
+  the host allows one and as the address in text where it does not (T08, ac790ab).
+- Playgama and Yandex read the signed remote table from the package instead of asking `/c`
+  (`src/remote/bundled.json`, `null` for now; rebuild steps in server/README.md) (T08, e2e235b).
+- Open before release (T08): the 22 `[FILL: …]` blanks in the three pages, and `server/iap.mjs` keeps every
+  order record until it prunes by the retention period filled in the privacy page's section 6. Main chunk
+  +398 to +531 B gzip over 571ec6c (measured on T08's own base).
 
 Checked on 2026-12-13 (T06, on local main 5f8282a merged with T06's docs):
 
