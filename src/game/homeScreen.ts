@@ -10,6 +10,7 @@ import { claimAllTiers, claimTier } from '../sim/achievements';
 import { paceHeld } from '../sim/buyPace';
 import { openChapterChest } from '../sim/chapters';
 import { canClaimLogin, claimBonus, claimLogin, claimTask, rollDay } from '../sim/daily';
+import { isOn } from '../sim/killSwitch';
 import { buyHero, buyUnlock, buyWorkshop, claimChest } from '../sim/meta';
 import { openStarChests } from '../sim/starChest';
 import { setHardMode, stageOpen, stepStage } from '../sim/stars';
@@ -125,9 +126,9 @@ export function home(g: Game, panel: HomePanel = null): void {
       fetchBoard(g, b, () => home(g, 'board'));
       home(g, 'board');
     },
-    // friends and duels (S22): not on Yandex or Playgama, and only where the collector keeps the save's copy
+    // friends and duels (S22): not on Yandex or Playgama, only where the collector keeps the save's copy, not switched off
     social:
-      g.platform.name === 'yandex' || !g.platform.leaderboard || hidesOurs(g.platform.leaderboard)
+      g.platform.name === 'yandex' || !g.platform.leaderboard || hidesOurs(g.platform.leaderboard) || !isOn('social')
         ? undefined
         : () => social((m) => m.openSocial(g)),
     live: (which) => liveChunk((m) => m.liveOpen(g, which)),

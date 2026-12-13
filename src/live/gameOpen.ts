@@ -3,6 +3,7 @@
 // (gameHost.ts) and loads the chunk's words (open.ts).
 
 import type { Game } from '../app';
+import { isOn } from '../sim/killSwitch';
 import { eventEnd, playEvent } from './eventPlay';
 import type { EventPanel } from './eventPanel';
 import { readyHost } from './gameHost';
@@ -18,7 +19,7 @@ export async function gameEvents(g: Game, onClose: () => void = () => {}): Promi
 /** The pass panel; where the host sells, its paid track's price and buy come from the shop chunk. */
 export async function gamePass(g: Game, onClose: () => void = () => {}): Promise<PassPanel> {
   const h = await readyHost(g);
-  if (!g.platform.payments) return showPass(h, onClose);
+  if (!g.platform.payments || !isOn('iap')) return showPass(h, onClose);
   const shop = () => import('../shop/entry');
   return showPass({ ...h, passPrice: async () => (await shop()).priceOf(g, 'pass'), buyPass: async () => (await shop()).buyItem(g, 'pass') }, onClose);
 }

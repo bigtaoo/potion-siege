@@ -9,6 +9,7 @@ import { earnCrystals } from '../sim/economy';
 import { liveCounters } from '../sim/live/counters';
 import type { ServerClock } from '../sim/live/liveTime';
 import type { PassReward } from '../sim/live/pass';
+import { isOn } from '../sim/killSwitch';
 import { flag } from '../sim/remote';
 import type { LiveHost } from './flow';
 import { bestClock, hostClock } from './serverTime';
@@ -51,7 +52,8 @@ export function gameHost(g: LiveGame): LiveHost {
     device: () => Date.now(),
     perf: () => performance.now(),
     clock: () => bestClock(hostNow, g.remote?.serverClock() ?? null),
-    table: () => ({ events: g.remote?.table()?.events, fresh: g.remote?.fresh() ?? false }),
+    // the `events` kill switch off: no table's events, so none opens; coins in hand pay out at their close
+    table: () => (isOn('events') ? { events: g.remote?.table()?.events, fresh: g.remote?.fresh() ?? false } : { events: undefined, fresh: false }),
     cleared: () => g.save.cleared,
     counters: () => liveCounters(g.save),
     passOn: () => flag('pass'),

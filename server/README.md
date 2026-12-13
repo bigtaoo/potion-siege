@@ -368,7 +368,8 @@ Only these keys can change; anything else refuses the whole table:
 - `waves.ramp`: waves per stage for stages 1-4 and on (`[6,7,8,9]` built in), 1-10 whole numbers 5-12, laid over the built-in ones index by index (`[5]` changes stage 1 only); under 5 the first battle is lost
 - `meta.stageHpScale.<stage>`: that stage's enemy HP scale, 0.25-4; `endless.hpScale` likewise
 - `meta.reward.perWave` / `perKills` / `winBonus` / `firstClear` / `stageStep`: crystal rewards
-- `flags.chapterCards`, `flags.storyIntro`: feature flags (on when not set)
+- `flags.chapterCards`, `flags.storyIntro`, `flags.pass`: feature flags (on when not set)
+- `flags.events`, `flags.iap`, `flags.social`: the kill switches (on when not set; `docs/release.md` section 9)
 
 A table is `{"id": "<label>", "set": {…}, "buckets": {"0-4": {…}}}`: `set` for everyone, and a
 bucket range's set over it for the players whose install-ID hash (0-9, `bucketOf`) falls in it.
@@ -438,7 +439,9 @@ design in `ref/design/s20-events-pass.md`): an id (`[a-z0-9]{3,16}`), a kind (`l
 or `rush`) with one of its three names, `from` and `to` as UTC times (`2027-01-11T00:00Z`, 1 to 14
 days apart), the kind's battle `params` and coin `earn`, and a `shop` of 1-8 lines from the
 catalog (crystals, shards, pouch, wood, silver, gold, badge; never coins), worth at most 1500
-crystals bought out. Each event shows a day before `from`, and its shop stays open `claimHours`
+crystals bought out. Write `minCleared` 7 or more: the server takes 5 and 6, but the game loads
+its events only after stage 7 (`LIVE_FROM`, T07), so a 5 or 6 shows from stage 7 all the same and
+the table would say something the game does not do. Each event shows a day before `from`, and its shop stays open `claimHours`
 (72) after `to`; no more than 2 events may be shown at once. The server and the signing script
 refuse a table whose events break any of this; the game's main chunk only lets the list through.
 
@@ -451,9 +454,10 @@ answers 204, and a 204 makes every game drop its kept table. So:
    them ("Deploy from CI"; the `Dockerfile` copies `*.mjs`, so the new module needs no hand step),
    or copy them by hand and restart the collector. S20 changes none of the three hand files
    (`Dockerfile`, `docker-compose.yml`, `ci-deploy.sh`).
-2. Check the box's hashes against these, both the files and the running image (LF line ends, as
+2. Check the box's hashes, both the files and the running image (LF line ends, as
    `tr -d '\r' < server/<f> | sha256sum` gives them here; the deploy's `box-sha256` lines must show
-   the same):
+   the same). The list below is S20's, kept for the record: later work changed these files, and the
+   current hashes are in docs/release.md section 7:
 
    ```
    7563023892d1d63109439147641df6e9ca196a630786a62a990ca18ad82f4fdd  eventKeys.mjs  (new; EVENT_HEROES has amber, comet, charm)

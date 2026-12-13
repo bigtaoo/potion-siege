@@ -5,6 +5,7 @@
 import type { Game } from '../app';
 import { armyIn, loadArmyAll } from '../game/armyLoad';
 import { t } from '../i18n';
+import { isOn } from '../sim/killSwitch';
 import { REPLAY_VERSION } from '../sim/replay';
 import { socialOf, type Duel, type Friend, type FriendList, type Inbox, type SocialApi } from './api';
 import { duelCards, friendCard } from './cards';
@@ -16,8 +17,9 @@ import { portalInvite } from './portal';
 import { Sheet, type Part } from './sheet';
 import { loadSocialText, nameOf, st } from './text';
 
-/** Opens the panel over the home screen. */
+/** Opens the panel over the home screen (nothing while the `social` kill switch is off). */
 export async function openSocial(g: Game, doc: Document = document): Promise<SocialPanel | null> {
+  if (!isOn('social')) return null;
   await loadSocialText();
   const sheet = new Sheet(st('title'), () => {}, doc);
   const api = socialOf(g.platform.leaderboard, g.platform.name);

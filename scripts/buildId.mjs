@@ -33,9 +33,24 @@ export const defaultSource = () => (process.env.PS_DEFAULT_SRC ?? '').toLowerCas
  */
 export const bundleVersion = () => process.env.PS_BUNDLE_VERSION || '0.0.0';
 
-/** Vite's `define` for them: `__PS_BUILD__`, `__PS_DEFAULT_SRC__` and `__PS_BUNDLE__` in the client. */
-export const buildDefine = () => ({
-  __PS_BUILD__: JSON.stringify(buildId()),
-  __PS_DEFAULT_SRC__: JSON.stringify(defaultSource()),
-  __PS_BUNDLE__: JSON.stringify(bundleVersion()),
-});
+/** The kill switches a build can turn off for good (src/sim/killSwitch.ts). */
+export const SWITCHES = ['events', 'iap', 'social'];
+
+/** The switches PS_OFF names (`PS_OFF=iap,social npm run build:playgama`), comma-joined in SWITCHES'
+ *  order; unknown names are dropped, so a typo leaves a switch on: check the build's log line. */
+export const offSwitches = () => {
+  const named = (process.env.PS_OFF ?? '').toLowerCase().split(/[\s,]+/);
+  return SWITCHES.filter((s) => named.includes(s)).join(',');
+};
+
+/** Vite's `define` for them: `__PS_BUILD__`, `__PS_DEFAULT_SRC__`, `__PS_BUNDLE__` and `__PS_OFF__` in the client. */
+export const buildDefine = () => {
+  const off = offSwitches();
+  if (off) console.log(`PS_OFF: ${off} off in this build (src/sim/killSwitch.ts)`);
+  return {
+    __PS_BUILD__: JSON.stringify(buildId()),
+    __PS_DEFAULT_SRC__: JSON.stringify(defaultSource()),
+    __PS_BUNDLE__: JSON.stringify(bundleVersion()),
+    __PS_OFF__: JSON.stringify(off),
+  };
+};

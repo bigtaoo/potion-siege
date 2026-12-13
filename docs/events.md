@@ -35,7 +35,7 @@
 | `ad_offer` | 战中广告按钮出现：`placement`（revive/reroll/double）、`run`、`wave` |
 | `ad_paced` | 插屏因间隔未到被跳过：`secs` |
 | `ad_result` | 激励广告结果：`placement`（战中 revive/reroll/double，主页扫荡 sweep）、`ok` |
-| `ad_shop` | 商店看广告领水晶：`ok` |
+| `ad_shop` | 商店看广告领晶石：`ok` |
 | `alive` | 心跳，页面可见时每隔一段发一次：`vis` 与所在界面 |
 | `anomaly` | 帧率或内存异常时的快照 |
 | `battle_start_tap` | 点开战：`stage`、`from`、`run` |
@@ -43,7 +43,7 @@
 | `challenge_end` | 每日挑战结束：`day`、`wave`、`tier`、`gain`、`attempt` |
 | `challenge_start` | 每日挑战开始：`day`、`stage`、`mods`、`ad`、`streak` |
 | `chest_open` | 开一个宝箱（S17，每箱一条，开箱演出那一刻）：`id`（starter/wood/…）、`cards`（含转碎片的）、`shards`、`pity`、`run` |
-| `crystals` | 一局结算拿到水晶：`gain`、`total`、`stage`、`first`、`share`；×2 广告时 `double` |
+| `crystals` | 一局结算拿到晶石：`gain`、`total`、`stage`、`first`、`share`；×2 广告时 `double` |
 | `daily_claim` | 领每日登录、任务、欢迎礼或扫荡（item 为 sweep / sweep_ad）：`item`、`crystals`、`total` |
 | `dialog` | 弹窗：`id`（login/welcome/remind…）、`action`（open/claim/yes/no）、`auto` |
 | `duel_answer` | 应战对决打完：`wave`、`secs`、`whole`（打到结束而不是中途离开） |
@@ -51,7 +51,7 @@
 | `endless_end` | 无尽结束：`wave`、`best`、`record`、`gain`、`milestones`、`revived` |
 | `endless_start` | 无尽开始：`best`、`runs` |
 | `event_buy` | 活动商店买一件（S20）：`ev`、`item`（商品种类，如 crystals）、`n`（一份给多少）、`price`（活动币） |
-| `event_end` | 活动结束，回主页时记一次（S20）：`ev`、`coins`（剩下的币）、`crystals`（按 2 币 = 1 水晶换成的） |
+| `event_end` | 活动结束，回主页时记一次（S20）：`ev`、`coins`（剩下的币）、`crystals`（按 2 币 = 1 晶石换成的） |
 | `event_open` | 活动面板打开（S20），面板里每个活动一行：`ev`（活动 id） |
 | `event_run` | 一场活动战斗结算（S20）：`ev`、`won`、`coins`（这场给的活动币，过了当天给币场次为 0） |
 | `feedback` | 评分提交：`rating`、`text` |
@@ -74,7 +74,7 @@
 | `idle_hint` | 闲置提示：`where`（home/battle）、`target`、`result`（shown/followed…） |
 | `language` | 玩家换语言：`lang`、`from` |
 | `lineup` | 换上阵药水：`out`、`in` |
-| `meta_buy` | 工坊或药水升级花水晶：`item`、`level`、`crystals` |
+| `meta_buy` | 工坊或药水升级花晶石：`item`、`level`、`crystals` |
 | `pass_claim` | 领一级通行证奖励（S20）：`lv`（1–30）、`season`（赛季号） |
 | `perf` | 帧率采样，离开、结束、退出战斗时：帧时长分位、长任务等 |
 | `privacy` | 同意面板或设置里切换数据收集：`on`、`from`（ask/settings） |

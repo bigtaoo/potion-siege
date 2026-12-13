@@ -52,7 +52,7 @@
 | [STATUS.md](STATUS.md) | 常青 | 平台和系统的「已做 / 已上线 / 未做」 |
 | [design.md](design.md) | 常青（数字生成） | 药水、敌人、首领、反应、天赋、模式、经济 |
 | [events.md](events.md) | 常青（事件表生成） | 事件字典、信标、收集器接口、爬虫规则、指标定义 |
-| [release.md](release.md) | 常青 | 各平台的发布清单（含 Android），外加网页和压缩包 |
+| [release.md](release.md) | 常青 | 各平台的发布清单（含 Android），外加网页和压缩包；第 7 节服务器手装哈希，第 9 节总开关（活动、内购、社交），第 10 节 1.0.1 发布顺序 |
 | [style.md](style.md) | 常青（色板生成） | 美术和 UI 规范：光影、角色、材质、字和对比度、动效、性能、色板 |
 | [i18n.md](i18n.md) | 常青（术语表生成） | 15 种语言、写新文字的规则、术语表 |
 | [audio.md](audio.md) | 常青 | 现有的声音、设置、缺口 |
@@ -90,7 +90,7 @@
 | [platforms-2026-12.md](../ref/design/platforms-2026-12.md) | 快照（2026-12-04） | Yandex 上架步骤、CrazyGames 重新提交规则、Poki；清单已搬进 [release.md](release.md) |
 | [live-data-2026-10.md](../ref/design/live-data-2026-10.md) | 快照（2026-10-17） | 第一批线上数据和后期平衡 |
 | [balance-review-2026-10.md](../ref/design/balance-review-2026-10.md) | 快照（2026-10-22） | 平衡复查 |
-| [crystal-economy.md](../ref/design/crystal-economy.md) | 快照（2026-10-17） | 水晶经济和 `npm run economy`；现行数字看 [design.md](design.md) |
+| [crystal-economy.md](../ref/design/crystal-economy.md) | 快照（2026-10-17） | 晶石经济和 `npm run economy`；现行数字看 [design.md](design.md) |
 | [stars-hard-modes.md](../ref/design/stars-hard-modes.md) | 快照（2026-10-22） | 星级和困难模式 |
 | [targeting-prefs.md](../ref/design/targeting-prefs.md) | 快照（2026-10-22） | 每瓶药水挑哪个敌人 |
 | [ui-palette-audit.md](../ref/design/ui-palette-audit.md) | 快照（2026-10-22） | UI 和配色审查；色板和对比度规则已进 [style.md](style.md) |

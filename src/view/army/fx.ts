@@ -79,7 +79,7 @@ export function armyEvent(fx: FxLayer, ev: BattleEvent): void {
       for (const at of ev.at) fx.effect(0.7, (g, life) => shards(g, at.x, at.y, 1 - life, 0x8a8070, 5, 10));
       break;
     default:
-      // every other event is the battle view's own (BattleView.ts)
+      // every other event is the battle view's own (battleView/battleEvents.ts)
       break;
   }
 }

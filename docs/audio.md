@@ -50,7 +50,7 @@
 
 ## 4 已知缺口
 
-- 宝箱晃动和奖励数字滚动没有自己的声音（`game/rewardFlow.ts` 的 `REWARD_SOUNDS` 里是 null），由开箱和水晶飞入的声音带过去。
+- 宝箱晃动和奖励数字滚动没有自己的声音（`game/rewardFlow.ts` 的 `REWARD_SOUNDS` 里是 null），由开箱和晶石飞入的声音带过去。
 
 ## 5 试听
 

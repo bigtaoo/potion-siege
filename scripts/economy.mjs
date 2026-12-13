@@ -131,7 +131,7 @@ function section(tag, stageCount) {
     );
     void cap;
   }
-  lines.push('', '日收入（水晶/天，各天平均，中位玩家）:', '');
+  lines.push('', '日收入（晶石/天，各天平均，中位玩家）:', '');
   const spans = [
     [1, 1],
     [2, 3],
@@ -195,7 +195,7 @@ if (args[0] === 'report') {
   const tag = process.env.TAG ?? 'base';
   await play(tag);
   const buyTag = process.env.BUY ? ` BUY=${process.env.BUY}` : '';
-  const text = `# 水晶经济 (${tag})${process.env.BAL ? ` BAL=${process.env.BAL}` : ''}${process.env.STAGES ? ` STAGES=${process.env.STAGES}` : ''}${process.env.ENDLESS ? ` ENDLESS=${process.env.ENDLESS}` : ''}${process.env.CARDS === '0' ? ' CARDS=0' : ''}${buyTag}\n\n${section(tag, stageCount)}`;
+  const text = `# 晶石经济 (${tag})${process.env.BAL ? ` BAL=${process.env.BAL}` : ''}${process.env.STAGES ? ` STAGES=${process.env.STAGES}` : ''}${process.env.ENDLESS ? ` ENDLESS=${process.env.ENDLESS}` : ''}${process.env.CARDS === '0' ? ' CARDS=0' : ''}${buyTag}\n\n${section(tag, stageCount)}`;
   writeFileSync(`${DIR}/${tag}.md`, text + '\n');
   console.log(text);
 }

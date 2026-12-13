@@ -2,6 +2,7 @@
 // purchase with the menu shut while it is open, restore, the launch's settle, the iap events.
 import { beforeEach, describe, expect, it } from 'vitest';
 import { newMeta } from '../sim/metaSchema';
+import { applyRemote } from '../sim/remote';
 import type { MetaSave } from '../sim/meta';
 import type { ShopView } from '../view/home/types';
 import { buyItem, launch, open, priceOf, resetShop, restore } from './entry';
@@ -130,5 +131,21 @@ describe('the shop chunk', () => {
     await buyItem(w.g, 'gems_s');
     expect(w.shops).toEqual([]);
     expect(w.events).toEqual([]);
+  });
+
+  it('sells nothing while the iap kill switch is off, but still settles paid orders at launch', async () => {
+    const w = game();
+    w.pay.open.push({ product: 'gems_s', order: 'paid', proof: 'p' });
+    applyRemote({ id: 'off', set: { 'flags.iap': false } });
+    try {
+      await open(w.g);
+      expect(await priceOf(w.g, 'noads')).toBeNull();
+      expect(await buyItem(w.g, 'gems_s')).toBeNull();
+      expect(w.shops).toEqual([]);
+      await launch(w.g);
+      expect(w.g.save.iap.done).toEqual(['paid']);
+    } finally {
+      applyRemote(null);
+    }
   });
 });
