@@ -51,7 +51,7 @@ describe('the play and access panel', () => {
     expect(reads(w, caption)).toBe(t('sound.on'));
   });
 
-  it('says auto-merge opens after stage 5 until it does, and what it does once open', () => {
+  it('says auto-merge opens after stage AUTO_MERGE_AFTER until it does, and what it does once open', () => {
     const early = comfort(Object.assign(newMeta(), { runs: 4, tutorial: true, cleared: AUTO_MERGE_AFTER - 1, stage: AUTO_MERGE_AFTER }));
     expect(texts(early.stage)).toContain(t('unlockAt', { n: AUTO_MERGE_AFTER }));
     expect(texts(early.stage)).not.toContain(t('comfort.autoMergeHow'));

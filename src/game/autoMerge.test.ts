@@ -51,7 +51,7 @@ describe('the pair a full grid merges', () => {
 });
 
 describe('the switch', () => {
-  it('opens once stage 5 is cleared, a rebrew climb counted', () => {
+  it('opens once stage AUTO_MERGE_AFTER is cleared, a rebrew climb counted', () => {
     const m = newMeta();
     m.cleared = AUTO_MERGE_AFTER - 1;
     expect(autoMergeOpen(m)).toBe(false);

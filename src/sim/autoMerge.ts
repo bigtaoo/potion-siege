@@ -1,4 +1,4 @@
-// The auto-merge switch, once stage 5 is cleared: a full grid merges its lowest pair on its own,
+// The auto-merge switch, once stage AUTO_MERGE_AFTER is cleared: a full grid merges its lowest pair on its own,
 // so the player keeps summoning without stopping to drag. It plays as the player's own move
 // command, stamped with its tick, so a battle's replay plays it again like any other.
 
@@ -7,9 +7,9 @@ import type { MetaSave } from './meta';
 import { reach } from './rebrew';
 
 /** The stage whose first clear opens the switch. */
-export const AUTO_MERGE_AFTER = 5;
+export const AUTO_MERGE_AFTER = 6;
 
-/** The switch is open: stage 5 cleared, now or before a rebrew poured the climb back. */
+/** The switch is open: stage AUTO_MERGE_AFTER cleared, now or before a rebrew poured the climb back. */
 export function autoMergeOpen(m: MetaSave): boolean {
   return reach(m) >= AUTO_MERGE_AFTER;
 }
