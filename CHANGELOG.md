@@ -108,6 +108,14 @@ After the Playgama rule changes (2026-12-12): typecheck, lint, file length, line
 Android 317.9 KB; `npm run visual` 20/20 as the baselines; `npm run smoke` clean on each of the five builds, run
 one at a time.
 
+After the 1.0.0 tags, T08 (2026-12-13, not in the 1.0.0 packages): the privacy page's section 6 covers the web
+purchases on Playgama and Yandex (what the server keeps of an order, refunds), and new terms and imprint pages
+are linked from it and from the settings panel (a link where the host allows one, the address as text where it
+does not). Playgama and Yandex read the signed remote table from the package instead of asking `/c`
+(`src/remote/bundled.json`, `null` for now). Before release: the 22 `[FILL: …]` blanks in the three pages, and
+`server/iap.mjs` keeps every order record until it prunes by the retention period filled in section 6.
+Main chunk +398 to +531 B gzip over 571ec6c.
+
 ## 0.0.1 builds that went out
 
 Commits are short hashes. "Playgama" means the catalog (playgama.com/game/potion-siege) unless the line

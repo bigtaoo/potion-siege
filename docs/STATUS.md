@@ -66,8 +66,10 @@
 | 排行榜 + 回放证明 | 榜：是；证明 S13 27b0350 + d9a87e2，未推 | 榜在；证明不在 | `src/board/`、`server/proofDesk.mjs` | 证明要服务器装上 `/p` |
 | 服务器备份、恢复、部署核对 | S03 d92f5cd + c69f3ef；未推 | 服务器上没装 | `server/backup.mjs`、`restore.mjs`、`ci-deploy.sh` | 等 R2 桶 |
 | 远程配置和分组 | S12 f24e837 + d942144；未推 | 不在 | `server/remoteConfig.mjs`、`src/remote/` | 公钥没设（`REMOTE_PUBLIC_KEY = null`），游戏不拉表 |
+| 包内远程表（Playgama、Yandex 不请求 `/c`，读包里签名的表） | T08 e2e235b；未推 | 不在 | `src/remote/bundled.json`、`remoteStart.ts` | 现在是 `null`；改表要重新出包，步骤见 server/README.md「The table inside the package」 |
 | 广告 | 是 | 在 | `src/platform/adPacing.ts` | — |
 | 15 种语言 | 是 | 在 | `src/i18n/` | 术语表 [i18n.md](i18n.md)；Playgama 上只取 Bridge 语言，兜底英文（规则 3.4.2） |
+| 隐私页第 6 节（网页内购）、服务条款、经营者信息页 | T08 ac790ab；未推 | 不在 | `public/privacy.html`、`terms.html`、`imprint.html`、`src/view/home/legalLinks.ts` | **未完成**：三页里 22 处 `[FILL: …]`／`［待填：…］` 发布前必须填完（`grep -n "FILL:\|待填" public/*.html`）；`server/iap.mjs` 不删任何购买记录，要按第 6 节填的保存期加清理；没有律师看过；条款和经营者信息页没有德文版 |
 | 隐私同意 | 是 | 在 | `src/view/home/consentPanel.ts` | Yandex 上不显示（bbb4a87，已推，不在 da29a68） |
 | 遥测 | 是 | 在 | `src/analytics/`、`server/collector.mjs` | 字典 [events.md](events.md)；Playgama 上只走 Bridge 统计，我们的收集器只收上传（规则 1.2.4，2026-12-12） |
 | 美术：切图骨骼、药水性格、视觉打磨 | 是 | 在（12-05～07 的对比度和德语排版不在） | `src/view/` | 战场可读性 S09 a09545e，未推 |
