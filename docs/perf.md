@@ -68,6 +68,13 @@ warning. Raise the budget in that file, in a commit that says why.
   rest, which put the iOS chunk at 313.5 KB. S06 then moved the song and sfx recipes out (back to
   305.4 KB); 316 keeps room for S08's card icons.
 
+On 2026-12-12 T02 took about 10.4 KB off the main chunk of every build without touching the budget
+(Android 317.9 → 307.4 KB). The result screen (`src/view/overlay/endBoard.ts`, about 9.5 KB) and the reward
+shows (`src/view/reward/claimShows.ts`, about 2.1 KB) load as their own chunks, and the guide drawing moved
+into the home chunk. `src/game/prefetch.ts` fetches them after the first battle frame. Until they arrive,
+`src/view/overlay/bareEnd.ts` shows a plain result board. `src/core/lazyChunk.ts` retries a failed chunk
+after 2/4/8/16/30 s. The first frame did not change, within the noise.
+
 ## Battle frame cost
 
 `npm run framecost -- <dev dist> horde|endless 10` on a dev build of each commit. Autoplay

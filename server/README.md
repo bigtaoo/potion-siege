@@ -239,7 +239,7 @@ check the box after that deploy, compare its `box-sha256` lines with these (LF l
 
 ```
 f04988ccbbaaf7d7267ccab199010baabc618dce58b8ad8e5f1bcdc8973119df  hourly.mjs  (new)
-cafe25697540265730f77ec9ec058ca215ce32b8d43af4cc032f867b0771189f  collector.mjs  (T01-only: T04 and T10 give the final value)
+c013c413dc8cf5acabfc0e9bb7c91ebfe83a60a52e44cf1675640c88d8c25739  collector.mjs  (final: T01 plus T04's chest_open, local main 2026-12-13)
 b9ccbab86530abc37bbe321e9a0bb861d05c3e0ab9e3d005bc0d977d0cb97c9b  duels.mjs
 3c0877b514db38f7aaed062593839c996392752cdd36f3ff81aff3808418ed21  iap.mjs
 d2f03c357482d71e67f314ad01ba2d06c3b3884af87b6150cc3ea4fa7e7f69ec  leaderboard.mjs

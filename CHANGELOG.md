@@ -29,8 +29,10 @@ What each platform runs, and what changed between the builds players got. Newest
   or has no map for that chunk, for example
   `node scripts/symbolicate.mjs 1.0.0+abc1234 index-DxEFrbT0.js:412:10422`.
 - **Main chunk budget.** Every build fails when the entry chunk is over 318 KB gzipped
-  (scripts/bundleBudget.mjs; raised from 310 to 316 for S09/S11 and to 318 for S13). Raise it only on purpose, with a line in
-  docs/perf.md. The 1.0.0 sizes are in its section below.
+  (scripts/bundleBudget.mjs). S02 set it at 310 KB; the owner raised it to 316 KB on 2026-12-08 (43c851b: S09's particle
+  atlas and ground detail, S11's story) and to 318 KB the same day (9570b77: S13's proof hooks on top of S10 and S15).
+  docs/perf.md says what the bytes bought. Raise it only on purpose, with a line there. The 1.0.0 sizes are in the 1.0.0 section below,
+the sizes after round two (T02 took about 10.4 KB off every build) under Unreleased.
 
 ## Live now (2026-12-11)
 
@@ -43,6 +45,49 @@ What each platform runs, and what changed between the builds players got. Newest
 | Yandex Games | none: no upload on record up to 2026-12-11 | — | — | ref/design/platforms-2026-12.md lists the upload as the owner's step |
 | iOS | not on the App Store; TestFlight 1.0 (18) | 0.0.1+828c7ed | 2026-10-22 | docs/ios.md |
 | Android | none: debug builds only, no Play account | — | — | docs/android.md |
+
+## Unreleased — local main after the 1.0.0 tags (round two, 2026-12-12 to 12-13)
+
+Round two's first wave (docs/plan-2026-12b.md, T01 to T06) merged into local main after the tags at 23f2d7f.
+Nothing here is pushed, packaged or uploaded; the 1.0.0 packages do not have it. T08 (legal pages, packaged
+remote table) merged after T06; T07 (unlock pacing) is still on its own branch.
+
+- A lazy chunk that fails to load is tried again after 2, 4, 8, 16 and 30 s, and the player sees a note in
+  their language while it is missing (T02, 7a6a5d6).
+- The result screen and the reward shows load as their own chunks, with a plain result board while the
+  full one is on its way. The main chunk is about 10.4 KB smaller on every build (T02).
+- The share, friends and duel panels look like the game's own panels; friends' names are written in 13
+  languages; the Chinese texts say 晶石 for crystals everywhere (T03, a4d7634).
+- The shop shows the odds of each chest (T03).
+- Chapter 4's black iron is a lighter gunmetal, so its enemies no longer read as black shapes on the stone road (T03).
+- Behind the scenes:
+  - Proofs only count with a remote table the server itself served.
+  - At most 10 proofs wait per source address, and each check gets 10 s and 48 MB.
+  - An hourly timer on the server retries held proofs and does the prunes.
+  - Playgama purchases take their order id from the check reply.
+  - Telemetry accepts `yandex` (T01, 351558b).
+- `battle.ts` and `BattleView.ts` are split well under 500 lines; card data is migrated by save version; real
+  version 1 and 2 saves are kept as test fixtures and run through the whole migration chain (T05, 571ec6c).
+- A `chest_open` event and a "System reach" table in `npm run report`: how many players past stage 5 used
+  each new system (T04, 5f8282a; docs/events.md 6.4).
+- Docs aligned with the code: README, STATUS, INDEX, the event routes as a generated table, the glossary,
+  the server's hand-install hashes in docs/release.md section 7 (T06).
+- The privacy page's section 6 covers the web purchases on Playgama and Yandex (what the server keeps of an
+  order, refunds); new terms and imprint pages are linked from it and from the settings panel, as a link where
+  the host allows one and as the address in text where it does not (T08, ac790ab).
+- Playgama and Yandex read the signed remote table from the package instead of asking `/c`
+  (`src/remote/bundled.json`, `null` for now; rebuild steps in server/README.md) (T08, e2e235b).
+- Open before release (T08): the 22 `[FILL: …]` blanks in the three pages, and `server/iap.mjs` keeps every
+  order record until it prunes by the retention period filled in the privacy page's section 6. Main chunk
+  +395 to +528 B gzip over 571ec6c.
+
+Checked on 2026-12-13 (T06, on local main 5f8282a merged with T06's docs):
+
+| Check | Result |
+| --- | --- |
+| `npm run check` | typecheck, lint, file length, line width, gdd, the quick guard and all five builds pass; 4083 of 4083 unit tests in 465 files, no time-outs |
+| Main chunk, gzip (budget 318 KB) | CrazyGames 296.3 · Yandex 297.2 · Playgama 298.1 · iOS 303.6 · Android 307.4 KB (1.0.0 at 23f2d7f: 306.6 · 307.5 · 308.4 · 314.0 · 317.9) |
+| `npm run visual`, `npm run smoke` | not run again by T06, which changed only docs; T03 ran them on its merge with T05 (20/20 and 5/5) |
 
 ## 1.0.0 — packaged 2026-12-11, not uploaded yet
 
@@ -76,7 +121,7 @@ Since da29a68, the Playgama build:
 - Speed ×1/×2/×3, auto-merge after stage 5, three-star sweeps, desktop keys, colourblind marks and large
   text, all in a "Play and access" panel.
 - Six new potions: tide, stone and umbra by stage; amber, comet and charm by tower floor or in the shop.
-- New enemies (mole, shield, mortar, egg and mites) and stages with goals: hold, escort or light the beacon.
+- New enemies (mole, shield, mortar, egg and mites) and stages with goals: hold, escort or break the beacon.
 - Potion cards and chests: a level needs crystals and that potion's cards. Runes in three slots, from
   challenges and the tower.
 - A 28-day season pass with limited-time events, and a paid shop on Playgama and Yandex (no ads, a
@@ -107,14 +152,6 @@ After the Playgama rule changes (2026-12-12): typecheck, lint, file length, line
 4006 unit tests; main chunk web 304.6 · CrazyGames 306.6 · Yandex 307.5 · Playgama 308.4 · iOS 314.0 ·
 Android 317.9 KB; `npm run visual` 20/20 as the baselines; `npm run smoke` clean on each of the five builds, run
 one at a time.
-
-After the 1.0.0 tags, T08 (2026-12-13, not in the 1.0.0 packages): the privacy page's section 6 covers the web
-purchases on Playgama and Yandex (what the server keeps of an order, refunds), and new terms and imprint pages
-are linked from it and from the settings panel (a link where the host allows one, the address as text where it
-does not). Playgama and Yandex read the signed remote table from the package instead of asking `/c`
-(`src/remote/bundled.json`, `null` for now). Before release: the 22 `[FILL: …]` blanks in the three pages, and
-`server/iap.mjs` keeps every order record until it prunes by the retention period filled in section 6.
-Main chunk +398 to +531 B gzip over 571ec6c.
 
 ## 0.0.1 builds that went out
 
