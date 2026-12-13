@@ -5,6 +5,7 @@
 // shelf: notes.ts shelfOf) and not asked again on later visits.
 
 import type { Game } from '../app';
+import { isOn } from '../sim/killSwitch';
 import { socialOf } from './api';
 import { inviteCode, showCode } from './codes';
 import { INVITE_KEY } from '../core/keys';
@@ -37,7 +38,7 @@ export function invited(g: Pick<Game, 'platform'>, search: string): string | nul
 export async function inviteAsk(g: Game, doc: Document = document): Promise<void> {
   const code = invited(g, globalThis.location?.search ?? '');
   const api = socialOf(g.platform.leaderboard, g.platform.name);
-  if (asked || !code || !api || g.autoplay || !api.ready() || answered(g, code)) return;
+  if (asked || !isOn('social') || !code || !api || g.autoplay || !api.ready() || answered(g, code)) return;
   asked = true;
   await loadSocialText();
   const forget = (): void => {

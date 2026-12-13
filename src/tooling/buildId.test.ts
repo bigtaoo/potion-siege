@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { buildDefine, buildId, git, bundleVersion, defaultSource } from '../../scripts/buildId.mjs';
+import { buildDefine, buildId, git, bundleVersion, defaultSource, offSwitches } from '../../scripts/buildId.mjs';
 
 // The build id every telemetry event carries, and the other values a build bakes into the client
 // (scripts/buildId.mjs). Git is faked; the real one is only asked in the last test.
@@ -55,8 +55,21 @@ describe('buildDefine', () => {
   it('hands Vite every value as a JSON string', () => {
     vi.stubEnv('PS_DEFAULT_SRC', 'itch');
     vi.stubEnv('PS_BUNDLE_VERSION', '1.0.18');
+    vi.stubEnv('PS_OFF', '');
     const d = buildDefine();
     expect([JSON.parse(d.__PS_DEFAULT_SRC__), JSON.parse(d.__PS_BUNDLE__)]).toEqual(['itch', '1.0.18']);
     expect(JSON.parse(d.__PS_BUILD__)).toBe(buildId());
+    expect(JSON.parse(d.__PS_OFF__)).toBe('');
+  });
+});
+
+describe('offSwitches', () => {
+  it('keeps the known kill switches PS_OFF names, in any case and separator, and drops the rest', () => {
+    vi.stubEnv('PS_OFF', '');
+    expect(offSwitches()).toBe('');
+    vi.stubEnv('PS_OFF', 'social, IAP  nope');
+    expect(offSwitches()).toBe('iap,social');
+    vi.stubEnv('PS_OFF', 'events social');
+    expect(JSON.parse(buildDefine().__PS_OFF__)).toBe('events,social');
   });
 });

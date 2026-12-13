@@ -3,6 +3,7 @@ import { FakeDoc, type FakeEl } from '../view/feedbackDom';
 import { ServerBoard } from '../board/serverBoard';
 import type { Battle } from '../sim/battle';
 import type { Game } from '../app';
+import { applyRemote } from '../sim/remote';
 import type { Answer, FriendList, SocialApi } from './api';
 import { endStrip, MAX_TO, pickFriends } from './endStrip';
 import { INVITE_KEY, invited, inviteAsk, resetInvite } from './invite';
@@ -97,6 +98,16 @@ describe('the result strip', () => {
     session.battle = lost;
     await endStrip(g, lost, doc.asDocument());
     expect(buttons(doc)).toHaveLength(2);
+  });
+  it('none while the social kill switch is off', async () => {
+    applyRemote({ id: 'off', set: { 'flags.social': false } });
+    try {
+      const doc = new FakeDoc();
+      await endStrip(game({ endless: true }).g, battle, doc.asDocument());
+      expect(doc.body.children).toHaveLength(0);
+    } finally {
+      applyRemote(null);
+    }
   });
   it('none once the result screen is gone', async () => {
     const doc = new FakeDoc();
@@ -241,5 +252,17 @@ describe('an invite link', () => {
     (g as { autoplay: boolean }).autoplay = true;
     await inviteAsk(g, doc.asDocument());
     expect(doc.body.children).toHaveLength(0);
+  });
+  it('asks nothing while the social kill switch is off', async () => {
+    applyRemote({ id: 'off', set: { 'flags.social': false } });
+    try {
+      const doc = new FakeDoc();
+      const { g } = game();
+      invite(g);
+      await inviteAsk(g, doc.asDocument());
+      expect(doc.body.children).toHaveLength(0);
+    } finally {
+      applyRemote(null);
+    }
   });
 });

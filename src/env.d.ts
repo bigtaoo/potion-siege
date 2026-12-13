@@ -4,3 +4,5 @@ declare const __PS_BUILD__: string;
 declare const __PS_DEFAULT_SRC__: string;
 /** The iOS web bundle's version for hot updates (scripts/buildId.mjs), '0.0.0' outside the iOS workflows. */
 declare const __PS_BUNDLE__: string;
+/** The kill switches this build has off for good, comma-joined (scripts/buildId.mjs PS_OFF), '' for none. */
+declare const __PS_OFF__: string;

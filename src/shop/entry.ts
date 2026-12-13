@@ -3,6 +3,7 @@
 // launch; its catalog until it answers. Every outcome goes out as an `iap` event with its product.
 
 import type { Payments, PayItem } from '../platform/types';
+import { isOn } from '../sim/killSwitch';
 import type { ProductId } from './catalog';
 import { hostOf, type ShopGame } from './gameShop';
 import { buy, settle, type Bought } from './ledger';
@@ -26,6 +27,11 @@ export function resetShop(): void {
   lastSettle = -Infinity;
   note = null;
   busy = false;
+}
+
+/** The host's payments for a new purchase: none while the `iap` kill switch is off (sim/killSwitch.ts). */
+async function sellOf(g: ShopGame): Promise<Payments | null> {
+  return isOn('iap') ? payOf(g) : null;
 }
 
 function payOf(g: ShopGame): Promise<Payments | null> {
@@ -75,7 +81,7 @@ export async function launch(g: ShopGame): Promise<void> {
 
 /** The shop tab opened: the cards with … at once, then the host's prices; a settle at most once a minute. */
 export async function open(g: ShopGame): Promise<void> {
-  const pay = await payOf(g);
+  const pay = await sellOf(g);
   if (!pay) return;
   await loadShopText();
   if (!g.homeUi.shop) show(g);
@@ -89,7 +95,7 @@ export async function open(g: ShopGame): Promise<void> {
 
 /** The host's price of `id` (the catalog asked once a launch), or null where it does not sell it. */
 export async function priceOf(g: ShopGame, id: string): Promise<string | null> {
-  const pay = await payOf(g);
+  const pay = await sellOf(g);
   if (!pay) return null;
   if (!items || items.length === 0) {
     const list = await pay.catalog();
@@ -100,7 +106,7 @@ export async function priceOf(g: ShopGame, id: string): Promise<string | null> {
 
 /** A card's price tapped: the note shown after it, or null when nothing was tried. */
 export async function buyItem(g: ShopGame, id: string): Promise<string | null> {
-  const pay = await payOf(g);
+  const pay = await sellOf(g);
   if (!pay || busy) return null;
   await loadShopText();
   busy = true;

@@ -64,6 +64,14 @@ export const FLAG_DEFAULTS = Object.freeze({
   storyIntro: true,
   /** The season pass's entry on the home screen (src/live/); levels reached stay claimable without it. */
   pass: true,
+  // The kill switches (src/core/switches.ts; docs/release.md section 9 says how to flip them): a
+  // build made with PS_OFF has them off whatever a table says.
+  /** Limited-time events (src/live/gameHost.ts): off, none shows; coins in hand pay out at their close. */
+  events: true,
+  /** New web purchases (src/shop/entry.ts, the pass's paid track): off, no paid cards; paid orders still settle. */
+  iap: true,
+  /** Friends, duels and the share picture (src/social/): off, the home button and the result strip go. */
+  social: true,
 });
 
 /** @param {number} lo @param {number} hi @param {boolean} [int] */

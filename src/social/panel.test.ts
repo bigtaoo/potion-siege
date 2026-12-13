@@ -6,6 +6,7 @@ import type { Answer, Duel, FriendList, Inbox, SocialApi } from './api';
 import { FriendNotes } from './notes';
 import { openSocial, SocialPanel } from './open';
 import { Sheet } from './sheet';
+import { applyRemote } from '../sim/remote';
 import { REPLAY_VERSION } from '../sim/replay';
 import { ARMY_VIEW } from '../view/armyView';
 
@@ -13,6 +14,7 @@ const played = vi.hoisted(() => vi.fn());
 vi.mock('./duelPlay', () => ({ playDuel: played, duelEnd: vi.fn() }));
 
 afterEach(() => {
+  applyRemote(null);
   played.mockReset();
   vi.unstubAllGlobals();
 });
@@ -73,6 +75,12 @@ function panel(f = fake()) {
 }
 
 describe('the friends panel', () => {
+  it('opens nothing while the social kill switch is off', async () => {
+    applyRemote({ id: 'off', set: { 'flags.social': false } });
+    const doc = new FakeDoc();
+    expect(await openSocial({ platform: { name: 'crazygames', leaderboard: null } } as unknown as Game, doc.asDocument())).toBeNull();
+    expect(doc.body.children).toHaveLength(0);
+  });
   it('shows the player, the friends and the duels', async () => {
     const { doc, p } = panel();
     await p.load();

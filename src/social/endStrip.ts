@@ -4,6 +4,7 @@
 
 import type { Game } from '../app';
 import type { Battle } from '../sim/battle';
+import { isOn } from '../sim/killSwitch';
 import { P } from '../view/kit/palette';
 import { takeReplay } from '../sim/replay';
 import { socialOf, type Friend, type SocialApi } from './api';
@@ -29,7 +30,7 @@ const CSS = `
  *  the result screen of `b` is still the one on. */
 export async function endStrip(g: Game, b: Battle, doc: Document = document): Promise<void> {
   const s = g.session;
-  if (s.challenge || g.autoplay || (b.result !== 'won' && !s.endless)) return;
+  if (!isOn('social') || s.challenge || g.autoplay || (b.result !== 'won' && !s.endless)) return;
   const tower = !!s.endless;
   const week = s.endless?.week ?? '';
   const save = JSON.stringify(g.save);
