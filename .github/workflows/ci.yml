@@ -29,9 +29,11 @@ name: ci
 # days (the iOS workflows add maps-<build id>-ios-<bundle version>), which scripts/symbolicate.mjs fetches. `check` also fails on a high or critical npm audit
 # advisory, and every build on a main chunk over its gzip budget (scripts/bundleBudget.mjs).
 #
-# Beside `check`, `smoke` builds the web, CrazyGames, iOS, Playgama and Yandex dists and plays each for 30 s in
-# headless Chrome (scripts/smoke.mjs, the runner's own Chrome): a page error, a console error, a
-# failed request or no fight fails it, and no deploy runs without it.
+# Beside `check`, `smoke` builds the web, CrazyGames, iOS, Android, Playgama and Yandex dists and plays each for
+# 30 s in headless Chrome (scripts/smoke.mjs, the runner's own Chrome; the Android shell's bridge faked): a page
+# error, a console error, a failed request or no fight fails it, and no deploy runs without it. `deploy-script`
+# runs server/test/deployScript.test.ts alone (it starts real shells, which `check`'s loaded test run starves);
+# it gates no deploy.
 
 on:
   push:
@@ -50,6 +52,8 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
+    # a green run takes about 7 minutes (2026-12-13); a hung test or build stops here, not at GitHub's 6 hours
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
@@ -59,7 +63,10 @@ jobs:
       - run: npm ci
       - name: no known high or critical advisory in the dependencies
         run: npm audit --audit-level=high
+      # without the tests in vite.config.js TESTS_APART: job `deploy-script` runs them
       - run: npm run check
+        env:
+          PS_TESTS_APART: '1'
       - name: balance guard, slow half
         run: npm run check:balance:slow
       - name: zip the CrazyGames build
@@ -82,6 +89,22 @@ jobs:
           retention-days: 90
           if-no-files-found: error
 
+  # server/test/deployScript.test.ts on its own: it runs server/ci-deploy.sh in real shells, which
+  # time out when they share the machine with the rest of the suite and pass alone. Not a gate of the
+  # deploys (their needs are as they were): the box runs its own hand-installed copy of the script,
+  # which deploy-server checks by hash.
+  deploy-script:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx vitest run server/test/deployScript.test.ts
+
   smoke:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -97,7 +120,8 @@ jobs:
         run: |
           set -eu
           pids=""
-          for c in vite.config.js vite.crazygames.config.js vite.ios.config.js vite.playgama.config.js vite.yandex.config.js; do
+          for c in vite.config.js vite.crazygames.config.js vite.ios.config.js vite.android.config.js vite.playgama.config.js \
+            vite.yandex.config.js; do
             npx vite build --config "$c" --logLevel warn > "/tmp/$c.log" 2>&1 & pids="$pids $!"
           done
           for p in $pids; do wait "$p" || { cat /tmp/*.log; exit 1; }; done
