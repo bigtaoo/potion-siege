@@ -44,6 +44,8 @@
 
 **新颜色一律先加进 `P`（`src/view/kit/palette.ts`）**，代码里不写裸的十六进制颜色。
 
+**HTML 面板**（通行证、活动、好友、对战、结算条，`src/live/passPanel.ts`、`src/social/sheet.ts`、`endStrip.ts`）用同样的三种材质：羊皮纸底、胡桃木框、黄铜边，按钮分木色、绿、红，输入框奶油色，滚动条是自画的黄铜条。样式都在 `src/social/sheetStyle.ts`，颜色从 `P` 转成 CSS，字体串从 `ui.ts` 的 `FONT` 复制一份（改字体时两处都改）。
+
 ## 5 字和对比度
 
 - 字体现在是系统粗体（`src/view/ui.ts` 的 `FONT`），部分语言用本地字体（`LOCAL_FONT`）。展示字体 Lilita One 评估过、**没上**：只影响拉丁文字，代价是首屏多加载一个字体。要上的话：只换拉丁文字和数字，woff2 子集不超过 40 KB、第一帧之后加载，`layout/measure.ts` 的布局检查必须仍然通过。

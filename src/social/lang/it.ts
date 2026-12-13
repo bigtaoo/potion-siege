@@ -75,5 +75,21 @@ export const social: SocialText = {
   self: 'Questo è il tuo codice.',
   full: 'Una lista amici è piena (50).',
   failed: 'Non ha funzionato. Riprova più tardi.',
-  nameFmt: '{a} {n} {d}',
+  nameFmt: '{n} {a} {d}',
+  adj: [
+    'Coraggioso', 'Spumeggiante', 'Sveglio', 'Cosmico', 'Cremisi', 'Stordito', 'Frizzante', 'Gelido',
+    'Gentile', 'Dorato', 'Frettoloso', 'Allegro', 'Fortunato', 'Possente', 'Nebbioso', 'Nobile',
+    'Audace', 'Rapido', 'Quieto', 'Arrugginito', 'Lucente', 'Argentato', 'Furbo', 'Vispo',
+    'Scintillante', 'Tempestoso', 'Solare', 'Veloce', 'Minuscolo', 'Selvaggio', 'Spiritoso', 'Piccante',
+  ],
+  noun: [
+    'Alambicco', 'Topazio', 'Tornio', 'Tasso', 'Becher', 'Mantice', 'Calderone', 'Astro',
+    'Rame', 'Cristallo', 'Drago', 'Tizzone', 'Falco', 'Muschio', 'Matraccio', 'Volpino',
+    'Ingranaggio', 'Geco', 'Zenzero', 'Calice', 'Grifone', 'Martello', 'Riccio', 'Airone',
+    'Bollitore', 'Lampione', 'Ramarro', 'Gattopardo', 'Mortaio', 'Grillo', 'Tritone', 'Castoro',
+    'Gufo', 'Pepe', 'Flacone', 'Folletto', 'Quarzo', 'Corvo', 'Axolotl', 'Rosmarino',
+    'Papiro', 'Passero', 'Lampo', 'Germoglio', 'Scoiattolo', 'Artigiano', 'Rospo', 'Elisir',
+    'Lume', 'Ravanello', 'Boccettino', 'Tricheco', 'Furetto', 'Baffo', 'Salice', 'Mago',
+    'Lupo', 'Scricciolo', 'Yak', 'Zefiro', 'Pinolo', 'Scarabeo', 'Trifoglio', 'Ghiro',
+  ],
 };

@@ -5,7 +5,7 @@
 import type { Table } from '../en';
 
 export const alchemy: Table['alchemy'] = {
-  found: '新反应：{name}！+{n} 水晶',
+  found: '新反应：{name}！+{n} 晶石',
   starred: '{name} 熟练度 {s}★：威力 +{p}%',
   power: '威力 +{p}%',
   legendBoost: '强化{name}',
@@ -14,17 +14,17 @@ export const alchemy: Table['alchemy'] = {
     lineup: '试试这个阵容',
     reacts: '彼此能引发 {n} 种反应',
     hard: '困难模式 第 {c} 章',
-    hardDesc: '按更后面的关卡发水晶',
+    hardDesc: '按更后面的关卡发晶石',
     tower: '炼金塔',
-    towerDesc: '爬楼层赚水晶',
+    towerDesc: '爬楼层赚晶石',
   },
   rack: {
     name: '酿造架',
     claim: '+{n}',
-    got: '酿造架：+{n} 水晶',
+    got: '酿造架：+{n} 晶石',
     full: '已满',
   },
-  replayCut: '今天重打此关：水晶减半',
+  replayCut: '今天重打此关：晶石减半',
   runes: '符文',
   talents: {
     open: '天赋',
@@ -64,7 +64,7 @@ export const alchemy: Table['alchemy'] = {
     button: '转生',
     count: '转生次数：{n}',
     essence: '精华：{n}',
-    what: '把一切倒回坩埚：战役从第 1 关重新开始，药水回到初始等级。图鉴、反应精通、天赋、星星、水晶和一半实验室保留，并获得精华，用来购买永久加成。',
+    what: '把一切倒回坩埚：战役从第 1 关重新开始，药水回到初始等级。图鉴、反应精通、天赋、星星、晶石和一半实验室保留，并获得精华，用来购买永久加成。',
     go: '转生：+{n} 精华',
     sure: '再点一次确认转生',
     locked: '通关第 {n} 关后可转生',
@@ -74,7 +74,7 @@ export const alchemy: Table['alchemy'] = {
       reaction: '反应伤害 +{p}%',
       wall: '城墙生命 +{p}%',
       gold: '初始金币 +{n}',
-      crystals: '水晶收益 +{p}%',
+      crystals: '晶石收益 +{p}%',
     },
   },
   week: {

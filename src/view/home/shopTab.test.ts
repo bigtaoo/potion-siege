@@ -87,6 +87,26 @@ describe('the freebies alone, every potion open', () => {
     expect(on(pill(root, t('store.open')))).toBe(true);
   });
 
+  it.each([
+    ['a phone', PHONE],
+    ['a wide page', WIDE],
+  ])("fill the room on %s with the chests' odds, a tap on them opening the chests panel", (_, a) => {
+    const { root, words, calls } = draw(save(true), a, true, true);
+    const board = all(root, (c) => c.label === 'shopOdds');
+    expect(board).toHaveLength(1);
+    expect(words).toContain(t('cards.rarity.legendary'));
+    // the board is the way in: no second Chests button on the freebies
+    expect(all(root, (c) => c.label === 'chestsOpen')).toHaveLength(0);
+    press(board[0]!);
+    expect(calls).toContainEqual(['panel', ['chests']]);
+  });
+
+  it('keep the freebies alone, with their Chests button, where a short page has no room for the odds', () => {
+    const { root } = draw(save(true), { ...PHONE, h: 1100 }, true, true);
+    expect(all(root, (c) => c.label === 'shopOdds')).toHaveLength(0);
+    expect(all(root, (c) => c.label === 'chestsOpen')).toHaveLength(1);
+  });
+
   it('put tomorrow on the chest once it was opened today', () => {
     const m = save(true);
     m.shop.chestDay = TODAY;

@@ -47,6 +47,7 @@ export const EVENT_NOTES: Record<string, string> = {
   daily_claim: '领每日登录、任务、欢迎礼或扫荡（item 为 sweep / sweep_ad）：`item`、`crystals`、`total`',
   crystals: '一局结算拿到水晶：`gain`、`total`、`stage`、`first`、`share`；×2 广告时 `double`',
   stars: '关卡星级结算：`stage`、`hard`、`stars`、`before`',
+  chest_open: '开一个宝箱（S17，每箱一条，开箱演出那一刻）：`id`（starter/wood/…）、`cards`（含转碎片的）、`shards`、`pity`、`run`',
   meta_buy: '工坊或药水升级花水晶：`item`、`level`、`crystals`',
   lineup: '换上阵药水：`out`、`in`',
   talent: '选天赋：`kind`、`tier`、`pick`',

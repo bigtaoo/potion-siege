@@ -75,5 +75,21 @@ export const social: SocialText = {
   self: 'C’est ton propre code.',
   full: 'Une liste d’amis est pleine (50).',
   failed: 'Ça n’a pas marché. Réessaie plus tard.',
-  nameFmt: '{a} {n} {d}',
+  nameFmt: '{n} {a} {d}',
+  adj: [
+    'Vaillant', 'Bouillonnant', 'Malin', 'Cosmique', 'Cramoisi', 'Étourdi', 'Pétillant', 'Givré',
+    'Doux', 'Doré', 'Pressé', 'Joyeux', 'Chanceux', 'Puissant', 'Brumeux', 'Noble',
+    'Hardi', 'Rapide', 'Tranquille', 'Rouillé', 'Brillant', 'Argenté', 'Rusé', 'Vif',
+    'Scintillant', 'Orageux', 'Radieux', 'Véloce', 'Minuscule', 'Sauvage', 'Farceur', 'Épicé',
+  ],
+  noun: [
+    'Alambic', 'Ambre', 'Étau', 'Blaireau', 'Bécher', 'Soufflet', 'Chaudron', 'Météore',
+    'Cuivre', 'Cristal', 'Dragon', 'Tison', 'Faucon', 'Lierre', 'Flacon', 'Renard',
+    'Rouage', 'Gecko', 'Gingembre', 'Gobelet', 'Griffon', 'Marteau', 'Hérisson', 'Héron',
+    'Samovar', 'Lampion', 'Lézard', 'Lynx', 'Mortier', 'Papillon', 'Triton', 'Castor',
+    'Hibou', 'Poivre', 'Carafon', 'Lutin', 'Quartz', 'Corbeau', 'Axolotl', 'Romarin',
+    'Parchemin', 'Moineau', 'Éclair', 'Bourgeon', 'Écureuil', 'Bricoleur', 'Crapaud', 'Élixir',
+    'Flambeau', 'Navet', 'Tube', 'Morse', 'Furet', 'Moustachu', 'Saule', 'Sorcier',
+    'Loup', 'Roitelet', 'Yack', 'Zéphyr', 'Gland', 'Scarabée', 'Trèfle', 'Mulot',
+  ],
 };

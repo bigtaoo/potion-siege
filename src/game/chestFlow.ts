@@ -7,7 +7,7 @@
 import type { Game } from '../app';
 import { adChestReady, claimAdChest } from '../sim/meta';
 import { fillFromShards, openPending } from '../sim/chests';
-import type { HeroKind } from '../sim/types';
+import { HERO_KINDS, type HeroKind } from '../sim/types';
 import { CardShow, haulOf } from '../view/reward/cardShow';
 import type { HomeTaps } from './homeActions';
 import { calm, fitLayer } from './rewardFlow';
@@ -22,6 +22,12 @@ export function openWaiting(g: HomeTaps): boolean {
   const opens = openPending(g.save);
   g.store();
   if (opens.length === 0) return false;
+  // one per chest (the report's system reach): which, its cards (those turned to shards
+  // included), the shards and the pity that fired
+  for (const o of opens) {
+    const cards = HERO_KINDS.reduce((n, k) => n + o.cards[k] + o.burst[k], 0);
+    g.analytics.track('chest_open', { id: o.id, cards, shards: o.shards, pity: o.pity, run: g.save.runs });
+  }
   g.showHome(g.homeUi.panel);
   fitLayer(g);
   g.reward.play(new CardShow(haulOf(opens), calm(g)));

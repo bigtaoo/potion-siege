@@ -52,6 +52,9 @@ describe('the card chests', () => {
     expect(m.cards.pending).toEqual([]);
     expect(pileSum(m) + m.cards.shards).toBeGreaterThan(before);
     expect(m.cards.n).toBe(2);
+    const sent = w.events('chest_open');
+    expect(sent.map((p) => [p.id, p.cards])).toEqual([['pouch', 3], expect.arrayContaining(['wood'])]);
+    expect(sent.every((p) => p.run === m.runs && typeof p.shards === 'number' && 'pity' in p)).toBe(true);
   });
 
   it("opens the chests once a potion's reveal coming home is over", async () => {
