@@ -17,5 +17,6 @@ export function liveQuiet(use: (m: typeof import('./entry')) => unknown): void {
 }
 
 /** The stages a save must have cleared before the home screen loads the chunk at all: the pass's
- *  UNLOCK_CLEARED (pass.json), and no event may ask for fewer (server/eventKeys.mjs). */
-export const LIVE_FROM = 5;
+ *  UNLOCK_CLEARED (pass.json). An event that asks for fewer (server/eventKeys.mjs allows 5) still
+ *  waits for this: the chunk that shows it is not loaded before (T07 spread the stage-5 unlocks). */
+export const LIVE_FROM = 7;

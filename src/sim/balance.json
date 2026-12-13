@@ -383,7 +383,7 @@
     }
   },
   "alchemy": {
-    "rack": { "from": 3, "base": 6, "perStage": 1.5, "capHours": 8 },
+    "rack": { "from": 4, "base": 6, "perStage": 1.5, "capHours": 8 },
     "replay": { "free": 3, "factor": 0.5 },
     "stuck": { "assistAfter": 2, "exitsAfter": 3 },
     "rebrew": {

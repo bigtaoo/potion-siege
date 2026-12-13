@@ -45,7 +45,7 @@ export function flipSwitch(m: MetaSave, which: SoundSwitch): void {
 }
 
 /** The hints switch does nothing in the first battles, which always point (nudges.ts), nor
- *  auto-merge before stage 5 is cleared: there it stands greyed with a line saying so under its
+ *  auto-merge before stage AUTO_MERGE_AFTER is cleared: there it stands greyed with a line saying so under its
  *  name, and still keeps the choice for later. Auto-merge open says what it does instead. */
 export function earlyNote(m: MetaSave, which: SoundSwitch, name: Text, sw: Container, width: number): Text | null {
   const words = noteFor(m, which);

@@ -33,7 +33,7 @@ export const PRODUCTS: readonly Product[] = [
 ];
 
 /** The starter pack is offered once stage STARTER_AFTER is cleared (no countdown). */
-export const STARTER_AFTER = 5;
+export const STARTER_AFTER = 8;
 
 /** The App Store id of the ad-free card (platform/ios/storeKit.ts sells it there). */
 export const IOS_IDS: Partial<Record<ProductId, string>> = { noads: 'com.gamestao.potionsiege.adfree' };

@@ -1,7 +1,7 @@
 # 现状表
 
 **常青，每次合并或上线后更新。** 最后核对：2026-12-13（第二轮第一波 T01～T05 合并之后，T06 合并时），本地 `main` 上 S00～S23、Playgama 规则修改和
-[plan-2026-12b.md](plan-2026-12b.md) 的 T01～T05 都已合并（T07、T08 还在各自分支上）；`origin/main` = d0710e9（2026-12-07），
+[plan-2026-12b.md](plan-2026-12b.md) 的 T01～T05 都已合并（之后 T08、T07 也合并了）；`origin/main` = d0710e9（2026-12-07），
 本地 `main`（5f8282a，T04 合并）比它多 254 个提交，**一个都没推送**。
 
 这张表取代散落在各份报告里的「还没做」「未合并」清单。规则：
@@ -67,6 +67,7 @@
 | 排行榜 + 回放证明 | 榜：是；证明 S13 27b0350 + d9a87e2，加固 T01 351558b；未推 | 榜在；证明不在 | `src/board/`、`server/proofDesk.mjs`、`proofCheck.mjs` | 证明要服务器装上 `/p`；只认服务器发过的远程表；每个来源地址最多排 10 条，每条查 10 s / 48 MB；每日挑战还没证明 |
 | 服务器备份、恢复、部署核对、每小时任务 | S03 d92f5cd + c69f3ef；每小时任务 T01 351558b；未推 | 服务器上没装 | `server/backup.mjs`、`restore.mjs`、`hourly.mjs`、`ci-deploy.sh` | 等 R2 桶；每小时重试搁下的证明、清理、写榜单 |
 | 远程配置和分组 | S12 f24e837 + d942144；未推 | 不在 | `server/remoteConfig.mjs`、`src/remote/` | 公钥没设（`REMOTE_PUBLIC_KEY = null`），游戏不拉表 |
+| 解锁节奏（第 3～8 关每关一样新东西） | T07 0e6e584；未推 | 不在 | `balance.json` 的 `alchemy.rack.from`、`autoMerge.ts`、`src/live/lazy.ts`、`pass.json`、`src/shop/catalog.ts` | 酿造架 4、自动合成 6、通行证和活动 7、新手包 8（原来 3/5/5/5），挑战 3、毒 5 不变；时间表在 [design.md](design.md) 第 17 节，`npm run gdd` 生成 |
 | 包内远程表（Playgama、Yandex 不请求 `/c`，读包里签名的表） | T08 e2e235b；未推 | 不在 | `src/remote/bundled.json`、`remoteStart.ts` | 现在是 `null`；改表要重新出包，步骤见 server/README.md「The table inside the package」 |
 | 广告 | 是 | 在 | `src/platform/adPacing.ts` | — |
 | 15 种语言 | 是 | 在 | `src/i18n/` | 术语表 [i18n.md](i18n.md)；Playgama 上只取 Bridge 语言，兜底英文（规则 3.4.2）；游戏中文里的「水晶」统一成「晶石」（T03，未推；文档里还是「水晶」） |

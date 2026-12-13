@@ -1,7 +1,7 @@
 {
   "levels": 30,
   "xpPerLevel": 120,
-  "unlockCleared": 5,
+  "unlockCleared": 7,
   "xp": { "dailyDone": 25, "dailyAllDone": 25, "weekDone": 60, "liveRuns": 20 },
   "questXp": 100,
   "paid": { "crystals": 180, "shards": 100, "shardsEvery": 5, "frameAt": 30 },
