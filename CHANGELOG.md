@@ -50,7 +50,7 @@ the sizes after round two (T02 took about 10.4 KB off every build) under Unrelea
 
 Round two's first wave (docs/plan-2026-12b.md, T01 to T06) merged into local main after the tags at 23f2d7f.
 Nothing here is pushed, packaged or uploaded; the 1.0.0 packages do not have it. T08 (legal pages, packaged
-remote table) merged after T06; T07 (unlock pacing) is still on its own branch.
+remote table) merged after T06, T07 (unlock pacing) after T08.
 
 - A lazy chunk that fails to load is tried again after 2, 4, 8, 16 and 30 s, and the player sees a note in
   their language while it is missing (T02, 7a6a5d6).
@@ -80,6 +80,11 @@ remote table) merged after T06; T07 (unlock pacing) is still on its own branch.
 - Open before release (T08): the 22 `[FILL: …]` blanks in the three pages, and `server/iap.mjs` keeps every
   order record until it prunes by the retention period filled in the privacy page's section 6. Main chunk
   +398 to +531 B gzip over 571ec6c (measured on T08's own base).
+- New things no longer pile up after stage 5: the brewing rack opens after stage 4 (was 3), the auto-merge
+  switch after 6 (was 5), the season pass and timed events after 7 (was 5), the starter pack after 8 (was 5).
+  The daily challenge stays at 3, poison at 5. The schedule is a generated table in docs/design.md section 17
+  (T07, 0e6e584). The economy model moves casual stage 50 from day 24 to day 25, the other profiles not at
+  all; the main chunk is the same to 0.1 KB.
 
 Checked on 2026-12-13 (T06, on local main 5f8282a merged with T06's docs):
 
