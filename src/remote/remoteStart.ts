@@ -15,14 +15,23 @@ export function remoteUrl(platform: Platform, params: URLSearchParams, url = imp
   return `${url.replace(/\/+$/, '').replace(/\/e$/, '')}/c`;
 }
 
-export function startRemote(platform: Platform, params: URLSearchParams, key = REMOTE_PUBLIC_KEY): RemoteBoot {
-  return new RemoteBoot({ storage: platform.storage, key, url: remoteUrl(platform, params) });
+/** Whether the launch reads the table shipped in the package (bundled.json) for want of GET /c:
+ *  on a host that blocks our collector or takes no statistics (Playgama's site, Yandex). */
+export const shipsTable = (platform: Platform, params: URLSearchParams): boolean =>
+  !params.has('autoplay') && !!(platform.collectorBlocked || platform.statsBlocked);
+
+/** The signed envelope in the package, from a chunk of its own; `null` there when none is shipped. */
+const loadShipped = (): Promise<string> => import('./bundled.json?raw').then((m) => m.default);
+
+export function startRemote(platform: Platform, params: URLSearchParams, key = REMOTE_PUBLIC_KEY, packed = loadShipped): RemoteBoot {
+  const url = remoteUrl(platform, params);
+  return new RemoteBoot({ storage: platform.storage, key, url, ...(!url && shipsTable(platform, params) && { packed }) });
 }
 
 /** Puts the freshest table in hand into the numbers for this launch, with the arm of the player's
  *  bucket (there from the first launch, before any consent), and names it on every event. Waits
- *  only for the kept table's check. */
+ *  only for the kept and shipped tables' checks, not for the network. */
 export async function applyAtBoot(remote: RemoteBoot, analytics: Analytics): Promise<void> {
-  await remote.keptChecked;
+  await remote.inHand;
   analytics.cfg = cfgOf(applyRemote(remote.inEffect(analytics.bucket)));
 }
