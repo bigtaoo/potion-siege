@@ -90,7 +90,7 @@
 | [platforms-2026-12.md](../ref/design/platforms-2026-12.md) | 快照（2026-12-04） | Yandex 上架步骤、CrazyGames 重新提交规则、Poki；清单已搬进 [release.md](release.md) |
 | [live-data-2026-10.md](../ref/design/live-data-2026-10.md) | 快照（2026-10-17） | 第一批线上数据和后期平衡 |
 | [balance-review-2026-10.md](../ref/design/balance-review-2026-10.md) | 快照（2026-10-22） | 平衡复查 |
-| [crystal-economy.md](../ref/design/crystal-economy.md) | 快照（2026-10-17） | 水晶经济和 `npm run economy`；现行数字看 [design.md](design.md) |
+| [crystal-economy.md](../ref/design/crystal-economy.md) | 快照（2026-10-17） | 晶石经济和 `npm run economy`；现行数字看 [design.md](design.md) |
 | [stars-hard-modes.md](../ref/design/stars-hard-modes.md) | 快照（2026-10-22） | 星级和困难模式 |
 | [targeting-prefs.md](../ref/design/targeting-prefs.md) | 快照（2026-10-22） | 每瓶药水挑哪个敌人 |
 | [ui-palette-audit.md](../ref/design/ui-palette-audit.md) | 快照（2026-10-22） | UI 和配色审查；色板和对比度规则已进 [style.md](style.md) |

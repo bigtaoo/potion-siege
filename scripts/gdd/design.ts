@@ -33,7 +33,7 @@ function potions(): string {
       ['攻速倍数 `starSpeed`', ...BALANCE.starSpeed.map(num)],
     ],
   );
-  return `${table(['药水', '首发', '解锁关', '商店价（水晶）', '伤害', '间隔 s', '其他参数'], rows)}\n\n${stars}`;
+  return `${table(['药水', '首发', '解锁关', '商店价（晶石）', '伤害', '间隔 s', '其他参数'], rows)}\n\n${stars}`;
 }
 
 function battle(): string {

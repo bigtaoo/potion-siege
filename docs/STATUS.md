@@ -35,7 +35,7 @@
 | 系统 | 已做 | Playgama | 主要文件 | 备注 |
 |---|---|---|---|---|
 | 合成、召唤、守墙 | 是 | 在 | `src/sim/battle.ts`、`mergeKind.ts` | — |
-| 加速 ×1/×2/×3、自动合成、三星扫荡 | S10 d9d636d + aaf4894、扫荡 8492bd0；未推 | 不在 | `src/sim/battleSpeed.ts`、`autoMerge.ts`、`sweep.ts` | 扫荡每天 3 次免费 + 3 次广告，付一场胜利的一半水晶 |
+| 加速 ×1/×2/×3、自动合成、三星扫荡 | S10 d9d636d + aaf4894、扫荡 8492bd0；未推 | 不在 | `src/sim/battleSpeed.ts`、`autoMerge.ts`、`sweep.ts` | 扫荡每天 3 次免费 + 3 次广告，付一场胜利的一半晶石 |
 | 关卡长度（第 1～4 关 6/7/8/9 波） | 是 | 在 | `src/sim/waves.ts` | 判据见 live-data-2026-11 §五，真人样本不够 |
 | 药水：最早 9 瓶（S18 后共 15 瓶，`HERO_KINDS`；S18 第三批没做，见 plan-2026-12 S18） | 是 | 在 | `src/sim/balance.json`、`heroUnlock.ts` | — |
 | 药水：tide、stone、umbra | S18 第一批 c7b64f2，美术 8a616a1；未推 | 不在 | `src/sim/kinds2/` | 毒、藤重调（`REPLAY_VERSION` 11） |
@@ -70,7 +70,7 @@
 | 解锁节奏（第 3～8 关每关一样新东西） | T07 0e6e584；未推 | 不在 | `balance.json` 的 `alchemy.rack.from`、`autoMerge.ts`、`src/live/lazy.ts`、`pass.json`、`src/shop/catalog.ts` | 酿造架 4、自动合成 6、通行证和活动 7、新手包 8（原来 3/5/5/5），挑战 3、毒 5 不变；时间表在 [design.md](design.md) 第 17 节，`npm run gdd` 生成 |
 | 包内远程表（Playgama、Yandex 不请求 `/c`，读包里签名的表） | T08 e2e235b；未推 | 不在 | `src/remote/bundled.json`、`remoteStart.ts` | 现在是 `null`；改表要重新出包，步骤见 server/README.md「The table inside the package」 |
 | 广告 | 是 | 在 | `src/platform/adPacing.ts` | — |
-| 15 种语言 | 是 | 在 | `src/i18n/` | 术语表 [i18n.md](i18n.md)；Playgama 上只取 Bridge 语言，兜底英文（规则 3.4.2）；游戏中文里的「水晶」统一成「晶石」（T03，未推；文档里还是「水晶」） |
+| 15 种语言 | 是 | 在 | `src/i18n/` | 术语表 [i18n.md](i18n.md)；Playgama 上只取 Bridge 语言，兜底英文（规则 3.4.2）；游戏、文档和法律页的中文都用「晶石」（T03 游戏内，T10 文档和生成块） |
 | 隐私页第 6 节（网页内购）、服务条款、经营者信息页 | T08 ac790ab；未推 | 不在 | `public/privacy.html`、`terms.html`、`imprint.html`、`src/view/home/legalLinks.ts` | **未完成**：三页里 22 处 `[FILL: …]`／`［待填：…］` 发布前必须填完（`grep -n "FILL:\|待填" public/*.html`）；`server/iap.mjs` 不删任何购买记录，要按第 6 节填的保存期加清理；没有律师看过；条款和经营者信息页没有德文版 |
 | 隐私同意 | 是 | 在 | `src/view/home/consentPanel.ts` | Yandex 上不显示（bbb4a87，已推，不在 da29a68） |
 | 遥测 | 是 | 在 | `src/analytics/`、`server/collector.mjs` | 字典 [events.md](events.md)；Playgama 上只走 Bridge 统计，我们的收集器只收上传（规则 1.2.4，2026-12-12）；`chest_open` 和 `npm run report` 的「System reach」表 T04 5f8282a，未推，Bridge 上没有这些事件（[events.md](events.md) 6.4） |

@@ -20,7 +20,7 @@ const SOUNDS: [group: string, cue: Cue, name: string, note: string][] = [
   ['ui', plain('summon'), '召唤 Summon', '召唤一瓶药剂'],
   ['ui', plain('merge'), '合成 Merge', '咕嘟咕嘟的混合声'],
   ['ui', plain('levelup'), '升级 Level up', '选技能、重酿、新反应'],
-  ['ui', plain('crystal'), '水晶 Crystal', '领取水晶、新格子'],
+  ['ui', plain('crystal'), '晶石 Crystal', '领取晶石、新格子'],
   ['ui', plain('chest'), '宝箱 Chest', '商店免费宝箱'],
   ['reward', CHEST_OPEN, '开宝箱 Chest open', 'CHEST_OPEN：锁扣、开盖、光涌出'],
   ['reward', UPGRADE, '强化 Upgrade', 'UPGRADE：买强化，两下铁砧，再一串上行'],

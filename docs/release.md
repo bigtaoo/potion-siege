@@ -205,7 +205,7 @@ f4edf1315bf8df301bf3de2a605ebb71c3fbd91b9ea0db30885d1c16f2339db0  saveVault.mjs
 - [ ] 真机核对测试广告、UMP 同意弹窗、沙盒购买和恢复免广告卡
 - [ ] 新壳装到真机上摸一下触感反馈（合成、城墙挨打、首领登场和倒下、城墙被破）：S15 只在 Android 真机上试过，iOS 的 `CapacitorHaptics` 没在 iPhone 上跑过
 - [ ] 送审构建打开 AdMob `live`；商店页、隐私标签、截图；提交 App Review
-- [ ] 以后要在 iOS 卖水晶、新手包、付费轨，先在 App Store Connect 建商品
+- [ ] 以后要在 iOS 卖晶石、新手包、付费轨，先在 App Store Connect 建商品
 
 **Android**
 
