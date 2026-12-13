@@ -117,7 +117,7 @@
 
 - [ ] Play Games 登录当存档主人（像 Game Center，桥版本 3）
 - [ ] Play Billing 去广告卡（S21）
-- [ ] 热更新：`ota-android` 工作流把网页层发到 `https://ps-ota.gamestao.com/android/manifest.json`（工作流和托管归 S12/S13），规则照 iOS
+- [ ] 热更新：`ota-android` 工作流把网页层发到 `https://ps-ota.gamestao.com/android/manifest.json`，规则照 iOS。T09（2026-12-13）定了先不写：要等第一个 Play 内部测试包和 `release-android` 工作流，原因和到时的步骤见 [android.md](android.md) 第 5 节
 
 ## 7. 服务器手装（1.0.1，2026-12-13 T10 按本地 `main` 重算）
 
@@ -210,13 +210,13 @@ f4edf1315bf8df301bf3de2a605ebb71c3fbd91b9ea0db30885d1c16f2339db0  saveVault.mjs
 **Android**
 
 - [ ] 第 6 节「账号和后台」「正式包」全部：Play 开发者账号、AdMob 应用和单元、上传密钥（仓库外）、隐私政策加 Android、数据安全表单、内部测试轨道
-- [ ] 定谁管 Android 的热更新：壳会读 `ps-ota.gamestao.com/android/manifest.json`，但清单、托管和 `ota-android` 工作流都没有，现在 Android 收不到热更新（[android.md](android.md) 第 5 节；第二轮 T09 写工作流或写明不做）
+- [ ] Android 的热更新：壳会读 `ps-ota.gamestao.com/android/manifest.json`，但清单、托管和 `ota-android` 工作流都没有，现在 Android 收不到热更新。T09 写明了先不做、等 `release-android` 之后再做（[android.md](android.md) 第 5 节）；上架前这条要么做掉，要么接受 Android 只能靠商店更新
 
 **所有平台（发版前，代码做不了的确认）**
 
 - [ ] 隐私政策 `public/privacy.html`：网页内购（Playgama、Yandex、`/iap` 的订单字段、退款）、社交（好友码、对决）、Android 几段要负责人过目，必要时加服务条款和经营者信息；第二轮 T08 起草，负责人看过再合，开内购之前要上线
 - [ ] 翻译没人校过：15 种语言的游戏文字、商店文案（`store/`）、S11 故事和 S22 社交的文字都是写代码的会话出的，至少找人看一遍 de、fr、es、ja、ko、ru、zh（[i18n.md](i18n.md)）
-- [ ] 夜间画面回归 `nightly-browser.yml` 从没在 GitHub 上跑过：推送后手动跑一次；基准图是本机显卡出的，runner 上预计是红的（第二轮 T09）
+- [x] 夜间画面回归 `nightly-browser.yml` 在 GitHub 上跑通（T09，2026-12-13，分支上手动跑）：runner 比对自己的基准图 `visual/win32-ci/`，`visual/win32` 是负责人机器的，不动。推到 `main` 之后每晚自动跑；画面改了要两套都重做：本机 `npm run visual -- --update`，runner 用 `gh workflow run nightly-browser.yml --ref <分支> -f update=true`，下载 `visual-baselines` 看过再提交（步骤在工作流文件头）
 - [ ] `npm run mutate`（约 5 小时，2456 个变异体）和 `npm run late` 在 S23 都没跑完：找一台空闲机器通宵各跑一次，把分数和结果记进 [CHANGELOG.md](../CHANGELOG.md)
 
 ## 9. Kill switches（T10，2026-12-13）
@@ -269,7 +269,7 @@ f4edf1315bf8df301bf3de2a605ebb71c3fbd91b9ea0db30885d1c16f2339db0  saveVault.mjs
 **2. 推送，等 CI，确认新路由上线**
 
 - [ ] `git push origin main`（只推分支，**不推标签**：`ios-v*` 推上去会开 TestFlight 构建）
-- [ ] 等 `ci.yml` 全绿：`check`、`smoke`、`deploy-server`（每个文件的 `box-sha256` 行要和提交一致）、`deploy-web`
+- [ ] 等 `ci.yml` 全绿：`check`、`smoke`、`deploy-server`（每个文件的 `box-sha256` 行要和提交一致）、`deploy-web`；`deploy-script`（T09 起 `deployScript.test.ts` 单独跑）不挡部署，红了也要看
 - [ ] 确认五个新路由上线。新服务器上，`GET /c` 是 200（有表）或 204（没表），四个 POST 对一个字节的乱码回 400 或 4xx，**不能是 404**：
 
   ```bash
