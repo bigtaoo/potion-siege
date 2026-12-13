@@ -3,7 +3,6 @@
   "scripts/bosses.test.ts": 2,
   "scripts/buildCompare.d.mts": 2,
   "scripts/buildCompare.mjs": 2,
-  "scripts/cdp.mjs": 1,
   "scripts/chapter-curve.test.ts": 1,
   "scripts/contextLoss.mjs": 4,
   "scripts/countryReport.mjs": 4,

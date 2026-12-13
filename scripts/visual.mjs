@@ -11,10 +11,12 @@
 // then compared in 8 px blocks (scripts/png.mjs): a scene fails when more than FAIL_SHARE of its
 // blocks moved colour by more than BLOCK_LIMIT. Each failing scene leaves its picture and a diff
 // (the baseline in grey, moved blocks red) in reports/visual/, with report.md and report.json.
-// Baselines are per OS (system fonts draw the text): visual/win32/ is what the nightly runner
-// (windows-latest) compares with. A missing baseline fails the scene and leaves its picture.
-// The text is in system fonts, so a new Windows image on the runner can move them: refresh the
-// baselines from the workflow's own pictures (run it by hand with `update`, see the workflow).
+// Baselines are per machine (system fonts and the GPU stand-in draw the text and art): visual/<os>/,
+// or visual/$VISUAL_OS/ when that is set. visual/win32/ is the owner's Windows machine; the nightly
+// runner (windows-latest) sets VISUAL_OS=win32-ci and compares with visual/win32-ci/, made on the
+// runner itself. A missing baseline fails the scene and leaves its picture. A new Windows image on
+// the runner can move the text: refresh visual/win32-ci/ from the workflow's own pictures (run it
+// by hand with `update`, see the workflow).
 
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';

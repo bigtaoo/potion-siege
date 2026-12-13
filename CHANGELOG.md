@@ -48,7 +48,20 @@ the sizes after round two (T02 took about 10.4 KB off every build) under 1.0.1.
 
 ## Unreleased
 
-Nothing yet.
+Nothing for players. Behind the scenes, CI on the GitHub runner (T09, branch `claude/t09-ci-runner-bc87c3`):
+
+- `nightly-browser.yml` runs on the runner. The runner compares against its own 20 baselines in `visual/win32-ci/`
+  (17 match the owner's `visual/win32/` exactly; the three Thai scenes differ only in anti-aliasing). It can be
+  run by hand on any branch, with `-f update=true` to take new baselines (84364b3, 5d971dc).
+- The measuring scripts wait for Chrome's own "DevTools listening" line instead of a 10 s poll. A cold runner had
+  outlasted the poll (c4b5d0b).
+- `check` stops after 30 minutes. `deployScript.test.ts` runs in a `deploy-script` job of its own, which does not
+  hold up a deploy. The deploy jobs still need `check` and `smoke` as before (20385c3).
+- `npm run smoke` plays the Android build too, with a fake bridge whose save mirror must hold what the page
+  stored. CI builds `dist-android` for it (3652ce5, 20385c3).
+- Two tests that timed out under load now wait on the work itself: `collectorSocial` waits on the proof desk
+  going idle, `settingsPanel` on the language pick's promise (d7d6e12).
+- No `ota-android` workflow yet. docs/android.md section 5 says why and what it needs first (c59f660).
 
 ## 1.0.1 — packaged 2026-12-13, not uploaded yet
 

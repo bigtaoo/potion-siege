@@ -13,6 +13,14 @@ import { TOP_PICK_UNTIL } from '../nudges';
 import { flipSwitch, switchName, switchOn, type SoundSwitch } from '../soundSwitches';
 import { shakeOn } from '../media';
 
+/** Each language pick's switch (homeActions.language) as the panel starts it: a test awaits the
+ *  pick itself, the locale's chunk loaded however long a busy machine takes, instead of polling. */
+const picks = vi.hoisted((): Promise<void>[] => []);
+vi.mock('../../game/homeActions', async (orig) => {
+  const actions = await orig<typeof import('../../game/homeActions')>();
+  return { ...actions, language: (...a: Parameters<typeof actions.language>) => picks[picks.push(actions.language(...a)) - 1] };
+});
+
 beforeAll(englishPage);
 afterEach(() => void setLocale('en'));
 
@@ -116,8 +124,11 @@ describe('the settings panel', () => {
     const w = settings();
     tap(w.stage, t('sound.language'));
     expect(w.game.homeUi.panel).toBe('language');
+    const before = picks.length;
     tap(w.stage, localeName('de'));
-    await vi.waitFor(() => expect(w.host.storage.getItem(LANG_KEY)).toBe('de'));
+    expect(picks).toHaveLength(before + 1);
+    await picks[picks.length - 1];
+    expect(w.host.storage.getItem(LANG_KEY)).toBe('de');
     expect(w.game.homeUi.panel).toBe('settings');
     expect(texts(w.stage)).toContain(t('sound.settings'));
     expect(t('sound.settings')).not.toBe('Settings');
@@ -127,8 +138,10 @@ describe('the settings panel', () => {
   it('keeps the language when the one in use is picked', async () => {
     const w = settings();
     tap(w.stage, t('sound.language'));
+    const before = picks.length;
     tap(w.stage, localeName('en'));
-    await flush();
+    expect(picks).toHaveLength(before + 1);
+    await picks[picks.length - 1];
     expect(w.game.homeUi.panel).toBe('settings');
     expect(w.host.storage.getItem(LANG_KEY)).toBeNull();
     expect(w.events('language')).toEqual([]);

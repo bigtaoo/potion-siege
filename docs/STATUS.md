@@ -89,10 +89,10 @@
 
 | 项 | 状态 |
 |---|---|
-| `npm run check`：类型、lint、文件 ≤ 500 行、行宽 ≤ 160、单元测试、文档生成核对、五个平台构建 | S00 起在 `main`；2026-12-13 T10 在 1.0.1（T01～T08 和总开关合并后）全量跑过：467 个文件 4099 条测试全过，没有超时，结果见 [CHANGELOG.md](../CHANGELOG.md)「1.0.1」 |
+| `npm run check`：类型、lint、文件 ≤ 500 行、行宽 ≤ 160、单元测试、文档生成核对、五个平台构建 | S00 起在 `main`；T09 起 CI 的 `check` 30 分钟超时（runner 上约 6 分钟），`deployScript.test.ts` 在单独的 `deploy-script` 任务里跑（不挡部署），本地 `npm run check` 照旧全跑；2026-12-13 T10 在 1.0.1（T01～T08 和总开关合并后）全量跑过：467 个文件 4099 条测试全过，没有超时，结果见 [CHANGELOG.md](../CHANGELOG.md)「1.0.1」 |
 | 主包预算 | gzip 318 KB（`scripts/bundleBudget.mjs`）。T02 把各平台主包减了约 10.4 KB，Android 317.9 → 307.4；各构建的实际大小见 CHANGELOG「1.0.1」 |
 | 覆盖率 | 有下限和夜间任务；数字看 `npm run coverage` |
-| 冒烟、画面回归 | `npm run smoke`（网页、CrazyGames、iOS、Playgama、Yandex 五个包，平台 SDK 用假实现）在 CI 每次推送跑；`npm run visual` 20 张基准图（`visual/win32/`，2026-12-11 为 S20 的通行证按钮重做了主页 11 张）；T10 在 1.0.1（0fcc5cc）上画面 20/20 和基准一样，没重做；冒烟 5/5，每个包单独跑。`nightly-browser.yml` 还没在 GitHub 的机器上跑过 |
+| 冒烟、画面回归 | `npm run smoke`（网页、CrazyGames、iOS、Playgama、Yandex、Android 六个包，平台 SDK 和 Android 壳的桥用假实现；Android 是 T09 加的）在 CI 每次推送跑；`npm run visual` 20 张基准图（`visual/win32/`，负责人机器上的，2026-12-11 为 S20 的通行证按钮重做了主页 11 张）；T10 在 1.0.1（0fcc5cc）上画面 20/20 和基准一样，没重做；冒烟 5/5，每个包单独跑。`nightly-browser.yml` T09（2026-12-13）起在 GitHub 的机器上跑：runner 用自己的一套基准图 `visual/win32-ci/`（`VISUAL_OS=win32-ci`，20 张里 17 张和 `visual/win32` 一模一样，三张泰文只差字的抗锯齿），可以在任何分支上手动跑，更新方法在工作流文件头 |
 | 发布标识 | 1.0.1（T10）；每个平台包一个本地标签 `<平台>-v<版本>`，不推送（S02）；1.0.0 和 1.0.1 的标签都在本地 |
 | 回放版本 | `REPLAY_VERSION` 12（`src/sim/replay.ts`）：11 来自毒、藤重调 589cd5b，12 来自 S19 符文 18e6de9；版本不同的回放放不了，服务器的证明也认不了（`runProof.ts`） |
 | 存档版本和迁移链 | `SAVE_VERSION` 5（`src/sim/metaSchema.ts`），旧档一路迁上来：1（没有版本号的老档）→ 2（线上 da29a68 就是 2）→ 3 S17 卡和宝箱 24e3c38 → 4 S20 活动和通行证 c1474ab → 5 S21 内购 e1a1a51。S19 符文没有升版本。`src/sim/saveChain.test.ts` 用线上真实形状的 1 号（bb62eb5）和 2 号（da29a68）存档样本（`src/sim/saveFixtures/`）一路迁到 5（T05） |

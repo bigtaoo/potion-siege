@@ -89,8 +89,9 @@ const boards = new Leaderboards(join(dir ?? dirname(single), 'boards'), console.
 const book = new ProofBook(join(dir ?? dirname(single), 'boards'));
 if (book.fresh) book.seed(boards.boards, Date.now());
 const remote = new RemoteConfig(join(dir ?? dirname(single), CONFIG_FILE));
-// a board run's overrides are checked against what the tables this server hands out set (proofDesk.mjs)
-const desk = new ProofDesk(join(dir ?? dirname(single), 'proofs'), { book, boards, vault, served: () => remote.served() });
+// a board run's overrides are checked against what the tables this server hands out set (proofDesk.mjs);
+// exported for the tests, which wait on its `idle`
+export const desk = new ProofDesk(join(dir ?? dirname(single), 'proofs'), { book, boards, vault, served: () => remote.served() });
 const social = new SocialStore(join(dir ?? dirname(single), 'social'), { heldAt: (id) => vault.heldAt(id) });
 const friends = new Friends({ store: social, vault });
 const duels = new Duels(join(dir ?? dirname(single), 'social'), { store: social, vault, desk });

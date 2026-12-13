@@ -5,6 +5,11 @@ import { CHUNK_WARN_KB, preloadPixi } from './scripts/pixiPreload.mjs';
 import { buildDefine, buildId, defaultSource } from './scripts/buildId.mjs';
 import { WATCH_IGNORED } from './scripts/devWatch.mjs';
 import { openBeacon } from './scripts/openBeacon.mjs';
+import { configDefaults } from 'vitest/config';
+
+/** Test files CI runs in a job of their own (ci.yml `deploy-script`), left out of `npm run test` when
+ *  PS_TESTS_APART is set: the deploy script's test starts real shells, which a loaded machine starves. */
+const TESTS_APART = ['server/test/deployScript.test.ts'];
 
 /** A build gets the anonymous `open_*` load checkpoint (scripts/openBeacon.mjs) as the first
  *  thing in <head>, so the web's launches count like the portal's. */
@@ -29,6 +34,7 @@ export default defineConfig({
   // 5 s is vitest's default; the sim-heavy tests pass it under the full suite's load on CI
   test: {
     include: ['src/**/*.test.ts', 'server/test/*.test.ts'],
+    exclude: [...configDefaults.exclude, ...(process.env.PS_TESTS_APART ? TESTS_APART : [])],
     testTimeout: 30_000,
     setupFiles: ['src/view/testSetup.ts'],
     // `npm run coverage` (nightly.yml): a floor a little under the 2026-12-04 measure (statements

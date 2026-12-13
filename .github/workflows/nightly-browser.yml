@@ -1,16 +1,20 @@
 name: nightly-browser
 
-# The browser runs of the night, on main's tip (and by hand: Actions -> nightly-browser -> Run
-# workflow). Beside nightly.yml, which holds the node-only reports.
+# The browser runs of the night, on main's tip, and by hand on any branch (Actions -> nightly-browser
+# -> Run workflow, or `gh workflow run nightly-browser.yml --ref <branch>`). Beside nightly.yml,
+# which holds the node-only reports.
 #
 # `visual` (scripts/visual.mjs): 20 scenes of the dev server (home tabs, battle, the skill pick, win
 # and loss; en/de/th; portrait and landscape) with a fixed seed and clock, each compared with its
-# baseline in visual/win32/. A scene whose 8 px blocks moved over the threshold fails the job, and
-# its picture and diff (the baseline in grey, moved blocks in red) are kept as an artifact. It runs
-# on Windows because the baselines were made there: fonts and the GPU stand-in draw differently on
-# Linux. Run it by hand with `update` ticked to write fresh baselines on the runner and download
-# them (artifact visual-baselines) when a change to the look is meant, or when the runner's Chrome
-# has moved on; commit them into visual/win32/.
+# baseline in visual/win32-ci/ (VISUAL_OS): the runner's own set, made on the runner. visual/win32/
+# is the owner's machine's set for `npm run visual` there; the two differ in font and GPU stand-in
+# detail, so neither stands in for the other. A scene whose 8 px blocks moved over the threshold
+# fails the job, and its picture and diff (the baseline in grey, moved blocks in red) are kept as
+# an artifact. It runs on Windows because Linux draws the fonts too differently from the game's
+# players. When a change to the look is meant, or the runner's Chrome or Windows image has moved on:
+#   gh workflow run nightly-browser.yml --ref <branch> -f update=true
+#   gh run download <run id> -n visual-baselines -D visual/win32-ci
+# look at the pictures, commit them on that branch and run it again without `update`.
 #
 # `measure`: contextloss, memruns, framecost (on a dev build) and firstframe (on a web build with
 # the collector off), docs/perf.md. They fail only when a run throws; their printed numbers and
@@ -30,15 +34,16 @@ on:
 permissions:
   contents: read
 
-# a newer run of the same kind replaces an older one; the nightly run and a hand-started one
+# a newer run of the same kind on the same branch replaces an older one; the nightly run and a hand-started one
 # (above all an `update` run writing baselines) never cancel each other
 concurrency:
-  group: nightly-browser-${{ github.event_name }}-${{ inputs.update && 'update' || 'compare' }}
+  group: nightly-browser-${{ github.ref }}-${{ github.event_name }}-${{ inputs.update && 'update' || 'compare' }}
   cancel-in-progress: true
 
 jobs:
   visual:
-    if: github.ref == 'refs/heads/main'
+    # every night on main; by hand on whichever branch was picked
+    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
     runs-on: windows-latest
     timeout-minutes: 45
     defaults:
@@ -54,6 +59,7 @@ jobs:
       # the runner's own Google Chrome (playwright-core downloads none)
       - name: npm run visual
         env:
+          VISUAL_OS: win32-ci
           UPDATE: ${{ inputs.update && '--update' || '' }}
         run: |
           set -eu
@@ -72,11 +78,11 @@ jobs:
         if: ${{ inputs.update }}
         with:
           name: visual-baselines
-          path: visual/win32/
+          path: visual/win32-ci/
           retention-days: 14
 
   measure:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
