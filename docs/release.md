@@ -119,9 +119,9 @@
 - [ ] Play Billing 去广告卡（S21）
 - [ ] 热更新：`ota-android` 工作流把网页层发到 `https://ps-ota.gamestao.com/android/manifest.json`（工作流和托管归 S12/S13），规则照 iOS
 
-## 7. 服务器手装（1.0.0，2026-12-13 按本地 `main` 重算）
+## 7. 服务器手装（1.0.1，2026-12-13 T10 按本地 `main` 重算）
 
-机器上的文件 = `origin/main` d0710e9。本地 `main` 推送之前，负责人按 `server/README.md`「Installing the hand files」先装三个手装文件并核对哈希，
+机器上的文件 = `origin/main` d0710e9（T10 2026-12-13 只读核对过三个手装文件：`599646e8…`、`8822f604…`、`94b3c09e…`，都是 d0710e9 的，新的还没装）。本地 `main` 推送之前，负责人按 `server/README.md`「Installing the hand files」先装三个手装文件并核对哈希，
 再推送；15 个新模块和 7 个从 `scripts/` 搬进 `server/` 的模块由 CI 部署（`Dockerfile` 复制 `*.mjs`），推送后核对 `box-sha256` 行。
 哈希按 LF 行尾算：`tr -d '\r' < server/<f> | sha256sum`。
 
@@ -147,7 +147,7 @@ f04988ccbbaaf7d7267ccab199010baabc618dce58b8ad8e5f1bcdc8973119df  hourly.mjs    
 55e7098047d29442be80dc1d524b66a480129d1b67bd5abe7c2d6e96a9535c02  proofDesk.mjs     S13 /p（T01：先落盘再出队、每地址 10 条）
 8b5dead1e12e67bb79df9c48bb81b35ecf063e349e7c79236ed90f3d22a8f461  proofWorker.mjs   S13
 67be293767cd621c2a3b844db73940e123738328b9b7bfdfa76903e8e753416b  remoteConfig.mjs  S12 /c（T01：servedSets）
-02ceb16672fa3e1a37e85e309e4ea1a917b6c202607d9feb5eb957392125b308  remoteKeys.mjs    S12
+328d7d6d90aaa06754280e3ec0007264e1f5878dd42535e1535a96ab3f5329db  remoteKeys.mjs    S12（T10：kill switch 三个 flag）
 29a918e7929babfe838be9018452a90be62bdefbed374f16ad0ead529a4d62cf  restore.mjs       S03 恢复
 cd31e728e5c5531bff766016fede9ff1da7291b0e0c6e539ff26acc605d86e53  s3.mjs            S03 R2 签名
 c53381b55c37f05c2855f8edd4e93dae166071ece6e9a88fa26cc763a06ae48e  socialStore.mjs   S22
@@ -165,7 +165,7 @@ ebec715a09cdeb6261c72916fec19a0035e7912ac2cbf6a0a83cdaa7ac5dfd0d  replayShelf.mj
 f4edf1315bf8df301bf3de2a605ebb71c3fbd91b9ea0db30885d1c16f2339db0  saveVault.mjs
 ```
 
-这些哈希是 2026-12-13 本地 `main` 的（T01～T05 合并、T06 合并之前；手装的三个文件从 12-11 起没变）；推送前用上面的命令按要推的提交重算一遍，不要照抄。T07、T08 还在各自分支上，它们要是改了 `server/`，合并后要重算。
+这些哈希是 T10 分支（1.0.1，T07、T08 已合）的，2026-12-13 重算：和第 7 节上一版比只有 `remoteKeys.mjs` 变了（kill switch 的 `events`、`iap`、`social` 三个 flag），`collector.mjs` 仍是 `c013c413…`，手装的三个文件从 12-11 起没变。推送前用上面的命令按要推的提交再算一遍，不要照抄。
 
 ## 8. 1.0.0 负责人要做的事（2026-12-11）
 
@@ -218,3 +218,80 @@ f4edf1315bf8df301bf3de2a605ebb71c3fbd91b9ea0db30885d1c16f2339db0  saveVault.mjs
 - [ ] 翻译没人校过：15 种语言的游戏文字、商店文案（`store/`）、S11 故事和 S22 社交的文字都是写代码的会话出的，至少找人看一遍 de、fr、es、ja、ko、ru、zh（[i18n.md](i18n.md)）
 - [ ] 夜间画面回归 `nightly-browser.yml` 从没在 GitHub 上跑过：推送后手动跑一次；基准图是本机显卡出的，runner 上预计是红的（第二轮 T09）
 - [ ] `npm run mutate`（约 5 小时，2456 个变异体）和 `npm run late` 在 S23 都没跑完：找一台空闲机器通宵各跑一次，把分数和结果记进 [CHANGELOG.md](../CHANGELOG.md)
+
+## 9. Kill switches（T10，2026-12-13）
+
+限时活动、网页内购、社交（好友、对决、分享图）三样各自能单独关掉，不用动别的。代码在 `src/sim/killSwitch.ts` 的 `isOn()`：
+构建关掉了，或者远程表关掉了，任何一边关就是关。两边都没写就是开。
+
+| 开关 | 关掉后玩家看到什么 | 不受影响的 |
+|---|---|---|
+| `events` | 不出现任何限时活动（live 块拿不到表里的活动，`src/live/gameHost.ts`） | 手里的活动币在活动结束时照常结算成奖励；通行证（它有自己的 `flags.pass`） |
+| `iap` | 商店页没有付费卡，通行证面板没有付费轨（`src/shop/entry.ts`、`src/live/gameOpen.ts`） | 已付款没发货的订单照常在启动时补发；已买的去广告照常生效；iOS 的 StoreKit 去广告卡不归它管 |
+| `social` | 首页没有好友按钮，结算页没有分享/对决条，邀请链接不再弹询问（`src/social/`、`src/game/homeScreen.ts`） | 排行榜；好友数据留在服务器上，打开开关后原样回来 |
+
+**怎么关，两种办法：**
+
+1. **远程表（推荐，不用出包）：** 在表的 `set` 里写 `"flags.events": false`（`iap`、`social` 同理），按 `server/README.md`「Changing a number」签名、
+   `scp` 到机器，下一次启动生效。打开就是删掉这一行或写 `true`。
+   前提：`REMOTE_PUBLIC_KEY` 已设（第 10 节负责人项）。没设时游戏不拉表，这条路不通。
+   Playgama、Yandex 读包里的 `src/remote/bundled.json`（T08），要在这两个平台上关，就得把签好的表放进包里重新出包。
+2. **构建时常量（表到不了，或者这个包绝对不能有它）：** 出包时设 `PS_OFF`，例如
+   `PS_OFF=iap,social npm run build:playgama`（PowerShell：`$env:PS_OFF='iap,social'; npm run build:playgama`）。
+   构建日志会打一行 `PS_OFF: iap,social off in this build (src/sim/killSwitch.ts)`。名字拼错的会被丢掉，开关保持开着，所以要看这行日志。
+   这样出的包里，不管远程表怎么写都是关的。
+
+服务器的 `remoteKeys.mjs` 认识这三个 flag（T10）。旧服务器不认识，会拒掉整张表并回 204，游戏收到 204 会丢掉存着的表。
+所以带 `flags.events/iap/social` 的表要等 T10 的 `remoteKeys.mjs` 上了机器（第 7 节哈希 `328d7d6d…`）再放。
+
+## 10. 1.0.1 发布顺序（负责人清单，T10 2026-12-13）
+
+1.0.1 = 本地 `main` 上 T01～T10 的全部（[CHANGELOG.md](../CHANGELOG.md) 1.0.1 一节）。按下面的顺序做，前一步没过不做下一步。
+每一步后面的「彩排」是 T10 在推送之前实际做过的；推送、改服务器、平台控制台都没碰。
+
+**发版前，负责人先做（代码做不了）**
+
+- [ ] 法律页的空：`public/privacy.html`、`terms.html`、`imprint.html` 里每一处 `[FILL: …]`／`［待填：…］`（T08 记 22 处，
+  `grep -n "FILL:\|待填" public/*.html` 能全部找到）。填完要一个不剩，再合进 `main`
+- [ ] `server/iap.mjs` 的保存期：现在不删任何购买记录。隐私页第 6 节填了期限之后，要给 `hourly.mjs` 加清理（代码活，另开任务）
+- [ ] 远程表密钥：`node scripts/remoteConfig.mjs keygen <仓库外的文件夹>`，私钥进密码管理器，**不进仓库**；
+  公钥贴进 `src/remote/publicKey.ts` 的 `REMOTE_PUBLIC_KEY` 再出包。不设，远程表、限时活动和第 9 节的远程开关都不生效
+- [ ] R2：建 EU 桶和只限该桶的令牌，五行 `PS_R2_*` 写进机器 `.env`，做一次恢复演练（`server/README.md`「Setting up the bucket (once)」「Restoring, and the drill」）
+- [ ] Playgama 控制台建 6 个商品：`noads`、`starter`、`gems_s`、`gems_m`、`gems_l`、`pass`（`replace_in_app_products` 会替换整张表）
+- [ ] 第 8 节里还没勾的照旧要做，例如 Yandex 的 `PS_YANDEX_IAP_KEY`、Playgama 规则 3.3.2 的声音素材、Android 的账号；它们挡的是各自的平台，不挡第 1～3 步
+
+**1. 手装服务器文件，在机器上核对哈希**
+
+- [ ] 按 `server/README.md`「Installing the hand files」装 `Dockerfile`、`docker-compose.yml`、`ci-deploy.sh`
+- [ ] 按同一节的两条命令核对：机器上的三个哈希和第 7 节一模一样，才往下走
+- 彩排：本地按 LF 重算了全部 25 个文件（第 7 节）；只读 ssh 看了机器上的三个手装文件，还是 d0710e9 的（`599646e8…`、`8822f604…`、`94b3c09e…`），也就是新的没装
+
+**2. 推送，等 CI，确认新路由上线**
+
+- [ ] `git push origin main`（只推分支，**不推标签**：`ios-v*` 推上去会开 TestFlight 构建）
+- [ ] 等 `ci.yml` 全绿：`check`、`smoke`、`deploy-server`（每个文件的 `box-sha256` 行要和提交一致）、`deploy-web`
+- [ ] 确认五个新路由上线。新服务器上，`GET /c` 是 200（有表）或 204（没表），四个 POST 对一个字节的乱码回 400 或 4xx，**不能是 404**：
+
+  ```bash
+  B=https://ps.gamestao.com; curl -s -o /dev/null -w "health %{http_code}\n" $B/health; curl -s -o /dev/null -w "GET /c %{http_code}\n" $B/c
+  for r in p f d iap; do curl -s -o /dev/null -w "POST /$r %{http_code}\n" -X POST -H 'Content-Type: text/plain' --data-binary x $B/$r; done
+  ```
+
+- 彩排：本地 `npm run check`、`npm run smoke`（CI 的两步）都绿，见 CHANGELOG 1.0.1。上面那段命令对现在的线上跑过：health 200，其余五个都是 404，
+  因为机器上还是 d0710e9。推送之后这五个都应该变掉
+- [ ] 带 `events` 的第一张活动表等这一步之后再放（`server/README.md`「Limited-time events」）；`minCleared` 写 7 以上
+
+**3. 网页先跑一周，看异常**
+
+- [ ] 推送后 p.gamestao.com 就是 1.0.1。一周内每天 `npm run report`，看 `anomaly` 事件里的 `boot_fail`、`error`、`rejection`、`webgl_lost`、`stall`（报告的 anomaly 计数一节，`scripts/perfSummary.mjs`；iOS 另有 `ota_fail`）
+- [ ] 一周里出了问题：先用第 9 节的开关关掉出事的那一块，不要急着回滚
+- 彩排：没法彩排（要线上数据）；`perfSummary` 的计数由 `npm run check` 里的单元测试覆盖
+
+**4. 平台，一个一个来**
+
+- [ ] Playgama：`playgama-v1.0.1` 的 zip → 上传 → 沙盒（`publish_for_qualification`，**负责人点头**）→ 目录（`send_playgama_catalog_update`，**负责人点头**）；
+  第 1 节全部。3.3.2 的声音文件没到位之前不传
+- [ ] Yandex：合同、草稿、CSP、排行榜、商品都齐了以后，上传 `yandex-v1.0.1` 的 zip（第 3 节）
+- [ ] iOS TestFlight：推 `ios-v1.0.1` 标签（这一下就开构建），或手动跑 `release-ios.yml`；真机核对（第 4 节）。原生 `MARKETING_VERSION` 还是 1.0，商店版本号要在 Xcode 里改
+- [ ] CrazyGames：先过 [crazygames-retro.md](crazygames-retro.md) §6，再决定交不交 `cg-v1.0.1`
+- 彩排：T10 从干净的树重新打了五个包并打了本地标签（见 CHANGELOG 1.0.1）；Playgama、Yandex 的打包脚本自带检查通过了。没有上传，没碰控制台

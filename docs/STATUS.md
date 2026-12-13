@@ -1,8 +1,8 @@
 # 现状表
 
-**常青，每次合并或上线后更新。** 最后核对：2026-12-13（第二轮第一波 T01～T05 合并之后，T06 合并时），本地 `main` 上 S00～S23、Playgama 规则修改和
-[plan-2026-12b.md](plan-2026-12b.md) 的 T01～T05 都已合并（之后 T08、T07 也合并了）；`origin/main` = d0710e9（2026-12-07），
-本地 `main`（5f8282a，T04 合并）比它多 254 个提交，**一个都没推送**。
+**常青，每次合并或上线后更新。** 最后核对：2026-12-13（T10 发布彩排，1.0.1），本地 `main` 上 S00～S23、Playgama 规则修改和
+[plan-2026-12b.md](plan-2026-12b.md) 的 T01～T08 和 T10 都已合并；`origin/main` = d0710e9（2026-12-07），
+本地 `main` 是 1.0.1（T10 合并），**一个提交都没推送**；发布顺序见 [release.md](release.md) 第 10 节。
 
 这张表取代散落在各份报告里的「还没做」「未合并」清单。规则：
 
@@ -17,14 +17,14 @@
 
 | 平台 | 状态 | 证据 |
 |---|---|---|
-| Playgama 目录 | **在线**，构建 da29a68（0.0.1+da29a68），2026-12-03 12:33 UTC 起 | Playgama 控制台、收集器里第一条 da29a68 事件；[CHANGELOG.md](../CHANGELOG.md)「Live now」。1.0.0 的包本次（S23）已打好、打了本地标签 `playgama-v1.0.0`，**未上传** |
+| Playgama 目录 | **在线**，构建 da29a68（0.0.1+da29a68），2026-12-03 12:33 UTC 起 | Playgama 控制台、收集器里第一条 da29a68 事件；[CHANGELOG.md](../CHANGELOG.md)「Live now」。1.0.1 的包 T10 已打好、本地标签 `playgama-v1.0.1`（1.0.0 的 `playgama-v1.0.0` 也在），**未上传** |
 | Playgama 沙盒 | c5f65df，2026-10-28 起 | 控制台 `get_publications` |
 | 网页 p.gamestao.com | **在线**，0.0.1+89daf9f，2026-12-07 起 | 线上页面信标的 `b=`。之后 `origin/main` 只多了 d0710e9（纯文档，`deployNeeded` 不部署），所以没有新部署 |
 | 遥测和存档服务器 ps.gamestao.com | **在线**，机器上的文件 = `origin/main`（12-04 加固 16c315b 手装后核对过哈希） | S03 以来的服务器改动（备份、恢复、部署核对、远程配置 `/c`、回放证明 `/p`、好友 `/f`、对决 `/d`、内购 `/iap`、`android` 主机，第二轮 T01 的证明加固和每小时任务 `hourly.mjs`）都只在本地 `main`，**没装**。手装清单见 [release.md](release.md) 第 7 节 |
-| CrazyGames | **未上线**：2026-11-04 提交 Basic Launch，11-05 以「quality」被拒；之后没有再提交 | [crazygames-retro.md](crazygames-retro.md)。1.0.0 包已打好、本地标签 `cg-v1.0.0`，未上传 |
-| Yandex Games | **未上传**：仓库、CHANGELOG 和负责人的回复里都没有上传记录（截至 2026-12-11） | 1.0.0 包 `potion-siege-yandex.zip` 已打好、本地标签 `yandex-v1.0.0`；负责人步骤见 [release.md](release.md) 第 3 节 |
-| iOS | TestFlight 1.0 (18)，来自 828c7ed（2026-10-22），AdMob `live` 关；**没有提交 App Review**，App Store 上没有 | [ios.md](ios.md) Release 一节。1.0.0 的网页层本次打好、本地标签 `ios-v1.0.0`（**不能推**：推送 `ios-v*` 会开 TestFlight 构建）；真机还没核对测试广告、同意弹窗、沙盒购买和恢复 |
-| Android 原生 | 只有调试包（S15，本地 main 5824d47，未推）；**没有 Play 账号**，没上传过 | [android.md](android.md)；1.0.0 网页层本次打好（`versionName` 1.0.0、`versionCode` 1，不打标签：S02 的标签只给四个上传平台）；上架步骤 [release.md](release.md) 第 6 节 |
+| CrazyGames | **未上线**：2026-11-04 提交 Basic Launch，11-05 以「quality」被拒；之后没有再提交 | [crazygames-retro.md](crazygames-retro.md)。1.0.1 包已打好、本地标签 `cg-v1.0.1`，未上传 |
+| Yandex Games | **未上传**：仓库、CHANGELOG 和负责人的回复里都没有上传记录（截至 2026-12-11） | 1.0.1 包 `potion-siege-yandex.zip` 已打好、本地标签 `yandex-v1.0.1`；负责人步骤见 [release.md](release.md) 第 3 节 |
+| iOS | TestFlight 1.0 (18)，来自 828c7ed（2026-10-22），AdMob `live` 关；**没有提交 App Review**，App Store 上没有 | [ios.md](ios.md) Release 一节。1.0.1 的网页层 T10 打好、本地标签 `ios-v1.0.1`（**不能推**：推送 `ios-v*` 会开 TestFlight 构建）；真机还没核对测试广告、同意弹窗、沙盒购买和恢复 |
+| Android 原生 | 只有调试包（S15，本地 main 5824d47，未推）；**没有 Play 账号**，没上传过 | [android.md](android.md)；1.0.1 网页层 T10 打好（`versionName` 1.0.1、`versionCode` 2，不打标签：S02 的标签只给四个上传平台）；上架步骤 [release.md](release.md) 第 6 节 |
 | itch.io / Newgrounds | 打包脚本有；仓库里没有上传记录 | — |
 
 ## 2. 系统
@@ -72,6 +72,7 @@
 | 广告 | 是 | 在 | `src/platform/adPacing.ts` | — |
 | 15 种语言 | 是 | 在 | `src/i18n/` | 术语表 [i18n.md](i18n.md)；Playgama 上只取 Bridge 语言，兜底英文（规则 3.4.2）；游戏、文档和法律页的中文都用「晶石」（T03 游戏内，T10 文档和生成块） |
 | 隐私页第 6 节（网页内购）、服务条款、经营者信息页 | T08 ac790ab；未推 | 不在 | `public/privacy.html`、`terms.html`、`imprint.html`、`src/view/home/legalLinks.ts` | **未完成**：三页里 22 处 `[FILL: …]`／`［待填：…］` 发布前必须填完（`grep -n "FILL:\|待填" public/*.html`）；`server/iap.mjs` 不删任何购买记录，要按第 6 节填的保存期加清理；没有律师看过；条款和经营者信息页没有德文版 |
+| 活动、内购、社交的总开关（kill switch） | T10 1ff9629；未推 | 不在 | `src/sim/killSwitch.ts`、`server/remoteKeys.mjs` 的 `FLAG_DEFAULTS`、`scripts/buildId.mjs` 的 `PS_OFF` | 签名远程表 `flags.events/iap/social` 或构建时 `PS_OFF` 各自单独关；怎么关见 [release.md](release.md) 第 9 节。远程这条要等公钥设好；iOS 的 StoreKit 去广告卡不归 `iap` 管 |
 | 隐私同意 | 是 | 在 | `src/view/home/consentPanel.ts` | Yandex 上不显示（bbb4a87，已推，不在 da29a68） |
 | 遥测 | 是 | 在 | `src/analytics/`、`server/collector.mjs` | 字典 [events.md](events.md)；Playgama 上只走 Bridge 统计，我们的收集器只收上传（规则 1.2.4，2026-12-12）；`chest_open` 和 `npm run report` 的「System reach」表 T04 5f8282a，未推，Bridge 上没有这些事件（[events.md](events.md) 6.4） |
 | 美术：切图骨骼、药水性格、视觉打磨 | 是 | 在（12-05～07 的对比度和德语排版不在） | `src/view/` | 战场可读性 S09 a09545e，未推 |
@@ -88,15 +89,15 @@
 
 | 项 | 状态 |
 |---|---|
-| `npm run check`：类型、lint、文件 ≤ 500 行、行宽 ≤ 160、单元测试、文档生成核对、五个平台构建 | S00 起在 `main`；2026-12-13 T06 在第二轮 T01～T05 合并之后全量跑过：465 个文件 4083 条测试全过，没有超时，结果见 [CHANGELOG.md](../CHANGELOG.md)「Unreleased」 |
-| 主包预算 | gzip 318 KB（`scripts/bundleBudget.mjs`）。T02 把各平台主包减了约 10.4 KB，Android 317.9 → 307.4；各构建的实际大小见 CHANGELOG「Unreleased」 |
+| `npm run check`：类型、lint、文件 ≤ 500 行、行宽 ≤ 160、单元测试、文档生成核对、五个平台构建 | S00 起在 `main`；2026-12-13 T10 在 1.0.1（T01～T08 和总开关合并后）全量跑过：467 个文件 4099 条测试全过，没有超时，结果见 [CHANGELOG.md](../CHANGELOG.md)「1.0.1」 |
+| 主包预算 | gzip 318 KB（`scripts/bundleBudget.mjs`）。T02 把各平台主包减了约 10.4 KB，Android 317.9 → 307.4；各构建的实际大小见 CHANGELOG「1.0.1」 |
 | 覆盖率 | 有下限和夜间任务；数字看 `npm run coverage` |
-| 冒烟、画面回归 | `npm run smoke`（网页、CrazyGames、iOS、Playgama、Yandex 五个包，平台 SDK 用假实现）在 CI 每次推送跑；`npm run visual` 20 张基准图（`visual/win32/`，2026-12-11 为 S20 的通行证按钮重做了主页 11 张）。`nightly-browser.yml` 还没在 GitHub 的机器上跑过 |
-| 发布标识 | 1.0.0；每个平台包一个本地标签 `<平台>-v<版本>`，不推送（S02） |
+| 冒烟、画面回归 | `npm run smoke`（网页、CrazyGames、iOS、Playgama、Yandex 五个包，平台 SDK 用假实现）在 CI 每次推送跑；`npm run visual` 20 张基准图（`visual/win32/`，2026-12-11 为 S20 的通行证按钮重做了主页 11 张）；T10 在 1.0.1 上 20/20 和基准一样，没重做。`nightly-browser.yml` 还没在 GitHub 的机器上跑过 |
+| 发布标识 | 1.0.1（T10）；每个平台包一个本地标签 `<平台>-v<版本>`，不推送（S02）；1.0.0 和 1.0.1 的标签都在本地 |
 | 回放版本 | `REPLAY_VERSION` 12（`src/sim/replay.ts`）：11 来自毒、藤重调 589cd5b，12 来自 S19 符文 18e6de9；版本不同的回放放不了，服务器的证明也认不了（`runProof.ts`） |
 | 存档版本和迁移链 | `SAVE_VERSION` 5（`src/sim/metaSchema.ts`），旧档一路迁上来：1（没有版本号的老档）→ 2（线上 da29a68 就是 2）→ 3 S17 卡和宝箱 24e3c38 → 4 S20 活动和通行证 c1474ab → 5 S21 内购 e1a1a51。S19 符文没有升版本。`src/sim/saveChain.test.ts` 用线上真实形状的 1 号（bb62eb5）和 2 号（da29a68）存档样本（`src/sim/saveFixtures/`）一路迁到 5（T05） |
 | 大文件 | 每个文件 ≤ 500 行；T05 把 `src/sim/battle.ts`（500 → 428，拆出 `battleCommands.ts`）和 `BattleView.ts`（499 → 326，拆出 `battleView/battleEvents.ts`）从上限拉了回来 |
-| 服务器手装哈希 | [release.md](release.md) 第 7 节，2026-12-13 按本地 `main` 重算（`collector.mjs` c013c413…） |
+| 服务器手装哈希 | [release.md](release.md) 第 7 节，2026-12-13 T10 按 1.0.1 重算（`collector.mjs` c013c413…，`remoteKeys.mjs` 因总开关变成 328d7d6d…）；机器上的三个手装文件还是 d0710e9 的 |
 | 变异测试 | 手动，`npm run mutate`，约 1.5 小时；S23（2026-12-11）机器忙、约 5 小时没跑完，没有新分数；上一次 src/sim 约 89.8% |
 
 ## 4. 怎么更新这张表

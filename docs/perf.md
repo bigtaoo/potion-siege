@@ -483,3 +483,44 @@ with a fallback (`Partial<Record<HeroKind, …>>`), which run on every hero cell
 Level. The horde opener fields the starting four, so this measures what the lookups cost the
 battles every player sees, not a battle with the new potions in it (frameCost.mjs has no lineup
 switch). The S10 entry's 12–13 ms came from a busier machine; against it this is lower, not worse.
+
+## 1.0.1 on a quiet machine (T10, 2026-12-13, 3e51846)
+
+The numbers S08 and S18 left open. S08's milliseconds were taken while two other sessions built and
+tested, and S18 batch 2 could not measure endless under that load. This run was on a quiet machine
+(CPU about 10% before it started). It used a dev build of local main with T01 to T10 merged.
+`npm run framecost -- <dev dist> horde|endless 10`, 4x CPU, 390×844. There is one build and no
+before/after: the point is the level on a quiet machine.
+
+| horde opener (wave 2, 23 enemies), 3 runs | |
+|---|---|
+| script ms per frame | 8.83 / 11.28 / 18.66 |
+| Graphics rebuild ms per frame | 1.10 / 1.55 / 2.13 |
+| rebuild share of script | 12.5 / 13.7 / 11.4 % |
+| shapes rebuilt per frame | 46.9 / 47.2 / 48.0 |
+| contexts rebuilt per frame | 12.5 / 12.5 / 12.5 |
+| visible objects, mean / max | 272 / 333, 271 / 328, 272 / 329 |
+| frame interval median / p95 | 16.7 / 16.8, 16.7 / 33.3, 16.7 / 50 ms |
+
+| endless wave 20 (about 103 enemies), 2 runs | |
+|---|---|
+| script ms per frame | 30.4 / 28.7 |
+| Graphics rebuild ms per frame | 6.35 / 6.02 |
+| rebuild share of script | 20.9 / 21.0 % |
+| shapes rebuilt per frame | 281 / 281 |
+| contexts rebuilt per frame | 29.2 / 29.0 |
+| visible objects, mean / max | 1176 / 1302, 1167 / 1305 |
+| frame interval median / p95 | 33.3 / 50.1, 33.3 / 50 ms |
+
+**Horde.** The quiet run (8.83 ms) matches S18's 8.54–8.70 ms on b7d9043. The two slower runs are load,
+not code: the counts are the same in all three, and only the milliseconds and the p95 interval move.
+After S18, S19, S20, S22 and T01–T10, the horde opener costs what it did before batch 1. That is the
+number S08 wanted repeated on a quiet machine: its 17.9–51.9 ms were load. Its shape and context
+counts, 90–107 and 14, were from before later work cut them; they now sit at 47 and 12.5.
+
+**Endless wave 20.** This is the measurement S18 batch 2 did not get. With about 103 enemies on the
+field, a frame costs about 29–30 ms of script under 4x CPU slowdown, so roughly 7–8 ms on the real
+CPU. Rendering holds 30 fps (median interval 33.3 ms). Graphics rebuilds take 21% of the script,
+against 14–18% in S08's endless runs. There are about 1170 visible objects; S08's tables had no object count to set against them. S08's endless milliseconds (112–163) were all load and cannot be compared.
+There is no older quiet-machine endless number, so this one is the baseline for the 10% rule from
+here on.

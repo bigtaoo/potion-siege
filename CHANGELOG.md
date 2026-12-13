@@ -32,7 +32,7 @@ What each platform runs, and what changed between the builds players got. Newest
   (scripts/bundleBudget.mjs). S02 set it at 310 KB; the owner raised it to 316 KB on 2026-12-08 (43c851b: S09's particle
   atlas and ground detail, S11's story) and to 318 KB the same day (9570b77: S13's proof hooks on top of S10 and S15).
   docs/perf.md says what the bytes bought. Raise it only on purpose, with a line there. The 1.0.0 sizes are in the 1.0.0 section below,
-the sizes after round two (T02 took about 10.4 KB off every build) under Unreleased.
+the sizes after round two (T02 took about 10.4 KB off every build) under 1.0.1.
 
 ## Live now (2026-12-11)
 
@@ -46,11 +46,18 @@ the sizes after round two (T02 took about 10.4 KB off every build) under Unrelea
 | iOS | not on the App Store; TestFlight 1.0 (18) | 0.0.1+828c7ed | 2026-10-22 | docs/ios.md |
 | Android | none: debug builds only, no Play account | — | — | docs/android.md |
 
-## Unreleased — local main after the 1.0.0 tags (round two, 2026-12-12 to 12-13)
+## Unreleased
 
-Round two's first wave (docs/plan-2026-12b.md, T01 to T06) merged into local main after the tags at 23f2d7f.
-Nothing here is pushed, packaged or uploaded; the 1.0.0 packages do not have it. T08 (legal pages, packaged
-remote table) merged after T06, T07 (unlock pacing) after T08.
+Nothing yet.
+
+## 1.0.1 — packaged 2026-12-13, not uploaded yet
+
+Round two (docs/plan-2026-12b.md): T01 to T06, then T08 (legal pages, packaged remote table), T07 (unlock
+pacing) and T10 (kill switches, release rehearsal), all on local main after the 1.0.0 tags at 23f2d7f.
+Packaged by T10 from a clean tree; local tags `playgama-v1.0.1`, `cg-v1.0.1`, `yandex-v1.0.1`, `ios-v1.0.1`
+(not pushed: pushing `ios-v*` starts a TestFlight build). Nothing pushed or uploaded; the release order is
+docs/release.md section 10. Android's `versionName` is 1.0.1, `versionCode` 2; iOS's native
+`MARKETING_VERSION` stays 1.0 until it is set in Xcode.
 
 - A lazy chunk that fails to load is tried again after 2, 4, 8, 16 and 30 s, and the player sees a note in
   their language while it is missing (T02, 7a6a5d6).
@@ -85,14 +92,25 @@ remote table) merged after T06, T07 (unlock pacing) after T08.
   The daily challenge stays at 3, poison at 5. The schedule is a generated table in docs/design.md section 17
   (T07, 0e6e584). The economy model moves casual stage 50 from day 24 to day 25, the other profiles not at
   all; the main chunk is the same to 0.1 KB.
+- Kill switches: timed events, web purchases and the social features (friends, duels, share strip) can each
+  be turned off on their own, by the signed remote table (`flags.events`, `flags.iap`, `flags.social` set to
+  false) or for good in one build (`PS_OFF=events,iap,social`). Events still pay out what a player holds at
+  their close; paid orders still settle at launch; iOS's StoreKit ad-free card is not under `iap`
+  (`src/sim/killSwitch.ts`, docs/release.md section 9; T10, 1ff9629). The server's `remoteKeys.mjs` learns
+  the three flags, so its hand-install hash changes (docs/release.md section 7).
+- Docs: 晶石 for the currency in the docs, legal pages and generated blocks; event tables are written with
+  `minCleared` 7 or more since timed events open after stage 7 (T10, 109fa1b).
+- docs/perf.md: framecost on a quiet machine, the numbers S08 and S18 left open (T10).
 
-Checked on 2026-12-13 (T06, on local main 5f8282a merged with T06's docs):
+Checked on 2026-12-13 (T10, on the 1.0.1 commit):
 
 | Check | Result |
 | --- | --- |
-| `npm run check` | typecheck, lint, file length, line width, gdd, the quick guard and all five builds pass; 4083 of 4083 unit tests in 465 files, no time-outs |
-| Main chunk, gzip (budget 318 KB) | CrazyGames 296.3 · Yandex 297.2 · Playgama 298.1 · iOS 303.6 · Android 307.4 KB (1.0.0 at 23f2d7f: 306.6 · 307.5 · 308.4 · 314.0 · 317.9) |
-| `npm run visual`, `npm run smoke` | not run again by T06, which changed only docs; T03 ran them on its merge with T05 (20/20 and 5/5) |
+| `npm run check` | typecheck, lint, file length, line width, gdd, the quick guard and all five builds pass; 4099 of 4099 unit tests in 467 files, no time-outs |
+| Main chunk, gzip (budget 318 KB) | CrazyGames 296.8 · Yandex 297.7 · Playgama 298.6 · iOS 304.2 · Android 308.0 KB. The kill switches add 35 to 65 bytes per build over f7550dd (CrazyGames 297393 → 297428 B, Playgama 299106 → 299142, Yandex 298260 → 298317, iOS 304644 → 304691, Android 308374 → 308439). 1.0.0 at 23f2d7f: 306.6 · 307.5 · 308.4 · 314.0 · 317.9 |
+| `npm run visual` | 20 of 20 scenes as the baselines; none re-made |
+| `npm run smoke` | run on the packages built from this commit; the result is in the next commit |
+| `npm run framecost` | horde opener 8.8 ms script per frame on a quiet run; endless wave 20, 29 to 30 ms (docs/perf.md, "1.0.1 on a quiet machine") |
 
 ## 1.0.0 — packaged 2026-12-11, not uploaded yet
 
