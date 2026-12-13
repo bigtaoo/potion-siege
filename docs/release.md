@@ -289,6 +289,7 @@ f4edf1315bf8df301bf3de2a605ebb71c3fbd91b9ea0db30885d1c16f2339db0  saveVault.mjs
 
 **4. 平台，一个一个来**
 
+- 1.0.1 的三个 zip 在主检出的 `ref/release/1.0.1/`（不进 git），构建 `1.0.1+0fcc5cc`；源码映射在 `maps/1.0.1+0fcc5cc/`
 - [ ] Playgama：`playgama-v1.0.1` 的 zip → 上传 → 沙盒（`publish_for_qualification`，**负责人点头**）→ 目录（`send_playgama_catalog_update`，**负责人点头**）；
   第 1 节全部。3.3.2 的声音文件没到位之前不传
 - [ ] Yandex：合同、草稿、CSP、排行榜、商品都齐了以后，上传 `yandex-v1.0.1` 的 zip（第 3 节）

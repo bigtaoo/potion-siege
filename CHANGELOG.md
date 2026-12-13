@@ -55,7 +55,8 @@ Nothing yet.
 Round two (docs/plan-2026-12b.md): T01 to T06, then T08 (legal pages, packaged remote table), T07 (unlock
 pacing) and T10 (kill switches, release rehearsal), all on local main after the 1.0.0 tags at 23f2d7f.
 Packaged by T10 from a clean tree; local tags `playgama-v1.0.1`, `cg-v1.0.1`, `yandex-v1.0.1`, `ios-v1.0.1`
-(not pushed: pushing `ios-v*` starts a TestFlight build). Nothing pushed or uploaded; the release order is
+(not pushed: pushing `ios-v*` starts a TestFlight build), all on 0fcc5cc, build `1.0.1+0fcc5cc`. The zips are
+kept in the main checkout under `ref/release/1.0.1/` (not in git), the hidden source maps under `maps/1.0.1+0fcc5cc/`. Nothing pushed or uploaded; the release order is
 docs/release.md section 10. Android's `versionName` is 1.0.1, `versionCode` 2; iOS's native
 `MARKETING_VERSION` stays 1.0 until it is set in Xcode.
 
@@ -108,8 +109,8 @@ Checked on 2026-12-13 (T10, on the 1.0.1 commit):
 | --- | --- |
 | `npm run check` | typecheck, lint, file length, line width, gdd, the quick guard and all five builds pass; 4099 of 4099 unit tests in 467 files, no time-outs |
 | Main chunk, gzip (budget 318 KB) | CrazyGames 296.8 · Yandex 297.7 · Playgama 298.6 · iOS 304.2 · Android 308.0 KB. The kill switches add 35 to 65 bytes per build over f7550dd (CrazyGames 297393 → 297428 B, Playgama 299106 → 299142, Yandex 298260 → 298317, iOS 304644 → 304691, Android 308374 → 308439). 1.0.0 at 23f2d7f: 306.6 · 307.5 · 308.4 · 314.0 · 317.9 |
-| `npm run visual` | 20 of 20 scenes as the baselines; none re-made |
-| `npm run smoke` | run on the packages built from this commit; the result is in the next commit |
+| `npm run visual` | 20 of 20 scenes as the baselines, on 0fcc5cc; none re-made |
+| `npm run smoke` | 5 of 5 (web, CrazyGames, iOS, Playgama, Yandex), each run alone on the packages built from 0fcc5cc; every one fighting from 0.7 s at the latest, about 30 s each |
 | `npm run framecost` | horde opener 8.8 ms script per frame on a quiet run; endless wave 20, 29 to 30 ms (docs/perf.md, "1.0.1 on a quiet machine") |
 
 ## 1.0.0 — packaged 2026-12-11, not uploaded yet

@@ -22,7 +22,7 @@
 | 网页 p.gamestao.com | **在线**，0.0.1+89daf9f，2026-12-07 起 | 线上页面信标的 `b=`。之后 `origin/main` 只多了 d0710e9（纯文档，`deployNeeded` 不部署），所以没有新部署 |
 | 遥测和存档服务器 ps.gamestao.com | **在线**，机器上的文件 = `origin/main`（12-04 加固 16c315b 手装后核对过哈希） | S03 以来的服务器改动（备份、恢复、部署核对、远程配置 `/c`、回放证明 `/p`、好友 `/f`、对决 `/d`、内购 `/iap`、`android` 主机，第二轮 T01 的证明加固和每小时任务 `hourly.mjs`）都只在本地 `main`，**没装**。手装清单见 [release.md](release.md) 第 7 节 |
 | CrazyGames | **未上线**：2026-11-04 提交 Basic Launch，11-05 以「quality」被拒；之后没有再提交 | [crazygames-retro.md](crazygames-retro.md)。1.0.1 包已打好、本地标签 `cg-v1.0.1`，未上传 |
-| Yandex Games | **未上传**：仓库、CHANGELOG 和负责人的回复里都没有上传记录（截至 2026-12-11） | 1.0.1 包 `potion-siege-yandex.zip` 已打好、本地标签 `yandex-v1.0.1`；负责人步骤见 [release.md](release.md) 第 3 节 |
+| Yandex Games | **未上传**：仓库、CHANGELOG 和负责人的回复里都没有上传记录（截至 2026-12-11） | 1.0.1 包 `potion-siege-yandex.zip` 已打好（主检出 `ref/release/1.0.1/`）、本地标签 `yandex-v1.0.1`；负责人步骤见 [release.md](release.md) 第 3 节 |
 | iOS | TestFlight 1.0 (18)，来自 828c7ed（2026-10-22），AdMob `live` 关；**没有提交 App Review**，App Store 上没有 | [ios.md](ios.md) Release 一节。1.0.1 的网页层 T10 打好、本地标签 `ios-v1.0.1`（**不能推**：推送 `ios-v*` 会开 TestFlight 构建）；真机还没核对测试广告、同意弹窗、沙盒购买和恢复 |
 | Android 原生 | 只有调试包（S15，本地 main 5824d47，未推）；**没有 Play 账号**，没上传过 | [android.md](android.md)；1.0.1 网页层 T10 打好（`versionName` 1.0.1、`versionCode` 2，不打标签：S02 的标签只给四个上传平台）；上架步骤 [release.md](release.md) 第 6 节 |
 | itch.io / Newgrounds | 打包脚本有；仓库里没有上传记录 | — |
@@ -92,7 +92,7 @@
 | `npm run check`：类型、lint、文件 ≤ 500 行、行宽 ≤ 160、单元测试、文档生成核对、五个平台构建 | S00 起在 `main`；2026-12-13 T10 在 1.0.1（T01～T08 和总开关合并后）全量跑过：467 个文件 4099 条测试全过，没有超时，结果见 [CHANGELOG.md](../CHANGELOG.md)「1.0.1」 |
 | 主包预算 | gzip 318 KB（`scripts/bundleBudget.mjs`）。T02 把各平台主包减了约 10.4 KB，Android 317.9 → 307.4；各构建的实际大小见 CHANGELOG「1.0.1」 |
 | 覆盖率 | 有下限和夜间任务；数字看 `npm run coverage` |
-| 冒烟、画面回归 | `npm run smoke`（网页、CrazyGames、iOS、Playgama、Yandex 五个包，平台 SDK 用假实现）在 CI 每次推送跑；`npm run visual` 20 张基准图（`visual/win32/`，2026-12-11 为 S20 的通行证按钮重做了主页 11 张）；T10 在 1.0.1 上 20/20 和基准一样，没重做。`nightly-browser.yml` 还没在 GitHub 的机器上跑过 |
+| 冒烟、画面回归 | `npm run smoke`（网页、CrazyGames、iOS、Playgama、Yandex 五个包，平台 SDK 用假实现）在 CI 每次推送跑；`npm run visual` 20 张基准图（`visual/win32/`，2026-12-11 为 S20 的通行证按钮重做了主页 11 张）；T10 在 1.0.1（0fcc5cc）上画面 20/20 和基准一样，没重做；冒烟 5/5，每个包单独跑。`nightly-browser.yml` 还没在 GitHub 的机器上跑过 |
 | 发布标识 | 1.0.1（T10）；每个平台包一个本地标签 `<平台>-v<版本>`，不推送（S02）；1.0.0 和 1.0.1 的标签都在本地 |
 | 回放版本 | `REPLAY_VERSION` 12（`src/sim/replay.ts`）：11 来自毒、藤重调 589cd5b，12 来自 S19 符文 18e6de9；版本不同的回放放不了，服务器的证明也认不了（`runProof.ts`） |
 | 存档版本和迁移链 | `SAVE_VERSION` 5（`src/sim/metaSchema.ts`），旧档一路迁上来：1（没有版本号的老档）→ 2（线上 da29a68 就是 2）→ 3 S17 卡和宝箱 24e3c38 → 4 S20 活动和通行证 c1474ab → 5 S21 内购 e1a1a51。S19 符文没有升版本。`src/sim/saveChain.test.ts` 用线上真实形状的 1 号（bb62eb5）和 2 号（da29a68）存档样本（`src/sim/saveFixtures/`）一路迁到 5（T05） |
