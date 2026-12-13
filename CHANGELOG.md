@@ -34,11 +34,12 @@ What each platform runs, and what changed between the builds players got. Newest
   docs/perf.md says what the bytes bought. Raise it only on purpose, with a line there. The 1.0.0 sizes are in the 1.0.0 section below,
 the sizes after round two (T02 took about 10.4 KB off every build) under 1.0.1.
 
-## Live now (2026-12-11)
+## Live now (2026-12-13)
 
 | Platform | Live commit | Build | Since | Source |
 | --- | --- | --- | --- | --- |
-| Web, p.gamestao.com | 89daf9f | 0.0.1+89daf9f | 2026-12-07 | the live page's beacon `b=` |
+| Web, p.gamestao.com | 1a348f7 | 1.0.1+1a348f7 | 2026-12-13 | the live page's `b=`; CI run 49136490099 deploy-web |
+| Server, ps.gamestao.com | 1a348f7 | — | 2026-12-13 | hand files installed by hand, modules by CI run 49136490099; every hash on the box checked against the repo |
 | Playgama catalog | da29a68 | 0.0.1+da29a68 | 2026-12-03 12:33 UTC | Playgama console, release of archive `potion-siege-0.0.1-da29a68` |
 | Playgama sandbox | c5f65df | 0.0.1+c5f65df | 2026-10-28 | Playgama console (`get_publications`) |
 | CrazyGames | none: the Basic Launch was rejected on 2026-11-05. Which build was in review, e5dd0e2 or b2c38b7, was not written down at the time | — | — | ref/store/crazygames/SUBMIT.md, telemetry |

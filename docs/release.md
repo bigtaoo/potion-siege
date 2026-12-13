@@ -102,7 +102,7 @@
 
 - [ ] 开 Google Play 开发者账号（一次性 25 美元，个人账号要身份验证；2023 年后新的个人账号要先找 12 个测试者封闭测试 14 天才能上正式版，以 Play 当时的规定为准）
 - [ ] AdMob 里建 Android 应用和激励、插屏两个单元；填进 `AndroidManifest.xml` 的 `APPLICATION_ID` 和 `AdMob.java` 的 `LIVE_*`，把 `LIVE` 改成 `true`。AdMob「隐私和消息」里给欧盟配 GDPR 同意表单。**不要自己点真广告**
-- [ ] 服务器装上 `HOSTS` 含 `android` 的 `server/collector.mjs`（代码已改），否则线上仍丢掉 Android 的开页信标；事件和排行榜已经收 `android`
+- [x] 服务器装上 `HOSTS` 含 `android` 的 `server/collector.mjs`（2026-12-13 随 1a348f7 部署）（代码已改），否则线上仍丢掉 Android 的开页信标；事件和排行榜已经收 `android`
 - [ ] 隐私政策 `public/privacy.html` 加上 Android：AdMob/UMP、SharedPreferences 里的存档镜像、本地提醒
 
 正式包（负责人）：
@@ -157,7 +157,7 @@ c53381b55c37f05c2855f8edd4e93dae166071ece6e9a88fa26cc763a06ae48e  socialStore.mj
 
 ```
 916f68487bc0909fffa6096188bef20bcbd2754d9926119b22ea138ae64d8971  cgToken.mjs
-c013c413dc8cf5acabfc0e9bb7c91ebfe83a60a52e44cf1675640c88d8c25739  collector.mjs        T01 的 HOSTS 加 yandex + T04 的 chest_open，最终值
+bfcf858466c02435eb5ed0919e21a33d77a9f4d3eb0da7adb63980c14ddbfd23  collector.mjs        T01 的 HOSTS 加 yandex + T04 的 chest_open + T09 导出 `desk`，最终值
 2e651ede8d215626414e6083ff7106d99d184b11a5ea981bd594d20eb4ce8a9d  collectorLimits.mjs
 511cdde02a35086a6647fe733578b1beeb7b11874fdd0163ca7ad5a409b7c8d1  eventFiles.mjs
 d2f03c357482d71e67f314ad01ba2d06c3b3884af87b6150cc3ea4fa7e7f69ec  leaderboard.mjs      T01：没改行的提交每小时 flush
@@ -165,7 +165,7 @@ ebec715a09cdeb6261c72916fec19a0035e7912ac2cbf6a0a83cdaa7ac5dfd0d  replayShelf.mj
 f4edf1315bf8df301bf3de2a605ebb71c3fbd91b9ea0db30885d1c16f2339db0  saveVault.mjs
 ```
 
-这些哈希是 T10 分支（1.0.1，T07、T08 已合）的，2026-12-13 重算：和第 7 节上一版比只有 `remoteKeys.mjs` 变了（kill switch 的 `events`、`iap`、`social` 三个 flag），`collector.mjs` 仍是 `c013c413…`，手装的三个文件从 12-11 起没变。推送前用上面的命令按要推的提交再算一遍，不要照抄。
+这些哈希是 T10 分支（1.0.1，T07、T08 已合）的，2026-12-13 重算：和第 7 节上一版比只有 `remoteKeys.mjs` 变了（kill switch 的 `events`、`iap`、`social` 三个 flag），手装的三个文件从 12-11 起没变。T09 之后 `collector.mjs` 是 `bfcf8584…`（测试要等 `desk.idle`，所以导出 `desk`）。2026-12-13 已装：手装文件手装、模块由推送 1a348f7 的 CI 部署，机器上的全部哈希和仓库一致。推送前用上面的命令按要推的提交再算一遍，不要照抄。
 
 ## 8. 1.0.0 负责人要做的事（2026-12-11）
 
