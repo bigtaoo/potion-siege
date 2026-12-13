@@ -1,6 +1,6 @@
 # 文档索引
 
-**常青。** 加、删、改名一份文档时同步改这里。最后核对：2026-12-12。
+**常青。** 加、删、改名一份文档时同步改这里。最后核对：2026-12-13（第二轮 T01～T05 合并之后）。
 
 ## 1. 阅读顺序
 
@@ -23,7 +23,7 @@
 | 加事件、读数据 | [events.md](events.md)，然后 data-check 技能 |
 | 发版本 | [release.md](release.md)、[store-listing.md](store-listing.md)、[store/README.md](../store/README.md)、[ios.md](ios.md)、[android.md](android.md)、[CHANGELOG.md](../CHANGELOG.md) |
 | 接下来做什么 | [plan-2026-12b.md](plan-2026-12b.md)、[STATUS.md](STATUS.md) |
-| 为什么现在是这样 | `ref/design/` 里按日期的报告和 S16～S22 的设计稿（第 3 节）、[plan-2026-12.md](plan-2026-12.md) 各节的「结果」 |
+| 为什么现在是这样 | `ref/design/` 里按日期的报告和 S16～S22 的设计稿（第 3 节）、[plan-2026-12.md](plan-2026-12.md) 和 [plan-2026-12b.md](plan-2026-12b.md) 各节的「结果」 |
 
 ## 2. `docs/` 和 `ref/design/` 的分工
 

@@ -119,10 +119,10 @@
 - [ ] Play Billing 去广告卡（S21）
 - [ ] 热更新：`ota-android` 工作流把网页层发到 `https://ps-ota.gamestao.com/android/manifest.json`（工作流和托管归 S12/S13），规则照 iOS
 
-## 7. 服务器手装（1.0.0，2026-12-11 核对）
+## 7. 服务器手装（1.0.0，2026-12-13 按本地 `main` 重算）
 
 机器上的文件 = `origin/main` d0710e9。本地 `main` 推送之前，负责人按 `server/README.md`「Installing the hand files」先装三个手装文件并核对哈希，
-再推送；14 个新模块和 7 个从 `scripts/` 搬进 `server/` 的模块由 CI 部署（`Dockerfile` 复制 `*.mjs`），推送后核对 `box-sha256` 行。
+再推送；15 个新模块和 7 个从 `scripts/` 搬进 `server/` 的模块由 CI 部署（`Dockerfile` 复制 `*.mjs`），推送后核对 `box-sha256` 行。
 哈希按 LF 行尾算：`tr -d '\r' < server/<f> | sha256sum`。
 
 手装文件（3 个）：
@@ -133,19 +133,20 @@
 de89250e0cb73a2da33f9c32936d2742b067e0943e8ff70578a74b09c927597b  ci-deploy.sh
 ```
 
-新模块（14 个，CI 部署）：
+新模块（15 个，CI 部署）：
 
 ```
 4bca20ba88ed9c3b6b007e080d4858bbc64c1e03f338b62ce8d3dc0ae6a09007  backup.mjs        S03 每晚备份
 b88354476fcec0abbbb08c0a98fdd657cb8d9cc95e808c7b3f5480159a33ab40  boardTrust.mjs    S13 / S21 不可信名单
-f56b98ee6d023a884518d2947edfcddb4c65e187226f7f6514ed397c507c1034  duels.mjs         S22 /d
+b9ccbab86530abc37bbe321e9a0bb861d05c3e0ab9e3d005bc0d977d0cb97c9b  duels.mjs         S22 /d（T01：发起方按榜单规则查）
 7563023892d1d63109439147641df6e9ca196a630786a62a990ca18ad82f4fdd  eventKeys.mjs     S18 事件字段
 c30ac0d3df0ea2614c5778df613fbe1808f0d6691cd1fcf0afb35f42ad45b483  friends.mjs       S22 /f
-4489f3932c99b1c58a791eb30a4cd152b4a1875e420b903d655ffb39c48d3c53  iap.mjs           S21 /iap
-c368b1f39897d4670742cf637f3e235f19b0af59de974a91cf4b66e2269b7467  proofCheck.mjs    S13 回放证明
-15c692e9988b380a306538b7c46fce1cb3eabe6ee8f4d5b62fb4ec1a42bcf6ba  proofDesk.mjs     S13 /p
-768086df299b035fd28da11c71a496ab90c4d3c6fee630b870e7ab30a09480ba  proofWorker.mjs   S13
-1d77273b75e34188e4ca54703cccd6910387ab293a1885fa85d37f595086cdaf  remoteConfig.mjs  S12 /c
+f04988ccbbaaf7d7267ccab199010baabc618dce58b8ad8e5f1bcdc8973119df  hourly.mjs        T01 每小时的清理和证明重试
+3c0877b514db38f7aaed062593839c996392752cdd36f3ff81aff3808418ed21  iap.mjs           S21 /iap（T01：Playgama 订单号取校验回复）
+3f3266a5cedb71df374d66f498cb3c810311ed0b86e6ab605b457fff8b0bc0c6  proofCheck.mjs    S13 回放证明（T01：10 s / 48 MB）
+55e7098047d29442be80dc1d524b66a480129d1b67bd5abe7c2d6e96a9535c02  proofDesk.mjs     S13 /p（T01：先落盘再出队、每地址 10 条）
+8b5dead1e12e67bb79df9c48bb81b35ecf063e349e7c79236ed90f3d22a8f461  proofWorker.mjs   S13
+67be293767cd621c2a3b844db73940e123738328b9b7bfdfa76903e8e753416b  remoteConfig.mjs  S12 /c（T01：servedSets）
 02ceb16672fa3e1a37e85e309e4ea1a917b6c202607d9feb5eb957392125b308  remoteKeys.mjs    S12
 29a918e7929babfe838be9018452a90be62bdefbed374f16ad0ead529a4d62cf  restore.mjs       S03 恢复
 cd31e728e5c5531bff766016fede9ff1da7291b0e0c6e539ff26acc605d86e53  s3.mjs            S03 R2 签名
@@ -156,15 +157,15 @@ c53381b55c37f05c2855f8edd4e93dae166071ece6e9a88fa26cc763a06ae48e  socialStore.mj
 
 ```
 916f68487bc0909fffa6096188bef20bcbd2754d9926119b22ea138ae64d8971  cgToken.mjs
-b37dd05a329b147ed260c1a87b9179c8f03a413c7619c615d120f1c05851a61c  collector.mjs
+c013c413dc8cf5acabfc0e9bb7c91ebfe83a60a52e44cf1675640c88d8c25739  collector.mjs        T01 的 HOSTS 加 yandex + T04 的 chest_open，最终值
 2e651ede8d215626414e6083ff7106d99d184b11a5ea981bd594d20eb4ce8a9d  collectorLimits.mjs
 511cdde02a35086a6647fe733578b1beeb7b11874fdd0163ca7ad5a409b7c8d1  eventFiles.mjs
-6246f084bf5204af4d08625a42ac1498f06b82cb238eee04cdfa1b9731bcdd68  leaderboard.mjs
+d2f03c357482d71e67f314ad01ba2d06c3b3884af87b6150cc3ea4fa7e7f69ec  leaderboard.mjs      T01：没改行的提交每小时 flush
 ebec715a09cdeb6261c72916fec19a0035e7912ac2cbf6a0a83cdaa7ac5dfd0d  replayShelf.mjs
 f4edf1315bf8df301bf3de2a605ebb71c3fbd91b9ea0db30885d1c16f2339db0  saveVault.mjs
 ```
 
-这些哈希是 2026-12-11 本地 `main` 的；推送前用上面的命令按要推的提交重算一遍，不要照抄。
+这些哈希是 2026-12-13 本地 `main` 的（T01～T05 合并、T06 合并之前；手装的三个文件从 12-11 起没变）；推送前用上面的命令按要推的提交重算一遍，不要照抄。T07、T08 还在各自分支上，它们要是改了 `server/`，合并后要重算。
 
 ## 8. 1.0.0 负责人要做的事（2026-12-11）
 
@@ -172,7 +173,7 @@ f4edf1315bf8df301bf3de2a605ebb71c3fbd91b9ea0db30885d1c16f2339db0  saveVault.mjs
 
 **服务器（所有平台共用，先做）**
 
-- [ ] 按第 7 节装三个手装文件、核对哈希，然后推送本地 `main`（推送才会部署 21 个模块和网页）
+- [ ] 按第 7 节装三个手装文件、核对哈希，然后推送本地 `main`（推送才会部署 22 个模块和网页）
 - [ ] R2：按 `server/README.md`「Setting up the bucket (once)」建 EU 桶和只限该桶的令牌，把五行 `PS_R2_*` 写进机器上的 `.env`；然后做一次恢复演练（「Restoring, and the drill」，本地那一半 S03 做过）
 - [ ] 远程配置签名密钥（S12）：`node scripts/remoteConfig.mjs keygen <仓库外的文件夹>`，私钥放进密码管理器，公钥贴进 `src/remote/publicKey.ts` 的 `REMOTE_PUBLIC_KEY` 再出包。不设这一步，游戏不拉远程表，S20 的限时活动也不会开
 - [ ] 第一张活动表（S20）：密钥设好之后按 `server/README.md`「Limited-time events」签名并放到机器上

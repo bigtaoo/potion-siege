@@ -186,7 +186,9 @@ CG 的参照线：桌面转化 0.63、触屏 0.2857、时长 12 分钟（`CG` �
 
 D1 / D7 = 在安装后自然日第 1 / 第 7 天出现 `session_start` 的玩家比例，自然日由事件的 `day` 字段给出。
 
-### 6.4 系统到达率（`scripts/reportReach.mjs`）——草稿，T04 写，交给 T06 合进正文
+### 6.4 系统到达率（`scripts/reportReach.mjs`）
+
+`npm run report` 在新手引导漏斗之后打印「System reach」表（2026-12-12 T04 起）。测试 `src/analytics/reportReach.test.ts` 钉住表的行，以及目标关的关号和 `src/sim/armyHooks.ts` 一致。
 
 **分母：** 主线（`run_start` 的 `cause` 为 first / again / next / autoplay）开过第 5 关或更后面的玩家。挑战、无尽、对决、活动的局不算。
 
@@ -212,4 +214,4 @@ D1 / D7 = 在安装后自然日第 1 / 第 7 天出现 `session_start` 的玩家
 - 分母先去掉爬虫（默认）、自己和测试机（手动，见第 5 节）。只玩了一两天的玩家还没机会走到后面的系统：新版本上线头几天，目标关、通行证这类后期行偏低是正常的。
 - 不能下结论的情况：分母不到 10 人；该行事件标了 `no such event`；版本中途换过（同一个人前后两个包）；样本里大半是同一来源的试玩。
 
-**Playgama：** 规则 1.2.4 之后 Playgama 包只经 Bridge 发统计，不进我们的收集器，所以这张表在 Playgama 上读不出来。现在 `src/platform/playgama/bridgeSink.ts` 只把 `tutorial_step`、`tutorial_end`、`guide_step`、`idle_hint`、`first_input`、`run_start`、`run_end`、`run_quit`、`run_hidden` 映射给 Bridge，上表要的事件一个都没有。控制台的总览（开发者控制台 MCP `get_game_telemetry_analytics`，或控制台「Telemetry」页）按事件名给 `unique_users`，按字段取值的分布只给事件数、不给人数。所以要在 Playgama 读这张表，得在 Bridge 上每个系统各发一个只在存档到过第 5 关后、每页最多一次的事件（建议名 `reach_stage5`、`system_pass`、`system_event`、`system_rune`、`system_chest`、`system_shop`、`system_buy`、`system_friend`、`system_duel`、`system_share`、`system_goal`）。这要改 Playgama 包的主包，T02 腾出预算之前不做。做了以后的固定查询：对该游戏调用 `get_game_telemetry_analytics`，时间从该版上线时刻（UTC）到现在，读 `reach_stage5` 的 `unique_users` 作分母、各 `system_*` 的 `unique_users` 作分子，再按上面的读法读。
+**Playgama：** 规则 1.2.4 之后 Playgama 包只经 Bridge 发统计，不进我们的收集器，所以这张表在 Playgama 上读不出来。现在 `src/platform/playgama/bridgeSink.ts` 只把 `tutorial_step`、`tutorial_end`、`guide_step`、`idle_hint`、`first_input`、`run_start`、`run_end`、`run_quit`、`run_hidden` 映射给 Bridge，上表要的事件一个都没有。控制台的总览（开发者控制台 MCP `get_game_telemetry_analytics`，或控制台「Telemetry」页）按事件名给 `unique_users`，按字段取值的分布只给事件数、不给人数。所以要在 Playgama 读这张表，得在 Bridge 上每个系统各发一个只在存档到过第 5 关后、每页最多一次的事件（建议名 `reach_stage5`、`system_pass`、`system_event`、`system_rune`、`system_chest`、`system_shop`、`system_buy`、`system_friend`、`system_duel`、`system_share`、`system_goal`）。这要改 Playgama 包的主包；T02（2026-12-12）已让各平台主包少了约 10 KB，做不做由负责人定，还没做。做了以后的固定查询：对该游戏调用 `get_game_telemetry_analytics`，时间从该版上线时刻（UTC）到现在，读 `reach_stage5` 的 `unique_users` 作分母、各 `system_*` 的 `unique_users` 作分子，再按上面的读法读。
