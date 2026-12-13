@@ -7,8 +7,9 @@
 // It also fails a dist without THIRD-PARTY-NOTICES.txt.
 // Adapted from D:\standing\build\smoke.mjs.
 // Each portal SDK is a fake served in place of its script (CrazyGames' and Playgama's CDN, Yandex's
-// same-origin /sdk.js), and every other outside request (the collector, the open beacon) is answered
-// empty, so the test needs no network and sends nothing.
+// same-origin /sdk.js), the Android shell's bridge a fake put in the page first (and its save
+// mirror must hold the save after the fight), and every other outside request (the collector, the
+// open beacon) is answered empty, so the test needs no network and sends nothing.
 //   npm run smoke                       every dist below (build them first)
 //   npm run smoke -- web ios            just those
 //   SMOKE_SECONDS=10 npm run smoke
@@ -23,8 +24,10 @@ const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const SECONDS = Number(process.env.SMOKE_SECONDS) || 30;
 
 /** Each build: the folder served as the site's root (vite.config.js, vite.crazygames.config.js,
- *  vite.ios.config.js, vite.playgama.config.js, vite.yandex.config.js). */
-const TARGETS = { web: 'dist', crazygames: 'dist-crazygames', ios: 'dist-ios', playgama: 'dist-playgama', yandex: 'dist-yandex' };
+ *  vite.ios.config.js, vite.playgama.config.js, vite.yandex.config.js, vite.android.config.js). */
+const TARGETS = {
+  web: 'dist', crazygames: 'dist-crazygames', ios: 'dist-ios', playgama: 'dist-playgama', yandex: 'dist-yandex', android: 'dist-android',
+};
 
 const MIME = {
   '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
@@ -123,6 +126,34 @@ const FAKE_YANDEX = `(() => {
   window.YaGames = { init: () => Promise.resolve(sdk) };
 })();`;
 
+// The Android shell's bridge v2 (android/.../PSBridge.java, src/platform/android/androidBridge.ts),
+// which the shell adds to the page before any script runs: so it is an init script here, not a
+// request answered. Its save mirror keeps to window.__kv (what SharedPreferences ps.kv holds); AdMob
+// has said no ads (no consent answer offline), reminders were never asked for.
+const FAKE_ANDROID = `(() => {
+  const kv = (window.__kv = {});
+  window.PSAndroid = {
+    version: () => 2,
+    saved: () => JSON.stringify(kv),
+    save: (k, v) => { kv[k] = String(v); },
+    openUrl() {},
+    languages: () => JSON.stringify(['en-US']),
+    device: () => 'smoke Pixel Android 16',
+    adState: () => JSON.stringify({ status: 'off', rewarded: false, interstitial: false, privacyOptions: false, error: 'smoke' }),
+    showAd() {},
+    adPrivacy() {},
+    notifyState: () => JSON.stringify({ status: 'unknown' }),
+    notifyAsk() {},
+    notifySchedule() {},
+    notifyCancel() {},
+  };
+})();`;
+/** Scripts a shell puts in the page before the game's own. */
+const INIT = { android: FAKE_ANDROID };
+/** Shells whose save mirror must hold every mb.* key the page stored by the end of the fight (the
+ * first battle writes mb.player, not mb.save yet: what matters is that writes reach the bridge). */
+const MIRROR_CHECK = new Set(['android']);
+
 /** Outside scripts answered with a fake. */
 const FAKES = [[/^https:\/\/sdk\.crazygames\.com\//, FAKE_CRAZYGAMES], [/^https:\/\/bridge\.playgama\.com\//, FAKE_PLAYGAMA]];
 /** Same-origin paths answered with a fake: Yandex serves its SDK from the game's own host. */
@@ -150,6 +181,7 @@ async function smoke(browser, name, root) {
   const origin = `http://127.0.0.1:${server.address().port}`;
   // a phone in portrait, as most players see it
   const context = await browser.newContext({ viewport: { width: 405, height: 720 }, deviceScaleFactor: 1, locale: 'en-US' });
+  if (INIT[name]) await context.addInitScript({ content: INIT[name] });
   const page = await context.newPage();
   const outside = new Set();
   await context.route('**/*', (route) => {
@@ -203,6 +235,12 @@ async function smoke(browser, name, root) {
     const want = PAY_CHECK[name].consumed;
     if (JSON.stringify(pay?.consumed) !== JSON.stringify(want)) problems.push(`settle consumed ${JSON.stringify(pay?.consumed)}, not ${JSON.stringify(want)}`);
     if (!(await page.evaluate(ownsNoads).catch(() => false))) problems.push('the ad-free card was not restored into the save');
+  }
+  if (MIRROR_CHECK.has(name)) {
+    const keys = await page.evaluate(() => ({ kept: Object.keys(window.__kv ?? {}), local: Object.keys(localStorage) })).catch(() => null);
+    const missing = keys?.local.filter((k) => k.startsWith('mb.') && !keys.kept.includes(k)) ?? ['(page gone)'];
+    if (!keys?.kept.length) problems.push("the shell's save mirror stayed empty");
+    else if (missing.length) problems.push(`the shell's save mirror lacks ${missing.join(', ')} (it holds ${JSON.stringify(keys.kept)})`);
   }
   // the page stays open: closing Chrome's contexts can take longer than the test (main exits instead)
   server.closeAllConnections();
