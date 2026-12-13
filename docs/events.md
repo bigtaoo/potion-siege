@@ -111,16 +111,27 @@
 
 ## 4 收集器的路由
 
-收集器是 `server/collector.mjs`，无依赖，在 VPS 上的容器里跑，经 Cloudflare Tunnel 挂在 `https://ps.gamestao.com`。限流和路由分类在 `server/collectorLimits.mjs` 的 `rateOf`。
+收集器是 `server/collector.mjs`，无依赖，在 VPS 上的容器里跑，经 Cloudflare Tunnel 挂在 `https://ps.gamestao.com`。限流和路由分类在 `server/collectorLimits.mjs` 的 `rateOf` 和 `RATES`；下表由 `npm run gdd` 从那里生成（`scripts/gdd/routes.ts`），每分钟每个客户端地址（Cloudflare 给的 `CF-Connecting-IP`）各算各的，超了回 429。没列的路由回 404，`OPTIONS` 回 204。
 
-| 路由 | 做什么 |
-| --- | --- |
-| `POST /e` | 一批玩家事件，按上面的白名单清洗后追加 |
-| `GET /b?…` | 加载信标，见第 3 节 |
-| `POST /r` | 一局的回放（`server/replayShelf.mjs`），过期按天删 |
-| `POST /s`、`POST /s/get` | 存档副本（`server/saveVault.mjs`）。旧的 `GET /s?acct=` 只回 204，不再给出任何存档 |
-| `POST /l`、`GET /l?board=…` | 我们自己的排行榜（`server/leaderboard.mjs`），每个分数都带平台 |
-| `GET /health` | 目录可写且磁盘剩余足够时 200，否则 503，给容器健康检查用 |
+<!-- gdd:begin routes -->
+| 路由 | 限额组 | 每分钟每地址 | 做什么 |
+| --- | --- | --- | --- |
+| `POST /e` | `events` | 240 次 · 1 MB | 一批玩家事件，按第 2 节的白名单清洗后追加 |
+| `GET /b?…` | `events` | 240 次 · 1 MB | 加载信标，见第 3 节 |
+| `POST /r` | `replays` | 20 次 · 4 MB | 一局的回放（`server/replayShelf.mjs`），过期按天删 |
+| `POST /s` | `saves` | 60 次 · 1 MB | 存一份存档副本（`server/saveVault.mjs`） |
+| `POST /s/get` | `saves` | 60 次 · 1 MB | 取回存档副本（凭副本 id 和密钥） |
+| `GET /s?…` | `saves` | 60 次 · 1 MB | 旧的按账号取存档，只回 204，不再给出任何存档 |
+| `POST /l` | `boards` | 30 次 · 32 KB | 提交分数到我们自己的排行榜（`server/leaderboard.mjs`），每个分数都带平台；内购核对不过的副本回 422 |
+| `GET /l?…` | `boards` | 30 次 · 32 KB | 读一张榜（`?board=…`） |
+| `GET /c` | `config` | 30 次 · 无请求体 | 远程配置：负责人签过名的表（`server/remoteConfig.mjs`，`remote.json`），没有或被拒时 204；暴露 `Date` 和 `Age` 给游戏当服务器时间 |
+| `GET /c?…` | `config` | 30 次 · 无请求体 | 同上，带查询串时 |
+| `POST /p` | `proofs` | 20 次 · 4 MB | 无尽和周榜前 50 的回放证明：塔的回放 + 存档 + 周，排队在 `proofs/`，在工作线程里用游戏的模拟重放（`server/proofDesk.mjs`） |
+| `POST /f` | `friends` | 30 次 · 32 KB | 好友码和好友列表（`server/friends.mjs`）：`me`、`list`、`add`、`remove`、`block`、`reset`、`rename` |
+| `POST /d` | `duels` | 20 次 · 4 MB | 好友对决（`server/duels.mjs`）：`send`、`inbox`、`answer`；每局先进证明队列重放 |
+| `POST /iap` | `iap` | 10 次 · 256 KB | 网页内购的订单和平台凭证（`server/iap.mjs`）：Playgama 转其核对接口，Yandex 用 HMAC，iOS 不核对；同一订单只认一次 |
+| `GET /health` | — | — | 目录可写且磁盘剩余足够时 200，否则 503，给容器健康检查用；不计入任何限额 |
+<!-- gdd:end routes -->
 
 设了 `COLLECTOR_DIR`（容器里设了）时每个 UTC 日一个文件 `events-YYYY-MM-DD.ndjson`，超过 14 个月的日文件在每个 UTC 日的第一个请求时删掉，这是隐私政策 §8 承诺的保留期。单日文件和总量另有上限（`server/eventFiles.mjs`，`COLLECTOR_EVENT_BYTES`）。
 
@@ -175,7 +186,9 @@ CG 的参照线：桌面转化 0.63、触屏 0.2857、时长 12 分钟（`CG` �
 
 D1 / D7 = 在安装后自然日第 1 / 第 7 天出现 `session_start` 的玩家比例，自然日由事件的 `day` 字段给出。
 
-### 6.4 系统到达率（`scripts/reportReach.mjs`）——草稿，T04 写，交给 T06 合进正文
+### 6.4 系统到达率（`scripts/reportReach.mjs`）
+
+`npm run report` 在新手引导漏斗之后打印「System reach」表（2026-12-12 T04 起）。测试 `src/analytics/reportReach.test.ts` 钉住表的行，以及目标关的关号和 `src/sim/armyHooks.ts` 一致。
 
 **分母：** 主线（`run_start` 的 `cause` 为 first / again / next / autoplay）开过第 5 关或更后面的玩家。挑战、无尽、对决、活动的局不算。
 
@@ -201,4 +214,4 @@ D1 / D7 = 在安装后自然日第 1 / 第 7 天出现 `session_start` 的玩家
 - 分母先去掉爬虫（默认）、自己和测试机（手动，见第 5 节）。只玩了一两天的玩家还没机会走到后面的系统：新版本上线头几天，目标关、通行证这类后期行偏低是正常的。
 - 不能下结论的情况：分母不到 10 人；该行事件标了 `no such event`；版本中途换过（同一个人前后两个包）；样本里大半是同一来源的试玩。
 
-**Playgama：** 规则 1.2.4 之后 Playgama 包只经 Bridge 发统计，不进我们的收集器，所以这张表在 Playgama 上读不出来。现在 `src/platform/playgama/bridgeSink.ts` 只把 `tutorial_step`、`tutorial_end`、`guide_step`、`idle_hint`、`first_input`、`run_start`、`run_end`、`run_quit`、`run_hidden` 映射给 Bridge，上表要的事件一个都没有。控制台的总览（开发者控制台 MCP `get_game_telemetry_analytics`，或控制台「Telemetry」页）按事件名给 `unique_users`，按字段取值的分布只给事件数、不给人数。所以要在 Playgama 读这张表，得在 Bridge 上每个系统各发一个只在存档到过第 5 关后、每页最多一次的事件（建议名 `reach_stage5`、`system_pass`、`system_event`、`system_rune`、`system_chest`、`system_shop`、`system_buy`、`system_friend`、`system_duel`、`system_share`、`system_goal`）。这要改 Playgama 包的主包，T02 腾出预算之前不做。做了以后的固定查询：对该游戏调用 `get_game_telemetry_analytics`，时间从该版上线时刻（UTC）到现在，读 `reach_stage5` 的 `unique_users` 作分母、各 `system_*` 的 `unique_users` 作分子，再按上面的读法读。
+**Playgama：** 规则 1.2.4 之后 Playgama 包只经 Bridge 发统计，不进我们的收集器，所以这张表在 Playgama 上读不出来。现在 `src/platform/playgama/bridgeSink.ts` 只把 `tutorial_step`、`tutorial_end`、`guide_step`、`idle_hint`、`first_input`、`run_start`、`run_end`、`run_quit`、`run_hidden` 映射给 Bridge，上表要的事件一个都没有。控制台的总览（开发者控制台 MCP `get_game_telemetry_analytics`，或控制台「Telemetry」页）按事件名给 `unique_users`，按字段取值的分布只给事件数、不给人数。所以要在 Playgama 读这张表，得在 Bridge 上每个系统各发一个只在存档到过第 5 关后、每页最多一次的事件（建议名 `reach_stage5`、`system_pass`、`system_event`、`system_rune`、`system_chest`、`system_shop`、`system_buy`、`system_friend`、`system_duel`、`system_share`、`system_goal`）。这要改 Playgama 包的主包；T02（2026-12-12）已让各平台主包少了约 10 KB，做不做由负责人定，还没做。做了以后的固定查询：对该游戏调用 `get_game_telemetry_analytics`，时间从该版上线时刻（UTC）到现在，读 `reach_stage5` 的 `unique_users` 作分母、各 `system_*` 的 `unique_users` 作分子，再按上面的读法读。

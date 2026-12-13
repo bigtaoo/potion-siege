@@ -1,6 +1,6 @@
 # 文档索引
 
-**常青。** 加、删、改名一份文档时同步改这里。最后核对：2026-12-08。
+**常青。** 加、删、改名一份文档时同步改这里。最后核对：2026-12-13（第二轮 T01～T05 合并之后）。
 
 ## 1. 阅读顺序
 
@@ -21,9 +21,9 @@
 | 改声音 | [audio.md](audio.md) |
 | 加文字、翻译 | [i18n.md](i18n.md) |
 | 加事件、读数据 | [events.md](events.md)，然后 data-check 技能 |
-| 发版本 | [release.md](release.md)、[store-listing.md](store-listing.md)、[ios.md](ios.md)、[android.md](android.md) |
-| 接下来做什么 | [plan-2026-12.md](plan-2026-12.md)、[STATUS.md](STATUS.md) |
-| 为什么现在是这样 | `ref/design/` 里按日期的报告（第 3 节） |
+| 发版本 | [release.md](release.md)、[store-listing.md](store-listing.md)、[store/README.md](../store/README.md)、[ios.md](ios.md)、[android.md](android.md)、[CHANGELOG.md](../CHANGELOG.md) |
+| 接下来做什么 | [plan-2026-12b.md](plan-2026-12b.md)、[STATUS.md](STATUS.md) |
+| 为什么现在是这样 | `ref/design/` 里按日期的报告和 S16～S22 的设计稿（第 3 节）、[plan-2026-12.md](plan-2026-12.md) 和 [plan-2026-12b.md](plan-2026-12b.md) 各节的「结果」 |
 
 ## 2. `docs/` 和 `ref/design/` 的分工
 
@@ -64,7 +64,8 @@
 | [store-listing.md](store-listing.md) | 常青 | 商店文字、封面、视频；Playgama 上传步骤和当前构建 |
 | [ios.md](ios.md) | 常青 | iOS 壳、广告、内购、热更新、上架步骤 |
 | [android.md](android.md) | 常青 | Android 壳：调试包、桥、广告和同意、提醒、页面来源 |
-| [plan-2026-12.md](plan-2026-12.md) | 常青，直到 S23 做完 | 2026-12-07 检查后的 24 个会话 |
+| [plan-2026-12b.md](plan-2026-12b.md) | 常青，直到这一轮做完 | 2026-12-12 核对后的第二轮：11 个会话分三波，和「这一轮不做的」 |
+| [plan-2026-12.md](plan-2026-12.md) | 快照（2026-12-07 写，S23 做完于 2026-12-11） | 第一轮的 24 个会话 S00～S23，每节末尾的「结果」记做了什么、和计划哪里不同 |
 | [perf.md](perf.md) | 快照（2026-10-22 起的几轮测量） | 加载和每帧开销的前后对比；测法仍可用 |
 | [crazygames-retro.md](crazygames-retro.md) | 快照（2026-12-08） | CrazyGames 被拒复盘；重新提交后在末尾补结果 |
 | [retention-teardown.md](retention-teardown.md) | 快照（2026-10-13） | 另一款游戏的留存和商业化拆解 |
@@ -74,6 +75,14 @@
 | 文档 | 状态 | 内容 / 现在看哪里 |
 |---|---|---|
 | [playgama-rules-audit.md](../ref/design/playgama-rules-audit.md) | 快照（2026-12-11） | Playgama 规则 3.3.2（代码合成声音）、3.2.1（只用 Bridge 存档）和相邻规则的审计；店主决定、文件音频通路（懒加载块）、3.2.1 已做的改法和 `/s` 只关读回的偏离、给 Playgama 的问题 |
+| [s16-enemies-goals.md](../ref/design/s16-enemies-goals.md) | 快照（2026-12-08 设计，第八节 12-09 实现结果） | 四种新敌人、三种目标关的设计和标定；现行数字看 [design.md](design.md) 和 `src/sim/army/army.json` |
+| [s17-collection.md](../ref/design/s17-collection.md) | 快照（2026-12-08 设计，第十三节实现结果） | 药水卡、稀有度、宝箱、保底、碎片、存档 2→3 迁移、经济模拟 |
+| [s18-units-batch1.md](../ref/design/s18-units-batch1.md) | 快照（2026-12-09，第十一节实现结果） | 潮、岩、影：数值、反应、天赋、技能卡、组合强度、主包计划 |
+| [s18-units-batch2.md](../ref/design/s18-units-batch2.md) | 快照（2026-12-10，第十二节实现记录） | 琥珀、彗、魅：塔层解锁、反应、组合强度、主包计划 |
+| [s19-runes.md](../ref/design/s19-runes.md) | 快照（2026-12-10，第十三节实现结果） | 6 种符文 × 4 档、3 个槽、掉率、精炼、强度上限、存档 |
+| [s20-events-pass.md](../ref/design/s20-events-pass.md) | 快照（2026-12-10，第十三节实现结果） | 限时活动框架（签名表）、赛季通行证、时钟安全、存档字段 |
+| [s21-web-iap.md](../ref/design/s21-web-iap.md) | 快照（2026-12-11，第十五节实现结果） | 网页内购：各平台接口和规则、6 个商品、掉单恢复、服务器账本；第十三节是负责人的步骤 |
+| [s22-social.md](../ref/design/s22-social.md) | 快照（2026-12-09，第十一节实现做法） | 分享图、好友码、异步对决、隐私、主包成本、服务器接口 |
 | [sound-list.md](../ref/design/sound-list.md) | 常青（2026-12-11） | 要换成文件的 7 首曲子、30 个音效：用处、长度、听感；怎么放进来 |
 | [long-term-plan.md](../ref/design/long-term-plan.md) | 快照（2026-11-05） | 反应、图鉴、天赋、实验室、酿造架、炼金塔、重酿、周突变赛的方案；都已做完，现行规则看 [design.md](design.md) |
 | [visual-polish-plan.md](../ref/design/visual-polish-plan.md) | 快照（2026-12-03） | 质感五条线；第 1 节已升格为 [style.md](style.md) |
@@ -100,4 +109,5 @@
 | [CLAUDE.md](../CLAUDE.md) | 常青 | 文件长度、lint、行宽规则 |
 | [server/README.md](../server/README.md) | 常青 | 收集器的容器和部署 |
 | [ref/mutation-sim.md](../ref/mutation-sim.md) | 快照（2026-10-28） | `src/sim` 的变异测试 |
-| `CHANGELOG.md` | 常青 | 每个版本改了什么（S02 建立） |
+| [CHANGELOG.md](../CHANGELOG.md) | 常青 | 每个版本改了什么、各平台线上是哪个提交（S02 建立） |
+| [store/README.md](../store/README.md) | 常青 | 商店文字的目录（15 种语言，每个字段一个文件）和字数上限 |
