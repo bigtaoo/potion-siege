@@ -454,9 +454,10 @@ answers 204, and a 204 makes every game drop its kept table. So:
    them ("Deploy from CI"; the `Dockerfile` copies `*.mjs`, so the new module needs no hand step),
    or copy them by hand and restart the collector. S20 changes none of the three hand files
    (`Dockerfile`, `docker-compose.yml`, `ci-deploy.sh`).
-2. Check the box's hashes against these, both the files and the running image (LF line ends, as
+2. Check the box's hashes, both the files and the running image (LF line ends, as
    `tr -d '\r' < server/<f> | sha256sum` gives them here; the deploy's `box-sha256` lines must show
-   the same):
+   the same). The list below is S20's, kept for the record: later work changed these files, and the
+   current hashes are in docs/release.md section 7:
 
    ```
    7563023892d1d63109439147641df6e9ca196a630786a62a990ca18ad82f4fdd  eventKeys.mjs  (new; EVENT_HEROES has amber, comet, charm)

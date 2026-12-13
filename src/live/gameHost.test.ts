@@ -61,7 +61,7 @@ describe('the game as the live host', () => {
   });
 
   it("hands on no table's events while the events kill switch is off, and leaves the pass alone", () => {
-    const g = game({ serverClock: () => undefined, fresh: () => true, table: () => ({ id: 't', set: {}, events: [1] }) as never });
+    const g = game({ serverClock: () => null, fresh: () => true, table: () => ({ id: 't', set: {}, events: [1] }) as never });
     const h = gameHost(g);
     applyRemote({ id: 'off', set: { 'flags.events': false } });
     expect(h.table()).toEqual({ events: undefined, fresh: false });
