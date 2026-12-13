@@ -79,7 +79,7 @@ remote table) merged after T06; T07 (unlock pacing) is still on its own branch.
   (`src/remote/bundled.json`, `null` for now; rebuild steps in server/README.md) (T08, e2e235b).
 - Open before release (T08): the 22 `[FILL: …]` blanks in the three pages, and `server/iap.mjs` keeps every
   order record until it prunes by the retention period filled in the privacy page's section 6. Main chunk
-  +395 to +528 B gzip over 571ec6c.
+  +398 to +531 B gzip over 571ec6c (measured on T08's own base).
 
 Checked on 2026-12-13 (T06, on local main 5f8282a merged with T06's docs):
 
