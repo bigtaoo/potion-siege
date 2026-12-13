@@ -21,6 +21,7 @@ import { countryRows, printCountries } from './countryReport.mjs';
 import { guideRows, printGuide } from './guideReport.mjs';
 import { botLine, dropBots } from './botFilter.mjs';
 import { bucketRows, printBuckets } from './bucketReport.mjs';
+import { printReach, reachRows } from './reportReach.mjs';
 
 const args = process.argv.slice(2);
 const sources = [];
@@ -162,6 +163,7 @@ for (const [action, secs] of byAct) funnelRow(`  result: ${action}`, new Set([..
 funnelRow('run 2 start', reached((e) => e.name === 'run_start' && e.props.run === 2));
 funnelRow('run 3 start', reached((e) => e.name === 'run_start' && e.props.run === 3));
 printGuide(guideRows(events));
+printReach(reachRows(events));
 
 // --- session length ---
 printSessions(sessionStats(events));
