@@ -56,11 +56,28 @@ describe('the v2 -> v3 migration', () => {
     expect(again.cards.pile.fire).toBe(1);
   });
 
-  it('reads a broken cards field as the migration, not as nothing', () => {
-    const m = parseMeta(v2('fire', 12, true));
-    const broken = { ...m, cards: 'garbage' };
-    expect(parseMeta(JSON.stringify(broken)).cards.pile.fire).toBe(9);
+  it('reads a broken cards field in a v2 save as the migration, not as nothing', () => {
+    const m = JSON.parse(v2('fire', 12, true)) as Record<string, unknown>;
+    expect(parseMeta(JSON.stringify({ ...m, cards: 'garbage' })).cards.pile.fire).toBe(9);
     expect(parseMeta(JSON.stringify({ ...m, cards: [1, 2] })).cards.pile.fire).toBe(9);
+  });
+
+  it('never gives the migration again once a save is v3 or later: a lost cards field reads empty', () => {
+    const m = parseMeta(v2('fire', 12, true));
+    m.cards.pile.fire = 1;
+    for (const v of [3, 4, SAVE_VERSION, SAVE_VERSION + 1]) {
+      for (const cards of [undefined, 'garbage', [1, 2]]) {
+        const back = parseMeta(JSON.stringify({ ...m, v, cards }));
+        expect(back.cards.pile.fire).toBe(0);
+        expect(back.cards.seed).toBe(0);
+        // it has played: its starter came with its first battle and does not come again
+        expect(back.cards.starter).toBe(true);
+        expect(grantStarter(back)).toBe(false);
+      }
+    }
+    // one that never played still has its starter to come
+    const fresh = parseMeta(JSON.stringify({ ...newMeta(), cards: undefined }));
+    expect(fresh.cards.starter).toBe(false);
   });
 
   it('starts a fresh save with no cards and no seed', () => {

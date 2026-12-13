@@ -25,6 +25,7 @@ import { gem, HERO_COLORS } from '../ui';
 import { adButton } from '../overlay/adButton';
 import { priced } from './priced';
 import { adIcon, tick, type Area } from './shared';
+import { ODDS_BOARD_H, ODDS_LEAST_H, oddsBoard } from './shopOdds';
 
 /** `ads`: a rewarded ad can be played now; `hosted`: the host has rewarded ads at all, so while
  *  none is loaded the ad card waits on a spinner, and without them it is left out. The unlock
@@ -43,10 +44,7 @@ export function shopTab(root: Container, m: MetaSave, act: HomeActions, a: Area,
   const showAd = ads || hosted;
   const locked = lockedForSale(m);
   if (locked.length === 0) {
-    // only the freebies: one calm panel a little above the middle
-    const w = Math.min(a.wide ? 1200 : 1000, a.w - 60);
-    const h = Math.min(room, showAd ? (a.wide ? 760 : 900) : CHEST_ALONE_H);
-    dailyPanel(root, m, act, today, ads, showAd, cx, top + (room - h) * 0.4 + h / 2, w, h);
+    allOwned(root, m, act, a, today, ads, showAd, top, room);
     return;
   }
   const cols = locked.length <= 2 ? 2 : 3;
@@ -73,6 +71,34 @@ export function shopTab(root: Container, m: MetaSave, act: HomeActions, a: Area,
   const y0 = top + Math.max(0, (room - dh - gap - uh) * 0.5);
   dailyPanel(root, m, act, today, ads, showAd, cx, y0 + dh / 2, pw, dh);
   unlockPanel(root, m, act, locked, cols, cx, y0 + dh + gap + uh / 2, pw, uh, cardH(cols));
+}
+
+/** Every potion owned: the freebies, and the chests' odds where the unlock cards stood, beside
+ *  them on a wide page and under them on a tall one; with no room for the odds, the freebies
+ *  alone a little above the middle. */
+function allOwned(root: Container, m: MetaSave, act: HomeActions, a: Area, today: string, ads: boolean, showAd: boolean, top: number, room: number): void {
+  const cx = a.x + a.w / 2;
+  const gap = a.wide ? 40 : 50;
+  const dh = showAd ? 640 : CHEST_ALONE_H;
+  if (a.wide) {
+    const dw = Math.min(showAd ? 900 : 640, (a.w - 3 * gap) * 0.45);
+    const ow = Math.min(1000, a.w - 3 * gap - dw);
+    const oh = Math.min(room, ODDS_BOARD_H);
+    const x0 = a.x + (a.w - dw - gap - ow) / 2;
+    dailyPanel(root, m, act, today, ads, showAd, x0 + dw / 2, top + room / 2, dw, Math.min(room, Math.max(dh, oh)), false);
+    oddsBoard(root, m, act, chestsDot(m, act, today, showAd), x0 + dw + gap + ow / 2, top + room / 2, ow, oh);
+    return;
+  }
+  const w = Math.min(1000, a.w - 60);
+  const oh = Math.min(ODDS_BOARD_H, room - dh - gap);
+  if (oh < ODDS_LEAST_H) {
+    const h = Math.min(room, showAd ? 900 : CHEST_ALONE_H);
+    dailyPanel(root, m, act, today, ads, showAd, cx, top + (room - h) * 0.4 + h / 2, w, h);
+    return;
+  }
+  const y0 = top + (room - dh - gap - oh) * 0.5;
+  dailyPanel(root, m, act, today, ads, showAd, cx, y0 + dh / 2, w, dh, false);
+  oddsBoard(root, m, act, chestsDot(m, act, today, showAd), cx, y0 + dh + gap + oh / 2, w, oh);
 }
 
 /** The next few locked potions only, in the order they open (S18's tide opens before vine, its
@@ -160,8 +186,11 @@ export function noAdsIcon(): Container {
 }
 
 /** Today's free chest and the ad for crystals as two cards side by side; without the ad the
- *  chest alone across the panel. The button into the chests panel sits on its top right. */
-export function dailyPanel(root: Container, m: MetaSave, act: HomeActions, today: string, ads: boolean, showAd: boolean, x: number, y: number, w: number, h: number): void {
+ *  chest alone across the panel. The button into the chests panel sits on its top right, unless
+ *  `pill` is off (the odds board, shopOdds.ts, stands next to it and opens that panel). */
+export function dailyPanel(
+  root: Container, m: MetaSave, act: HomeActions, today: string, ads: boolean, showAd: boolean, x: number, y: number, w: number, h: number, pill = true,
+): void {
   const c = titledPanel(root, t('store.daily'), x, y, w, h);
   const n = showAd ? 2 : 1;
   const cw = (w - 80 - 30 * (n - 1)) / n;
@@ -173,7 +202,8 @@ export function dailyPanel(root: Container, m: MetaSave, act: HomeActions, today
     return open.setEnabled(ready);
   });
   chest.position.set(n === 2 ? -(cw + 30) / 2 : 0, 30);
-  c.addChild(chest, chestsButton(m, act, today, showAd, w, h));
+  c.addChild(chest);
+  if (pill) c.addChild(chestsButton(m, act, today, showAd, w, h));
   if (!showAd) return;
   const left = adsLeft(m, today);
   const ad = offerCard(cw, ch, adIcon(), t('store.ad.name'), t('store.ad.desc', { n: left, total: ADS_PER_DAY }), AD_CRYSTALS, left === 0, (bw) => {
@@ -197,8 +227,13 @@ function chestsButton(m: MetaSave, act: HomeActions, today: string, showAd: bool
   const b = new PillButton(t('cards.panel'), 220, 72, 'brass', () => act.panel('chests'), 32);
   b.label = 'chestsOpen';
   b.position.set(w / 2 - 140, -h / 2 + 4);
-  if (showAd && act.adChest && adChestReady(m, today)) redDot(b, 100, -28);
+  if (chestsDot(m, act, today, showAd)) redDot(b, 100, -28);
   return b;
+}
+
+/** Whether the way into the chests panel wears a red dot: the ad's chest is there to open. */
+export function chestsDot(m: MetaSave, act: HomeActions, today: string, showAd: boolean): boolean {
+  return showAd && !!act.adChest && adChestReady(m, today);
 }
 
 /** A ring with a gap, turning while it is on screen. */

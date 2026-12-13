@@ -2,7 +2,7 @@
 // 30 levels scrolled to the current one (claim on a reached level, claim all), what gives XP, and
 // the season's quests with their progress. Where the host sells the paid track, or once it is
 // bought (S21), each level shows its paid reward under the free one and the panel its unlock
-// button with the host's price. Plain HTML in the social chunk's sheet.
+// button with the host's price. Plain HTML in the social chunk's sheet, in its colours.
 
 import { t, type TextKey } from '../i18n';
 import '../i18n/cardsText';
@@ -12,22 +12,25 @@ import {
 } from '../sim/live/pass';
 import { seasonEnd } from '../sim/live/season';
 import type { Part, Sheet } from '../social/sheet';
+import { hex, rgba, scrollbars } from '../social/sheetStyle';
+import { P } from '../view/kit/palette';
 import { claimPass, countersOf, nowOf, openHome, passView, type LiveHost } from './flow';
 import { lt, timeText, type LiveKey } from './text';
 
 const CSS = `
-.ps-lv-track{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px;scroll-snap-type:x proximity}
-.ps-lv-cell{flex:0 0 92px;box-sizing:border-box;border-radius:12px;background:#1b2f45;padding:6px;text-align:center;
-  scroll-snap-align:center;font-size:13px;display:flex;flex-direction:column;gap:4px;justify-content:space-between}
-.ps-lv-cell.ps-lv-now{outline:2px solid #ffcf3f}
+.ps-lv-track{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x proximity}
+.ps-lv-cell{flex:0 0 92px;box-sizing:border-box;border-radius:12px;background:${hex(P.cream)};border:1px solid ${hex(P.paperDark)};
+  border-bottom-width:3px;padding:6px;text-align:center;scroll-snap-align:center;font-size:13px;display:flex;flex-direction:column;gap:4px;
+  justify-content:space-between}
+.ps-lv-cell.ps-lv-now{outline:3px solid ${hex(P.brass)};outline-offset:-1px}
 .ps-lv-cell.ps-lv-got{opacity:.55}
-.ps-lv-cell b{color:#ffcf3f;font-size:15px}
-.ps-lv-bar{height:10px;border-radius:5px;background:#1b2f45;overflow:hidden}
-.ps-lv-bar i{display:block;height:100%;background:#2f9e5b}
-.ps-lv-paid{border-top:1px solid #3a5878;padding-top:4px;color:#ffcf3f}
-.ps-lv-paid.ps-lv-shut{color:#8ea3b8}
-.ps-lv-buy{background:#3a2a10;border:1px solid #ffcf3f}
-`;
+.ps-lv-cell b{color:${hex(P.brassDark)};font-size:15px}
+.ps-lv-bar{height:12px;border-radius:6px;background:${hex(P.paperDark)};border:2px solid ${hex(P.brassDark)};overflow:hidden}
+.ps-lv-bar i{display:block;height:100%;background:${hex(P.green)};box-shadow:inset 0 3px 0 ${rgba(P.gloss, 0.35)}}
+.ps-lv-paid{border-top:1px solid ${hex(P.paperDark)};padding-top:4px;color:${hex(P.brassDark)}}
+.ps-lv-paid.ps-lv-shut{color:${hex(P.inkSoft)}}
+.ps-lv-buy{background:${hex(P.medalFace)};border:2px solid ${hex(P.brass)}}
+${scrollbars('.ps-lv-track')}`;
 
 /** A pass reward in words. */
 export function rewardName(r: PassReward): string {

@@ -75,5 +75,21 @@ export const social: SocialText = {
   self: 'Este é o seu próprio código.',
   full: 'Uma lista de amigos está cheia (50).',
   failed: 'Não deu certo. Tente de novo mais tarde.',
-  nameFmt: '{a} {n} {d}',
+  nameFmt: '{n} {a} {d}',
+  adj: [
+    'Valente', 'Borbulhante', 'Esperto', 'Cósmico', 'Carmesim', 'Tonto', 'Efervescente', 'Gelado',
+    'Gentil', 'Dourado', 'Apressado', 'Alegre', 'Sortudo', 'Poderoso', 'Nebuloso', 'Nobre',
+    'Ousado', 'Rápido', 'Quieto', 'Enferrujado', 'Brilhante', 'Prateado', 'Astuto', 'Ágil',
+    'Cintilante', 'Tempestuoso', 'Ensolarado', 'Veloz', 'Pequenino', 'Selvagem', 'Espirituoso', 'Picante',
+  ],
+  noun: [
+    'Alambique', 'Âmbar', 'Torno', 'Texugo', 'Béquer', 'Fole', 'Caldeirão', 'Cometa',
+    'Cobre', 'Cristal', 'Dragão', 'Tição', 'Falcão', 'Musgo', 'Frasco', 'Raposo',
+    'Parafuso', 'Gecko', 'Gengibre', 'Cálice', 'Grifo', 'Martelo', 'Ouriço', 'Flamingo',
+    'Bule', 'Lampião', 'Lagarto', 'Lince', 'Pilão', 'Grilo', 'Tritão', 'Castor',
+    'Mocho', 'Pimentão', 'Frasquinho', 'Duende', 'Quartzo', 'Corvo', 'Axolote', 'Alecrim',
+    'Pergaminho', 'Pardal', 'Lampejo', 'Broto', 'Esquilo', 'Funileiro', 'Sapo', 'Elixir',
+    'Archote', 'Nabo', 'Tubo', 'Narval', 'Furão', 'Bigode', 'Salgueiro', 'Mago',
+    'Lobo', 'Pintassilgo', 'Iaque', 'Zéfiro', 'Pinhão', 'Besouro', 'Trevo', 'Tatu',
+  ],
 };

@@ -217,6 +217,8 @@ export function rise(board, was, claim, now) {
 
 /** Higher scores first, then whoever reached theirs first. @param {BoardEntry} a @param {BoardEntry} b */
 const order = (a, b) => b.score - a.score || a.reached - b.reached;
+/** What of an entry a board shows or ranks by: all but when it was posted and its bucket. @param {BoardEntry} e */
+const ranks = (e) => JSON.stringify([e.id, e.score, e.reached, e.platform ?? '', e.day ?? '', e.runs ?? 0]);
 /** Held stars posts held.json keeps, the latest per id; the oldest go past it. */
 export const MAX_HELD = 1000;
 
@@ -233,6 +235,8 @@ export class Leaderboards {
     this.proven = proven;
     mkdirSync(dir, { recursive: true });
     this.boards = /** @type {Record<BoardId, BoardEntry[]>} */ (Object.fromEntries(BOARDS.map((b) => [b, this.read(b)])));
+    /** Boards with posts not yet written: only their times moved (flush()). @type {Set<BoardId>} */
+    this.dirty = new Set();
   }
 
   /**
@@ -267,12 +271,21 @@ export class Leaderboards {
       if (i >= 0) list.splice(i, 1);
       const reached = same && same.score >= score ? same.reached : now;
       const runs = board === 'stars' ? { runs: scores.runs } : {};
-      if (score > 0) list.push({ id, score, reached, at: now, room, ...(platform ? { platform } : {}), ...(daily ? { day } : {}), ...runs });
+      const entry = { id, score, reached, at: now, room, ...(platform ? { platform } : {}), ...(daily ? { day } : {}), ...runs };
+      if (score > 0) list.push(entry);
       list.sort(order);
       if (list.length > MAX_ENTRIES) list.length = MAX_ENTRIES;
-      if (was || score > 0) this.write(board);
+      // a post that only moves when it was posted (and its bucket) waits for flush(): the file is
+      // rewritten when a row changes, not on every post
+      if (was && score > 0 && ranks(was) === ranks(entry)) this.dirty.add(board);
+      else if (was || score > 0) this.write(board);
     }
     return 'posted';
+  }
+
+  /** Writes the boards whose posts only moved their times (post()); the hourly chore. */
+  flush() {
+    for (const board of this.dirty) this.write(board);
   }
 
   /** The score and bucket `claim` is ranked at on `board` over the entry `was`: the bucket's rise
@@ -359,6 +372,7 @@ export class Leaderboards {
 
   /** Written aside and renamed, so a reader never sees half a file. @param {BoardId} board */
   write(board) {
+    this.dirty.delete(board);
     const path = join(this.dir, `${board}.json`);
     writeFileSync(`${path}.tmp`, JSON.stringify({ entries: this.boards[board] }));
     renameSync(`${path}.tmp`, path);

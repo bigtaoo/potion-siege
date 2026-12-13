@@ -7,8 +7,7 @@
 
 import type { Container } from 'pixi.js';
 import type { Game } from '../app';
-import { guideMark } from '../view/home/guideMark';
-import type { HomeActions, HomePanel } from '../view/Home';
+import { guideDrawing, type HomeActions, type HomePanel } from '../view/Home';
 import { IGNORE_LIMIT } from '../view/nextMove';
 import { IDLE_HINT, TOP_PICK_UNTIL } from '../view/nudges';
 import type { Rule } from './guideRules';
@@ -123,9 +122,10 @@ function pick(g: IdleHost, s: Idle): (Shown & { target: Container }) | null {
 function show(g: IdleHost, s: Idle): void {
   s.quiet = 0;
   const p = pick(g, s);
-  if (!p || !g.homeUi.menuFit) return;
+  const draw = guideDrawing();
+  if (!p || !draw || !g.homeUi.menuFit) return;
   const root = s.root!;
-  guideMark(root, p.target, null, true, g.homeUi.menuFit, null, g.homeUi.panel !== null);
+  draw.guideMark(root, p.target, null, true, g.homeUi.menuFit, null, g.homeUi.panel !== null);
   s.mark = root.children[root.children.length - 1];
   g.homeUi.hintHand = s.mark.getChildByLabel('hintHand', true);
   s.last = { id: p.id, label: p.label, rule: p.rule };

@@ -21,3 +21,17 @@ vi.mock('./rig/later', async (actual) => {
   await later.loadLaterCuts();
   return later;
 });
+
+// the chunks out of the main one that the boot fetches after the first frame (game/prefetch.ts):
+// the result screen with its board, and the claim shows
+vi.mock('../game/resultLoad', async (actual) => {
+  const m = await actual<typeof import('../game/resultLoad')>();
+  await m.resultCode.load();
+  return m;
+});
+
+vi.mock('../game/rewardFlow', async (actual) => {
+  const m = await actual<typeof import('../game/rewardFlow')>();
+  await m.showCode.load();
+  return m;
+});

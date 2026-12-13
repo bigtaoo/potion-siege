@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSyn
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { cleanProof, MAX_QUEUE, PER_ID, ProofBook, ProofDesk, WAIT_MS } from '../proofDesk.mjs';
+import { cleanProof, MAX_QUEUE, PER_ID, PER_SOURCE, ProofBook, ProofDesk, WAIT_MS } from '../proofDesk.mjs';
 import type { Verdict } from '../proofCheck.mjs';
 
 const ID = 'a'.repeat(24);
@@ -43,6 +43,13 @@ function desk({ answer = (): Verdict => ({ ok: true, wave: 40, ticks: 900 }), ho
     now: () => now,
   });
   return { d, book, posts, lines, release: () => waiting.splice(0).forEach((r) => r()) };
+}
+
+/** Waits until the desk is idle with its last check wound up (its finally run too). */
+async function quiet(d: ProofDesk): Promise<void> {
+  await d.idle;
+  await new Promise((r) => setTimeout(r, 0));
+  await d.idle;
 }
 
 describe('what POST /p takes', () => {
@@ -157,6 +164,78 @@ describe('the proof desk', () => {
     expect(book.proven(ID, 'endless', '')).toBe(0);
     expect(posts).toEqual([]);
     expect(d.take(text({}, 8))).toBe(503);
+  });
+
+  it('tries the checks again on the hourly tick, so a missing sim that comes back needs no restart', async () => {
+    let down = true;
+    const { d, book, posts, lines } = desk({ answer: () => (down ? { down: 'no sim at x' } : { ok: true, wave: 40, ticks: 900 }) });
+    d.take(text());
+    await quiet(d);
+    expect(d.down).toBe('no sim at x');
+    // still missing an hour later: one more try, down again, the proof still waiting
+    d.tick(NOW + 3_600_000);
+    await quiet(d);
+    expect(d.down).toBe('no sim at x');
+    expect(d.queue).toHaveLength(1);
+    down = false;
+    d.tick(NOW + 7_200_000);
+    await quiet(d);
+    expect(d.down).toBeNull();
+    expect(book.proven(ID, 'endless', '')).toBe(40);
+    expect(posts).toEqual([`${ID} {"held":1}`]);
+    expect(readdirSync(join(dir, 'proofs'))).toEqual([]);
+    expect(lines.some((l) => l.includes('trying the proofs again'))).toBe(true);
+    expect(d.take(text({}, 8))).toBe(202);
+  });
+
+  it('keeps a proof on disk until its verdict is booked: a book that cannot write holds the queue', async () => {
+    const { d, book } = desk();
+    const write = book.write.bind(book);
+    book.write = () => {
+      throw new Error('disk full');
+    };
+    d.take(text());
+    await quiet(d);
+    expect(d.down).toContain('disk full');
+    expect(d.queue).toHaveLength(1);
+    expect(readdirSync(join(dir, 'proofs')).filter((f) => f.endsWith('.json'))).toHaveLength(1);
+    book.write = write;
+    d.tick(NOW + 3_600_000);
+    await quiet(d);
+    expect(d.down).toBeNull();
+    expect(new ProofBook(join(dir, 'boards'), () => {}).proven(ID, 'endless', '')).toBe(40);
+    expect(readdirSync(join(dir, 'proofs')).filter((f) => f.endsWith('.json'))).toEqual([]);
+  });
+
+  it('drops on the hourly tick the proofs that waited past WAIT_MS', async () => {
+    const { d } = desk({ answer: () => ({ down: 'x' }) });
+    d.take(text());
+    await quiet(d);
+    d.tick(NOW + WAIT_MS + 1);
+    await quiet(d);
+    expect(d.queue).toEqual([]);
+    expect(readdirSync(join(dir, 'proofs'))).toEqual([]);
+  });
+
+  it(`keeps ${PER_SOURCE} proofs waiting from one address (an IPv6 /64 counted as one)`, () => {
+    const { d } = desk({ hold: true });
+    for (let i = 0; i < PER_SOURCE; i++) expect(d.take(text({ id: id(i) }), `2001:db8:1:2::${i + 1}`)).toBe(202);
+    expect(d.take(text({ id: id(50) }), '2001:db8:1:2:ffff::9')).toBe(429);
+    expect(d.take(text({ id: id(51) }), '2001:db8:1:3::1')).toBe(202);
+    expect(d.take(text({ id: id(52) }), '203.0.113.5')).toBe(202);
+    // the address is counted in memory, never written with the proof
+    const files = readdirSync(join(dir, 'proofs')).map((f) => readFileSync(join(dir, 'proofs', f), 'utf8'));
+    expect(files.some((f) => f.includes('2001:db8') || f.includes('203.0.113'))).toBe(false);
+  });
+
+  it('hands the check the remote overrides the collector serves', async () => {
+    const { d } = desk();
+    const seen: unknown[] = [];
+    d.served = () => [{ id: 'live', set: {} }, null];
+    d.check = async (job) => (seen.push(job.served), { ok: true, wave: 1, ticks: 0 });
+    d.take(text());
+    await d.idle;
+    expect(seen).toEqual([[{ id: 'live', set: {} }, null]]);
   });
 
   it('plays after a restart the proofs left waiting, and drops the stale and the broken', async () => {

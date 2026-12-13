@@ -14,8 +14,7 @@ import { buyHero, buyUnlock, buyWorkshop, claimChest } from '../sim/meta';
 import { openStarChests } from '../sim/starChest';
 import { setHardMode, stageOpen, stepStage } from '../sim/stars';
 import { claimRack, rackFill, rackFull, rackOpen, startRack } from '../sim/rack';
-import { buildHome, type HomeExtras, type HomePanel } from '../view/Home';
-import { dockRoom, docks, lineRoom } from '../view/home/guideDock';
+import { buildHome, guideDrawing, type HomeExtras, type HomePanel } from '../view/Home';
 import { loginPops, markSeen, upgradeHintKind } from '../view/nudges';
 import { flipSwitch } from '../view/soundSwitches';
 import { fitMenu } from '../view/viewport';
@@ -33,9 +32,10 @@ import { doClaimWeek, doPerk, doRebrew } from './alchemyActions';
 import { revealWaiting } from './rewardFlow';
 import { pointerKind } from './startup';
 import { applyAccess } from '../view/access';
-import { social } from '../social/lazy';
+import { lazyChunk } from '../core/lazyChunk';
+import { social, socialQuiet } from '../social/lazy';
 import { shop as shopChunk } from '../shop/lazy';
-import { live as liveChunk, LIVE_FROM } from '../live/lazy';
+import { live as liveChunk, LIVE_FROM, liveQuiet } from '../live/lazy';
 
 /** The home screen over an idle battle of the chosen stage; the login reward opens by itself
  *  the first time each day it can be claimed. */
@@ -48,14 +48,14 @@ export function home(g: Game, panel: HomePanel = null): void {
   if (entering) {
     // a friend's invite link (?payload=f-CODE, or CrazyGames', which its chunk reads) asks once a copy of the save is on our server
     if (/payload=f-/.test(String(globalThis.location)) || g.platform.name === 'crazygames') {
-      social((m) => m.inviteAsk(g));
+      socialQuiet((m) => m.inviteAsk(g));
     }
     g.homeUi.consentVisit = false;
     enterHome(g);
     reminderBook(g)?.sync();
     submitScores(g);
     // the events and the season pass (S20): ended ones paid out, then the pill and the medal
-    if (g.save.cleared >= LIVE_FROM && !g.autoplay) liveChunk((m) => m.liveEnter(g));
+    if (g.save.cleared >= LIVE_FROM && !g.autoplay) liveQuiet((m) => m.liveEnter(g));
   }
   // the play statistics question, from the first home screen on (never in the first battle,
   // which starts live), ahead of the login reward
@@ -96,10 +96,12 @@ export function home(g: Game, panel: HomePanel = null): void {
   const hint = g.autoplay || panel ? null : aim ? aim.hint : upgradeHintKind(g.save);
   if (hint) g.analytics.first(g.homeUi.tab === 'potions' ? 'hint_upgrade_button' : 'hint_upgrade_tab', { run: g.save.runs });
   g.homeUi.hintOnButton = !!hint && g.homeUi.tab === 'potions';
-  // a line at a tab of the bar waits in room the page leaves by the bar (view/home/guideDock.ts)
-  const dock = aim?.text && docks(aim.target, aim.text, panel) ? dockRoom(aim.text, fit) : 0;
+  // a line at a tab of the bar waits in room the page leaves by the bar (view/home/guideDock.ts,
+  // in the home chunk: none in a bare room)
+  const draw = guideDrawing();
+  const dock = draw && aim?.text && draw.docks(aim.target, aim.text, panel) ? draw.dockRoom(aim.text, fit) : 0;
   const lined = fit.wide && !dock && !panel && g.homeUi.tab === 'battle' && aim?.target && aim.text;
-  const lineSpace = lined ? lineRoom(lined) : 0;
+  const lineSpace = draw && lined ? draw.lineRoom(lined) : 0;
   const build = (room: number, line: number) => g.menu.addChild(buildHome(g.save, idleActs(g, guideActs(g, {
     tab: (tab) => {
       if (g.homeUi.hintOnButton && tab !== 'potions') hintDone(g, false);
@@ -192,7 +194,7 @@ export function home(g: Game, panel: HomePanel = null): void {
       home(g, `talents_${kind}`);
     },
     // the runes' rules, words and show load with the first tap or drop, out of the main chunk
-    rune: (kind, op, at) => void runeFlow().then((f) => (op && at ? f.runeTap(g, kind, op, at) : f.openRunes(g, kind))),
+    rune: (kind, op, at) => runeFlow.use((f) => (op && at ? f.runeTap(g, kind, op, at) : f.openRunes(g, kind))),
     lineup: (kind) => lineup(g, kind),
     workshop: (id) => buy(g, !paceHeld(g.save) && buyWorkshop(g.save, id), `shop_${id}`, g.save.workshop[id]),
     claimChest: (at) => {
@@ -212,9 +214,9 @@ export function home(g: Game, panel: HomePanel = null): void {
       if (n > 0) claimed(g, 'rack', n, panel, at);
     },
     // the sweep's rules and flow load with its first tap, out of the main chunk
-    sweep: (at) => void import('./sweepFlow').then((f) => f.sweepTap(g, at)),
-    fillCards: (kind) => void chests().then((f) => f.fillCards(g, kind)),
-    adChest: () => void chests().then((f) => f.adChest(g)),
+    sweep: (at) => sweepFlow.use((f) => f.sweepTap(g, at)),
+    fillCards: (kind) => chests.use((f) => f.fillCards(g, kind)),
+    adChest: () => chests.use((f) => f.adChest(g)),
     sound: (which) => {
       flipSwitch(g.save, which);
       g.audio.prefs(g.save.sound);
@@ -272,11 +274,14 @@ export function home(g: Game, panel: HomePanel = null): void {
   idleHome(g, root, !!aim?.target || !!hint);
 }
 
-/** The card chests' flow, fetched once. */
-const chests = () => import('./chestFlow');
+/** The card chests' flow, fetched once (core/lazyChunk.ts: a failed fetch waits seconds before the next). */
+const chests = lazyChunk(() => import('./chestFlow'));
 
 /** The runes' flow (S19), fetched once. */
-const runeFlow = () => import('./runeFlow');
+const runeFlow = lazyChunk(() => import('./runeFlow'));
+
+/** The sweep's flow, fetched with its first tap. */
+const sweepFlow = lazyChunk(() => import('./sweepFlow'));
 
 /** A flow is on its way: the runes' for the drops waiting, else the chests' for the chests waiting. */
 let opening = false;
@@ -285,18 +290,21 @@ let opening = false;
  *  as soon as no other show plays: those a battle queued, coming home (after a new potion's
  *  reveal), and those a claim on the page queued (a daily, task, star or chapter chest, a sweep),
  *  after its crystals. Their code is out of the main chunk (chestFlow.ts); so is the runes' (runeFlow.ts),
- *  whose drops show first. */
+ *  whose drops show first. A fetch that failed is not tried again before its wait is over (seconds,
+ *  growing), so a chunk that does not load is not asked for every frame. */
 export function homeFrame(g: Game, dt: number): void {
   idleFrame(g, dt);
   // the event's time on its pill, put right once a minute
   if (g.homeUi.live?.pill && g.flow.home && (g.homeUi.liveAt += dt) >= 60) {
     g.homeUi.liveAt = 0;
-    liveChunk((m) => m.liveTick(g));
+    liveQuiet((m) => m.liveTick(g));
   }
   const runes = g.save.runes.pending.length > 0;
   if (opening || g.reward.playing || g.pause.open || !g.flow.home || (!runes && g.save.cards.pending.length === 0)) return;
   opening = true;
-  void (runes ? runeFlow().then((f) => f.rollWaiting(g)) : chests().then((f) => f.openWaiting(g))).finally(() => (opening = false));
+  void (runes ? runeFlow.load().then((f) => f.rollWaiting(g)) : chests.load().then((f) => f.openWaiting(g)))
+    .catch(() => {})
+    .finally(() => (opening = false));
 }
 
 /** The ad-free card and the ad privacy options, where the host has them (iOS), the link to

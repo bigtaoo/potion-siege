@@ -153,6 +153,21 @@ export class FakeRes {
 }
 
 export const NOON = Date.UTC(2026, 9, 18, 12);
+
+/** Fakes the timers of the collector's hourly chores (server/hourly.mjs) besides the clock, at `now`: call before load(). */
+export function hourlyTimers(now = NOON): void {
+  vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'setImmediate'] });
+  vi.setSystemTime(now);
+}
+
+/** The clock moved to `at` and the hourly timer's next look run, with the chores it starts: no request needed.
+ *  A setImmediate queued at the last instant of a fake tick waits for the next one, so the chores (one per
+ *  immediate) are stepped through a millisecond at a time. */
+export function hourPasses(at: number): void {
+  vi.setSystemTime(at);
+  vi.advanceTimersByTime(60_000);
+  for (let i = 0; i < 20; i++) vi.advanceTimersByTime(1);
+}
 export const DIR = '/data';
 export const dayFile = (day: string) => `${DIR}/events-${day}.ndjson`;
 export const TODAY = dayFile('2026-10-18');

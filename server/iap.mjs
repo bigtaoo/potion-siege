@@ -6,7 +6,9 @@
 // The body names the save copy (id and secret, as POST /l does), the host, our product, the
 // host's order id and its proof:
 //
-//   playgama  the purchase as Bridge gave it (JSON), checked at Playgama's verify endpoint
+//   playgama  the purchase as Bridge gave it (JSON), checked at Playgama's verify endpoint; its
+//             order id is the one the check answers (or the checked purchase holds), never the
+//             post's own `order`, so one purchase sent with made-up order ids still counts once
 //   yandex    the signed purchase, `signature.base64(JSON)`, checked with YANDEX_IAP_KEY (HMAC-SHA256);
 //             without the key it is kept unchecked
 //   ios       kept unchecked (StoreKit's own receipt check is the App Store's)
@@ -18,7 +20,7 @@
 // both in the nightly state snapshot (backup.mjs STATE_DIRS). They are not pruned: a purchase is
 // a record the shop keeps.
 
-import { createHmac, timingSafeEqual } from 'node:crypto';
+import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -93,17 +95,42 @@ export function yandexCheck(data, key, product, order) {
   return list.some((p) => fieldOf(p, 'token', 'purchaseToken') === order && productOf(p) === product) ? 'ok' : 'bad';
 }
 
+/** A value as JSON with every object's keys sorted: the same purchase gives the same text however its keys were ordered.
+ *  @param {unknown} v @returns {string} */
+function sorted(v) {
+  if (Array.isArray(v)) return `[${v.map(sorted).join(',')}]`;
+  if (!v || typeof v !== 'object') return JSON.stringify(v) ?? 'null';
+  const o = /** @type {Record<string, unknown>} */ (v);
+  return `{${Object.keys(o).sort().map((k) => `${JSON.stringify(k)}:${sorted(o[k])}`).join(',')}}`;
+}
+
+/** A checked purchase's order id: the one Playgama's answer names, else the purchase's own, else a
+ *  hash of the purchase. @param {unknown} doc the answer @param {unknown} purchase @returns {string} */
+export function playgamaOrder(doc, purchase) {
+  const named = fieldOf(doc, 'orderId') ?? fieldOf(/** @type {any} */ (doc)?.data, 'orderId') ?? fieldOf(purchase, 'orderId');
+  if (named !== null && ORDER.test(named)) return named;
+  return `sha256:${createHash('sha256').update(sorted(purchase)).digest('hex')}`;
+}
+
 /**
  * A Playgama purchase checked at its verify endpoint: success, and the product it names (when it
  * names one) ours. No answer or a server error is `later`.
  * @param {string} data @param {string} product @param {Fetch} fetcher @returns {Promise<Check>}
  */
 export async function playgamaCheck(data, product, fetcher) {
+  return (await playgamaVerify(data, product, fetcher)).c;
+}
+
+/**
+ * playgamaCheck, with the purchase's order id when it checked out (playgamaOrder).
+ * @param {string} data @param {string} product @param {Fetch} fetcher @returns {Promise<{ c: Check, order?: string }>}
+ */
+export async function playgamaVerify(data, product, fetcher) {
   let purchase;
   try {
     purchase = JSON.parse(data);
   } catch {
-    return 'bad';
+    return { c: 'bad' };
   }
   try {
     const res = await fetcher(PLAYGAMA_VERIFY, {
@@ -112,14 +139,14 @@ export async function playgamaCheck(data, product, fetcher) {
       body: JSON.stringify({ platform: 'playgama', type: 'purchase', data: purchase }),
       signal: AbortSignal.timeout(CHECK_MS),
     });
-    if (res.status >= 500 || res.status === 429) return 'later';
-    if (!res.ok) return 'bad';
+    if (res.status >= 500 || res.status === 429) return { c: 'later' };
+    if (!res.ok) return { c: 'bad' };
     const doc = /** @type {Record<string, unknown> | null} */ (await res.json());
-    if (!doc || doc.success !== true) return 'bad';
+    if (!doc || doc.success !== true) return { c: 'bad' };
     const named = fieldOf(doc, 'productId', 'productID', 'id') ?? fieldOf(doc.data, 'productId', 'productID', 'id');
-    return named === null || named === product ? 'ok' : 'bad';
+    return named === null || named === product ? { c: 'ok', order: playgamaOrder(doc, purchase) } : { c: 'bad' };
   } catch {
-    return 'later';
+    return { c: 'later' };
   }
 }
 
@@ -176,11 +203,23 @@ export class IapLedger {
     this.log(`iap: copy ${id} marked: ${why}`);
   }
 
-  /** @param {IapPost} post @returns {Promise<Check>} */
+  /** The check and the order it is for: on Playgama the checked purchase's (playgamaOrder), else the post's.
+   *  @param {IapPost} post @returns {Promise<{ c: Check, order: string }>} */
   async check(post) {
-    if (post.platform === 'playgama') return playgamaCheck(post.data, post.product, this.fetch);
-    if (post.platform === 'yandex' && this.yandexKey) return yandexCheck(post.data, this.yandexKey, post.product, post.order);
-    return 'unchecked';
+    if (post.platform === 'playgama') {
+      const v = await playgamaVerify(post.data, post.product, this.fetch);
+      return { c: v.c, order: v.order ?? post.order };
+    }
+    if (post.platform === 'yandex' && this.yandexKey) return { c: yandexCheck(post.data, this.yandexKey, post.product, post.order), order: post.order };
+    return { c: 'unchecked', order: post.order };
+  }
+
+  /** Whether the order `key` is another copy's: then the post's copy is marked. @param {IapPost} post @param {string} key */
+  owned(post, key) {
+    const owner = this.orders[key];
+    if (!owner || owner === post.id) return false;
+    this.mark(post.id, `order ${key} is copy ${owner}'s`);
+    return true;
   }
 
   /** POST /iap. @param {string} text @returns {Promise<{ status: number }>} */
@@ -193,28 +232,28 @@ export class IapLedger {
     }
     if (!post) return { status: 400 };
     if (!this.vault.copyOf(post.id, post.token)) return { status: 404 };
-    const key = `${post.platform}:${post.order}`;
-    const owner = this.orders[key];
-    if (owner === post.id) return { status: 200 };
-    if (owner) {
-      this.mark(post.id, `order ${key} is copy ${owner}'s`);
-      return { status: 422 };
-    }
-    if (this.busy.has(key)) return { status: 503 };
+    const said = `${post.platform}:${post.order}`;
+    if (this.orders[said] === post.id) return { status: 200 };
+    // a Playgama post's own order id is only a name for the busy guard: its order is the checked one
+    if (post.platform !== 'playgama' && this.owned(post, said)) return { status: 422 };
+    if (this.busy.has(said)) return { status: 503 };
     if (this.recordOf(post.id).orders.length >= MAX_ORDERS) return { status: 429 };
-    this.busy.add(key);
+    this.busy.add(said);
     try {
-      const c = await this.check(post);
+      const { c, order } = await this.check(post);
       if (c === 'later') return { status: 503 };
+      const key = `${post.platform}:${order}`;
+      if (this.orders[key] === post.id) return { status: 200 };
+      if (this.owned(post, key)) return { status: 422 };
       const r = this.recordOf(post.id);
-      this.write(`${post.id}.json`, { ...r, orders: [...r.orders, { o: post.order, p: post.product, h: post.platform, at: this.now(), c }] });
+      this.write(`${post.id}.json`, { ...r, orders: [...r.orders, { o: order, p: post.product, h: post.platform, at: this.now(), c }] });
       this.orders[key] = post.id;
       this.write('orders.json', this.orders);
       if (c !== 'bad') return { status: 200 };
-      this.mark(post.id, `${post.platform} ${post.product} ${post.order} did not check out`);
+      this.mark(post.id, `${post.platform} ${post.product} ${order} did not check out`);
       return { status: 422 };
     } finally {
-      this.busy.delete(key);
+      this.busy.delete(said);
     }
   }
 }

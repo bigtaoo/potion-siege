@@ -1,5 +1,6 @@
 // The result screen and where it leads: its ad offers (the revive, the ×2), the rating
-// question, the next stage, the midgame ad between battles and the way back home.
+// question, the next stage, the midgame ad between battles and the way back home. A chunk of its
+// own with the board (view/overlay/endBoard.ts), out of the main one: resultLoad.ts loads it.
 
 import type { Game } from '../app';
 import { t } from '../i18n';
@@ -10,13 +11,14 @@ import { doublesLeft, endOffers, maxStage } from '../sim/meta';
 import { replayCut } from '../sim/replayPay';
 import { HERO_KINDS } from '../sim/types';
 import { FEEDBACK_RUN, FeedbackAsk } from '../view/feedback';
+import { showEnd as board } from '../view/overlay/endBoard';
 import type { HomeTab } from '../view/Home';
 import { lossStep, lossTips, offersNext, pointWait } from '../view/nudges';
 import { starsTip } from './battleTips';
 import { home } from './homeScreen';
 import { exitsFor, takeExit } from './stuckExits';
 import { storyOnResult } from './storyBeats';
-import { social } from '../social/lazy';
+import { socialQuiet } from '../social/lazy';
 
 export function showEnd(g: Game, b: Battle): void {
   const secs = Math.round(b.seconds);
@@ -32,12 +34,12 @@ export function showEnd(g: Game, b: Battle): void {
       g.session.ask = new FeedbackAsk((name, props) => g.analytics.track(name, props), g.save.runs);
     }
     // share the result, or send a tower run to friends as a duel (social/endStrip.ts, its own chunk, which says when)
-    social((m) => m.endStrip(g, b));
+    socialQuiet((m) => m.endStrip(g, b));
   }
   if (run?.result) {
     const dealt = HERO_KINDS.flatMap((kind) => (b.dealt[kind] > 0 ? [{ kind, damage: Math.round(b.dealt[kind] / FP) }] : []));
     const reward = { crystals: run.result.crystals + run.streakBonus, firstClear: false, unlocked: [] };
-    g.overlay.showEnd(won, stats, reward, () => leaveResult(g, 'home'), null, {
+    board(g.overlay, won, stats, reward, () => leaveResult(g, 'home'), null, {
       onDouble: null,
       doubled: false,
       dealt,
@@ -55,7 +57,7 @@ export function showEnd(g: Game, b: Battle): void {
   g.session.offered.revive ||= canRevive;
   g.session.offered.double ||= canDouble;
   const dealt = HERO_KINDS.flatMap((kind) => (b.dealt[kind] > 0 ? [{ kind, damage: Math.round(b.dealt[kind] / FP) }] : []));
-  g.overlay.showEnd(won, stats, g.session.purse.reward, () => leaveResult(g, 'home'), canRevive ? () => {
+  board(g.overlay, won, stats, g.session.purse.reward, () => leaveResult(g, 'home'), canRevive ? () => {
     resultAction(g, 'revive');
     void revive(g, b);
   } : null, {

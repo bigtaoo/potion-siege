@@ -23,7 +23,8 @@ import { patchGraphicsDestroy } from './view/graphicsDestroy';
 import { loadHome, whenHomeLate } from './view/Home';
 import { loadArmyAll } from './game/armyLoad';
 import { webAdFree } from './game/adFree';
-import { shop } from './shop/lazy';
+import { shopQuiet } from './shop/lazy';
+import { prefetchChunks } from './game/prefetch';
 import { owns } from './sim/iapSave';
 import { densityCap, levelRange, QUALITY_MODES, type QualityMode } from './view/quality';
 import { QualityRuntime } from './view/qualityRuntime';
@@ -119,12 +120,14 @@ export async function boot(platform: Platform): Promise<GameHandle> {
       performance.mark('first_frame');
       loadedBeacon(platform, analytics);
       void restOfArt().then(() => game.artIn());
+      // the result screen's and the claim shows' chunks, and the note a failed fetch shows
+      prefetchChunks();
       whenHomeLate(() => game.refresh());
       void loadHome().then((late) => late && game.refresh(), () => {});
       // S18's potions' names and looks come with it: a home already up is drawn again
       void loadArmyAll().then(() => game.refresh(), () => {});
       // purchases paid and not handed out (a tab closed mid-purchase), where the host sells
-      if (platform.payments) shop((m) => m.launch(game));
+      if (platform.payments) shopQuiet((m) => m.launch(game));
     }),
   );
   return gameHandle(game, platform.updates);
