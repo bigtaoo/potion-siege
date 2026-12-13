@@ -10,6 +10,7 @@ import { bossForStage, FIRST_STAGE } from '../../src/sim/waves';
 import N from '../../src/sim/kinds2/kinds2.json';
 import { pairOf } from '../../src/sim/kinds2/react';
 import { cell, flatRows, num, pairs, settings, table } from './markdown';
+import { unlocks } from './unlocks';
 
 type Obj = Record<string, unknown>;
 const B = BALANCE as unknown as Obj;
@@ -176,6 +177,7 @@ const BLOCKS: Record<string, () => string> = {
   meta: () => wide(omit(BALANCE.meta as Obj, ['stageHpScale'])),
   stageScale: () => cell(Object.entries(BALANCE.meta.stageHpScale).map(([s, v]) => `${s}: ${num(v as number)}`)),
   shop: () => settings({ shop: BALANCE.shop, welcome: BALANCE.welcome, reminders: BALANCE.reminders }),
+  unlocks,
 };
 
 /** Every block of docs/design.md, by name. */

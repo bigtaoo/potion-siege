@@ -467,3 +467,41 @@ Lv 30 取 Lv 10 的两个或 Lv 20 的两个。
 | 活动和通行证 | `ref/design/s20-events-pass.md` |
 | 网页内购 | `ref/design/s21-web-iap.md` |
 | 社交 | `ref/design/s22-social.md` |
+
+## 17. 解锁时间表
+
+每个系统第一次出现在哪一关。「战斗里第一次见」是那一关的战斗里新来的东西；「打通这一关后主页出现」是第一次打通这一关回到主页时新开的系统（门槛是 `cleared` 或重酿后的 `reach` 不少于这一关）。表从各系统自己检查的常量生成（`scripts/gdd/unlocks.ts`），常量改了表跟着变。错开方案和它对进度的影响见 `docs/plan-2026-12b.md` 的 T07 一节。
+
+<!-- gdd:begin unlocks -->
+| 关 | 这一关战斗里第一次见 | 打通这一关后主页出现 | 主页新东西数 |
+| --- | --- | --- | --- |
+| 2 | `flyer` 登场 | — | 0 |
+| 3 | `winder` 登场 | 每日挑战（`CHALLENGE_AFTER`；任务要它时 2 关起就出横幅），符文从它掉<br>酿造架（`alchemy.rack.from`） | 2 |
+| 4 | `elite` 登场（`debuts`）<br>首领波前的备战卡（`PREP_FROM`） | — | 0 |
+| 5 | — | 赛季通行证（`pass.json unlockCleared`）<br>live 块开始加载（`LIVE_FROM`）；限时活动看远程表的 `minCleared`（默认 10，最少 5）<br>自动合成开关（`AUTO_MERGE_AFTER`）<br>新手包上架（`STARTER_AFTER`，只在卖内购的平台）<br>药水 `poison` 解锁 | 5 |
+| 10 | — | 无尽塔和每周塔按钮（`endless.unlock`），每 10 层一枚符文<br>第 1 章宝箱；这一章的困难模式开关（星数够时）<br>主页「下一件事」一行（`NEXT_FROM`）<br>药水 `wind` 解锁 | 4 |
+| 11 | `clock` 登场 | — | 0 |
+| 12 | `mole` 登场 | — | 0 |
+| 15 | 目标关 `hold` | 药水 `tide` 解锁 | 1 |
+| 19 | 目标关 `escort` | — | 0 |
+| 20 | — | 药水 `light` 解锁 | 1 |
+| 21 | `tripod` 登场 | — | 0 |
+| 22 | `shield` 登场 | — | 0 |
+| 25 | `beacon` 登场<br>目标关 `beacon` | 药水 `stone` 解锁 | 1 |
+| 29 | 目标关 `hold` | — | 0 |
+| 30 | — | 药水 `metal` 解锁 | 1 |
+| 31 | `anvil` 登场 | — | 0 |
+| 32 | `mortar` 登场 | — | 0 |
+| 35 | 目标关 `escort` | 药水 `umbra` 解锁 | 1 |
+| 39 | 目标关 `beacon` | — | 0 |
+| 40 | — | 药水 `vine` 解锁 | 1 |
+| 41 | `gear` 登场 | — | 0 |
+| 42 | `egg` 登场<br>`mite` 登场 | — | 0 |
+| 45 | 目标关 `hold` | — | 0 |
+| 49 | 目标关 `escort` | — | 0 |
+| 50 | — | 工坊实验室（`workshop.lab.from`）<br>重酿（`alchemy.rebrew.from`） | 2 |
+
+按场数：第 2 场起每日登录自己弹出；前 3 场赢了直接给「下一关」。
+按场数：第 3 场回主页走引导第 3 章（codex、shop、heroes3、challenge、toBattle3），赢家那时正好打通第 3 关；速度按钮第 2 场起。
+按星数：每章 10/20/30 星各一个星星宝箱；一章普通关 24 星且全通，开这一章的困难模式；三星关可以扫荡。
+<!-- gdd:end unlocks -->
