@@ -105,7 +105,9 @@ Android 的页面来自 `https://android.gamestao.com`（`capacitor.config.ts` �
 - **存档**：页面的 localStorage 为主，镜像到 SharedPreferences `ps.kv`，和 iOS 一样能在 WebView 存储被清时恢复。服务器副本（`/s`）的主人是访客 ID；Play Games 来了再像 Game Center 那样认主（要新壳，桥版本 3）。
 - **震动**：`nativeHaptics.ts` 用 `@capacitor/haptics`（轻、中两档），iOS 同样换成了它。iOS 因此多了一个 pod（`CapacitorHaptics`），**要出新的 iOS 壳**：`scripts/nativeDiff.mjs` 看到 `@capacitor/*` 和 `capacitor.config.ts` 变了，会拦住 `ota-ios`，直到新的 `MARKETING_VERSION`。
 - **清晰度**：`densityCap('android')` 是 3，和网页一样：主页、结算这些静止画面用满 3x；战斗按档位最多 2x（`LEVELS`）。所以 3x 的 Android 手机打仗时还是 2x。Galaxy A16（Mali-G57）在 2x 全程 60 fps（[devices.md](devices.md)）。
-- **热更新**：`AndroidPlatform` 读 `https://ps-ota.gamestao.com/android/manifest.json`，规则和 iOS 一样（`src/platform/ios/ota.ts`）。网页层版本是 `0.0.0` 时（本地调试包）不查。清单、托管和发布流程还没有（`ota-android` 工作流归 S12/S13），所以现在 Android 收不到热更新。
+- **热更新**：`AndroidPlatform` 读 `https://ps-ota.gamestao.com/android/manifest.json`，规则和 iOS 一样（`src/platform/ios/ota.ts`）。网页层版本是 `0.0.0` 时（本地调试包）不查。清单、托管和发布流程还没有，所以现在 Android 收不到热更新。
+  - **暂不写 `ota-android` 工作流（T09，2026-12-13 定）。** `ota-ios.yml` 的每一步都靠一个已经发出去的壳：版本号取自最近一次成功的 `release-ios` 运行，`scripts/nativeDiff.mjs` 拿这次和那个壳比原生部分，清单里的 `minNativeVersion` 也是那个壳的版本。Android 现在只有本地调试包：没有 Play 账号、没有正式签名的包、没有 `release-android` 工作流，也没有一台装着正式壳的手机。照着抄一份出来，它要么没有基准可比，要么只能拿调试包当基准，发出去的网页层没有人收得到，也没法在真机上验证回滚。所以先不做，免得留一个从来没跑过、看着能用的发布工作流。
+  - **什么时候做：** 第一个 Android 正式包进了 Play 内部测试轨道、有了 `release-android` 工作流（出签名包并留下 `versionName`）之后。到时照 `ota-ios.yml` 写：取最近一次 `release-android` 的版本，`nativeDiff` 比 `android/` 和 `@capacitor/*`，`npm run build:android` 加 `PS_BUNDLE_VERSION`，`npm run smoke -- android`，`otaSign` 签名，清单和 zip 放到同一个 Worker（`wrangler/ota.jsonc`）的 `android/` 下，只用 `workflow_dispatch`。冒烟里已经有 `android` 这一项（假的 `PSAndroid` 桥）。
 
 ## 6. 在真机上测过的
 
