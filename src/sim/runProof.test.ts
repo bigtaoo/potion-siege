@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { towerRun, towerSave } from '../../server/test/proofRun';
-import { proveRun, sameJson } from './runProof';
+import { towerRun, towerRunUnder as runUnder, towerSave } from '../../server/test/proofRun';
+import type { RemoteTable } from '../../server/remoteKeys.mjs';
+import { servedSets } from '../../server/remoteConfig.mjs';
+import { proveRun, sameJson, servedRemote } from './runProof';
 import { REPLAY_VERSION } from './replay';
 
 describe('sameJson', () => {
@@ -62,5 +64,48 @@ describe('proveRun', () => {
     expect(proveRun(run.save, { ...run.replay, commands: [{ tick: 5, type: 'a' }, { tick: 3, type: 'b' }] }, run.week).ok).toBe(false);
     expect(proveRun(run.save, { ...run.replay, commands: [{ tick: 1 }] }, run.week)).toEqual({ ok: false, why: 'shape' });
     expect(proveRun(run.save, { ...run.replay, seed: 1.5 }, run.week)).toEqual({ ok: false, why: 'shape' });
+  });
+});
+
+describe('proveRun: a board run’s remote overrides', () => {
+  const easy: RemoteTable = { id: 'easy', set: { 'endless.hpScale': 0.25 } };
+  const served: RemoteTable = { id: 'live', set: { 'meta.reward.perWave': 3 }, buckets: { '0-4': { 'endless.hpScale': 1.2 } } };
+
+  it('turns down a replay with a forged endless.hpScale 0.25 the server never served', () => {
+    const forged = runUnder({ id: 'easy', set: { 'endless.hpScale': 0.25 } });
+    expect(forged.replay.setup.remote).toBeTruthy();
+    expect(proveRun(forged.save, forged.replay, forged.week)).toEqual({ ok: false, why: 'remote' });
+    expect(proveRun(forged.save, forged.replay, forged.week, null, servedSets([served, null]))).toEqual({ ok: false, why: 'remote' });
+    // the same set under the served table's id is still not what that table sets
+    const renamed = runUnder({ id: 'live', set: { 'endless.hpScale': 0.25 } });
+    expect(proveRun(renamed.save, renamed.replay, renamed.week, null, servedSets([served]))).toEqual({ ok: false, why: 'remote' });
+    // what the server serves proves it
+    expect(proveRun(forged.save, forged.replay, forged.week, null, servedSets([easy]))).toMatchObject({ ok: true, wave: forged.wave });
+  });
+
+  it('proves a run on a served table, a bucket’s arm of it, or the table served before', () => {
+    const own = runUnder({ id: 'live', set: { 'meta.reward.perWave': 3 } });
+    expect(proveRun(own.save, own.replay, own.week, null, servedSets([served]))).toMatchObject({ ok: true, wave: own.wave });
+    expect(proveRun(own.save, own.replay, own.week, null, servedSets([null, served]))).toMatchObject({ ok: true });
+    const arm = runUnder({ id: 'live', set: { 'meta.reward.perWave': 3, 'endless.hpScale': 1.2 }, arm: '0-4' });
+    expect(proveRun(arm.save, arm.replay, arm.week, null, servedSets([served]))).toMatchObject({ ok: true, wave: arm.wave });
+  });
+
+  it('proves a run with no overrides whatever is served', () => {
+    const run = towerRun();
+    expect(run.replay.setup.remote).toBeUndefined();
+    expect(proveRun(run.save, run.replay, run.week, null, servedSets([served]))).toMatchObject({ ok: true });
+  });
+
+  it('servedRemote: an arm the table does not hold, or a set that mixes two buckets, is not served', () => {
+    const sets = servedSets([served, null]);
+    expect(servedRemote(null, [])).toBe(true);
+    expect(servedRemote(undefined, [])).toBe(true);
+    expect(servedRemote({ id: 'live', set: { 'meta.reward.perWave': 3 } }, sets)).toBe(true);
+    expect(servedRemote({ set: { 'meta.reward.perWave': 3 }, id: 'live' }, sets)).toBe(true);
+    expect(servedRemote({ id: 'live', set: { 'meta.reward.perWave': 3 }, arm: '0-4' }, sets)).toBe(false);
+    expect(servedRemote({ id: 'live', set: { 'meta.reward.perWave': 3, 'endless.hpScale': 1.2 }, arm: '5-9' }, sets)).toBe(false);
+    expect(servedRemote({ id: 'live', set: {} }, sets)).toBe(false);
+    expect(servedRemote('live', sets)).toBe(false);
   });
 });

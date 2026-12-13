@@ -72,6 +72,12 @@ export async function loadHome(): Promise<boolean> {
   return was;
 }
 
+/** The guide's hand and line (home/guideMark.ts, home/guideDock.ts), which come with the home
+ *  screen's code: null before it is in, when a bare room has nothing to point at anyway. */
+export function guideDrawing(): Pick<Build, 'guideMark' | 'docks' | 'dockRoom' | 'lineRoom'> | null {
+  return built;
+}
+
 /** `picked`: a reserve potion tapped on the potions tab's lineup strip, waiting for the one it replaces; `ads`:
  *  a rewarded ad can be offered; `hint`: the potion whose upgrade the one-time pointer is after
  *  (a hand on the potions tab, then on that potion's button). */

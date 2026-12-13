@@ -4,6 +4,9 @@
 // run under the named week's rule (towerSetup in weekTower.ts, without rolling the save), with the
 // remote overrides it names, and play back to its hash; the wave it ends on is the proven score.
 // A replay set up by hand (a stronger wall, harder hits) does not match the save and proves nothing.
+// Nor do overrides the server never served: a board run's remote must be none, or one of the values
+// the collector's tables set for some bucket (server/remoteConfig.mjs servedSets, worked out there so
+// the sim needs no rules module); a forged set (an easy endless.hpScale) proves nothing.
 
 // the army of chapters 2-5 rides along (an endless run meets it from its second band), and S18's potions
 import './army';
@@ -48,16 +51,24 @@ export interface DuelWant {
   remote: unknown;
 }
 
+/** Whether `remote` (a board run's overrides) is none, or one of `served` (what the collector's tables
+ *  set for some bucket, as src/remote/remoteBoot.ts inEffect records it: server/remoteConfig.mjs servedSets). */
+export function servedRemote(remote: unknown, served: readonly unknown[]): boolean {
+  return remote === null || remote === undefined || served.some((s) => sameJson(remote, s));
+}
+
 /**
  * Plays `replay` again on the save `saveText` (the save the run was set up from) as a tower run in `week`
  * (its Monday): the wave it reached, or why it proves nothing. A duel's run (`want`) must also be on
- * the duel's seed and remote overrides, whatever the save would set.
+ * the duel's seed and remote overrides, whatever the save would set; a board run's overrides must be
+ * none or one the collector serves (`served`: what its current table and the one before set, per bucket).
  */
-export function proveRun(saveText: string, replay: unknown, week: string, want?: DuelWant): RunVerdict {
+export function proveRun(saveText: string, replay: unknown, week: string, want?: DuelWant | null, served: readonly unknown[] = []): RunVerdict {
   if (!shaped(replay)) return { ok: false, why: 'shape' };
   if (replay.version !== REPLAY_VERSION) return { ok: false, why: `version ${String(replay.version)}` };
   if (want && replay.seed !== want.seed) return { ok: false, why: 'seed' };
   if (want && !sameJson(replay.setup.remote ?? null, want.remote ?? null)) return { ok: false, why: 'remote' };
+  if (!want && !servedRemote(replay.setup.remote, served)) return { ok: false, why: 'remote' };
   const m = parseMeta(saveText);
   const setup = withRemote(replay.setup.remote, () => weekSetup(endlessSetup(m), weekRule(week)));
   if (!sameJson(setup, replay.setup)) return { ok: false, why: 'setup' };

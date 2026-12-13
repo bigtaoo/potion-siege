@@ -6,6 +6,7 @@ import { Battle } from '../../src/sim/battle';
 import { botAct } from '../../src/sim/bot';
 import { bookEndless } from '../../src/sim/endless';
 import { newMeta, parseMeta, type MetaSave } from '../../src/sim/metaSchema';
+import { applyRemote, type RemoteInEffect } from '../../src/sim/remote';
 import { takeReplay, type Replay } from '../../src/sim/replay';
 import { bookWeekFloor } from '../../src/sim/week';
 import { towerSetup } from '../../src/sim/weekTower';
@@ -45,4 +46,14 @@ export function towerRun(opts: { ticks?: number; seed?: number; day?: string; me
   bookEndless(m, b.wave);
   bookWeekFloor(m, b.wave);
   return { save: JSON.stringify(m), replay, week: m.alchemy.week.id, wave: b.wave, meta: m };
+}
+
+/** A tower run played under `remote`'s overrides, as a launch with that table (or a forged one) plays it. */
+export function towerRunUnder(remote: RemoteInEffect, opts: Parameters<typeof towerRun>[0] = {}): TowerRun {
+  applyRemote(remote);
+  try {
+    return towerRun(opts);
+  } finally {
+    applyRemote(null);
+  }
 }

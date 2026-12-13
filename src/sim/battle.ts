@@ -16,7 +16,8 @@
 // tick lives in its own modules, each a set of functions on the battle: spawn.ts (the waves
 // coming in), enemyTick.ts (the enemies moving and at the wall), bosses.ts, shots.ts (the
 // potions firing), hits.ts (what each potion's hit does), damage.ts (damage and the statuses),
-// kills.ts, commander.ts, targets.ts (finding enemies) and field.ts (the grid and the units).
+// kills.ts, commander.ts, targets.ts (finding enemies) and field.ts (the grid and the units); the
+// commands that summon, merge and pick are battleCommands.ts.
 
 import { noReactions } from './achievements';
 import { prepBoss } from './bossPrep';
@@ -28,20 +29,19 @@ import { K, SLOT_COUNT, WALL_ROW } from './field';
 import { fixedMods, type Fixed } from './fixedMods';
 import { Shares } from './horde';
 import { reapDead } from './kills';
-import { pm, TICK_RATE, times, toFp } from './math/fixed';
-import { pick } from './math/pick';
+import { TICK_RATE, toFp } from './math/fixed';
 import { Prng } from './math/prng';
-import { mergedKind } from './mergeKind';
 import { baseSetup, type BattleSetup } from './battleSetup';
 import { armyStart, endOf } from './battleEnd';
 import type { GoalState } from './armyHooks';
 import { stepHeroes, stepProjectiles } from './shots';
 import { applyTalents } from './talents';
-import { emptySkills, mods, perksFor, rollChoices, type Mods, type PerkId, type SkillId, type SkillLevels } from './skills';
+import { emptySkills, mods, perksFor, type Mods, type PerkId, type SkillId, type SkillLevels } from './skills';
 import { startWave, stepWaves } from './spawn';
 import { stepFlasks } from './spells';
 import { BALANCE, type BattleEvent, type CommanderSkill, type Enemy, type Flask, type Hero, type HeroKind, type K2Battle, type OfferReason, type Pool, type Projectile, type Vortex, zeroByKind } from './types';
 import type { Spawn } from './waves';
+import { doChoose, doMove, doReroll, doSummon, doUpgrade, rollCards } from './battleCommands';
 
 /** Battle seconds from the first merge to the first of the setup's free summons, and between
  *  them (giftSummons): soon enough that the player is never left with nothing to do. */
@@ -97,8 +97,9 @@ export class Battle {
   /** Of them the free ones a losing streak brings (freeSummons, lossStreak.ts): the first ones. */
   freed = 0;
   merges = 0;
-  /** The tick of the first merge, then of each free summon: the next one comes GIFT_EVERY on. */
-  private giftFrom = 0;
+  /** The tick of the first merge, then of each free summon: the next one comes GIFT_EVERY on
+   *  (the battle's own, set by battleCommands.ts). */
+  giftFrom = 0;
   /** Skill offers bought so far; each one costs more. */
   upgrades = 0;
   /** Cells the commander has built onto the wall, one every `summonsPerCell` summons. */
@@ -168,7 +169,8 @@ export class Battle {
   /** The enemies reapDead() takes out, reused every step. */
   readonly dead: Enemy[] = [];
   nextId = 1;
-  private offerFocus: HeroKind | undefined;
+  /** The potion the waiting offer leans to, for its reroll. */
+  offerFocus: HeroKind | undefined;
 
   /** The stage and the upgrades bought between battles. */
   constructor(
@@ -252,7 +254,7 @@ export class Battle {
   }
 
   /** The next summon is one of the setup's free ones: owed from the first merge to the first 强化. */
-  private giftOwed(): boolean {
+  giftOwed(): boolean {
     return this.gifted < (this.setup.giftSummons ?? 0) && this.merges > 0 && this.upgrades === 0;
   }
 
@@ -304,19 +306,19 @@ export class Battle {
     let done: boolean;
     switch (cmd.type) {
       case 'summon':
-        done = this.doSummon();
+        done = doSummon(this);
         break;
       case 'upgrade':
-        done = this.doUpgrade();
+        done = doUpgrade(this);
         break;
       case 'move':
-        done = this.doMove(cmd.from, cmd.to);
+        done = doMove(this, cmd.from, cmd.to);
         break;
       case 'choose':
-        done = this.doChoose(cmd.id);
+        done = doChoose(this, cmd.id);
         break;
       case 'reroll':
-        done = this.doReroll();
+        done = doReroll(this);
         break;
       case 'noReroll':
         done = this.canReroll();
@@ -372,75 +374,6 @@ export class Battle {
     return this.apply({ type: 'revive' });
   }
 
-  private doSummon(): boolean {
-    if (!this.canSummon()) return false;
-    if (this.giftOwed()) (this.gifted++, (this.giftFrom = this.time));
-    else if (this.freed < (this.setup.freeSummons ?? 0)) this.freed++;
-    else this.gold -= this.summonCost();
-    const slot = pick(this.summonRng, this.freeSlots());
-    this.summons++;
-    this.slots[slot] = { id: this.nextId++, kind: pick(this.summonRng, this.setup.lineup), star: 1, slot, cooldown: K.summonCooldown };
-    this.events.push({ type: 'summon', slot });
-    if (this.summons % C.summonsPerCell === 0 && this.built < C.extraCells) {
-      const cell = pick(this.summonRng, this.buildable());
-      this.open[cell] = true;
-      this.built++;
-      this.events.push({ type: 'cellOpen', slot: cell, last: this.built === C.extraCells });
-    }
-    return true;
-  }
-
-  private doUpgrade(): boolean {
-    if (!this.canUpgrade()) return false;
-    const cost = this.upgradeCost();
-    if (!this.offer('upgrade')) return false;
-    this.gold -= cost;
-    this.upgrades++;
-    return true;
-  }
-
-  private doMove(from: number, to: number): boolean {
-    const a = this.slots[from];
-    if (this.paused || !a || from === to || !this.isOpen(to)) return false;
-    if (!this.slots[to]) {
-      this.slots[to] = { ...a, slot: to };
-      this.slots[from] = null;
-      return true;
-    }
-    if (!this.canMerge(from, to)) return false;
-    const star = a.star + 1;
-    // the merged hero is a new one: its sky-strike count starts over
-    this.shotCount.delete(a.id);
-    this.shotCount.delete(this.slots[to]!.id);
-    this.slots[from] = null;
-    const kind = mergedKind(this.summonRng, a.kind, this.setup.lineup);
-    this.slots[to] = { id: this.nextId++, kind, star, slot: to, cooldown: K.summonCooldown };
-    if (this.merges++ === 0) this.giftFrom = this.time;
-    this.events.push({ type: 'merge', slot: to, star, kind });
-    if (star === B.maxStar) this.offer('ultimate', kind);
-    return true;
-  }
-
-  private doReroll(): boolean {
-    if (!this.canReroll()) return false;
-    this.choices = this.roll(this.offerFocus, this.choices ?? []);
-    this.rerolled = true;
-    return true;
-  }
-
-  private doChoose(id: SkillId): boolean {
-    if (!this.choices?.includes(id)) return false;
-    this.skills[id]++;
-    if (id === 'wallRepair') {
-      this.wallMax = times(this.wallMax, 1000 + pm(B.skills.wallMax));
-      this.wall = Math.min(this.wallMax, this.wall + times(this.wallMax, pm(B.skills.wallRepair)));
-    }
-    this.mods = catalyzed(mods(this.skills, this.perks), this.catalysts);
-    this.fixed = fixedMods(this.mods, this.setup);
-    this.choices = null;
-    return true;
-  }
-
   /** Events since the last drain, oldest first. The array is reused: it is valid until the
    *  next drain, so a caller that keeps it longer copies it. */
   drain(): BattleEvent[] {
@@ -483,7 +416,7 @@ export class Battle {
 
   /** Pauses on three skill cards (leaning to `focus`); false when none is left to offer. */
   offer(reason: OfferReason, focus?: HeroKind): boolean {
-    const offer = this.roll(focus);
+    const offer = rollCards(this, focus);
     if (offer.length === 0) return false;
     this.choices = offer;
     this.choiceReason = reason;
@@ -491,10 +424,5 @@ export class Battle {
     this.rerolled = false;
     this.events.push({ type: 'offer', reason });
     return true;
-  }
-
-  private roll(focus?: HeroKind, exclude: readonly SkillId[] = []): SkillId[] {
-    const fielded = new Set(this.slots.flatMap((h) => (h ? [h.kind] : [])));
-    return rollChoices(this.cardRng, this.skills, fielded, this.setup.heroLevels, focus, exclude, this.setup.modifiers?.banned);
   }
 }
