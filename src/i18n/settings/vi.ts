@@ -11,6 +11,7 @@ export const settings: Widen<typeof en> = {
   },
   lang: { name: 'Tiếng Việt' },
   sound: { language: 'Ngôn ngữ', settings: 'Cài đặt', music: 'Nhạc', sfx: 'Âm thanh', shake: 'Giảm rung màn hình', haptics: 'Rung máy', hints: 'Gợi ý', hintsEarly: 'Luôn bật trong {n} trận đầu', on: 'BẬT', off: 'TẮT', privacy: 'Quyền riêng tư quảng cáo', policy: 'Chính sách bảo mật', policyPage: 'https://p.gamestao.com/privacy' },
+  legal: { terms: 'Điều khoản', imprint: 'Thông tin nhà phát hành' },
   rotate: 'Hãy xoay điện thoại dọc',
   privacy: {
     title: 'Thống kê chơi',

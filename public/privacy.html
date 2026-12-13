@@ -6,7 +6,10 @@
   <title>Privacy Policy · Potion Siege</title>
   <!-- Served at https://p.gamestao.com/privacy (Cloudflare serves privacy.html at /privacy).
        Linked from the App Store listing (docs/ios.md "Privacy and the listing"). Keep it in step
-       with what the game sends: src/analytics/, src/remote/, server/collector.mjs, scripts/openBeacon.mjs. -->
+       with what the game sends: src/analytics/, src/remote/, server/collector.mjs, scripts/openBeacon.mjs,
+       and with what the shop keeps: src/shop/, server/iap.mjs (§6). Its sisters: terms.html (/terms) and
+       imprint.html (/imprint), the same two languages. Every <mark class="fill"> is a blank for the owner:
+       none may be left when the page goes out. -->
   <style>
     :root { color-scheme: light dark; --fg: #222; --muted: #666; --bg: #fff; --line: #ddd; --head: #f5f5f5; --link: #1a73e8; --note: #f0f7f0; --noteLine: #4a8; }
     @media (prefers-color-scheme: dark) { :root { --fg: #e8e8e8; --muted: #a0a0a0; --bg: #16191d; --line: #3a3f46; --head: #23272d; --link: #8ab4f8; --note: #1d2a22; --noteLine: #4a8; } }
@@ -21,6 +24,7 @@
     code { background: var(--head); padding: 1px 4px; border-radius: 3px; font-size: 0.9em; }
     .callout { background: var(--note); border-left: 4px solid var(--noteLine); padding: 12px 16px; margin: 1.5em 0; }
     hr { border: 0; border-top: 1px solid var(--line); margin: 4em 0 2em; }
+    mark.fill { background: #ffe066; color: #000; padding: 0 4px; border-radius: 3px; }
     /* on a phone the tables become one block per row: a four-column table cannot be read at 375 px */
     @media (max-width: 600px) {
       body { margin: 24px auto; padding: 0 16px; }
@@ -37,23 +41,23 @@
 <main>
 <article id="en" lang="en">
   <h1>Privacy Policy</h1>
-  <p class="meta">Last updated: 2026-12-09 &nbsp;·&nbsp; Potion Siege &nbsp;·&nbsp; <a href="mailto:support@gamestao.com">support@gamestao.com</a> &nbsp;·&nbsp; <a href="#zh" lang="zh-Hans">中文</a></p>
+  <p class="meta">Last updated: 2026-12-13 &nbsp;·&nbsp; Potion Siege &nbsp;·&nbsp; <a href="mailto:support@gamestao.com">support@gamestao.com</a> &nbsp;·&nbsp; <a href="/terms">Terms</a> &nbsp;·&nbsp; <a href="/imprint">Imprint</a> &nbsp;·&nbsp; <a href="#zh" lang="zh-Hans">中文</a></p>
 
-  <p>This policy explains what data the game Potion Siege collects, why, and what you can do about it. It applies wherever you play the game: on our own site (p.gamestao.com), on game sites such as CrazyGames, Playgama, itch.io or Newgrounds, and in the iPhone app. We follow the EU General Data Protection Regulation (GDPR) and the applicable data protection law.</p>
+  <p>This policy explains what data the game Potion Siege collects, why, and what you can do about it. It applies wherever you play the game: on our own site (p.gamestao.com), on game sites such as CrazyGames, Playgama, Yandex Games, itch.io or Newgrounds, and in the iPhone app. We follow the EU General Data Protection Regulation (GDPR) and the applicable data protection law.</p>
 
   <div class="callout">
-    <strong>There is no account and no sign-up, and the game never asks who you are.</strong> Your progress and settings stay on your device (on CrazyGames and Playgama, in the portal's own save). The game sends <strong>anonymous play statistics</strong> to our own server, linked to a random install ID rather than to you; in the EEA, the UK and Switzerland only after you allow it, and everywhere you can switch them off in Settings. Ads appear only on CrazyGames, on Playgama and in the iPhone app, and in the iPhone app they are never personalised.
+    <strong>There is no account and no sign-up, and the game never asks who you are.</strong> Your progress and settings stay on your device (on CrazyGames, Playgama and Yandex Games, in the portal's own save). The game sends <strong>anonymous play statistics</strong> to our own server, linked to a random install ID rather than to you; in the EEA, the UK and Switzerland only after you allow it, and everywhere you can switch them off in Settings. Ads appear only on CrazyGames, Playgama, Yandex Games and in the iPhone app, and in the iPhone app they are never personalised. Anything you buy is paid to the platform, never to us, and we never see how you paid (§6).
   </div>
 
   <h2>1. Who is responsible</h2>
-  <p>The controller is <strong>Tao Wang</strong>, an independent sole trader (not a company) based in Germany, reachable at <a href="mailto:support@gamestao.com">support@gamestao.com</a>.</p>
+  <p>The controller is <strong>Tao Wang</strong>, an independent sole trader (not a company) based in Germany, reachable at <a href="mailto:support@gamestao.com">support@gamestao.com</a>. The postal address and the other details German law asks for are in our <a href="/imprint">Imprint</a>.</p>
 
   <h2>2. What we collect</h2>
   <table>
     <tr><th>What</th><th>Exactly</th><th>Why</th><th>Legal basis</th></tr>
     <tr>
       <td>Play statistics</td>
-      <td data-h="Exactly">A fixed list of game events, sent to our server at <code>ps.gamestao.com</code>: the game starting (how long it took to load, your language and the list of languages your browser and the portal or phone report, the screen size, whether the screen is a touch screen, and a rough description of the device: memory size class, number of processor cores, the graphics chip as one of "software", "weak", "other" or "hidden", pixel density and the renderer); a battle starting and ending (stage, mode, the potions you took and their levels, the wave reached, won or lost, time played); the tutorial's steps; your first summon, merge and win; skills picked, upgrades and crystals spent, daily rewards and tasks claimed; which menu screens you open; an optional ad offered and whether it was watched; in the iPhone app, buying or restoring the Ad-free card (only whether it went through, never any payment details); the frame rate and memory use when the game runs slowly; a check-in once a minute while the game is on screen (how long it has been on screen, and where you are in the game: the screen, stage and wave); the game closing (how long it was open and how long on screen); and error messages from the game's own code. Each event comes with the random install ID (§4), a random ID for that launch, the time, how many days since you first played and how many times you have played, the platform (web, CrazyGames, Playgama or iPhone), the game version, and where you first came from: a short tag in the link you followed (such as <code>?src=…</code>) or the name of the site that linked to the game, never the full address. While a change to the game's settings is being tried (§2, game settings), each event also names the settings in effect, a short label such as <code>ramp5</code>, and a group number from 0 to 9 worked out from the install ID. <strong>The list and its fields are fixed in the game's code.</strong></td>
+      <td data-h="Exactly">A fixed list of game events, sent to our server at <code>ps.gamestao.com</code>: the game starting (how long it took to load, your language and the list of languages your browser and the portal or phone report, the screen size, whether the screen is a touch screen, and a rough description of the device: memory size class, number of processor cores, the graphics chip as one of "software", "weak", "other" or "hidden", pixel density and the renderer); a battle starting and ending (stage, mode, the potions you took and their levels, the wave reached, won or lost, time played); the tutorial's steps; your first summon, merge and win; skills picked, upgrades and crystals spent, daily rewards and tasks claimed; which menu screens you open; an optional ad offered and whether it was watched; buying something in the shop or restoring a purchase (which item, on which platform, and whether it went through; never a price or any payment details, §6); the frame rate and memory use when the game runs slowly; a check-in once a minute while the game is on screen (how long it has been on screen, and where you are in the game: the screen, stage and wave); the game closing (how long it was open and how long on screen); and error messages from the game's own code. Each event comes with the random install ID (§4), a random ID for that launch, the time, how many days since you first played and how many times you have played, the platform (web, CrazyGames, Playgama or iPhone), the game version, and where you first came from: a short tag in the link you followed (such as <code>?src=…</code>) or the name of the site that linked to the game, never the full address. While a change to the game's settings is being tried (§2, game settings), each event also names the settings in effect, a short label such as <code>ramp5</code>, and a group number from 0 to 9 worked out from the install ID. <strong>The list and its fields are fixed in the game's code.</strong></td>
       <td data-h="Why">Seeing which parts of the game are played, where new players get stuck and whether they come back, to balance and improve the game and fix crashes</td>
       <td data-h="Legal basis">In the EEA, the UK and Switzerland: your consent (Art. 6(1)(a) GDPR). The game asks on the home screen after your first battle; until you tap <em>Allow</em>, nothing is sent and no install ID is stored, and if you never answer, nothing is ever sent. Everywhere else: our legitimate interest in improving the game (Art. 6(1)(f) GDPR). In both cases the <em>Share stats</em> switch in Settings turns it off.</td>
     </tr>
@@ -132,7 +136,7 @@
   <h2>4. Stored on your device</h2>
   <p>The game keeps a few items in your browser's local storage. No cookies.</p>
   <ul>
-    <li><code>mb.save</code>: your progress and settings. On CrazyGames and Playgama it lives in the portal's save, which follows a signed-in player to other devices.</li>
+    <li><code>mb.save</code>: your progress and settings, including what you bought and the order numbers already handed out (§6). On CrazyGames and Playgama it lives in the portal's save, and on Yandex Games in your Yandex game data, which follow a signed-in player to other devices.</li>
     <li><code>mb.player</code>: the random install ID (created only once play statistics may be sent), the day you first played, how many times you have played, which first steps you have reached, and where you first came from.</li>
     <li><code>mb.privacy</code>: your answer about play statistics.</li>
     <li><code>mb.remote</code>: the last list of game settings our server sent (§2). Nothing about you.</li>
@@ -148,15 +152,39 @@
   <p><strong>On our own site</strong>, and on sites such as itch.io or Newgrounds that host our files, the game shows no ads.</p>
   <p><strong>On CrazyGames</strong>, ads are served by CrazyGames: optional rewarded videos and a short break ad between battles. CrazyGames' privacy policy covers those ads and any consent they need. We receive nothing about you from them, only whether an ad finished.</p>
   <p><strong>On Playgama</strong>, ads are served by Playgama in the same way: optional rewarded videos and a short break ad between battles, under Playgama's privacy policy and its consent. We learn only whether an ad finished, and whether an ad blocker stopped it.</p>
+  <p><strong>On Yandex Games</strong>, ads are served by Yandex in the same way: optional rewarded videos and a short break ad between battles, under Yandex's privacy policy and its consent. We learn only whether an ad finished.</p>
   <p><strong>In the iPhone app</strong>, ads are served by <strong>Google AdMob</strong>: optional rewarded videos and a short break ad between battles. Every ad request asks for non-personalised ads only, and the app never shows Apple's tracking prompt. In the European Economic Area, the UK and Switzerland, Google's consent form (its User Messaging Platform) asks you first, before any ad is requested, and the <em>Ad privacy choices</em> button in the game's Settings opens it again so you can change your answer. To serve, count and protect these ads Google processes your IP address, a device identifier that only apps from the same developer share (not the advertising ID), which ads you saw and whether you tapped them, and technical and crash data from its ad software, as described in <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">how Google uses information from apps that use its services</a>. With the Ad-free card no ad is shown and ad rewards are paid at once.</p>
 
   <h2>6. Purchases</h2>
-  <p>The only thing sold for real money is the iPhone app's <strong>Ad-free card</strong>, bought through Apple's App Store. Apple handles the payment, Ask to Buy and refunds. The app only learns from Apple whether you own the card; we never see your card, your Apple ID, your name or your address.</p>
+  <!-- What the shop sells: src/shop/catalog.ts. What POST /iap keeps: server/iap.mjs (<dir>/iap: one file per
+       save backup with its orders, and orders.json, order → save backup; in backup.mjs STATE_DIRS, so in the
+       30-day nightly copies). As of 571ec6c the server deletes no purchase record: the period below needs a
+       pruning step in server/iap.mjs (and a deletion on request, §9) before the page goes out. The game sends
+       /iap only where it reaches our server (src/shop/send.ts, src/save/saveKeeper.ts vaultFor): Playgama,
+       not Yandex while COLLECTOR_ON_YANDEX is false, not iOS (StoreKit). -->
+  <p>The game is free to play. A few things can be bought for real money, always through the platform you play on:</p>
+  <ul>
+    <li><strong>On Playgama and on Yandex Games</strong>, the shop sells <em>No ads</em>, a starter pack, crystal packs and a season's paid pass track. The platform runs the checkout: it shows the price in your currency, takes the payment through its own payment providers and sends you any receipt. We never see your card, bank or payment account, your name, your email address or your billing address.</li>
+    <li><strong>In the iPhone app</strong>, the <em>Ad-free card</em>, through Apple's App Store. Apple handles the payment, Ask to Buy and refunds; the app only learns from Apple whether you own the card.</li>
+  </ul>
+  <p><strong>What the game keeps.</strong> Once the platform tells the game a purchase went through, the game hands out the item and writes into your save (<code>mb.save</code>, §4) what you own and which order numbers it has already handed out, so that no order is paid out twice. That save goes into the platform's own save and into the save backup of §2.</p>
+  <p><strong>What our server keeps.</strong> On Playgama the game then sends the purchase, as Playgama handed it to the game, to our server at <code>ps.gamestao.com</code>, under your save backup's random ID and secret (§2). Our server asks Playgama whether the purchase is real and keeps, for that save backup:</p>
+  <ul>
+    <li>the order number (the one Playgama confirms; where Playgama names none, a fingerprint worked out from the purchase);</li>
+    <li>the item (for example <code>gems_m</code>) and the platform;</li>
+    <li>when our server received it;</li>
+    <li>whether the platform confirmed it.</li>
+  </ul>
+  <p>The purchase itself goes to Playgama for that check and is not stored. No price, currency, payment method, name or account of yours is kept. If a purchase does not check out, or an order already kept for one save backup comes again from another, our server notes that on the save backup, with the time and the reason, and that save's scores stay off our leaderboards; the items already handed out stay in your game. On Yandex Games the game does not connect to our server (§2), so no purchase reaches us there: Yandex keeps it, and the game gets back <em>No ads</em> and the starter pack from Yandex's list of your purchases. In the iPhone app nothing about the purchase is sent to our server either.</p>
+  <p><strong>Why.</strong> To hand out what you paid for, and give it back after a lost save (the contract, Art. 6(1)(b) GDPR); to stop one paid order being used in many saves, or a made-up purchase being used to climb our leaderboards (our legitimate interest, Art. 6(1)(f)); and to keep records where tax or commercial law requires it (Art. 6(1)(c)).</p>
+  <p><strong>How long.</strong> Our server keeps a purchase record <mark class="fill">[FILL: period, for example "until 14 months after the save backup it belongs to last changed", or longer only where tax law requires]</mark>, and then deletes it. Like the save backups, purchase records are in the nightly backup copies of §8 for 30 days. When you ask us to delete your data (§9) we delete them too, unless the law requires us to keep them.</p>
+  <p><strong>Refunds.</strong> The platform you paid decides whether money is paid back and pays it, under its own terms: Playgama for purchases on Playgama, Yandex for purchases on Yandex Games, Apple for the iPhone app. We cannot pay back money a platform took. Write to us at <a href="mailto:support@gamestao.com">support@gamestao.com</a> when something you paid for did not arrive, was lost or does not work, with the platform's order number or receipt if you have it: we look up our record and hand the item out again or fix the fault, and where we cannot, we confirm the problem to the platform for your refund, or pay you back ourselves where the law obliges us. Our <a href="/terms">Terms</a> say more, including your right of withdrawal.</p>
 
   <h2>7. Who else processes the data</h2>
   <ul>
     <li><strong>The game site</strong> you play on (for example CrazyGames, Playgama, itch.io or Newgrounds). It hosts the page; CrazyGames also saves your progress and serves ads: <a href="https://www.crazygames.com/privacy" target="_blank" rel="noopener">CrazyGames privacy policy</a>.</li>
-    <li><strong>Playgama</strong>, when you play there: it saves your progress, serves the ads (§5), and receives a short form of the game events of §2 for its own statistics: the tutorial's steps and each battle's start and end (stage or mode, wave, won or lost, time played, kills, merges, best potion level, wall left, the battle count), with the device type (phone, tablet or desktop, touch or not), the session and day counts and the game version. These go to Playgama through its own SDK, also before you answer about play statistics, and Playgama's privacy policy covers them: <a href="https://playgama.com/confidential" target="_blank" rel="noopener">Playgama privacy policy</a>.</li>
+    <li><strong>Playgama</strong>, when you play there: it saves your progress, serves the ads (§5), takes the payments for purchases and confirms them to our server (§6), and receives a short form of the game events of §2 for its own statistics: the tutorial's steps and each battle's start and end (stage or mode, wave, won or lost, time played, kills, merges, best potion level, wall left, the battle count), with the device type (phone, tablet or desktop, touch or not), the session and day counts and the game version. These go to Playgama through its own SDK, also before you answer about play statistics, and Playgama's privacy policy covers them: <a href="https://playgama.com/confidential" target="_blank" rel="noopener">Playgama privacy policy</a>.</li>
+    <li><strong>Yandex</strong>, when you play on Yandex Games: it hosts the game, keeps your progress in your Yandex game data, shows its leaderboards, serves the ads (§5) and takes the payments for purchases (§6), under its own privacy policy: <a href="https://yandex.com/legal/confidential/" target="_blank" rel="noopener">Yandex privacy policy</a>.</li>
     <li><strong>Apple</strong>, in the iPhone app: the App Store, the purchase of the Ad-free card and Game Center sign-in: <a href="https://www.apple.com/legal/privacy/" target="_blank" rel="noopener">Apple privacy policy</a>.</li>
     <li><strong>Google</strong>, in the iPhone app: the ads and the consent form (§5): <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google privacy policy</a>.</li>
     <li><strong>Cloudflare</strong>: delivers the game and its updates, carries the traffic to our server, and keeps the 30-day backup copies of §8 in its storage (R2) in the EU.</li>
@@ -171,7 +199,7 @@
        save backups and leaderboards, on the server and in the R2 bucket) are
        PS_BACKUP_DAYS in server/docker-compose.yml. Change each with its text. TODO(owner): check what Cloudflare logs for ps.gamestao.com
        on this plan. -->
-  <p>Play statistics, load counts and feedback are stored as one file per day on our server in Germany. They contain no name, address or other detail that says who you are. <strong>Each day's file is deleted automatically after 14 months</strong>, sooner if you ask us to delete yours (§9). A daily backup copy of each day's file is kept for 30 days, on the same server and in a second place, Cloudflare's storage in the EU (§7), so that a lost server loses nothing. <strong>Battle replays are deleted automatically after 15 days</strong>, or sooner when the space set aside for them is full (the oldest first), and are not backed up. <strong>Save backups are deleted automatically 14 months after they last changed</strong>; a nightly copy of them and of the leaderboards is kept in the same two places for 30 days, so a backup deleted on the server is gone from the copies within 30 days. <strong>Friend codes, names and friendships are deleted automatically when they have not been used for 14 months</strong>, or with the save backup they belong to; a duel's replays and saves are deleted once our server has played them again, and the duel's result 30 days after the duel closed. They are in the same nightly copies. The server's own logs record no IP addresses and are overwritten once they reach about 30 MB. Connection data is not stored (§2).</p>
+  <p>Play statistics, load counts and feedback are stored as one file per day on our server in Germany. They contain no name, address or other detail that says who you are. <strong>Each day's file is deleted automatically after 14 months</strong>, sooner if you ask us to delete yours (§9). A daily backup copy of each day's file is kept for 30 days, on the same server and in a second place, Cloudflare's storage in the EU (§7), so that a lost server loses nothing. <strong>Battle replays are deleted automatically after 15 days</strong>, or sooner when the space set aside for them is full (the oldest first), and are not backed up. <strong>Save backups are deleted automatically 14 months after they last changed</strong>; a nightly copy of them and of the leaderboards is kept in the same two places for 30 days, so a backup deleted on the server is gone from the copies within 30 days. <strong>Friend codes, names and friendships are deleted automatically when they have not been used for 14 months</strong>, or with the save backup they belong to; a duel's replays and saves are deleted once our server has played them again, and the duel's result 30 days after the duel closed. They are in the same nightly copies. How long purchase records are kept is in §6. The server's own logs record no IP addresses and are overwritten once they reach about 30 MB. Connection data is not stored (§2).</p>
 
   <h2>9. Your rights</h2>
   <p>You can ask for access to your data, correction, deletion, restriction and a portable copy, and you can object to processing based on our legitimate interest at any time. Consent you gave by allowing play statistics or by sending feedback can be withdrawn at any time, without affecting what was sent before.</p>
@@ -184,30 +212,30 @@
   <p>We may update this policy; the date at the top always shows the current version.</p>
 
   <h2>12. Contact</h2>
-  <p>For any privacy question or request: <a href="mailto:support@gamestao.com">support@gamestao.com</a>.</p>
+  <p>For any privacy question or request: <a href="mailto:support@gamestao.com">support@gamestao.com</a>. The rules for playing and buying are in our <a href="/terms">Terms</a>; who runs the game, with a postal address, is in our <a href="/imprint">Imprint</a>.</p>
 </article>
 
 <hr />
 
 <article id="zh" lang="zh-Hans">
   <h1>隐私政策</h1>
-  <p class="meta">更新日期：2026-12-09 &nbsp;·&nbsp; 药水围城（Potion Siege） &nbsp;·&nbsp; <a href="mailto:support@gamestao.com">support@gamestao.com</a> &nbsp;·&nbsp; <a href="#en" lang="en">English</a></p>
+  <p class="meta">更新日期：2026-12-13 &nbsp;·&nbsp; 药水围城（Potion Siege） &nbsp;·&nbsp; <a href="mailto:support@gamestao.com">support@gamestao.com</a> &nbsp;·&nbsp; <a href="/terms#zh">服务条款</a> &nbsp;·&nbsp; <a href="/imprint#zh">经营者信息</a> &nbsp;·&nbsp; <a href="#en" lang="en">English</a></p>
 
-  <p>本政策说明游戏《药水围城》收集哪些数据、为什么收集，以及你可以怎么做。无论你在我们自己的网站（p.gamestao.com）、CrazyGames、Playgama、itch.io、Newgrounds 等游戏网站还是 iPhone 应用里玩，本政策都适用。我们遵守欧盟《通用数据保护条例》（GDPR）及适用的数据保护法律。如中英文版本有出入，以英文版为准。</p>
+  <p>本政策说明游戏《药水围城》收集哪些数据、为什么收集，以及你可以怎么做。无论你在我们自己的网站（p.gamestao.com）、CrazyGames、Playgama、Yandex 游戏、itch.io、Newgrounds 等游戏网站还是 iPhone 应用里玩，本政策都适用。我们遵守欧盟《通用数据保护条例》（GDPR）及适用的数据保护法律。如中英文版本有出入，以英文版为准。</p>
 
   <div class="callout">
-    <strong>游戏没有账号，也不需要注册，从不询问你是谁。</strong>你的进度和设置保存在你的设备上（在 CrazyGames 和 Playgama 上则保存在平台自己的存档里）。游戏只向我们自己的服务器发送<strong>匿名的游戏统计</strong>，它们关联的是一个随机的安装 ID，而不是你本人；在欧洲经济区、英国和瑞士，只有在你允许之后才发送，而且在任何地方都可以在“设置”里关闭。只有 CrazyGames、Playgama 和 iPhone 应用里有广告，iPhone 应用里的广告从不个性化。
+    <strong>游戏没有账号，也不需要注册，从不询问你是谁。</strong>你的进度和设置保存在你的设备上（在 CrazyGames、Playgama 和 Yandex 游戏上则保存在平台自己的存档里）。游戏只向我们自己的服务器发送<strong>匿名的游戏统计</strong>，它们关联的是一个随机的安装 ID，而不是你本人；在欧洲经济区、英国和瑞士，只有在你允许之后才发送，而且在任何地方都可以在“设置”里关闭。只有 CrazyGames、Playgama、Yandex 游戏和 iPhone 应用里有广告，iPhone 应用里的广告从不个性化。你买的任何东西都付款给平台，而不是付给我们，我们也永远看不到你怎么付的款（见第 6 节）。
   </div>
 
   <h2>1. 责任人</h2>
-  <p>数据控制者是 <strong>Tao Wang</strong>，德国的个体经营者（非公司），联系方式：<a href="mailto:support@gamestao.com">support@gamestao.com</a>。</p>
+  <p>数据控制者是 <strong>Tao Wang</strong>，德国的个体经营者（非公司），联系方式：<a href="mailto:support@gamestao.com">support@gamestao.com</a>。通信地址及德国法律要求公开的其他信息见<a href="/imprint#zh">经营者信息</a>页。</p>
 
   <h2>2. 我们收集什么</h2>
   <table>
     <tr><th>类别</th><th>具体内容</th><th>用途</th><th>法律依据</th></tr>
     <tr>
       <td>游戏统计</td>
-      <td data-h="具体内容">一份固定的游戏事件清单，发送到我们的服务器 <code>ps.gamestao.com</code>：游戏启动（加载用时、语言、浏览器和门户网站或手机报告的语言列表、屏幕尺寸、是否触屏，以及对设备的粗略描述：内存大小档位、处理器核数、显卡只分“软件渲染”“较弱”“其他”“不可见”四类、像素密度和渲染方式）；一场战斗的开始和结束（关卡、模式、带上的药剂及其等级、到达的波次、胜负、时长）；新手引导的各步；第一次召唤、合成和胜利；选择的技能、升级和花费的水晶、领取的每日奖励和任务；打开了哪些菜单界面；可选广告的弹出以及是否看完；在 iPhone 应用里购买或恢复“免广告”卡（只记是否成功，绝不含任何支付信息）；游戏卡顿时的帧率和内存占用；游戏显示在屏幕上时每分钟一次的在线报到（已在屏幕上显示多久，以及你在游戏里的位置：界面、关卡和波次）；游戏关闭（开了多久、在屏幕上显示了多久）；以及游戏自身代码的报错信息。每条附带随机安装 ID（见第 4 节）、本次启动的随机 ID、时间、距第一次游玩的天数和游玩次数、平台（网页、CrazyGames、Playgama 或 iPhone）、游戏版本，以及你最初从哪里来：你点开的链接里的简短标记（例如 <code>?src=…</code>）或链接到游戏的网站名称，绝不含完整网址。在试用某项游戏设置的改动期间（见第 2 节“游戏设置”），每条事件还会附带当前生效的设置的简短标签（例如 <code>ramp5</code>），以及由安装 ID 算出的 0 到 9 的分组号。<strong>事件清单和字段都写死在游戏代码里。</strong></td>
+      <td data-h="具体内容">一份固定的游戏事件清单，发送到我们的服务器 <code>ps.gamestao.com</code>：游戏启动（加载用时、语言、浏览器和门户网站或手机报告的语言列表、屏幕尺寸、是否触屏，以及对设备的粗略描述：内存大小档位、处理器核数、显卡只分“软件渲染”“较弱”“其他”“不可见”四类、像素密度和渲染方式）；一场战斗的开始和结束（关卡、模式、带上的药剂及其等级、到达的波次、胜负、时长）；新手引导的各步；第一次召唤、合成和胜利；选择的技能、升级和花费的水晶、领取的每日奖励和任务；打开了哪些菜单界面；可选广告的弹出以及是否看完；在商店里购买或恢复购买（买的是哪件商品、在哪个平台、是否成功；绝不含价格或任何支付信息，见第 6 节）；游戏卡顿时的帧率和内存占用；游戏显示在屏幕上时每分钟一次的在线报到（已在屏幕上显示多久，以及你在游戏里的位置：界面、关卡和波次）；游戏关闭（开了多久、在屏幕上显示了多久）；以及游戏自身代码的报错信息。每条附带随机安装 ID（见第 4 节）、本次启动的随机 ID、时间、距第一次游玩的天数和游玩次数、平台（网页、CrazyGames、Playgama 或 iPhone）、游戏版本，以及你最初从哪里来：你点开的链接里的简短标记（例如 <code>?src=…</code>）或链接到游戏的网站名称，绝不含完整网址。在试用某项游戏设置的改动期间（见第 2 节“游戏设置”），每条事件还会附带当前生效的设置的简短标签（例如 <code>ramp5</code>），以及由安装 ID 算出的 0 到 9 的分组号。<strong>事件清单和字段都写死在游戏代码里。</strong></td>
       <td data-h="用途">了解游戏的哪些部分有人玩、新玩家卡在哪里、是否回来再玩，以便平衡和改进游戏、修复崩溃</td>
       <td data-h="法律依据">在欧洲经济区、英国和瑞士：你的同意（GDPR 第 6 条第 1 款 a 项）。游戏会在你打完第一场战斗后的主界面上询问；在你点“允许”之前，不发送任何数据，也不保存安装 ID，如果你一直不回答，就永远不会发送。其他地区：我们改进游戏的正当利益（GDPR 第 6 条第 1 款 f 项）。无论哪种情况，都可以用“设置”里的“分享统计”开关关闭。</td>
     </tr>
@@ -286,7 +314,7 @@
   <h2>4. 保存在你设备上的内容</h2>
   <p>游戏在浏览器的本地存储（localStorage）里保存以下几项。不使用 Cookie。</p>
   <ul>
-    <li><code>mb.save</code>：你的进度和设置。在 CrazyGames 和 Playgama 上它保存在平台的存档里，已登录的玩家换设备也能继续。</li>
+    <li><code>mb.save</code>：你的进度和设置，包括你买过的东西和已经发放过的订单号（见第 6 节）。在 CrazyGames 和 Playgama 上它保存在平台的存档里，在 Yandex 游戏上保存在你的 Yandex 游戏数据里，已登录的玩家换设备也能继续。</li>
     <li><code>mb.player</code>：随机安装 ID（只有在允许发送游戏统计后才会生成）、你第一次游玩的日期、游玩次数、已经完成的新手步骤，以及你最初从哪里来。</li>
     <li><code>mb.privacy</code>：你对游戏统计的选择。</li>
     <li><code>mb.remote</code>：我们的服务器最近一次发来的游戏设置清单（见第 2 节），不含任何关于你的信息。</li>
@@ -302,15 +330,33 @@
   <p><strong>在我们自己的网站上</strong>，以及 itch.io、Newgrounds 等托管我们文件的网站上，游戏不显示任何广告。</p>
   <p><strong>在 CrazyGames 上</strong>，广告由 CrazyGames 投放：可选的激励视频，以及两场战斗之间的短暂插播广告。这些广告及其所需的同意由 CrazyGames 的隐私政策负责。我们从它那里得不到任何关于你的信息，只知道广告是否播完。</p>
   <p><strong>在 Playgama 上</strong>，广告同样由 Playgama 投放：可选的激励视频，以及两场战斗之间的短暂插播广告，适用 Playgama 的隐私政策及其同意流程。我们只知道广告是否播完，以及是否被广告拦截器挡住。</p>
+  <p><strong>在 Yandex 游戏上</strong>，广告同样由 Yandex 投放：可选的激励视频，以及两场战斗之间的短暂插播广告，适用 Yandex 的隐私政策及其同意流程。我们只知道广告是否播完。</p>
   <p><strong>在 iPhone 应用里</strong>，广告由 <strong>Google AdMob</strong> 投放：可选的激励视频，以及两场战斗之间的短暂插播广告。每次广告请求都只请求非个性化广告，应用也从不弹出 Apple 的追踪许可提示。在欧洲经济区、英国和瑞士，Google 的同意表单（User Messaging Platform）会在请求任何广告之前先询问你，游戏“设置”里的<em>广告隐私选项</em>按钮可以再次打开它，让你修改选择。为了投放、统计和保护这些广告，Google 会处理你的 IP 地址、一个只在同一开发者的应用之间共享的设备标识符（不是广告标识符）、你看到了哪些广告以及是否点击，以及其广告组件的技术和崩溃数据，详见 <a href="https://policies.google.com/technologies/partner-sites?hl=zh-CN" target="_blank" rel="noopener">Google 如何使用使用其服务的应用中的信息</a>。拥有“免广告”卡后不显示任何广告，广告奖励直接到手。</p>
 
   <h2>6. 购买</h2>
-  <p>唯一用真钱出售的东西是 iPhone 应用里的<strong>“免广告”卡</strong>，通过 Apple 的 App Store 购买。支付、“购买前询问”和退款都由 Apple 处理。应用只会从 Apple 得知你是否拥有这张卡；我们永远看不到你的银行卡、Apple ID、姓名或地址。</p>
+  <p>游戏免费游玩。有几样东西可以用真钱购买，而且一律通过你所在的平台购买：</p>
+  <ul>
+    <li><strong>在 Playgama 和 Yandex 游戏上</strong>，商店出售“免广告”、新手礼包、水晶包和赛季通行证的付费档。结账由平台完成：它以你的货币显示价格，通过它自己的支付服务商收款，并向你发送收据（如有）。我们永远看不到你的银行卡、银行或支付账户、姓名、电子邮箱或账单地址。</li>
+    <li><strong>在 iPhone 应用里</strong>，出售<em>“免广告”卡</em>，通过 Apple 的 App Store 购买。支付、“购买前询问”和退款都由 Apple 处理；应用只会从 Apple 得知你是否拥有这张卡。</li>
+  </ul>
+  <p><strong>游戏保存什么。</strong>平台告诉游戏一笔购买成功后，游戏发放商品，并在你的存档（<code>mb.save</code>，见第 4 节）里写下你拥有什么、哪些订单号已经发放过，这样同一笔订单不会发两次。这份存档会进入平台自己的存档，也会进入第 2 节所说的存档备份。</p>
+  <p><strong>我们的服务器保存什么。</strong>在 Playgama 上，游戏随后把这笔购买（即 Playgama 交给游戏的原样）发送到我们的服务器 <code>ps.gamestao.com</code>，放在你的存档备份的随机 ID 和密钥下（见第 2 节）。我们的服务器向 Playgama 核实这笔购买是否真实，并为这份存档备份保存：</p>
+  <ul>
+    <li>订单号（Playgama 确认的那个；Playgama 没有给出订单号时，用由这笔购买算出的指纹代替）；</li>
+    <li>商品（例如 <code>gems_m</code>）和平台；</li>
+    <li>我们的服务器收到它的时间；</li>
+    <li>平台是否确认了它。</li>
+  </ul>
+  <p>购买本身只为这次核实转给 Playgama，不会保存。不保存价格、币种、支付方式，也不保存你的姓名或任何账户。如果一笔购买核实不通过，或者已经记在一份存档备份下的订单又从另一份存档备份发来，我们的服务器会在这份存档备份上记下这件事、时间和原因，这份存档的成绩不进入我们的排行榜；已经发放的商品仍留在你的游戏里。在 Yandex 游戏上，游戏不连接我们的服务器（见第 2 节），所以那里的购买不会到我们这里：由 Yandex 保存，游戏从 Yandex 的购买清单里恢复“免广告”和新手礼包。在 iPhone 应用里，购买的任何信息也不会发到我们的服务器。</p>
+  <p><strong>为什么。</strong>为了发放你付费购买的东西，并在存档丢失后还给你（合同，GDPR 第 6 条第 1 款 b 项）；为了防止一笔付费订单被用在多份存档里，或用伪造的购买冲上我们的排行榜（我们的正当利益，第 6 条第 1 款 f 项）；以及在税法或商法要求时保存记录（第 6 条第 1 款 c 项）。</p>
+  <p><strong>保存多久。</strong>我们的服务器保存购买记录 <mark class="fill">［待填：期限，例如“直到它所属的存档备份最后一次变化后 14 个月”，只有税法要求时才更长］</mark>，之后删除。和存档备份一样，购买记录也在第 8 节所说的每晚备份副本里，保留 30 天。你要求我们删除你的数据时（见第 9 节），我们也会删除它们，除非法律要求我们保存。</p>
+  <p><strong>退款。</strong>是否退钱、怎么退，由你付款的平台按它自己的条款决定并办理：在 Playgama 上的购买找 Playgama，在 Yandex 游戏上的购买找 Yandex，iPhone 应用找 Apple。平台收的钱，我们没法自己退。如果你付了钱的东西没到账、丢了或不能用，请写信到 <a href="mailto:support@gamestao.com">support@gamestao.com</a>，有平台的订单号或收据请一并附上：我们查自己的记录，重新发放商品或修好问题；做不到时，我们向平台确认问题以便它给你退款，或在法律要求我们承担时由我们自己退款。更多内容（包括你的撤回权）见我们的<a href="/terms#zh">服务条款</a>。</p>
 
   <h2>7. 还有谁处理这些数据</h2>
   <ul>
     <li><strong>你所在的游戏网站</strong>（例如 CrazyGames、Playgama、itch.io 或 Newgrounds）。它托管页面；CrazyGames 还保存你的进度并投放广告：<a href="https://www.crazygames.com/privacy" target="_blank" rel="noopener">CrazyGames 隐私政策</a>。</li>
-    <li><strong>Playgama</strong>（在 Playgama 上游玩时）：保存你的进度、投放广告（见第 5 节），并为它自己的统计接收第 2 节游戏事件的简化版本：新手引导的各步，以及每场战斗的开始和结束（关卡或模式、波次、胜负、时长、击杀数、合成数、最高药剂等级、剩余城墙、第几场战斗），附带设备类型（手机、平板或电脑，是否触屏）、会话和天数计数以及游戏版本。这些通过 Playgama 自己的 SDK 发送给 Playgama，在你回答是否发送游戏统计之前也会发送，由 Playgama 的隐私政策负责：<a href="https://playgama.com/confidential" target="_blank" rel="noopener">Playgama 隐私政策</a>。</li>
+    <li><strong>Playgama</strong>（在 Playgama 上游玩时）：保存你的进度、投放广告（见第 5 节）、为购买收款并向我们的服务器确认购买（见第 6 节），并为它自己的统计接收第 2 节游戏事件的简化版本：新手引导的各步，以及每场战斗的开始和结束（关卡或模式、波次、胜负、时长、击杀数、合成数、最高药剂等级、剩余城墙、第几场战斗），附带设备类型（手机、平板或电脑，是否触屏）、会话和天数计数以及游戏版本。这些通过 Playgama 自己的 SDK 发送给 Playgama，在你回答是否发送游戏统计之前也会发送，由 Playgama 的隐私政策负责：<a href="https://playgama.com/confidential" target="_blank" rel="noopener">Playgama 隐私政策</a>。</li>
+    <li><strong>Yandex</strong>（在 Yandex 游戏上游玩时）：托管游戏，把你的进度保存在你的 Yandex 游戏数据里，提供它的排行榜，投放广告（见第 5 节），并为购买收款（见第 6 节），由 Yandex 的隐私政策负责：<a href="https://yandex.com/legal/confidential/" target="_blank" rel="noopener">Yandex 隐私政策</a>。</li>
     <li><strong>Apple</strong>（iPhone 应用）：App Store、“免广告”卡的购买以及 Game Center 登录：<a href="https://www.apple.com/legal/privacy/" target="_blank" rel="noopener">Apple 隐私政策</a>。</li>
     <li><strong>Google</strong>（iPhone 应用）：广告和同意表单（见第 5 节）：<a href="https://policies.google.com/privacy?hl=zh-CN" target="_blank" rel="noopener">Google 隐私政策</a>。</li>
     <li><strong>Cloudflare</strong>：分发游戏及其更新，把流量转到我们的服务器，并在其位于欧盟的存储（R2）中保存第 8 节所说的 30 天备份。</li>
@@ -319,7 +365,7 @@
   <p>Cloudflare 和 Hetzner 依据数据处理协议代我们处理数据。若在欧洲经济区以外处理数据，则依据欧盟委员会的标准合同条款进行。</p>
 
   <h2>8. 保存多久</h2>
-  <p>游戏统计、加载计数和反馈按天存成文件，放在我们位于德国的服务器上，其中没有姓名、地址或其他能说明你是谁的信息。<strong>每天的文件保存 14 个月后自动删除</strong>；你要求删除你的数据时会更早删除（见第 9 节）。每天的文件另有一份备份，保留 30 天：一份在同一台服务器上，一份在 Cloudflare 位于欧盟的存储中（见第 7 节），这样服务器丢失时数据不会丢。<strong>战斗回放 15 天后自动删除</strong>，为它们预留的空间满了时会更早删除（最旧的先删），且不做备份。<strong>存档备份在最后一次变化 14 个月后自动删除</strong>；它们和排行榜每晚各有一份副本，存放在同样两个地方，保留 30 天，所以服务器上删除的存档备份最迟 30 天后也会从副本中消失。<strong>好友码、名字和好友关系 14 个月没有使用就自动删除</strong>，所属的存档备份被删除时也一起删除；对决的回放和存档在我们的服务器重放核对后就删除，对决结果在对决结束 30 天后删除。它们也在同样的每晚副本里。服务器自己的日志不记录 IP 地址，累计约 30 MB 后就会被覆盖。连接数据不保存（见第 2 节）。</p>
+  <p>游戏统计、加载计数和反馈按天存成文件，放在我们位于德国的服务器上，其中没有姓名、地址或其他能说明你是谁的信息。<strong>每天的文件保存 14 个月后自动删除</strong>；你要求删除你的数据时会更早删除（见第 9 节）。每天的文件另有一份备份，保留 30 天：一份在同一台服务器上，一份在 Cloudflare 位于欧盟的存储中（见第 7 节），这样服务器丢失时数据不会丢。<strong>战斗回放 15 天后自动删除</strong>，为它们预留的空间满了时会更早删除（最旧的先删），且不做备份。<strong>存档备份在最后一次变化 14 个月后自动删除</strong>；它们和排行榜每晚各有一份副本，存放在同样两个地方，保留 30 天，所以服务器上删除的存档备份最迟 30 天后也会从副本中消失。<strong>好友码、名字和好友关系 14 个月没有使用就自动删除</strong>，所属的存档备份被删除时也一起删除；对决的回放和存档在我们的服务器重放核对后就删除，对决结果在对决结束 30 天后删除。它们也在同样的每晚副本里。购买记录保存多久见第 6 节。服务器自己的日志不记录 IP 地址，累计约 30 MB 后就会被覆盖。连接数据不保存（见第 2 节）。</p>
 
   <h2>9. 你的权利</h2>
   <p>你可以要求查阅、更正、删除、限制处理你的数据，或获取一份可携带的副本，也可以随时反对基于我们正当利益的处理。你通过允许游戏统计或发送反馈给出的同意可以随时撤回，撤回不影响之前已发送的数据。</p>
@@ -332,7 +378,7 @@
   <p>我们可能会更新本政策；页首的日期始终表示当前版本。</p>
 
   <h2>12. 联系方式</h2>
-  <p>任何隐私问题或请求：<a href="mailto:support@gamestao.com">support@gamestao.com</a>。</p>
+  <p>任何隐私问题或请求：<a href="mailto:support@gamestao.com">support@gamestao.com</a>。游玩和购买的规则见我们的<a href="/terms#zh">服务条款</a>；谁在经营这款游戏及通信地址见<a href="/imprint#zh">经营者信息</a>。</p>
 </article>
 </main>
 </body>

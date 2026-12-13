@@ -11,6 +11,7 @@ export const settings: Widen<typeof en> = {
   },
   lang: { name: 'Русский' },
   sound: { language: 'Язык', settings: 'Настройки', music: 'Музыка', sfx: 'Звуки', shake: 'Меньше тряски', haptics: 'Вибрация', hints: 'Подсказки', hintsEarly: 'В первых {n} боях включено всегда', on: 'ВКЛ', off: 'ВЫКЛ', privacy: 'Реклама и данные', policy: 'Конфиденциальность', policyPage: 'https://p.gamestao.com/privacy' },
+  legal: { terms: 'Условия', imprint: 'Выходные данные' },
   rotate: 'Поверните телефон вертикально',
   privacy: {
     title: 'Игровая статистика',

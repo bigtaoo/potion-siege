@@ -11,6 +11,7 @@ import { addVolume } from '../volumeRow';
 import type { MenuFit } from '../viewport';
 import { policyAddress } from './consentPanel';
 import { frame } from './frame';
+import { legalAddress, legalLinks } from './legalLinks';
 import { remindRow } from './remindPanel';
 import { switchRow } from './switchRow';
 import type { HomeActions, PlayData, RemindState } from './types';
@@ -28,8 +29,9 @@ export function settingsPanel(m: MetaSave, act: HomeActions, fit: MenuFit, priva
   const buttons: [string, () => void][] = [];
   if (privacy) buttons.push([t('sound.privacy'), act.adPrivacy]);
   if (policy) buttons.push([t('sound.policy'), act.privacyPolicy]);
-  // where the host allows no link out, the policy's address as text at the bottom instead
-  const note = policy ? 0 : 80;
+  // under the policy the terms and the imprint (legalLinks.ts); where the host allows no link out, the
+  // addresses of all three as text at the bottom instead
+  const note = policy ? 70 : 180;
   const extra = (buttons.length ? 30 + buttons.length * 130 : 0) + note;
   const rows = (data ? 190 + ID_H + 20 : 0) + (remind ? 190 : 0);
   const h = 940 + (switches.length - 2) * 190 + extra + rows;
@@ -40,10 +42,16 @@ export function settingsPanel(m: MetaSave, act: HomeActions, fit: MenuFit, priva
     b.y = h / 2 - 100 - note - (buttons.length - 1 - i) * 130;
     box.addChild(b);
   });
-  if (!policy) {
+  if (policy) {
+    const links = legalLinks(act);
+    links.y = h / 2 - 85;
+    box.addChild(links);
+  } else {
     const address = policyAddress(760);
-    address.y = h / 2 - 90;
-    box.addChild(address);
+    address.y = h / 2 - 175;
+    const more = legalAddress(760);
+    more.y = h / 2 - 95;
+    box.addChild(address, more);
   }
   switches.forEach((which, i) => {
     const { row, name } = switchRow(box, m, which, top + i * 190, () => act.sound(which));

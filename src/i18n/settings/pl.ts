@@ -11,6 +11,7 @@ export const settings: Widen<typeof en> = {
   },
   lang: { name: 'Polski' },
   sound: { language: 'Język', settings: 'Ustawienia', music: 'Muzyka', sfx: 'Dźwięk', shake: 'Mniej wstrząsów', haptics: 'Wibracje', hints: 'Podpowiedzi', hintsEarly: 'Zawsze włączone w pierwszych {n} bitwach', on: 'WŁ.', off: 'WYŁ.', privacy: 'Prywatność reklam', policy: 'Polityka prywatności', policyPage: 'https://p.gamestao.com/privacy' },
+  legal: { terms: 'Regulamin', imprint: 'Nota prawna' },
   rotate: 'Obróć telefon pionowo',
   privacy: {
     title: 'Statystyki gry',

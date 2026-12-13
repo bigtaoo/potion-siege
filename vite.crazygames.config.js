@@ -12,8 +12,8 @@ import { openBeacon } from './scripts/openBeacon.mjs';
 // SDK script. Adapted from D:\standing\client\vite.crazygames.config.js.
 // A build also gets the anonymous `open_*` load checkpoint (scripts/openBeacon.mjs) as an inline
 // script ahead of the SDK tag: a tick after it would miss every launch given up while the SDK
-// itself downloads. The portal's zip leaves out public/privacy.html: the game links to the policy
-// on p.gamestao.com, and a copy inside the zip would be one more to keep current.
+// itself downloads. The portal's zip leaves out public/privacy.html, terms.html and imprint.html: the game
+// links to them on p.gamestao.com, and a copy inside the zip would be one more to keep current.
 // async, so the game's art loads while it downloads; its onerror flag tells sdk.ts at once when
 // the script cannot come (an adblocker), rather than after the whole wait
 const SDK_TAG = '<script async src="https://sdk.crazygames.com/crazygames-sdk-v3.js" onerror="window.__sdkFailed=true"></script>';
@@ -52,7 +52,7 @@ const portalHtml = () => {
     transformIndexHtml: apply,
     closeBundle() {
       if (!applied) throw new Error('index.html was never rewritten for the portal');
-      rmSync(join(outDir, 'privacy.html'), { force: true });
+      for (const page of ['privacy.html', 'terms.html', 'imprint.html']) rmSync(join(outDir, page), { force: true });
     },
   };
 };
