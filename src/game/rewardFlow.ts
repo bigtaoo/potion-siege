@@ -2,18 +2,35 @@
 // (the shop's free chest, a chapter's chest, a star chest) or the crystals flying from the
 // button; a potion bought, gifted or won by a stage plays the new potion's reveal; the result
 // board's crystals roll up (view/Overlay.ts). The first battle shows none: its stage unlocks
-// nothing and it ends on its own board (first-minute rule).
+// nothing and it ends on its own board (first-minute rule). The shows are a chunk of their own
+// (view/reward/claimShows.ts), fetched after the first frame (prefetch.ts); a claim made before it
+// is in plays its show once it comes, and none if it does not (the save is paid either way).
 
 import { Text, type Container } from 'pixi.js';
 import type { Game } from '../app';
 import { CHEST_OPEN, starCue, UNLOCK, type Cue } from '../audio/cues';
 import type { HeroKind } from '../sim/types';
 import { reducedMotion } from '../view/media';
-import { ChestShow } from '../view/reward/chestShow';
+import { lazyChunk } from '../core/lazyChunk';
 import type { ChestKind } from '../view/reward/chestArt';
-import { GainShow } from '../view/reward/gainShow';
-import { calmShow, type PurseTarget, type RewardCue } from '../view/reward/show';
-import { UnlockShow } from '../view/reward/unlockShow';
+import { calmShow, type PurseTarget, type RewardCue, type Show } from '../view/reward/show';
+
+/** The claim shows' chunk. */
+export const showCode = lazyChunk(() => import('../view/reward/claimShows'));
+
+type Shows = typeof import('../view/reward/claimShows');
+
+/** Plays the show `make` builds over the home screen: now when the chunk is in, else when it comes
+ *  if the home screen is still up. */
+function playShow(g: RewardTaps, make: (m: Shows) => Show): void {
+  const play = (m: Shows) => {
+    if (!g.flow.home) return;
+    fitLayer(g);
+    g.reward.play(make(m));
+  };
+  if (showCode.mod) play(showCode.mod);
+  else void showCode.load().then(play, () => {});
+}
 
 /** What the shows use of the game. */
 export type RewardTaps = Pick<Game, 'reward' | 'menu' | 'flow' | 'save' | 'audio' | 'homeUi'>;
@@ -78,8 +95,7 @@ export function showClaim(g: RewardTaps, item: string, crystals: number, from: {
   if (!g.flow.home || crystals <= 0) return;
   const target = purseOf(g, crystals);
   const kind = chestOf(item);
-  fitLayer(g);
-  g.reward.play(kind ? new ChestShow(kind, crystals, target, calm(g)) : new GainShow(crystals, from, target, calm(g)));
+  playShow(g, (m) => (kind ? new m.ChestShow(kind, crystals, target, calm(g)) : new m.GainShow(crystals, from, target, calm(g))));
 }
 
 /** The layer in the menu's units now (each frame keeps it so, rewardFrame), for a show from a
@@ -93,8 +109,7 @@ export function fitLayer(g: Pick<Game, 'reward' | 'menu' | 'homeUi'>): void {
 /** A new potion's reveal, over the home screen. */
 export function showUnlock(g: RewardTaps, kind: HeroKind): void {
   if (!g.flow.home) return;
-  fitLayer(g);
-  g.reward.play(new UnlockShow(kind, calm(g)));
+  playShow(g, (m) => new m.UnlockShow(kind, calm(g)));
 }
 
 /** Keeps `kinds` (a stage's unlocks) in the save for the home screen's next entry, so a reload

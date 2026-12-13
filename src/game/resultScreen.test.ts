@@ -209,6 +209,12 @@ describe('the result screen', () => {
         constructor(readonly send: unknown, readonly run: number) {}
       },
     }));
+    // the result screen's chunk comes in again too (testSetup.ts's own mock keeps the old one)
+    vi.doMock('./resultLoad', async (orig) => {
+      const m = await orig<typeof import('./resultLoad')>();
+      await m.resultCode.load();
+      return m;
+    });
     vi.resetModules();
     try {
       const tw = await import('./testWorld');

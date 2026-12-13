@@ -59,6 +59,7 @@ import { SocialStore } from './socialStore.mjs';
 import { Friends, MAX_FRIEND_POST } from './friends.mjs';
 import { Duels } from './duels.mjs';
 import { IapLedger } from './iap.mjs';
+import { Hourly } from './hourly.mjs';
 
 /** @typedef {import('node:http').IncomingMessage} Req */
 /** @typedef {import('node:http').ServerResponse} Res */
@@ -87,32 +88,33 @@ const cgTokens = new CgTokens({ gameId: process.env.COLLECTOR_CG_GAME_ID || CG_G
 const boards = new Leaderboards(join(dir ?? dirname(single), 'boards'), console.log, { proven: (id, board, day) => book.proven(id, board, day) });
 const book = new ProofBook(join(dir ?? dirname(single), 'boards'));
 if (book.fresh) book.seed(boards.boards, Date.now());
-const desk = new ProofDesk(join(dir ?? dirname(single), 'proofs'), { book, boards, vault });
+const remote = new RemoteConfig(join(dir ?? dirname(single), CONFIG_FILE));
+// a board run's overrides are checked against what the tables this server hands out set (proofDesk.mjs)
+const desk = new ProofDesk(join(dir ?? dirname(single), 'proofs'), { book, boards, vault, served: () => remote.served() });
 const social = new SocialStore(join(dir ?? dirname(single), 'social'), { heldAt: (id) => vault.heldAt(id) });
 const friends = new Friends({ store: social, vault });
 const duels = new Duels(join(dir ?? dirname(single), 'social'), { store: social, vault, desk });
 desk.duels = duels;
 const iap = new IapLedger(join(dir ?? dirname(single), 'iap'), vault);
-const remote = new RemoteConfig(join(dir ?? dirname(single), CONFIG_FILE));
-let replaysPrunedAt = -1;
-/** Drops the replays past their days and the save copies and board entries past their months, once an hour. @param {number} now */
-function pruneReplays(now) {
-  const hour = Math.floor(now / 3600_000);
-  if (hour === replaysPrunedAt) return;
-  replaysPrunedAt = hour;
-  shelf.prune(now);
-  vault.prune(now);
-  boards.prune(now);
-  book.prune(now);
-  social.prune(now);
-  duels.tick(now);
-}
+/** Drops the replays past their days and the save copies and board entries past their months,
+ *  writes the boards' last posts and tries held proofs again: once an hour, off the requests. */
+new Hourly([
+  ['replays', (now) => shelf.prune(now)],
+  ['saves', (now) => vault.prune(now)],
+  ['boards', (now) => boards.prune(now)],
+  ['board posts', () => boards.flush()],
+  ['proofs', (now) => book.prune(now)],
+  ['social', (now) => social.prune(now)],
+  // the desk first: a proof check down an hour is tried again before the duels' held runs queue
+  ['proof desk', (now) => desk.tick(now)],
+  ['duels', (now) => duels.tick(now)],
+]).start();
 
 /** @type {(string | null)[]} */
 const BEACONS = ['open_desktop', 'open_touch', 'loaded_desktop', 'loaded_touch'];
 // playgama sends only `loaded_*` (its build has no inline `open_*`, vite.playgama.config.js)
 /** @type {(string | null)[]} */
-const HOSTS = ['crazygames', 'web', 'ios', 'android', 'playgama'];
+const HOSTS = ['crazygames', 'web', 'ios', 'android', 'playgama', 'yandex'];
 
 /**
  * The line a checkpoint request writes, or null when it is not one.
@@ -375,7 +377,6 @@ function answered(res, a) {
 function handle(req, res) {
   const now = Date.now();
   eventFiles.prune(now);
-  pruneReplays(now);
   if (req.method === 'GET' && req.url === '/health') {
     const ok = healthy();
     return res.writeHead(ok ? 200 : 503, { 'Content-Type': 'text/plain' }).end(ok ? 'ok' : 'unhealthy');
@@ -408,8 +409,8 @@ function handle(req, res) {
       if (big) bigReads.give();
       if (err) return err in STATUS ? refuse(res, STATUS[err]) : undefined;
       let out = null;
-      if (rate === 'proofs') res.writeHead(desk.take(text), cors).end();
-      else if (rate === 'friends' || rate === 'duels') answered(res, rate === 'friends' ? friends.answer(text, ip) : duels.answer(text));
+      if (rate === 'proofs') res.writeHead(desk.take(text, ip), cors).end();
+      else if (rate === 'friends' || rate === 'duels') answered(res, rate === 'friends' ? friends.answer(text, ip) : duels.answer(text, ip));
       else if (big) replay(text, res);
       else if (rate === 'saves') out = req.url === '/s/get' ? accountCopy(text, res) : saveCopy(text, res, ip);
       else if (rate === 'boards') boardPost(text, res);

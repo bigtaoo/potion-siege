@@ -62,10 +62,19 @@ export function cardSeed(m: MetaSave): number {
   return hash(`${m.runs}:${m.cleared}:${m.bestWave}:${m.crystals}`) || 1;
 }
 
-/** Reads the stored cards. A save with none (or a broken field) that has played before gets the
- *  migration; a fresh one starts empty. */
-export function parseCards(v: unknown, m: MetaSave, unlocked: (k: HeroKind) => boolean): CardSave {
-  if (!v || typeof v !== 'object' || Array.isArray(v)) return m.runs > 0 ? migrateCards(m, unlocked) : newCardSave();
+/** The save version that brought the cards (S17). */
+export const CARDS_VERSION = 3;
+
+/** Reads the stored cards; `version` is the one the save was written with (0 for none). A save
+ *  from before cards that has played gets the migration; a fresh one starts empty, and so does a
+ *  save written since cards whose field is missing or broken: its migration and starter were
+ *  given when it was first read or played, and are not given again. */
+export function parseCards(v: unknown, m: MetaSave, unlocked: (k: HeroKind) => boolean, version: number): CardSave {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) {
+    if (version < CARDS_VERSION) return m.runs > 0 ? migrateCards(m, unlocked) : newCardSave();
+    // every save that has played had the starter after its first battle (stage 1, won or lost)
+    return { ...newCardSave(), starter: m.runs > 0 };
+  }
   const d = v as Record<string, unknown>;
   const out = newCardSave();
   const pile = (d.pile ?? {}) as Record<string, unknown>;

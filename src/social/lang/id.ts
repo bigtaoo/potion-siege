@@ -75,5 +75,21 @@ export const social: SocialText = {
   self: 'Itu kodemu sendiri.',
   full: 'Daftar teman penuh (50).',
   failed: 'Gagal. Coba lagi nanti.',
-  nameFmt: '{a} {n} {d}',
+  nameFmt: '{n} {a} {d}',
+  adj: [
+    'Berani', 'Berbuih', 'Cerdik', 'Kosmik', 'Lembayung', 'Pusing', 'Bersoda', 'Membeku',
+    'Lembut', 'Keemasan', 'Tergesa', 'Riang', 'Mujur', 'Perkasa', 'Berkabut', 'Mulia',
+    'Tangguh', 'Cepat', 'Pendiam', 'Berkarat', 'Mengilap', 'Keperakan', 'Licik', 'Gesit',
+    'Berkilau', 'Badai', 'Cerah', 'Lincah', 'Mungil', 'Liar', 'Jenaka', 'Pedas',
+  ],
+  noun: [
+    'Penyuling', 'Ambar', 'Landasan', 'Teledu', 'Gelas', 'Ubub', 'Kuali', 'Komet',
+    'Tembaga', 'Kristal', 'Naga', 'Bara', 'Elang', 'Pakis', 'Labu', 'Rubah',
+    'Gerigi', 'Tokek', 'Jahe', 'Piala', 'Grifon', 'Palu', 'Landak', 'Kuntul',
+    'Ceret', 'Lentera', 'Kadal', 'Lynx', 'Lumpang', 'Ngengat', 'Kecebong', 'Berang-berang',
+    'Celepuk', 'Lada', 'Botol', 'Peri', 'Kuarsa', 'Gagak', 'Salamander', 'Selasih',
+    'Gulungan', 'Pipit', 'Percik', 'Tunas', 'Tupai', 'Tukang', 'Kodok', 'Tonik',
+    'Obor', 'Lobak', 'Tabung', 'Walrus', 'Musang', 'Kumis', 'Cemara', 'Penyihir',
+    'Serigala', 'Prenjak', 'Yak', 'Bayu', 'Kemiri', 'Kumbang', 'Semanggi', 'Celurut',
+  ],
 };

@@ -106,7 +106,7 @@
 信标是匿名的加载检查点，没有玩家 id：`open_*` 由页面内联脚本在任何资源下载之前发（`scripts/openBeacon.mjs`），`loaded_*` 在第一帧战斗画面出来时发（`app.ts`）。请求是 `GET /b?h=<宿主>&s=<步骤>&b=<构建>[&ms=<毫秒>][&n=0|1][&r=<来源>]`，`n` 表示是否新玩家，`r` 是来源标签或来源站点。落盘成 `{name: 'beacon', step, host, build, ms, new, src, country}`。
 
 <!-- gdd:begin beacons -->
-信标步骤：`open_desktop`、`open_touch`、`loaded_desktop`、`loaded_touch`；宿主：`crazygames`、`web`、`ios`、`android`、`playgama`。
+信标步骤：`open_desktop`、`open_touch`、`loaded_desktop`、`loaded_touch`；宿主：`crazygames`、`web`、`ios`、`android`、`playgama`、`yandex`。
 <!-- gdd:end beacons -->
 
 ## 4 收集器的路由

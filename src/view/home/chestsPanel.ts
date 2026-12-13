@@ -45,21 +45,10 @@ export function chestsPanel(m: MetaSave, act: HomeActions, today: string, ads: b
   const adRow = hosted && !!act.adChest;
   const h = 300 + PANEL_CHESTS.length * (ROW_H + 14) + notes.length * 64 + (adRow ? 170 : 0);
   const { panel, box } = frame(act, t('cards.panel'), h, fit);
-  let y = -h / 2 + 130;
-  // the rarities over their columns
-  RARITIES.forEach((r, i) => {
-    const head = fitText(ink(t(`cards.rarity.${r}`), 26, { fill: P.inkSoft, fontWeight: '900' }), CELL + 4);
-    head.position.set(cellX(i), y);
-    box.addChild(head);
-  });
-  y += 30;
-  for (const id of PANEL_CHESTS) {
-    const row = chestRow(m, id);
-    row.y = y + ROW_H / 2;
-    box.addChild(row);
-    y += ROW_H + 14;
-  }
-  y += 16;
+  const table = oddsTable(m);
+  table.y = -h / 2 + 130;
+  box.addChild(table);
+  let y = table.y + ODDS_H + 30;
   for (const n of notes) {
     const line = inkWrapped(`· ${n}`, 28, 840, { fill: P.inkSoft, align: 'left', lineHeight: 32 });
     line.anchor.set(0, 0);
@@ -73,6 +62,28 @@ export function chestsPanel(m: MetaSave, act: HomeActions, today: string, ads: b
   box.addChild(shards);
   if (adRow) box.addChild(adChestRow(m, act, today, ads, h / 2 - 110));
   return panel;
+}
+
+/** How far the odds table reaches below its rarity heads' middle, its last row's foot. */
+export const ODDS_H = 30 + PANEL_CHESTS.length * (ROW_H + 14) - 14;
+/** Half the width of the odds table. */
+export const ODDS_HALF_W = 430;
+
+/** Every chest's row under the rarity heads, the heads' middle at y 0. */
+export function oddsTable(m: MetaSave): Container {
+  const c = new Container();
+  // the rarities over their columns
+  RARITIES.forEach((r, i) => {
+    const head = fitText(ink(t(`cards.rarity.${r}`), 26, { fill: P.inkSoft, fontWeight: '900' }), CELL + 4);
+    head.x = cellX(i);
+    c.addChild(head);
+  });
+  PANEL_CHESTS.forEach((id, k) => {
+    const row = chestRow(m, id);
+    row.y = 30 + k * (ROW_H + 14) + ROW_H / 2;
+    c.addChild(row);
+  });
+  return c;
 }
 
 /** One chest: its art, name and cards on the left, its four odds in rarity colours on the right. */

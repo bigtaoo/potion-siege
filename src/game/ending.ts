@@ -1,5 +1,5 @@
 // A battle's end booked: a stage's crystals and runs, a challenge attempt's tier, an endless
-// run's waves and milestones, before the result screen comes up.
+// run's waves and milestones, before the result screen comes up (its code is a chunk: resultLoad.ts).
 
 import type { Game } from '../app';
 import { submitScores } from './boardFlow';
@@ -15,7 +15,7 @@ import { runReward } from '../sim/meta';
 import { bookReplay, shareOf } from '../sim/replayPay';
 import { bookStars, hardReward, runStars } from '../sim/stars';
 import { bookStuck } from '../sim/stuck';
-import { again, showEnd } from './resultScreen';
+import { nextAfterResult, showResult } from './resultLoad';
 import { revealLater } from './rewardFlow';
 import type { ChallengeRun, EndlessRun } from './runSession';
 import { endTutorial } from './tutorialFlow';
@@ -45,8 +45,8 @@ export function finish(g: Game, b: Battle): void {
     if (g.session.tutorial) endTutorial(g, true);
     bookStage(g, b);
   }
-  showEnd(g, b);
-  if (stage && g.autoplay) setTimeout(() => void again(g), 1500);
+  showResult(g, b);
+  if (stage && g.autoplay) setTimeout(() => nextAfterResult(g), 1500);
 }
 
 /** Books a stage's battle: the run, the loss streak, the crystals and the stars. */

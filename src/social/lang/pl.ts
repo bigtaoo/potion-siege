@@ -76,4 +76,20 @@ export const social: SocialText = {
   full: 'Lista znajomych jest pełna (50).',
   failed: 'Nie udało się. Spróbuj później.',
   nameFmt: '{a} {n} {d}',
+  adj: [
+    'Dzielny', 'Perlisty', 'Bystry', 'Kosmiczny', 'Karmazynowy', 'Zakręcony', 'Musujący', 'Mroźny',
+    'Łagodny', 'Złoty', 'Prędki', 'Wesoły', 'Szczęśliwy', 'Potężny', 'Mglisty', 'Szlachetny',
+    'Śmiały', 'Szybki', 'Cichy', 'Rdzawy', 'Lśniący', 'Srebrny', 'Chytry', 'Żwawy',
+    'Iskrzący', 'Burzowy', 'Słoneczny', 'Zwinny', 'Malutki', 'Dziki', 'Dowcipny', 'Pikantny',
+  ],
+  noun: [
+    'Alembik', 'Bursztyn', 'Warsztat', 'Borsuk', 'Kubek', 'Miech', 'Kocioł', 'Meteor',
+    'Miedziak', 'Kryształ', 'Smok', 'Węgielek', 'Sokół', 'Bluszcz', 'Flakon', 'Lis',
+    'Trybik', 'Gekon', 'Imbir', 'Puchar', 'Gryf', 'Młotek', 'Jeż', 'Żuraw',
+    'Czajnik', 'Lampion', 'Waran', 'Ryś', 'Moździerz', 'Motyl', 'Aksolotl', 'Bóbr',
+    'Puchacz', 'Pieprz', 'Słoik', 'Chochlik', 'Kwarc', 'Kruk', 'Bazyliszek', 'Rozmaryn',
+    'Zwój', 'Wróbel', 'Błysk', 'Kiełek', 'Suseł', 'Druciarz', 'Kumak', 'Eliksir',
+    'Kaganek', 'Burak', 'Dzbanek', 'Mors', 'Gronostaj', 'Wąsacz', 'Klon', 'Czarodziej',
+    'Wilk', 'Strzyżyk', 'Jak', 'Zefir', 'Żołądź', 'Żuk', 'Mlecz', 'Kret',
+  ],
 };

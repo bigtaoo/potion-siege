@@ -212,7 +212,7 @@ export function parseMeta(raw: string | null): MetaSave {
   out.lossStreak = int(data.lossStreak, 0, 99, 0);
   out.sweep = parseSweep(data.sweep);
   // a save from before cards (v2) that has played gets its potions' next level of cards, once
-  out.cards = parseCards(data.cards, out, (k) => heroUnlocked(out, k));
+  out.cards = parseCards(data.cards, out, (k) => heroUnlocked(out, k), v);
   out.runes = parseRunes(data.runes);
   out.iap = parseIap(data.iap);
   const live = data.live;
