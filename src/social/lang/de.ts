@@ -76,4 +76,20 @@ export const social: SocialText = {
   full: 'Eine Freundesliste ist voll (50).',
   failed: 'Das hat nicht geklappt. Versuche es später erneut.',
   nameFmt: '{a} {n} {d}',
+  adj: [
+    'Mutiger', 'Sprudelnder', 'Kluger', 'Kosmischer', 'Purpurner', 'Schwindliger', 'Prickelnder', 'Frostiger',
+    'Sanfter', 'Goldener', 'Hastiger', 'Fröhlicher', 'Glücklicher', 'Mächtiger', 'Nebliger', 'Edler',
+    'Kecker', 'Flinker', 'Stiller', 'Rostiger', 'Glänzender', 'Silberner', 'Schlauer', 'Zackiger',
+    'Funkelnder', 'Stürmischer', 'Sonniger', 'Schneller', 'Winziger', 'Wilder', 'Witziger', 'Würziger',
+  ],
+  noun: [
+    'Alembik', 'Bernstein', 'Amboss', 'Dachs', 'Becher', 'Blasebalg', 'Kessel', 'Komet',
+    'Pfennig', 'Kristall', 'Drache', 'Zunder', 'Falke', 'Farn', 'Kolben', 'Fuchs',
+    'Zahnkranz', 'Gecko', 'Ingwer', 'Pokal', 'Greif', 'Hammer', 'Igel', 'Reiher',
+    'Teekessel', 'Lampion', 'Waran', 'Luchs', 'Mörser', 'Falter', 'Molch', 'Otter',
+    'Uhu', 'Pfeffer', 'Tiegel', 'Kobold', 'Quarz', 'Rabe', 'Salamander', 'Salbei',
+    'Kodex', 'Spatz', 'Funke', 'Spross', 'Eichkater', 'Tüftler', 'Frosch', 'Trank',
+    'Leuchter', 'Rettich', 'Flachmann', 'Seebär', 'Marder', 'Schnurrbart', 'Holunder', 'Zauberer',
+    'Wolf', 'Zaunkönig', 'Yak', 'Zephir', 'Zapfen', 'Käfer', 'Klee', 'Maulwurf',
+  ],
 };

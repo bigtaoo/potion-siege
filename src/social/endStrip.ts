@@ -4,12 +4,14 @@
 
 import type { Game } from '../app';
 import type { Battle } from '../sim/battle';
+import { P } from '../view/kit/palette';
 import { takeReplay } from '../sim/replay';
 import { socialOf, type Friend, type SocialApi } from './api';
 import { whyText } from './friendAdd';
 import { factsOf, sharePng } from './shareCard';
 import { shareOut } from './shareOut';
 import { Sheet } from './sheet';
+import { face, hex, inGameFont } from './sheetStyle';
 import { loadSocialText, nameOf, st } from './text';
 
 /** The most friends one duel goes to. */
@@ -17,8 +19,10 @@ export const MAX_TO = 5;
 
 const CSS = `
 .ps-st{position:fixed;left:50%;top:max(8px,env(safe-area-inset-top));transform:translateX(-50%);z-index:10;display:flex;gap:8px;
-  font:700 15px/1.2 system-ui,sans-serif;touch-action:manipulation}
-.ps-st button{font:inherit;color:#fff;background:rgba(14,26,43,.92);border:2px solid #ffcf3f;border-radius:12px;padding:7px 12px;cursor:pointer}
+  font-weight:800;font-size:15px;line-height:1.2;touch-action:manipulation}
+.ps-st button{font:inherit;border:2px solid ${hex(P.brass)};border-radius:12px;padding:7px 12px;margin-bottom:4px;cursor:pointer;
+  ${face(P.wood, P.woodDark, P.cream, false)}}
+.ps-st button:active{transform:translateY(2px);box-shadow:0 2px 0 ${hex(P.woodDark)}}
 `;
 
 /** Puts the strip up on a won stage or any tower run (not a daily challenge's or autoplay's), if
@@ -41,6 +45,7 @@ export async function endStrip(g: Game, b: Battle, doc: Document = document): Pr
   }
   const root = doc.createElement('div');
   root.className = 'ps-st';
+  inGameFont(root);
   const button = (text: string, onTap: () => void): HTMLButtonElement => {
     const el = doc.createElement('button');
     el.textContent = text;

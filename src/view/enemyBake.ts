@@ -13,7 +13,7 @@ export const METALS: readonly Metal[] = [
   [0x5a2410, 0xc46a32, 0xffc89a], // copper
   [0x1c3456, 0x4f7fb4, 0xbfe0ff], // steel blue
   [0x3a170c, 0x8a3f20, 0xc4845a], // rust
-  [0x101116, 0x34363e, 0x7c808c], // black iron
+  [0x2a2c34, 0x585c68, 0xaab0be], // black iron, gunmetal so it reads on the stone road
   [0x5a3a08, 0xd2a028, 0xfff0a0], // gilt
 ];
 

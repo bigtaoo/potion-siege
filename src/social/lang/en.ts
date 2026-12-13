@@ -1,6 +1,6 @@
 // Friends, duels and the share picture (src/social/): their own chunk's words, loaded with it
-// (text.ts). Every other language's file matches these keys; only en and zh carry the word lists
-// of the generated names (text.ts nameOf), the others show the English words.
+// (text.ts). Every other language's file matches these keys, with its own word lists of the
+// generated names (text.ts nameOf) in the same order as these.
 
 export const social = {
   game: 'Potion Siege',
