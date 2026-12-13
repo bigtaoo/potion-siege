@@ -239,7 +239,7 @@ check the box after that deploy, compare its `box-sha256` lines with these (LF l
 
 ```
 f04988ccbbaaf7d7267ccab199010baabc618dce58b8ad8e5f1bcdc8973119df  hourly.mjs  (new)
-cafe25697540265730f77ec9ec058ca215ce32b8d43af4cc032f867b0771189f  collector.mjs  (T01-only: T04 and T10 give the final value)
+c013c413dc8cf5acabfc0e9bb7c91ebfe83a60a52e44cf1675640c88d8c25739  collector.mjs  (final: T01 plus T04's chest_open, local main 2026-12-13)
 b9ccbab86530abc37bbe321e9a0bb861d05c3e0ab9e3d005bc0d977d0cb97c9b  duels.mjs
 3c0877b514db38f7aaed062593839c996392752cdd36f3ff81aff3808418ed21  iap.mjs
 d2f03c357482d71e67f314ad01ba2d06c3b3884af87b6150cc3ea4fa7e7f69ec  leaderboard.mjs
@@ -401,6 +401,35 @@ To go back, put a table with the old values, or remove the file (`ssh blightbloo
 /home/deploy/potion-siege/data/remote.json'`): the server then answers 204 and the games drop
 their kept table at their next launch. `remote.json` is not in the nightly backup; keep
 `table.json` with the private key.
+
+### The table inside the package (Playgama, Yandex; T08, 2026-12-13)
+
+Playgama's site (no statistics to our collector, rule 1.2.5) and Yandex (its CSP admits no
+request to our server) never ask `GET /c`. Their builds carry the signed table in the package
+instead: `src/remote/bundled.json`, the envelope exactly as `sign` wrote it, or `null` for none.
+It is read from a chunk of its own (not the main chunk) at boot and checked against the public
+key just as a fetched table is; a table that does not verify, or a chunk that does not load
+within the fetch timeout, leaves the game on its built-in numbers. It is not kept in storage,
+does not count as fresh (an event missing from it is not taken as ended), and there is no
+server time there, so events run on the device's clock. Every other build ignores the file and
+keeps asking `GET /c`.
+
+To change it, sign once and ship the same envelope both ways, then rebuild those two:
+
+```sh
+node scripts/remoteConfig.mjs sign table.json <folder>/remote-private.jwk remote.json
+node scripts/remoteConfig.mjs verify remote.json
+cp remote.json src/remote/bundled.json          # commit it: a signed table is no secret
+scp remote.json blightbloom:/home/deploy/potion-siege/data/remote.json
+npm run build:playgama && npm run build:yandex   # then upload both packages
+```
+
+Only the private key stays out of the repo; `src/remote/shippedTable.test.ts` fails the check when
+the committed file is not an envelope the rules allow or, once `REMOTE_PUBLIC_KEY` is set, one
+that key did not sign. A board run's overrides must be one of the two tables this server
+served last (above), so a package whose table the server has moved past twice gets its
+endless and weekly top-50 runs refused (`remote`) until the new package is live: put the same
+table on the server, and upload the packages before changing it again.
 
 ### Limited-time events (S20, 2026-12-10)
 

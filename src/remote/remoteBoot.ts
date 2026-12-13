@@ -7,8 +7,9 @@
 //
 // Offline, on a timeout, an error, a table that does not verify or no public key yet, the game
 // runs on what it has. A 204 (no table on the server) drops the kept table. The request carries
-// no ID; it goes where play statistics may go (startup.ts remoteUrl), so not on Yandex while
-// collection is off there.
+// no ID; it goes where play statistics may go (remoteStart.ts remoteUrl), so not on Yandex while
+// collection is off there. Those hosts (Playgama's site, Yandex) read the signed table shipped in
+// the package instead (bundled.json, a chunk of its own), checked just as a fetched one.
 
 import { MAX_ENVELOPE, utf8Bytes, openEnvelope, setFor, verifyEnvelope, type RemoteTable } from '../../server/remoteKeys.mjs';
 import type { KeyValueStore } from '../platform/types';
@@ -28,12 +29,16 @@ export interface RemoteBootOptions {
   /** GET /c on the collector; null: no request (no collector, or collection off). */
   url: string | null;
   fetch?: (url: string, init: RequestInit) => Promise<Response>;
+  /** Loads the envelope shipped in the package (remoteStart.ts shipsTable); absent: none. */
+  packed?: () => Promise<string>;
   timeoutMs?: number;
 }
 
 export class RemoteBoot {
   private kept: RemoteTable | null = null;
   private fetched: RemoteTable | null = null;
+  /** The table shipped in the package, where the game asks no server. */
+  private shipped: RemoteTable | null = null;
   /** The server said it has no table: the kept one no longer applies. */
   private cleared = false;
   /** The server's time from the answer's headers (S20 §5.2), whatever the answer was. */
@@ -42,6 +47,8 @@ export class RemoteBoot {
   readonly keptChecked: Promise<void>;
   /** Settles once the request is done or given up; never rejects. */
   readonly fetchDone: Promise<void>;
+  /** Settles once the kept and the shipped tables have been checked; never rejects. */
+  readonly inHand: Promise<void>;
 
   constructor(private readonly o: RemoteBootOptions) {
     let text: string | null = null;
@@ -52,6 +59,22 @@ export class RemoteBoot {
     }
     this.keptChecked = text ? this.check(text).then((t) => void (this.kept = t)) : Promise.resolve();
     this.fetchDone = o.key && o.url ? this.load(o.url) : Promise.resolve();
+    const packed = o.key && o.packed ? this.unpack(o.packed) : null;
+    this.inHand = packed ? Promise.all([this.keptChecked, packed]).then(() => {}) : this.keptChecked;
+  }
+
+  /** The shipped table, if its chunk loads within the timeout and it verifies; not kept in storage. */
+  private async unpack(load: () => Promise<string>): Promise<void> {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const late = new Promise<null>((done) => (timer = setTimeout(() => done(null), this.o.timeoutMs ?? FETCH_MS)));
+    try {
+      const text = await Promise.race([load(), late]);
+      if (text) this.shipped = await this.check(text.trim());
+    } catch {
+      // the chunk did not load: the launch runs on what it has
+    } finally {
+      clearTimeout(timer);
+    }
   }
 
   /** The table in `text` when it is one the rules allow with a signature that holds, else null. */
@@ -103,14 +126,15 @@ export class RemoteBoot {
 
   /** Whether the server said this launch which table is current (one fetched, or a 204). Only
    *  then is an event missing from the table taken as ended (S20): a kept table may be older than
-   *  the save, as after a save copied from another device. */
+   *  the save, as after a save copied from another device. A shipped table never is: the package
+   *  may be older than the save too. */
   fresh(): boolean {
     return this.cleared || this.fetched !== null;
   }
 
-  /** The table this launch runs with: the fetched one if it is in, else the kept one. */
+  /** The table this launch runs with: the fetched one if it is in, else the shipped one, else the kept one. */
   table(): RemoteTable | null {
-    return this.fetched ?? (this.cleared ? null : this.kept);
+    return this.fetched ?? this.shipped ?? (this.cleared ? null : this.kept);
   }
 
   /** What the launch runs with for the player in `bucket` (Analytics.bucket; undefined: only the

@@ -12,6 +12,7 @@ export const settings: Widen<typeof en> = {
   /** The language's own name, for the picker. */
   lang: { name: '简体中文' },
   sound: { language: '语言', settings: '设置', music: '音乐', sfx: '音效', shake: '减少晃动', haptics: '手机振动', hints: '操作提示', hintsEarly: '前 {n} 场战斗总是开启', on: '开', off: '关', privacy: '广告隐私选项', policy: '隐私政策', policyPage: 'https://p.gamestao.com/privacy#zh' },
+  legal: { terms: '服务条款', imprint: '经营者信息' },
   rotate: '请竖屏握持手机',
   privacy: {
     title: '游戏统计',

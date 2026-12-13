@@ -1,5 +1,5 @@
 // `npm run gdd` writes the generated blocks of the docs (docs/design.md from balance.json and the
-// sim's tables, docs/events.md from the collector's whitelist, docs/style.md from the palette,
+// sim's tables, docs/events.md from the collector's whitelist and routes, docs/style.md from the palette,
 // docs/i18n.md from the locale tables);
 // `npm run check:gdd` (part of `npm run check`) fails when a doc is not what they would write.
 // Each doc keeps its blocks between `<!-- gdd:begin NAME -->` and `<!-- gdd:end NAME -->`; the
@@ -11,13 +11,14 @@ import { eventBlocks, eventGaps, listOf, whitelist } from './gdd/events';
 import { env, readText, writeText } from './gdd/files';
 import { glossaryBlocks } from './gdd/glossary';
 import { cell, num, splice, table } from './gdd/markdown';
+import { routeBlocks, routesOf } from './gdd/routes';
 import { paletteTokens, styleBlocks } from './gdd/style';
 
 const WRITE = env.GDD_WRITE === '1';
 
 const DOCS: [string, () => Record<string, string>][] = [
   ['docs/design.md', designBlocks],
-  ['docs/events.md', () => eventBlocks('server/collector.mjs')],
+  ['docs/events.md', () => ({ ...eventBlocks('server/collector.mjs'), ...routeBlocks('server/collectorLimits.mjs', 'server/collector.mjs') })],
   ['docs/style.md', () => styleBlocks('src/view/kit/palette.ts')],
   ['docs/i18n.md', glossaryBlocks],
 ];
@@ -58,6 +59,18 @@ describe('gdd pieces', () => {
     expect(names).toEqual(['first_star<n>', 'run_start', 'zzz']);
     expect(eventGaps(names).undescribed).toEqual(['zzz']);
     expect(listOf("const HOSTS = ['web', 'a[0]', // 'x' ]\n  'ios'];", 'HOSTS')).toEqual(['web', 'ios']);
+  });
+
+  it("reads rateOf's routes, each path with the method named last before it", () => {
+    const src = [
+      'export function rateOf(method, url) {',
+      "  if (method === 'POST' && url === '/e') return 'events';",
+      "  if ((method === 'POST' && (url === '/s' || url === '/s/get')) || (method === 'GET' && url?.startsWith('/s?'))) return 'saves';",
+      '  return null;',
+      '}',
+    ].join('\n');
+    expect(routesOf(src).map((r) => `${r.method} ${r.path} ${r.rate}`)).toEqual(['POST /e events', 'POST /s saves', 'POST /s/get saves', 'GET /s?… saves']);
+    expect(() => routesOf('const x = 1;')).toThrow(/rateOf not found/);
   });
 
   it('reads palette tokens with their comments, nested groups included', () => {

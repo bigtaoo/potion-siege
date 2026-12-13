@@ -22,13 +22,24 @@ PixiJS 8 + TypeScript + Vite, in 15 languages, portrait board on phones, the sam
   - Frost: frozen for 4 s; a boss or a flyer only slowed by half.
   - Acid: a pool for 5 s that eats a quarter of the board's damage a second and slows by 30%.
   - If he stays full for 15 seconds he casts by himself at the thickest crowd.
-- **Potions**: nine. Arcane, Fire, Frost and Storm Tonics from the start; Corrosion opens at stage 5 and
-  Gale at stage 10, or earlier for crystals in the shop; the Radiant, Quicksilver and Bramble Tonics
-  open at stages 20, 30 and 40. Each has its own skills, its own targets and its own strong matchups,
-  and two potions' elements on one enemy react on their own (`src/sim/reactions.ts`). Potions level
-  up with crystals to Lv40, with a pick of talents at Lv 10, 20 and 30.
-- **Clockwork army**: Tin Soldier, Clock Mouse, Boiler Golem, Ornithopter (flies) and Winder Spider
-  (rewinds its neighbours). Each one fears some potions more than others.
+- **Potions**: 15. Arcane, Fire, Frost and Storm Tonics from the start; Corrosion opens at stage 5 and
+  Gale at stage 10; the Radiant, Quicksilver and Bramble Tonics at stages 20, 30 and 40; Tide, Stone and
+  Umbra at stages 15, 25 and 35; Amber, Comet and Charm on reaching tower floors 40, 50 and 70. Any of
+  them opens earlier for crystals in the shop (800 to 3000). The last six are a lazy chunk
+  (`src/sim/kinds2/`). Each has its own skills, its own targets and its own strong matchups, and two
+  potions' elements on one enemy react on their own (`src/sim/reactions.ts`). Potions level up with
+  crystals and their own cards to Lv40, with a pick of talents at Lv 10, 20 and 30.
+- **Cards and chests**: a level costs that potion's cards besides crystals (`src/sim/cards.ts`). Each
+  potion has a rarity, common to legendary; cards come in chests (pouch, wood, silver, gold, chapter)
+  that open on the home screen once it is quiet, with pity on epic and legendary (`chests.ts`).
+- **Runes**: 6 kinds in 4 tiers, worn in 3 slots; they drop in the daily challenge and endless, and
+  shards refine them (`src/sim/runeCodes.ts`, `runeSave.ts`).
+- **Clockwork army**: 10 kinds. Tin Soldier, Clock Mouse, Boiler Golem, Ornithopter (flies) and Winder
+  Spider (rewinds its neighbours) from chapter 1; then the Drill Mole (digs under), Shield Tortoise,
+  Stilt Mortar (shells the wall from afar) and the Brass Egg, which cracks into Gear Mites, one new kind
+  in each of chapters 2-5 (`src/sim/army/`, a lazy chunk). Each one fears some potions more than others.
+- **Goal stages**: the fifth and ninth stage of chapters 2-5 have a goal besides the waves: hold out
+  for a time, escort a supply cart to the wall, or break the clockwork beacon (`src/sim/goals/`).
 - **Bosses**: one per chapter, each with its own trick.
   - Steam Tank (chapter 1)
   - Clocktower Strider (chapter 2): breeds clock mice from its pendulum door
@@ -57,7 +68,28 @@ PixiJS 8 + TypeScript + Vite, in 15 languages, portrait board on phones, the sam
 - **Later game**: endless mode is also the alchemy tower, with a pick of catalysts after each boss
   floor and a weekly rule and board (`tower.ts`, `week.ts`); a brewing rack fills with crystals while
   the game is closed (`rack.ts`); once stage 50 is cleared the campaign can be rebrewed for lasting
-  perks (`rebrew.ts`). Scores also go to the platform's leaderboards and our own (`server/`).
+  perks (`rebrew.ts`). Scores also go to the platform's leaderboards and our own (`server/`); the top 50
+  of endless and the weekly board must send their run's replay, which the server plays again
+  (`POST /p`, `server/proofCheck.mjs`).
+- **Pass and events**: once 5 stages are cleared, a 28-day pass of 30 levels with a free and a paid
+  track (`src/sim/live/pass.ts`), and limited-time events with their own coins and shop, read from the
+  signed remote table (`src/sim/live/events.ts`; both in the lazy `src/live/` chunk).
+- **Comfort**: ×1, ×2 and ×3 battle speed from the second battle on (`src/sim/battleSpeed.ts`); an
+  auto-merge switch once stage 5 is cleared (`autoMerge.ts`); sweeping a three-star stage for its
+  crystals without playing it, 3 free sweeps a day and 3 more for ads, at half a win's pay
+  (`sweep.ts`). On a desktop: Space summons, U upgrades, 1/2/3 cast at the thickest crowd, the crowd
+  nearest the wall or the toughest enemy (or pick a skill card), S steps the speed, P pauses
+  (`src/game/keys.ts`); no Esc on any host. The play and access panel also holds colourblind kind
+  marks and large text (`src/view/home/comfortPanel.ts`).
+- **Social** (Yandex has the share image only; Playgama none, its rule 1.2.5): a share image of a
+  result, friend codes, and async duels (a tower run
+  sent to up to 5 friends, who play the same seed), kept by our server (`src/social/`, a lazy chunk; `POST /f`, `/d`).
+- **Shop**: on Playgama and Yandex, six in-app products: no ads, a starter pack, three gem packs and the
+  paid pass (`src/shop/catalog.ts`); every purchase is booked on our server per save copy (`POST /iap`).
+  iOS sells the ad-free card through StoreKit (`docs/ios.md`).
+- **Story**: the alchemist Merrick against the Gear King (`docs/world.md`): his lines on the first
+  battle's result, a chapter card at a chapter's first battle (from the second battle on), and the
+  bosses' taunts, in all 15 languages (`src/i18n/story/`, `src/game/storyBeats.ts`).
 - **Between battles**: potion levels and workshop upgrades are bought with crystals. The menus also hold
   the codex, the shop (a free chest and ad rewards), the daily reward, daily tasks, and a daily
   challenge with modifiers and a streak. In the welcome gifts and the daily login, a claimed day is a
@@ -69,8 +101,10 @@ PixiJS 8 + TypeScript + Vite, in 15 languages, portrait board on phones, the sam
   (summon, merge, upgrade, skill pick) never plays for you: while a step points, the battle runs on at
   full speed but stands still once the crowd is a cell short of the wall, so waiting cannot lose it,
   and 召唤 pulses while the hand points at it (`src/sim/tutorial.ts`, `docs/onboarding-plan.md`). Until the first win, stage 1 plays on a fixed seed, so every new player sees the same opening.
-- **Sound**: effects and two music loops synthesized in code (`src/audio/`). They stay silent during
-  ads and while the tab is hidden, and there is a music/sound toggle on the home screen.
+- **Sound**: effects and seven music loops (two workshop, two battle, boss, victory, defeat) synthesized
+  in code (`src/audio/`, `TRACK_IDS` in `tracks.ts`), fading between scenes and ducking under reward
+  cues. They stay silent during ads and while the tab is hidden; settings has a switch and a volume
+  slider each for music and sound.
 - **Wide screens**: a landscape embed turns the battlefield on its side ("land", `src/view/landView.ts`):
   the wall stands on the left, enemies walk in from the right in profile (`enemy_<look>_side` art,
   picked by `enemyTexture` only in land; the boss tank and the gear king keep their own art), and the
@@ -92,7 +126,7 @@ PixiJS 8 + TypeScript + Vite, in 15 languages, portrait board on phones, the sam
 | `npm test` | Unit tests (sim, meta, audio, viewport, analytics) |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run check` | Typecheck, lint, the file length and line width checks, the generated docs check (`check:gdd`), tests, the quick half of the balance guard and the CrazyGames, Playgama, Yandex and iOS builds |
-| `npm run gdd` | Writes the generated parts of `docs/design.md`, `docs/events.md`, `docs/style.md` and `docs/i18n.md` from `balance.json`, the collector's whitelist, the palette and the locale tables (`scripts/gdd/`). `npm run check:gdd` fails when they are stale |
+| `npm run gdd` | Writes the generated parts of `docs/design.md`, `docs/events.md`, `docs/style.md` and `docs/i18n.md` from `balance.json`, the collector's whitelist and routes, the palette and the locale tables, the six later potions' included (`scripts/gdd/`). `npm run check:gdd` fails when they are stale |
 | `npm run check:filelength` | Fails on any file under `src/`, `scripts/` or `server/` over 500 lines, tests included (`scripts/checkFileLength.mjs`) |
 | `npm run lint` | ESLint with correctness rules only (`eslint.config.js`): floating and misused promises, switches that miss a case without a `default`, unused names. No style rules, no formatter |
 | `npm run check:linewidth` | Fails on a line over 160 characters under `src/`, `scripts/` or `server/`, except the older ones `scripts/lineWidthBaseline.json` holds per file; a file's count only goes down (`-- --lower` writes it down after breaking some) |
@@ -145,7 +179,7 @@ A release build (web, CrazyGames, iOS) reads only `?lang`; the rest are dropped 
 Where it runs (details and evidence in `docs/STATUS.md`):
 
 - **Live**: the Playgama catalog (build da29a68 since 2026-12-03).
-- **Built, not confirmed live**: the web build at https://p.gamestao.com (CI deploys it when enabled), Yandex Games (`npm run build:yandex`), iOS (TestFlight 1.0 (18); App Store unknown), itch.io and Newgrounds zips.
+- **Built, not confirmed live**: the web build at https://p.gamestao.com (CI deploys it when enabled), Yandex Games (`npm run build:yandex`), iOS (TestFlight 1.0 (18); not submitted to App Review), itch.io and Newgrounds zips. Android has a debug build only, no Play account yet.
 - **Rejected**: CrazyGames, first Basic Launch submission on 2026-11-04 (`docs/crazygames-retro.md`).
 
 New here? Read `docs/INDEX.md` first: it lists every doc, says which are current, and gives a reading order.
@@ -171,37 +205,43 @@ In dev, `window.__game` exposes the running game.
 
 ## Layout
 
-- `src/sim/`: the pure, seeded simulation: `Battle` (`battle.ts`, with its waves, spawning, enemy ticks, bosses, shots, hits, damage, kills, the commander and targeting in their own modules), skills, the opening horde (`horde.ts`), the bot, the tutorial, chapters (`chapters.ts`), endless mode (`endless.ts`), and `meta.ts` (save, crystals, levels, stages, shop), plus the daily challenge and daily tasks. All the numbers live in `balance.json`.
+- `src/sim/`: the pure, seeded simulation: `Battle` (`battle.ts`, with its waves, spawning, enemy ticks, bosses, shots, hits, damage, kills, the commander and targeting in their own modules), skills, the opening horde (`horde.ts`), the bot, the tutorial, chapters (`chapters.ts`), endless mode (`endless.ts`), and `meta.ts` (save, crystals, levels, stages, shop; the save's shape and migrations in `metaSchema.ts`), plus the daily challenge, daily tasks, cards and chests, runes, sweeps and the replay (`replay.ts`). All the numbers live in `balance.json`. Lazy parts: `army/` (the chapter 2-5 army) with `goals/`, `kinds2/` (the six later potions) and `live/` (pass and events).
 - `src/view/`: the Pixi drawing.
   - `BattleView`: drag and merge; its layers (field, wall, enemies, shots, effects, figures, the commander) are in `battleView/`, the horde's banner and dust in `hordeFx.ts`
   - `Hud`
   - `Overlay`: skill cards and the result screen, with their parts in `overlay/`
-  - `Home`: the five tabs, with each tab, panel, the top bar and the nav in `home/`
+  - `Home`: the tabs, with each tab, panel, the top bar and the nav in `home/`
   - `codex/`: the potions, enemies and achievements pages
+  - `reward/`: the chest, gain, unlock, card and rune shows
+  - `rig/`: the cut-out rigs of the bottles and the enemies; `army/`, `kinds2/` and `runes/` draw the lazy parts
   - `kit/`: the palette, text fitting, panels, buttons and icons every screen uses
   - `SideInfo`: the side boards
   - `Tutorial`
   - `viewport.ts`: fitting the board and the menus to the screen
-- `src/game/`: what `app.ts` drives: boot, the tutorial flow, a battle's end, the result and home screens and their taps, the modes.
-- `src/audio/`: the synthesized sound effects and music.
+- `src/game/`: what `app.ts` drives: boot, the tutorial flow, a battle's end, the result and home screens and their taps, the modes, the keys, the story beats.
+- `src/audio/`: the synthesized sound effects and music (`songs/`).
 - `src/analytics/`: the events, the run tracker, and the perf meter.
 - `src/remote/`: fetching, checking and keeping the signed remote config table at boot; the overrides themselves go on in `src/sim/remote.ts`.
-- `src/platform/`: `WebPlatform`, the Playgama (Bridge), Yandex and iOS platforms, and `CrazyGamesPlatform`, which uses SDK v3 for:
+- `src/live/`, `src/shop/`, `src/social/`: the lazy pass and events screens, the web shop and its hosts, and the share image, friends and duels, each with its own words in `lang/`.
+- `src/board/`, `src/save/`: the leaderboards (the platform's and ours, with the replay proof) and the save copies kept on the host and our server.
+- `src/platform/`: `WebPlatform`, the Playgama (Bridge), Yandex, iOS and Android platforms, and `CrazyGamesPlatform`, which uses SDK v3 for:
   - loading and gameplay events
   - the data store
   - rewarded revive, ×2 and reroll
   - midgame ads from the second run
   - happytime on wins
-- `src/i18n/`: `en.ts` is the source of truth; every other language matches its shape and loads on demand (`more.ts`). Later words live in their own folders (`potions/`, `alchemy/`, `modes/`, …), one file per language each.
-- `scripts/`: the balance tools, the telemetry collector and report.
-- `server/`: the collector's container and its deploy script.
+- `src/i18n/`: `en.ts` is the source of truth; every other language matches its shape and loads on demand (`more.ts`). Later words live in their own folders (`potions/`, `alchemy/`, `modes/`, `cards/`, `runes/`, `story/`, `kinds2/`, `army/`, …), one file per language each; `docs/i18n.md` lists them.
+- `scripts/`: the balance tools, the generated docs (`gdd/`), the guards and the release scripts.
+- `server/`: the collector on the VPS and its container: events (`collector.mjs`, limits in `collectorLimits.mjs`), save copies, leaderboards and replay proofs, remote config and events tables, friends and duels, IAP, nightly backups to R2 and the restore drill (`server/README.md`).
+- `android/`, `ios/`: the Capacitor shells of the app (`docs/android.md`, `docs/ios.md`).
+- `store/`: the store texts in 15 languages (`store/README.md`).
 - `public/`: the game's images. `art/` holds their sources and prompts, and `tools/` the Python scripts that cut and flatten them.
 
 ## Design docs
 
 The notes are in Chinese. `docs/INDEX.md` lists them all, marks each as evergreen, a dated snapshot or superseded, and gives the reading order: `docs/INDEX.md` → this README → `docs/design.md` → `docs/STATUS.md`.
 
-- `docs/`: the evergreen specs: the game design (`design.md`, numbers generated), what is done and live (`STATUS.md`), events and metrics (`events.md`), release checklists (`release.md`), art and UI (`style.md`, `art-plan.md`), onboarding, spells, audio, devices, languages, store texts, iOS, performance, and the plan for the open work (`plan-2026-12.md`).
+- `docs/`: the evergreen specs: the game design (`design.md`, numbers generated), what is done and live (`STATUS.md`), events and metrics (`events.md`), release checklists (`release.md`), art and UI (`style.md`, `art-plan.md`), onboarding, spells, audio, devices, languages, store texts, iOS, performance. The plan for the open work is `plan-2026-12b.md`; `plan-2026-12.md` is the first round's record.
 - `ref/design/`: dated reports (live data, balance passes, audits, platform research). Read them for why something is the way it is; what holds now is in `docs/`.
 - `ref/mutation-sim.md`: the mutation-testing trial of `src/sim` (in English).
 

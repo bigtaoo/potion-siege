@@ -19,7 +19,7 @@ import { CHUNK_WARN_KB, preloadPixi } from './scripts/pixiPreload.mjs';
 //  5. new players are tagged src=playgama (the portal's iframe drops our `?src=`).
 // No inline `open_*` beacon: the sandbox's CSP blocks our collector, and the platform counts
 // launches itself. The build fails if the HTML was never rewritten, rather than ship a game
-// without the SDK (Playgama refuses such a build). The privacy policy stays on p.gamestao.com.
+// without the SDK (Playgama refuses such a build). The privacy policy, terms and imprint stay on p.gamestao.com.
 
 const SDK_TAG = '<script async src="https://bridge.playgama.com/v2/stable/playgama-bridge.js" onerror="window.__sdkFailed=true"></script>';
 const DEFAULT_ENTRY = '/src/main.ts';
@@ -74,7 +74,7 @@ const playgama = () => {
     },
     closeBundle() {
       if (!applied) throw new Error('vite.playgama.config.js: index.html was never rewritten for Playgama');
-      rmSync(join(outDir, 'privacy.html'), { force: true });
+      for (const page of ['privacy.html', 'terms.html', 'imprint.html']) rmSync(join(outDir, page), { force: true });
     },
   };
 };

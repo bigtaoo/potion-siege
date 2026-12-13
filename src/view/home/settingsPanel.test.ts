@@ -150,6 +150,18 @@ describe('the settings panel', () => {
     expect(texts(w.stage)).not.toContain(`${t('sound.policy')}: p.gamestao.com/privacy`);
   });
 
+  it('opens the terms and the imprint under the policy, or names their addresses where it cannot', () => {
+    const none = texts(settings().stage);
+    expect(none).toContain(`${t('legal.terms')}: p.gamestao.com/terms\n${t('legal.imprint')}: p.gamestao.com/imprint`);
+    const openUrl = vi.fn();
+    const w = settings({ openUrl });
+    tap(w.stage, t('legal.terms'));
+    tap(w.stage, t('legal.imprint'));
+    expect(openUrl.mock.calls).toEqual([['https://p.gamestao.com/terms'], ['https://p.gamestao.com/imprint']]);
+    expect(w.game.homeUi.panel).toBe('settings');
+    expect(texts(w.stage).some((s) => s.includes('p.gamestao.com/terms'))).toBe(false);
+  });
+
   it('leaves the ad privacy form out where the host says it does not apply', () => {
     const w = settings({ adPrivacy: { offered: () => false, open: vi.fn() } });
     expect(texts(w.stage)).not.toContain(t('sound.privacy'));
