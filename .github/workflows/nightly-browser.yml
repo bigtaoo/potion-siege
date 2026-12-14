@@ -68,13 +68,13 @@ jobs:
           if [ -f reports/visual/report.md ]; then cat reports/visual/report.md >> "$GITHUB_STEP_SUMMARY"
           else echo "npm run visual stopped before its report (exit $status): see the log" >> "$GITHUB_STEP_SUMMARY"; fi
           exit "$status"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
           name: visual-report
           path: reports/visual/
           retention-days: 14
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ inputs.update }}
         with:
           name: visual-baselines
@@ -136,7 +136,7 @@ jobs:
           npm run "$SCRIPT" -- $ARGS > "$out" 2>&1 || status=$?
           { echo "### npm run $SCRIPT $ARGS: exit $status"; echo '```'; tail -n 60 "$out"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           exit "$status"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
           name: measure-${{ matrix.script }}
