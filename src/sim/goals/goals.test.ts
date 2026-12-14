@@ -6,7 +6,7 @@ import A from '../army/army.json';
 import { along } from '../army/ways';
 import { GOAL_STAGES, type GoalId } from '../armyHooks';
 import { Battle } from '../battle';
-import { baseSetup } from '../battleSetup';
+import { baseSetup } from '../baseSetup';
 import { K } from '../field';
 import { muldiv, pm, ticks, toFp } from '../math/fixed';
 import { battleSetup, newMeta } from '../meta';

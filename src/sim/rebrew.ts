@@ -7,7 +7,8 @@
 // the lab go by, so nothing earned closes again.
 
 import { resetWorkshop } from './economy';
-import { restartClimb, type MetaSave } from './metaSchema';
+import { restartClimb } from './climb';
+import type { MetaSave } from './metaSchema';
 import { cardsTo } from './cards';
 import { resetHeroes } from './roster';
 import { BALANCE, HERO_KINDS } from './types';

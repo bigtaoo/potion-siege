@@ -3,7 +3,8 @@
 
 import { chestCards, grantStarter, queueChest } from './cardSave';
 import { chapterOf, isFinale, openChapterChest } from './chapters';
-import { clearStage, type MetaSave, type WorkshopId } from './metaSchema';
+import { clearStage } from './climb';
+import type { MetaSave, WorkshopId } from './metaSchema';
 import { perkOf } from './rebrew';
 import { heroUnlocked, stageUnlocks, unlockHero } from './roster';
 import { workshopOpen } from './workshopOpen';

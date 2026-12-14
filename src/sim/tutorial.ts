@@ -10,8 +10,8 @@
 // if there is one. Never at a paid summon: a quick player spent 强化's gold on them and met 强化
 // at 59 s. The view draws the pointer.
 
-import { SLOT_COUNT, type Battle } from './battle';
-import { K } from './field';
+import type { Battle } from './battle';
+import { K, SLOT_COUNT } from './field';
 import { FP } from './math/fixed';
 import { BALANCE, type BattleEvent } from './types';
 

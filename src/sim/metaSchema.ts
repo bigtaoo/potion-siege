@@ -10,6 +10,7 @@ import { newStarChests, parseStarChests } from './starChest';
 import { unlockLevel } from './heroUnlock';
 import { newWelcome, parseWelcome, type WelcomeSave } from './welcome';
 import { carry, int } from './parse';
+import { maxStage } from './climb';
 import { chapterOf } from './chapters';
 import { parseGuide } from './guide';
 import { newAlchemy, parseAlchemy, type AlchemySave } from './alchemySave';
@@ -220,21 +221,3 @@ export function parseMeta(raw: string | null): MetaSave {
   // only a newer build's save has fields worth keeping; this build's own junk is dropped as before
   return newer ? carry(data, out) : out;
 }
-
-/** The furthest stage open to play. */
-/** A stage's first clear: the next one opens and is chosen. */
-export function clearStage(m: MetaSave, stage: number): void {
-  m.cleared = stage;
-  m.stage = maxStage(m);
-}
-
-/** A rebrew starts the climb again from stage 1. */
-export function restartClimb(m: MetaSave): void {
-  m.cleared = 0;
-  m.stage = 1;
-}
-
-export function maxStage(m: MetaSave): number {
-  return Math.min(BALANCE.meta.stageCount, m.cleared + 1);
-}
-

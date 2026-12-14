@@ -5,7 +5,7 @@
 import { GOAL_STAGES, type GoalId } from './armyHooks';
 import { stageModifiers } from './chapters';
 import { workshopValue } from './economy';
-import { newMeta, type MetaSave } from './metaSchema';
+import type { MetaSave } from './metaSchema';
 import { masteryOf } from './reactionPower';
 import { perkOf } from './rebrew';
 import { activeRemote, type RemoteInEffect } from './remote';
@@ -115,14 +115,4 @@ export function battleSetup(m: MetaSave, stage = m.stage): BattleSetup {
     ...(GOAL_STAGES[stage] && { goal: GOAL_STAGES[stage] }),
     ...(runes && { runes }),
   };
-}
-
-let base: BattleSetup | undefined;
-
-/** The setup of a battle without any progress: stage 1, nothing upgraded. Built on first use and
- *  kept, the same object every time: built as this module loads, it would run while an import
- *  cycle through the save (metaSchema.ts) is half done. meta.ts builds it as it loads, which is
- *  when it was always built for the callers outside the sim. */
-export function baseSetup(): BattleSetup {
-  return (base ??= battleSetup(newMeta(), 1));
 }

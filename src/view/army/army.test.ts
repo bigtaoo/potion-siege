@@ -5,7 +5,7 @@ import { Graphics, Text } from 'pixi.js';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { loadArmyWords } from '../../i18n/army';
 import { Battle } from '../../sim/battle';
-import { baseSetup } from '../../sim/battleSetup';
+import { baseSetup } from '../../sim/baseSetup';
 import { TICK_RATE, toFp } from '../../sim/math/fixed';
 import { spawn } from '../../sim/spawn';
 import { ARMY_KINDS, type BattleEvent, type Enemy, type EnemyKind } from '../../sim/types';
