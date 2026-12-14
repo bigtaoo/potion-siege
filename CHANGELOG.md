@@ -34,12 +34,12 @@ What each platform runs, and what changed between the builds players got. Newest
   docs/perf.md says what the bytes bought. Raise it only on purpose, with a line there. The 1.0.0 sizes are in the 1.0.0 section below,
 the sizes after round two (T02 took about 10.4 KB off every build) under 1.0.1.
 
-## Live now (2026-12-13)
+## Live now (2026-12-14)
 
 | Platform | Live commit | Build | Since | Source |
 | --- | --- | --- | --- | --- |
-| Web, p.gamestao.com | 1a348f7 | 1.0.1+1a348f7 | 2026-12-13 | the live page's `b=`; CI run 49136490099 deploy-web |
-| Server, ps.gamestao.com | 1a348f7 | — | 2026-12-13 | hand files installed by hand, modules by CI run 49136490099; every hash on the box checked against the repo |
+| Web, p.gamestao.com | e1e41ce | 1.0.1+e1e41ce | 2026-12-14 | the live page's `b=`; CI run 49280233000 deploy-web |
+| Server, ps.gamestao.com | e1e41ce | — | 2026-12-14 | hand files installed by hand (2026-12-13), modules by CI run 49280233000; every hash on the box checked against the repo |
 | Playgama catalog | da29a68 | 0.0.1+da29a68 | 2026-12-03 12:33 UTC | Playgama console, release of archive `potion-siege-0.0.1-da29a68` |
 | Playgama sandbox | c5f65df | 0.0.1+c5f65df | 2026-10-28 | Playgama console (`get_publications`) |
 | CrazyGames | none: the Basic Launch was rejected on 2026-11-05. Which build was in review, e5dd0e2 or b2c38b7, was not written down at the time | — | — | ref/store/crazygames/SUBMIT.md, telemetry |
@@ -63,6 +63,17 @@ Nothing for players. Behind the scenes, CI on the GitHub runner (T09, branch `cl
 - Two tests that timed out under load now wait on the work itself: `collectorSocial` waits on the proof desk
   going idle, `settingsPanel` on the language pick's promise (d7d6e12).
 - No `ota-android` workflow yet. docs/android.md section 5 says why and what it needs first (c59f660).
+
+After T09, 2026-12-14:
+
+- The nightly coverage run is green again: `restore.mjs` closes a snapshot it refused, so no stray zlib error
+  fails vitest (077373a, 47c29e8).
+- Dependabot bumps merged: the GitHub actions (including setup-node 7.2.0) and the dev-dependency group
+  (vitest and coverage-v8 4.1.12, playwright-core 1.66.0, typescript-eslint 8.75.0). Major versions we do not
+  take (typescript 7 and others) were closed with "ignore this major version".
+- `src/sim/metaSchema.ts` is on no import cycle any more (`climb.ts`, `baseSetup.ts`). Vitest's module runner
+  handed a module on a cycle half built to a second import chain, so `meta.ts` could throw "Cannot access
+  'SAVE_VERSION' before initialization" at random. `src/sim/saveCycle.test.ts` holds it (e1e41ce).
 
 ## 1.0.1 — packaged 2026-12-13, not uploaded yet
 

@@ -148,7 +148,7 @@ f04988ccbbaaf7d7267ccab199010baabc618dce58b8ad8e5f1bcdc8973119df  hourly.mjs    
 8b5dead1e12e67bb79df9c48bb81b35ecf063e349e7c79236ed90f3d22a8f461  proofWorker.mjs   S13
 67be293767cd621c2a3b844db73940e123738328b9b7bfdfa76903e8e753416b  remoteConfig.mjs  S12 /c（T01：servedSets）
 328d7d6d90aaa06754280e3ec0007264e1f5878dd42535e1535a96ab3f5329db  remoteKeys.mjs    S12（T10：kill switch 三个 flag）
-29a918e7929babfe838be9018452a90be62bdefbed374f16ad0ead529a4d62cf  restore.mjs       S03 恢复
+ab0f2c8cad45f8d4f9a13050d64eb6f620a2092cd4464bbb50a661d6e91ffd5a  restore.mjs       S03 恢复（47c29e8 拒收的快照也关掉）
 cd31e728e5c5531bff766016fede9ff1da7291b0e0c6e539ff26acc605d86e53  s3.mjs            S03 R2 签名
 c53381b55c37f05c2855f8edd4e93dae166071ece6e9a88fa26cc763a06ae48e  socialStore.mjs   S22
 ```

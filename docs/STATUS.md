@@ -1,7 +1,7 @@
 # 现状表
 
-**常青，每次合并或上线后更新。** 最后核对：2026-12-13（推送 1a348f7 之后），S00～S23、Playgama 规则修改和
-[plan-2026-12b.md](plan-2026-12b.md) 的 T01～T10 都已合并并推送：`origin/main` = 1a348f7（T09 合并，2026-12-13），
+**常青，每次合并或上线后更新。** 最后核对：2026-12-14（推送 e1e41ce 之后），S00～S23、Playgama 规则修改和
+[plan-2026-12b.md](plan-2026-12b.md) 的 T01～T10 都已合并并推送：`origin/main` = e1e41ce（2026-12-14：nightly 覆盖率修复、6 个 Dependabot 升级、一个偶发测试修复），
 CI 部署了服务器和网页；平台上传的包还是旧的；发布顺序见 [release.md](release.md) 第 10 节。
 
 这张表取代散落在各份报告里的「还没做」「未合并」清单。规则：
@@ -19,8 +19,8 @@ CI 部署了服务器和网页；平台上传的包还是旧的；发布顺序�
 |---|---|---|
 | Playgama 目录 | **在线**，构建 da29a68（0.0.1+da29a68），2026-12-03 12:33 UTC 起 | Playgama 控制台、收集器里第一条 da29a68 事件；[CHANGELOG.md](../CHANGELOG.md)「Live now」。1.0.1 的包 T10 已打好、本地标签 `playgama-v1.0.1`（1.0.0 的 `playgama-v1.0.0` 也在），**未上传** |
 | Playgama 沙盒 | c5f65df，2026-10-28 起 | 控制台 `get_publications` |
-| 网页 p.gamestao.com | **在线**，1.0.1+1a348f7，2026-12-13 起 | 线上页面的 `b=`；CI 运行 49136490099 的 deploy-web（之前 0c3bbad 由 49125682302 部署） |
-| 遥测和存档服务器 ps.gamestao.com | **在线**，机器上的文件 = `origin/main` 1a348f7（2026-12-13） | 三个手装文件 2026-12-13 手装（旧的备份在机器的 `/root/ps-prev-20261213`），哈希和仓库一致；模块由 CI 部署，容器里每个 `server/*.mjs` 的哈希都和仓库一致。`/c` 204（还没有签名表），`POST /p /f /d /iap` 400（路由在）。`ps-backup` 的异地一步是关的（R2 桶没配） |
+| 网页 p.gamestao.com | **在线**，1.0.1+e1e41ce，2026-12-14 起 | 线上页面的 `b=`；CI 运行 49280233000 的 deploy-web（之前 1a348f7 由 49136490099 部署） |
+| 遥测和存档服务器 ps.gamestao.com | **在线**，机器上的文件 = `origin/main` e1e41ce（2026-12-14） | 三个手装文件 2026-12-13 手装（旧的备份在机器的 `/root/ps-prev-20261213`），2026-12-14 推送前核对哈希和仓库一致；模块由 CI 部署（最近一次 CI 运行 49280233000），容器里每个 `server/*.mjs` 的哈希都和仓库一致。`/c` 204（还没有签名表），`POST /p /f /d /iap` 400（路由在）。`ps-backup` 的异地一步是关的（R2 桶没配） |
 | CrazyGames | **未上线**：2026-11-04 提交 Basic Launch，11-05 以「quality」被拒；之后没有再提交 | [crazygames-retro.md](crazygames-retro.md)。1.0.1 包已打好、本地标签 `cg-v1.0.1`，未上传 |
 | Yandex Games | **未上传**：仓库、CHANGELOG 和负责人的回复里都没有上传记录（截至 2026-12-11） | 1.0.1 包 `potion-siege-yandex.zip` 已打好（主检出 `ref/release/1.0.1/`）、本地标签 `yandex-v1.0.1`；负责人步骤见 [release.md](release.md) 第 3 节 |
 | iOS | TestFlight 1.0 (18)，来自 828c7ed（2026-10-22），AdMob `live` 关；**没有提交 App Review**，App Store 上没有 | [ios.md](ios.md) Release 一节。1.0.1 的网页层 T10 打好、本地标签 `ios-v1.0.1`（**不能推**：推送 `ios-v*` 会开 TestFlight 构建）；真机还没核对测试广告、同意弹窗、沙盒购买和恢复 |
@@ -97,7 +97,7 @@ CI 部署了服务器和网页；平台上传的包还是旧的；发布顺序�
 | 回放版本 | `REPLAY_VERSION` 12（`src/sim/replay.ts`）：11 来自毒、藤重调 589cd5b，12 来自 S19 符文 18e6de9；版本不同的回放放不了，服务器的证明也认不了（`runProof.ts`） |
 | 存档版本和迁移链 | `SAVE_VERSION` 5（`src/sim/metaSchema.ts`），旧档一路迁上来：1（没有版本号的老档）→ 2（线上 da29a68 就是 2）→ 3 S17 卡和宝箱 24e3c38 → 4 S20 活动和通行证 c1474ab → 5 S21 内购 e1a1a51。S19 符文没有升版本。`src/sim/saveChain.test.ts` 用线上真实形状的 1 号（bb62eb5）和 2 号（da29a68）存档样本（`src/sim/saveFixtures/`）一路迁到 5（T05） |
 | 大文件 | 每个文件 ≤ 500 行；T05 把 `src/sim/battle.ts`（500 → 428，拆出 `battleCommands.ts`）和 `BattleView.ts`（499 → 326，拆出 `battleView/battleEvents.ts`）从上限拉了回来 |
-| 服务器手装哈希 | [release.md](release.md) 第 7 节，2026-12-13 按 1a348f7 重算（`collector.mjs` 因 T09 导出 `desk` 变成 bfcf8584…，`remoteKeys.mjs` 328d7d6d…）；机器上的三个手装文件和模块都和 1a348f7 一致（2026-12-13 核对） |
+| 服务器手装哈希 | [release.md](release.md) 第 7 节，2026-12-13 按 1a348f7 重算（`collector.mjs` 因 T09 导出 `desk` 变成 bfcf8584…，`remoteKeys.mjs` 328d7d6d…），`restore.mjs` 2026-12-14 按 47c29e8 改成 ab0f2c8c…；机器上的三个手装文件和模块都和 e1e41ce 一致（2026-12-14 核对） |
 | 变异测试 | 手动，`npm run mutate`，约 1.5 小时；S23（2026-12-11）机器忙、约 5 小时没跑完，没有新分数；上一次 src/sim 约 89.8% |
 
 ## 4. 怎么更新这张表
