@@ -42,7 +42,21 @@ export function pickSnapshot(names, day) {
  *  @param {string} file @param {string} dir */
 export async function unpack(file, dir) {
   for (const d of STATE_DIRS) mkdirSync(join(dir, d), { recursive: true });
-  const lines = createInterface({ input: createReadStream(file).pipe(createGunzip()), crlfDelay: Infinity });
+  const src = createReadStream(file);
+  const gunzip = createGunzip();
+  const lines = createInterface({ input: src.pipe(gunzip), crlfDelay: Infinity });
+  try {
+    return await readSnapshot(lines, dir);
+  } finally {
+    // A line refused part way leaves the file open: close it, so nothing reads on (and errors
+    // with no one listening) after the caller has moved on, perhaps writing the same file again.
+    for (const s of [src, gunzip]) s.on('error', () => {}).destroy();
+    lines.close();
+  }
+}
+
+/** @param {import('node:readline').Interface} lines @param {string} dir */
+async function readSnapshot(lines, dir) {
   let files = 0;
   /** @type {number | null} */
   let end = null;

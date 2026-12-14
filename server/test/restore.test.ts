@@ -3,6 +3,7 @@
 // empty folder and read as they did; it never writes into the live folder.
 
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { randomBytes } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
@@ -132,5 +133,27 @@ describe('a restore', () => {
     }
     expect(existsSync(join(root, 'a.json'))).toBe(false);
     expect(await unpack(snap('ok.gz', [body, { end: true, files: 1 }]), join(root, 'u5'))).toBe(1);
+  });
+
+  it('closes a snapshot it refused, so writing the same file again leaves nothing reading it', async () => {
+    const strays: unknown[] = [];
+    const stray = (e: unknown) => strays.push(e);
+    process.on('uncaughtException', stray);
+    try {
+      // Random bodies, so the gzip stays big and the refused first line comes long before the file is read through.
+      const rows = () => [
+        { path: '../a.json', mtime: NOW, body: '{}' },
+        ...Array.from({ length: 200 }, () => ({ path: 'saves/b.json', mtime: NOW, body: randomBytes(3072).toString('base64') })),
+      ];
+      for (let i = 0; i < 5; i++) {
+        await expect(unpack(snap('again.gz', rows()), join(root, `a${i}`))).rejects.toThrow(/not a save or board file/);
+      }
+      await new Promise((r) => setTimeout(r, 50));
+    } finally {
+      process.off('uncaughtException', stray);
+    }
+    expect(strays).toEqual([]);
+    writeFileSync(join(root, 'junk.gz'), 'not gzip\n');
+    await expect(unpack(join(root, 'junk.gz'), join(root, 'j'))).rejects.toThrow(/incorrect header check/);
   });
 });
