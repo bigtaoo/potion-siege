@@ -97,3 +97,32 @@ describe('the failure note', () => {
     }
   });
 });
+
+describe('the note on the real page', () => {
+  it('reads the browser’s own document, online flag, clock, timer and reload, and hears Vite’s missing chunks', async () => {
+    const heard = new Map<string, () => void>();
+    const reload = vi.fn();
+    const el = new FakeEl();
+    vi.stubGlobal('document', { createElement: () => el, body: { append: () => {} } });
+    vi.stubGlobal('navigator', { onLine: true });
+    vi.stubGlobal('location', { reload });
+    vi.stubGlobal('addEventListener', (type: string, fn: () => void) => heard.set(type, fn));
+    vi.useFakeTimers();
+    try {
+      vi.resetModules();
+      const real = await import('./netNote');
+      let tap = () => {};
+      const note = real.installNetNote((fn) => (tap = fn));
+      heard.get('vite:preloadError')!();
+      tap();
+      expect(note.el).toBe(el);
+      el.click!();
+      expect(reload).toHaveBeenCalled();
+      vi.advanceTimersByTime(real.NOTE_MS);
+      expect(note.el).toBeNull();
+    } finally {
+      vi.useRealTimers();
+      vi.unstubAllGlobals();
+    }
+  });
+});
