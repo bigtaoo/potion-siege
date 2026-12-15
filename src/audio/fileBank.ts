@@ -1,6 +1,7 @@
 // Fetches and decodes the sound files (audioFiles.ts), the most wanted first, a few at a time.
-// Nothing is fetched before open() (game_ready); bytes come in before the audio context exists
-// and are decoded once it does (the first tap). A loop's bytes are kept, so a loop let go to save
+// Nothing is fetched before open() (game_ready); an effect's bytes come in before the audio
+// context exists (fileAudio.ts holds the loops back until it does) and are decoded once it does
+// (the first tap). A loop's bytes are kept, so a loop let go to save
 // memory decodes again without another fetch. A file that fails is given up: the engine then
 // synthesizes it where it may, or leaves it silent.
 

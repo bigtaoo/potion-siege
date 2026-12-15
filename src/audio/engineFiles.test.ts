@@ -57,6 +57,18 @@ describe('the engine with sound files', () => {
     expect(asked.some((u) => u.includes('rx_'))).toBe(true);
   });
 
+  it('leaves the loops for the first tap when game_ready went out before it', async () => {
+    const asked = serve();
+    const { audio, tap, loaded } = setupAudio();
+    audio.music('workshop');
+    await loaded;
+    await flush();
+    expect(own(asked)).toEqual(['/sfx/tap.mp3', '/sfx/win.mp3']);
+    tap();
+    await flush();
+    expect(own(asked)).toEqual(['/sfx/tap.mp3', '/sfx/win.mp3', '/music/workshop.mp3', '/music/battle.mp3']);
+  });
+
   it('fetches the clips at the first tap when game_ready went out before it', async () => {
     const asked = serve();
     const { tap, loaded } = setupAudio();

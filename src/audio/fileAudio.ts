@@ -47,13 +47,19 @@ export function fileAudio(platform: string, host: FileHost, ctx: BaseAudioContex
   const sfx = (id: SfxId): boolean => SFX_FILES.includes(id) && !bank.gaveUp(`sfx:${id}`);
   const ranges = new Map<TrackId, readonly [number, number]>();
   const music = (id: TrackId): boolean => MUSIC_FILES[id] !== undefined && !bank.gaveUp(`music:${id}`);
-  // the effects first, then the loop wanted and the one most likely after it; the other loops
-  // load when they are wanted
+  // Whether the context exists (the first tap). Loops wait for it: none can play before it, and a
+  // loop is ~380 KB, which at game_ready would share the line with the art the first battle draws.
+  let live = false;
+  // the effects first, then (once the context exists) the loop wanted, and the one most likely
+  // after it once the wanted one is in; the other loops load when they are wanted
   const wants = (): FileKey[] => {
     const out: FileKey[] = [];
     for (const id of SFX_FILES) if (!host.sfx.has(id)) out.push(`sfx:${id}`);
     const lead = host.lead();
-    if (lead) for (const id of [lead, FOLLOWS[lead][0]]) if (music(id) && !host.tracks.has(id)) out.push(`music:${id}`);
+    if (!live || !lead) return out;
+    if (music(lead) && !host.tracks.has(lead)) out.push(`music:${lead}`);
+    const next = FOLLOWS[lead][0];
+    if ((host.tracks.has(lead) || !music(lead)) && music(next) && !host.tracks.has(next)) out.push(`music:${next}`);
     return out;
   };
   const got = (key: FileKey, buf: AudioBuffer): void => {
@@ -65,6 +71,7 @@ export function fileAudio(platform: string, host: FileHost, ctx: BaseAudioContex
   const bank = new FileBank(wants, url, got, () => host.queue.kick());
   bank.open();
   const attach = (ctx: BaseAudioContext): void => {
+    live = true;
     bank.attach(ctx);
     loadSamples(ctx, (id, buf) => host.clips.set(id, buf));
   };

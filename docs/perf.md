@@ -524,3 +524,24 @@ CPU. Rendering holds 30 fps (median interval 33.3 ms). Graphics rebuilds take 21
 against 14–18% in S08's endless runs. There are about 1170 visible objects; S08's tables had no object count to set against them. S08's endless milliseconds (112–163) were all load and cannot be compared.
 There is no older quiet-machine endless number, so this one is the baseline for the 10% rule from
 here on.
+
+## Sound files at boot (2026-12-15)
+
+Playgama's archive check measured the 1.0.1+757bb1a build at 1.4 MB loaded at start and 5.2 s, against
+316 KB and 2.5 s for da29a68. The difference was the sound files: at game_ready the files' chunk
+fetched the 30 effects, the loop wanted (battle, 381 KB) and the one after it (boss, 372 KB), all
+before the first tap. No sound can play before that tap, and the loops shared the line with the art
+the first battle draws.
+
+fileAudio.ts now holds the loops until the audio context exists (the first tap), and fetches the one
+after only once the wanted one is in. The effects still come at game_ready, so the first taps have
+their sound. Measured on `playgama-dist` (resource timing on the page, 8 s after load, no tap):
+
+| | before | after |
+|---|---|---|
+| bytes fetched by the page, no tap | 1401 KB | 648 KB |
+| of that, music | 753 KB | 0 |
+| of that, effects (the clips wait for the tap in both) | 198 KB | 198 KB |
+
+After the first tap, battle.mp3 starts at once and boss.mp3 about 0.1 s later (once battle decoded).
+The art Pixi fetches in its worker is not in these numbers.
