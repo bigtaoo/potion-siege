@@ -18,7 +18,7 @@
 
 规格（脚本自动做）：单声道 44.1 kHz，峰值 −3 dB；音效 MP3 64 kbps，音乐 48 kbps。
 音乐素材的“起–止”那段必须**首尾能无缝接上**（循环点在小节线上）；脚本只负责防止解码器在接缝处出声。
-预计总大小：音乐 ≈ 1.4 MB，音效 ≈ 0.2 MB（按现有长度估）。
+实际大小：音乐 7 首共 3.5 MB（48 kbps），音效 30 个共约 0.2 MB。
 
 ## 音乐（7 首，都是循环）
 
@@ -136,4 +136,14 @@ Playgama 的声音指南最低要求：一首菜单曲、一首战斗曲。如�
 | `win` | Kenney — Music Jingles: jingles_HIT15；Impact Sounds: impactBell_heavy_000 | https://kenney.nl/assets/impact-sounds https://kenney.nl/assets/music-jingles | CC0 1.0 |
 | `lose` | Kenney — Music Jingles: jingles_PIZZI01；Impact Sounds: impactBell_heavy_003 | https://kenney.nl/assets/impact-sounds https://kenney.nl/assets/music-jingles | CC0 1.0 |
 | `rx_*`（16 个） | Kenney — Impact Sounds、Sci-fi Sounds、RPG Audio（`tools/reaction_sfx.sh`） | https://kenney.nl/assets/impact-sounds https://kenney.nl/assets/sci-fi-sounds https://kenney.nl/assets/rpg-audio | CC0 1.0 |
-| 音乐 7 首 | 待定：候选在找，店主试听后选 | | |
+| 音乐 `workshop` | MintoDog — Magic Puzzle Title（magic_puzzle_title_bpm100_0.ogg，整首 96 s 为循环） | https://opengameart.org/content/magic-puzzle-title | CC0 1.0 |
+| 音乐 `workshop2` | MintoDog — Magic Puzzle In-Game 1（magic_puzzle_in-game_1_bpm110_0.ogg，122.18 s） | https://opengameart.org/content/magic-puzzle-in-game-1 | CC0 1.0 |
+| 音乐 `battle` | Cleyton Kauffman — Children's March Theme（包里的 wav，64 s；mp3 在接缝处有空隙） | https://opengameart.org/content/childrens-march-theme | CC0 1.0 |
+| 音乐 `battle2` | Emma_MA — Determined Pursuit（determined_pursuit_loop.wav，108 s） | https://opengameart.org/content/determined-pursuit-epic-orchestra-loop | CC0 1.0 |
+| 音乐 `boss` | Bobjt — Raiders March（raiders_march_-_loop.ogg，62.44 s） | https://opengameart.org/content/raiders-march | CC0 1.0 |
+| 音乐 `victory` | MintoDog — Cozy Puzzle Jingle & Result：Clear (Loop) BPM85（67.76 s；Jingle 没用） | https://opengameart.org/content/cozy-puzzle-jingle-result | CC0 1.0 |
+| 音乐 `defeat` | MintoDog — Cozy Puzzle Jingle & Result：Failure (Loop) BPM80（60 s；Jingle 没用） | https://opengameart.org/content/cozy-puzzle-jingle-result | CC0 1.0 |
+
+七首曲子（2026-12-15，负责人按推荐选）：每个文件整首就是循环（时长都是整小节），所以 `tools/audio_files.sh loop <id> <文件>`
+不带起止。CC0 不要求署名；Children's March 的 readme 希望署名 Cleyton Kauffman，制作名单里可以写上。
+响度：battle、boss 约 −22 LUFS，其他五首约 −17.5 LUFS（脚本按峰值定音量），战斗曲比主页曲轻约 4 dB。

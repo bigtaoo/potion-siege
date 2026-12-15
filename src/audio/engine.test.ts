@@ -169,7 +169,9 @@ describe('rendering the sounds', () => {
 
   it('a worker that fails hands the jobs it had not done to this thread, one per task', async () => {
     vi.useFakeTimers();
-    const { audio, tap } = setupAudio();
+    // without the files' chunk: with it, a loop that has a file is never rendered, and whether the
+    // chunk is in before the timers run depends on the module cache
+    const { audio, tap } = setupAudio(undefined, FakeWorker, false);
     audio.music('victory');
     tap();
     const w = FakeWorker.made[0];
@@ -189,7 +191,7 @@ describe('rendering the sounds', () => {
     const NoWorker = function () {
       throw new Error('workers blocked');
     };
-    const { audio, tap } = setupAudio(undefined, NoWorker);
+    const { audio, tap } = setupAudio(undefined, NoWorker, false);
     audio.music('workshop');
     tap();
     expect(audio.status().sfx).toBe(0);

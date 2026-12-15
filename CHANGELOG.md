@@ -78,8 +78,12 @@ After T09, 2026-12-14:
 Release prerequisites, 2026-12-15:
 
 - All 30 sound effects are files now, cut from Kenney's CC0 packs by `tools/game_sfx.sh` (sources and clip list in
-  `ref/design/sound-list.md`, a listening page in `ref/design/sfx-listen.html`). The seven music tracks are still
-  synthesized, so Playgama rule 3.3.2 still holds the Playgama upload.
+  `ref/design/sound-list.md`, a listening page in `ref/design/sfx-listen.html`).
+- The seven music loops are files too: CC0 tracks from OpenGameArt (MintoDog, Cleyton Kauffman, Emma_MA, Bobjt),
+  48 kbps, 3.4 MB in all (`public/music/`, sources in `ref/design/sound-list.md`). Every sound now has a file, so
+  on Playgama nothing is synthesized any more (rule 3.3.2).
+- Terms and imprint are filled: address, phone, the platform as seller on Playgama and Yandex, in force from
+  15 December 2026. No business name, VAT ID or trade register, so those lines are gone. No `[FILL: …]` is left.
 - The remote-table public key is set (`src/remote/publicKey.ts`); the private key is kept outside the repo.
 - A purchase record goes with its save copy: the hourly `purchases` chore deletes it once the copy is pruned
   (14 months after its last change). Privacy policy §6 says so.

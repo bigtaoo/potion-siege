@@ -22,8 +22,17 @@ export const FILE_PEAK = 0.708;
 export const SFX_FILES: readonly SfxId[] = SFX_IDS;
 
 /** The loops that have a file, with the loop's own length in seconds (without the pads), as
- *  tools/audio_files.sh prints it. Add one once public/music/<id>.mp3 is in. */
-export const MUSIC_FILES: Partial<Record<TrackId, number>> = {};
+ *  tools/audio_files.sh prints it: all seven, CC0 tracks from OpenGameArt (2026-12-15; sources in
+ *  ref/design/sound-list.md). Each whole recording is its loop. */
+export const MUSIC_FILES: Partial<Record<TrackId, number>> = {
+  workshop: 96.0,
+  workshop2: 122.1818,
+  battle: 64.0,
+  battle2: 108.0,
+  boss: 62.439,
+  victory: 67.7647,
+  defeat: 60.0,
+};
 
 export const sfxFileUrl = (id: SfxId, base: string = import.meta.env.BASE_URL): string => `${base}sfx/${id}.mp3`;
 export const musicFileUrl = (id: TrackId, base: string = import.meta.env.BASE_URL): string => `${base}music/${id}.mp3`;

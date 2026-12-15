@@ -71,13 +71,13 @@ CI 部署了服务器和网页；平台上传的包还是旧的；发布顺序�
 | 包内远程表（Playgama、Yandex 不请求 `/c`，读包里签名的表） | T08 e2e235b；已推 | 不在 | `src/remote/bundled.json`、`remoteStart.ts` | 现在是 `null`；改表要重新出包，步骤见 server/README.md「The table inside the package」 |
 | 广告 | 是 | 在 | `src/platform/adPacing.ts` | — |
 | 15 种语言 | 是 | 在 | `src/i18n/` | 术语表 [i18n.md](i18n.md)；Playgama 上只取 Bridge 语言，兜底英文（规则 3.4.2）；游戏、文档和法律页的中文都用「晶石」（T03 游戏内，T10 文档和生成块） |
-| 隐私页第 6 节（网页内购）、服务条款、经营者信息页 | T08 ac790ab；已推 | 不在 | `public/privacy.html`、`terms.html`、`imprint.html`、`src/view/home/legalLinks.ts` | **未完成**：`[FILL: …]`／`［待填：…］` 发布前必须填完（`grep -n "FILL:\|待填" public/*.html`）：隐私页已填完，剩条款 8 处、经营者信息页 12 处（等负责人的地址和卖方 A/B）；购买记录随存档副本删（14 个月，`iap.prune()`，2026-12-15 上线）；没有律师看过；条款和经营者信息页没有德文版 |
+| 隐私页第 6 节（网页内购）、服务条款、经营者信息页 | T08 ac790ab；已推 | 不在 | `public/privacy.html`、`terms.html`、`imprint.html`、`src/view/home/legalLinks.ts` | 三页都已填完（2026-12-15：地址、电话、卖方 A＝平台，条款 2026-12-15 生效，无商号/税号/商业登记）；购买记录随存档副本删（14 个月，`iap.prune()`，2026-12-15 上线）；没有律师看过；条款和经营者信息页没有德文版 |
 | 活动、内购、社交的总开关（kill switch） | T10 1ff9629；已推 | 不在 | `src/sim/killSwitch.ts`、`server/remoteKeys.mjs` 的 `FLAG_DEFAULTS`、`scripts/buildId.mjs` 的 `PS_OFF` | 签名远程表 `flags.events/iap/social` 或构建时 `PS_OFF` 各自单独关；怎么关见 [release.md](release.md) 第 9 节。远程这条要等公钥设好；iOS 的 StoreKit 去广告卡不归 `iap` 管 |
 | 隐私同意 | 是 | 在 | `src/view/home/consentPanel.ts` | Yandex 上不显示（bbb4a87，已推，不在 da29a68） |
 | 遥测 | 是 | 在 | `src/analytics/`、`server/collector.mjs` | 字典 [events.md](events.md)；Playgama 上只走 Bridge 统计，我们的收集器只收上传（规则 1.2.4，2026-12-12）；`chest_open` 和 `npm run report` 的「System reach」表 T04 5f8282a，已推，Bridge 上没有这些事件（[events.md](events.md) 6.4） |
 | 美术：切图骨骼、药水性格、视觉打磨 | 是 | 在（12-05～07 的对比度和德语排版不在） | `src/view/` | 战场可读性 S09 a09545e，已推 |
 | 宽屏横置战场 | 是 | 在 | `src/game/battleLayout.ts` | — |
-| 音频：合成音 + 反应音效 | 是 | 在 | `src/audio/` | 七首曲、换场淡变、音量滑块 S06 0677d07 + 5d317f5，已推；Playgama 文件音频路径 84eee63（本地 main ca319e3，已推）；30 个音效 2026-12-15 换成 Kenney CC0 文件（`tools/game_sfx.sh`，已上线网页），七首曲子还是合成，候选见 `ref/design/music-candidates.md` |
+| 音频：合成音 + 反应音效 | 是 | 在 | `src/audio/` | 七首曲、换场淡变、音量滑块 S06 0677d07 + 5d317f5，已推；Playgama 文件音频路径 84eee63（本地 main ca319e3，已推）；30 个音效 2026-12-15 换成 Kenney CC0 文件（`tools/game_sfx.sh`，已上线网页），七首曲子 2026-12-15 也换成 OpenGameArt CC0 文件（`public/music/`，来源见 `ref/design/sound-list.md`），Playgama 上不再合成 |
 | 奖励演出 | S07 79b8e38 + dc33e20；已推 | 不在 | `src/view/reward/`、`src/game/rewardFlow.ts` | — |
 | 故事（墨里克开场白、章节卡、首领台词） | S11 7d43ccc；已推 | 不在 | `src/game/storyBeats.ts`、`src/i18n/story/` | [world.md](world.md) |
 | 屏幕状态机 | S14 7f2f289；已推 | 不在 | `src/game/screen.ts` | — |

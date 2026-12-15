@@ -251,13 +251,13 @@ f4edf1315bf8df301bf3de2a605ebb71c3fbd91b9ea0db30885d1c16f2339db0  saveVault.mjs
 
 **发版前，负责人先做（代码做不了）**
 
-- [ ] 法律页的空：`public/privacy.html`、`terms.html`、`imprint.html` 里每一处 `[FILL: …]`／`［待填：…］`（T08 记 22 处，
-  `grep -n "FILL:\|待填" public/*.html` 能全部找到）。填完要一个不剩，再合进 `main`
+- [x] 法律页的空（2026-12-15）：地址、电话、卖方 A（Playgama 和 Yandex 都由平台以自己名义卖），条款 2026-12-15 生效；没有商号、
+  增值税号、商业登记，这几行删了。`grep -n "FILL:\|待填" public/*.html` 一处不剩
 - [x] `server/iap.mjs` 的保存期（2026-12-15，负责人选推荐）：购买记录跟着它的存档副本走，副本在最后一次变化 14 个月后删掉，记录在下一次每小时清理（`purchases`）里一起删；隐私页第 6 节已写
 - [x] 远程表密钥（2026-12-15）：生成在仓库外的 `D:\ps-keys`，公钥已在 `src/remote/publicKey.ts`。**负责人：把 `remote-private.jwk` 放进密码管理器，再从磁盘删掉**（签表时 `sign` 要它）
 - [ ] R2：建 EU 桶和只限该桶的令牌，五行 `PS_R2_*` 写进机器 `.env`，做一次恢复演练（`server/README.md`「Setting up the bucket (once)」「Restoring, and the drill」）
 - [x] Playgama 控制台建 6 个商品（2026-12-15，MCP，美元价同 `ref/design/s21-web-iap.md` 第三节）：`noads`、`starter`、`gems_s`、`gems_m`、`gems_l`、`pass`
-- [ ] 第 8 节里还没勾的照旧要做，例如 Yandex 的 `PS_YANDEX_IAP_KEY`、Playgama 规则 3.3.2 的七首曲子（30 个音效 2026-12-15 已是文件）、Android 的账号；它们挡的是各自的平台，不挡第 1～3 步
+- [ ] 第 8 节里还没勾的照旧要做，例如 Yandex 的 `PS_YANDEX_IAP_KEY`、（Playgama 规则 3.3.2 已满足：30 个音效和七首曲子 2026-12-15 都是文件）、Android 的账号；它们挡的是各自的平台，不挡第 1～3 步
 
 **1. 手装服务器文件，在机器上核对哈希**
 
