@@ -217,6 +217,12 @@ The form is filled by hand at developer.playgama.com, under app `cmvpgdscx066aqz
 - **Texts**: the description and How to play are in English and say "mouse only, tap on phones". They follow `store/en/crazygames/`. How to play ends with the orientation note: a phone is held upright, and a desktop or wide screen shows the field on its side.
 - **Settings**: Desktop, iOS and Android; Portrait + Landscape, since wide screens turn the field on its side (the setting is one for all devices); no features; all 15 languages.
 - **Covers**: square 800x800, portrait 9:16 1080x1920 and landscape 1920x1080.
+- **Media (2026-12-15)**: the three covers from `tools/store_cover.py`, five landscape shots (battle, boss, skills, potions,
+  codex from `npm run store-shots -- --landscape`) and the scripted trailer went up through the MCP (`start_cover_upload` /
+  `start_media_upload`, `curl -T`, confirm). The covers replaced the old ones in their slots, and the trailer replaced the
+  old trailer. The shots were added after the old ones: the owner deletes the old shots in the console. The catalog takes
+  the shots with the next update or submit. The trailer reaches the catalog only after a submit by the owner in the console
+  that a moderator publishes.
 - **Distribution**: on everywhere since 2026-10-29: Playgama may put the game on its partner platforms, and no platform is excluded. The catalog traffic alone was too small, and the owner decided against keeping CrazyGames exclusive.
 - **Upload steps**:
   1. Run `npm run build:playgama` from a clean tree. Always zip with Python, because a PowerShell zip fails the Bridge check.
