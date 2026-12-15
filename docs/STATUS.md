@@ -1,7 +1,7 @@
 # 现状表
 
-**常青，每次合并或上线后更新。** 最后核对：2026-12-14（推送 e1e41ce 之后），S00～S23、Playgama 规则修改和
-[plan-2026-12b.md](plan-2026-12b.md) 的 T01～T10 都已合并并推送：`origin/main` = e1e41ce（2026-12-14：nightly 覆盖率修复、6 个 Dependabot 升级、一个偶发测试修复），
+**常青，每次合并或上线后更新。** 最后核对：2026-12-15（推送 667dc7a 之后），S00～S23、Playgama 规则修改和
+[plan-2026-12b.md](plan-2026-12b.md) 的 T01～T10 都已合并并推送：`origin/main` = 667dc7a（2026-12-15：30 个音效文件、购买记录清理、远程表公钥；之前 e1e41ce 是 nightly 覆盖率修复、Dependabot 升级），
 CI 部署了服务器和网页；平台上传的包还是旧的；发布顺序见 [release.md](release.md) 第 10 节。
 
 这张表取代散落在各份报告里的「还没做」「未合并」清单。规则：
@@ -19,8 +19,8 @@ CI 部署了服务器和网页；平台上传的包还是旧的；发布顺序�
 |---|---|---|
 | Playgama 目录 | **在线**，构建 da29a68（0.0.1+da29a68），2026-12-03 12:33 UTC 起 | Playgama 控制台、收集器里第一条 da29a68 事件；[CHANGELOG.md](../CHANGELOG.md)「Live now」。1.0.1 的包 T10 已打好、本地标签 `playgama-v1.0.1`（1.0.0 的 `playgama-v1.0.0` 也在），**未上传** |
 | Playgama 沙盒 | c5f65df，2026-10-28 起 | 控制台 `get_publications` |
-| 网页 p.gamestao.com | **在线**，1.0.1+e1e41ce，2026-12-14 起 | 线上页面的 `b=`；CI 运行 49280233000 的 deploy-web（之前 1a348f7 由 49136490099 部署） |
-| 遥测和存档服务器 ps.gamestao.com | **在线**，机器上的文件 = `origin/main` e1e41ce（2026-12-14） | 三个手装文件 2026-12-13 手装（旧的备份在机器的 `/root/ps-prev-20261213`），2026-12-14 推送前核对哈希和仓库一致；模块由 CI 部署（最近一次 CI 运行 49280233000），容器里每个 `server/*.mjs` 的哈希都和仓库一致。`/c` 204（还没有签名表），`POST /p /f /d /iap` 400（路由在）。`ps-backup` 的异地一步是关的（R2 桶没配） |
+| 网页 p.gamestao.com | **在线**，1.0.1+667dc7a，2026-12-15 起 | 线上页面的 `b=`；CI 运行 49496001858 的 deploy-web（之前 e1e41ce 由 49280233000 部署） |
+| 遥测和存档服务器 ps.gamestao.com | **在线**，机器上的文件 = `origin/main` 667dc7a（2026-12-15） | 三个手装文件 2026-12-13 手装（旧的备份在机器的 `/root/ps-prev-20261213`），2026-12-15 推送前核对哈希和仓库一致；模块由 CI 部署（最近一次 CI 运行 49496001858），容器里每个 `server/*.mjs` 的哈希都和仓库一致。`/c` 204（还没有签名表），`POST /p /f /d /iap` 400（路由在）。`ps-backup` 的异地一步是关的（R2 桶没配） |
 | CrazyGames | **未上线**：2026-11-04 提交 Basic Launch，11-05 以「quality」被拒；之后没有再提交 | [crazygames-retro.md](crazygames-retro.md)。1.0.1 包已打好、本地标签 `cg-v1.0.1`，未上传 |
 | Yandex Games | **未上传**：仓库、CHANGELOG 和负责人的回复里都没有上传记录（截至 2026-12-11） | 1.0.1 包 `potion-siege-yandex.zip` 已打好（主检出 `ref/release/1.0.1/`）、本地标签 `yandex-v1.0.1`；负责人步骤见 [release.md](release.md) 第 3 节 |
 | iOS | TestFlight 1.0 (18)，来自 828c7ed（2026-10-22），AdMob `live` 关；**没有提交 App Review**，App Store 上没有 | [ios.md](ios.md) Release 一节。1.0.1 的网页层 T10 打好、本地标签 `ios-v1.0.1`（**不能推**：推送 `ios-v*` 会开 TestFlight 构建）；真机还没核对测试广告、同意弹窗、沙盒购买和恢复 |
@@ -66,18 +66,18 @@ CI 部署了服务器和网页；平台上传的包还是旧的；发布顺序�
 | 存档 + 服务器副本 | 是 | 在（12-04 的设备绑定 f97b427 不在） | `src/save/`、`server/` | Playgama 上只存 Bridge（规则 3.2.1，4d8e5e9，本地 main ca319e3，已推） |
 | 排行榜 + 回放证明 | 榜：是；证明 S13 27b0350 + d9a87e2，加固 T01 351558b；已推 | 榜在；证明不在 | `src/board/`、`server/proofDesk.mjs`、`proofCheck.mjs` | 证明要服务器装上 `/p`；只认服务器发过的远程表；每个来源地址最多排 10 条，每条查 10 s / 48 MB；每日挑战还没证明 |
 | 服务器备份、恢复、部署核对、每小时任务 | S03 d92f5cd + c69f3ef；每小时任务 T01 351558b；已推 | 服务器上已装（2026-12-13，CI 部署） | `server/backup.mjs`、`restore.mjs`、`hourly.mjs`、`ci-deploy.sh` | 等 R2 桶；每小时重试搁下的证明、清理、写榜单 |
-| 远程配置和分组 | S12 f24e837 + d942144；已推 | 不在 | `server/remoteConfig.mjs`、`src/remote/` | 公钥 2026-12-15 已设（未推）；网页版启动时请求 `GET /c`，服务器没有表时回 204 |
+| 远程配置和分组 | S12 f24e837 + d942144；已推 | 不在 | `server/remoteConfig.mjs`、`src/remote/` | 公钥 2026-12-15 已设，已上线；网页版启动时请求 `GET /c`，服务器还没有表，回 204 |
 | 解锁节奏（第 3～8 关每关一样新东西） | T07 0e6e584；已推 | 不在 | `balance.json` 的 `alchemy.rack.from`、`autoMerge.ts`、`src/live/lazy.ts`、`pass.json`、`src/shop/catalog.ts` | 酿造架 4、自动合成 6、通行证和活动 7、新手包 8（原来 3/5/5/5），挑战 3、毒 5 不变；时间表在 [design.md](design.md) 第 17 节，`npm run gdd` 生成 |
 | 包内远程表（Playgama、Yandex 不请求 `/c`，读包里签名的表） | T08 e2e235b；已推 | 不在 | `src/remote/bundled.json`、`remoteStart.ts` | 现在是 `null`；改表要重新出包，步骤见 server/README.md「The table inside the package」 |
 | 广告 | 是 | 在 | `src/platform/adPacing.ts` | — |
 | 15 种语言 | 是 | 在 | `src/i18n/` | 术语表 [i18n.md](i18n.md)；Playgama 上只取 Bridge 语言，兜底英文（规则 3.4.2）；游戏、文档和法律页的中文都用「晶石」（T03 游戏内，T10 文档和生成块） |
-| 隐私页第 6 节（网页内购）、服务条款、经营者信息页 | T08 ac790ab；已推 | 不在 | `public/privacy.html`、`terms.html`、`imprint.html`、`src/view/home/legalLinks.ts` | **未完成**：三页里 22 处 `[FILL: …]`／`［待填：…］` 发布前必须填完（`grep -n "FILL:\|待填" public/*.html`）；购买记录随存档副本删（14 个月，`iap.prune()`，2026-12-15，未推）；隐私页已填完，剩条款 8 处、经营者信息页 12 处；没有律师看过；条款和经营者信息页没有德文版 |
+| 隐私页第 6 节（网页内购）、服务条款、经营者信息页 | T08 ac790ab；已推 | 不在 | `public/privacy.html`、`terms.html`、`imprint.html`、`src/view/home/legalLinks.ts` | **未完成**：`[FILL: …]`／`［待填：…］` 发布前必须填完（`grep -n "FILL:\|待填" public/*.html`）：隐私页已填完，剩条款 8 处、经营者信息页 12 处（等负责人的地址和卖方 A/B）；购买记录随存档副本删（14 个月，`iap.prune()`，2026-12-15 上线）；没有律师看过；条款和经营者信息页没有德文版 |
 | 活动、内购、社交的总开关（kill switch） | T10 1ff9629；已推 | 不在 | `src/sim/killSwitch.ts`、`server/remoteKeys.mjs` 的 `FLAG_DEFAULTS`、`scripts/buildId.mjs` 的 `PS_OFF` | 签名远程表 `flags.events/iap/social` 或构建时 `PS_OFF` 各自单独关；怎么关见 [release.md](release.md) 第 9 节。远程这条要等公钥设好；iOS 的 StoreKit 去广告卡不归 `iap` 管 |
 | 隐私同意 | 是 | 在 | `src/view/home/consentPanel.ts` | Yandex 上不显示（bbb4a87，已推，不在 da29a68） |
 | 遥测 | 是 | 在 | `src/analytics/`、`server/collector.mjs` | 字典 [events.md](events.md)；Playgama 上只走 Bridge 统计，我们的收集器只收上传（规则 1.2.4，2026-12-12）；`chest_open` 和 `npm run report` 的「System reach」表 T04 5f8282a，已推，Bridge 上没有这些事件（[events.md](events.md) 6.4） |
 | 美术：切图骨骼、药水性格、视觉打磨 | 是 | 在（12-05～07 的对比度和德语排版不在） | `src/view/` | 战场可读性 S09 a09545e，已推 |
 | 宽屏横置战场 | 是 | 在 | `src/game/battleLayout.ts` | — |
-| 音频：合成音 + 反应音效 | 是 | 在 | `src/audio/` | 七首曲、换场淡变、音量滑块 S06 0677d07 + 5d317f5，已推；Playgama 文件音频路径 84eee63（本地 main ca319e3，已推）；30 个音效 2026-12-15 换成 Kenney CC0 文件（`tools/game_sfx.sh`，未推），七首曲子还是合成 |
+| 音频：合成音 + 反应音效 | 是 | 在 | `src/audio/` | 七首曲、换场淡变、音量滑块 S06 0677d07 + 5d317f5，已推；Playgama 文件音频路径 84eee63（本地 main ca319e3，已推）；30 个音效 2026-12-15 换成 Kenney CC0 文件（`tools/game_sfx.sh`，已上线网页），七首曲子还是合成，候选见 `ref/design/music-candidates.md` |
 | 奖励演出 | S07 79b8e38 + dc33e20；已推 | 不在 | `src/view/reward/`、`src/game/rewardFlow.ts` | — |
 | 故事（墨里克开场白、章节卡、首领台词） | S11 7d43ccc；已推 | 不在 | `src/game/storyBeats.ts`、`src/i18n/story/` | [world.md](world.md) |
 | 屏幕状态机 | S14 7f2f289；已推 | 不在 | `src/game/screen.ts` | — |
@@ -97,7 +97,7 @@ CI 部署了服务器和网页；平台上传的包还是旧的；发布顺序�
 | 回放版本 | `REPLAY_VERSION` 12（`src/sim/replay.ts`）：11 来自毒、藤重调 589cd5b，12 来自 S19 符文 18e6de9；版本不同的回放放不了，服务器的证明也认不了（`runProof.ts`） |
 | 存档版本和迁移链 | `SAVE_VERSION` 5（`src/sim/metaSchema.ts`），旧档一路迁上来：1（没有版本号的老档）→ 2（线上 da29a68 就是 2）→ 3 S17 卡和宝箱 24e3c38 → 4 S20 活动和通行证 c1474ab → 5 S21 内购 e1a1a51。S19 符文没有升版本。`src/sim/saveChain.test.ts` 用线上真实形状的 1 号（bb62eb5）和 2 号（da29a68）存档样本（`src/sim/saveFixtures/`）一路迁到 5（T05） |
 | 大文件 | 每个文件 ≤ 500 行；T05 把 `src/sim/battle.ts`（500 → 428，拆出 `battleCommands.ts`）和 `BattleView.ts`（499 → 326，拆出 `battleView/battleEvents.ts`）从上限拉了回来 |
-| 服务器手装哈希 | [release.md](release.md) 第 7 节，2026-12-13 按 1a348f7 重算（`collector.mjs` 因 T09 导出 `desk` 变成 bfcf8584…，`remoteKeys.mjs` 328d7d6d…），`restore.mjs` 2026-12-14 按 47c29e8 改成 ab0f2c8c…；机器上的三个手装文件和模块都和 e1e41ce 一致（2026-12-14 核对） |
+| 服务器手装哈希 | [release.md](release.md) 第 7 节，2026-12-13 按 1a348f7 重算（`collector.mjs` 因 T09 导出 `desk` 变成 bfcf8584…，`remoteKeys.mjs` 328d7d6d…），`restore.mjs` 2026-12-14 按 47c29e8 改成 ab0f2c8c…；`iap.mjs` 2962e48a…、`collector.mjs` e4dd5bda…（2026-12-15）；机器上的三个手装文件和模块都和 667dc7a 一致（2026-12-15 核对） |
 | 变异测试 | 手动，`npm run mutate`，约 1.5 小时；S23（2026-12-11）机器忙、约 5 小时没跑完，没有新分数；上一次 src/sim 约 89.8% |
 
 ## 4. 怎么更新这张表

@@ -38,8 +38,8 @@ the sizes after round two (T02 took about 10.4 KB off every build) under 1.0.1.
 
 | Platform | Live commit | Build | Since | Source |
 | --- | --- | --- | --- | --- |
-| Web, p.gamestao.com | e1e41ce | 1.0.1+e1e41ce | 2026-12-14 | the live page's `b=`; CI run 49280233000 deploy-web |
-| Server, ps.gamestao.com | e1e41ce | — | 2026-12-14 | hand files installed by hand (2026-12-13), modules by CI run 49280233000; every hash on the box checked against the repo |
+| Web, p.gamestao.com | 667dc7a | 1.0.1+667dc7a | 2026-12-15 | the live page's `b=`; CI run 49496001858 deploy-web |
+| Server, ps.gamestao.com | 667dc7a | — | 2026-12-15 | hand files installed by hand (2026-12-13, unchanged since), modules by CI run 49496001858; every hash on the box checked against the repo |
 | Playgama catalog | da29a68 | 0.0.1+da29a68 | 2026-12-03 12:33 UTC | Playgama console, release of archive `potion-siege-0.0.1-da29a68` |
 | Playgama sandbox | c5f65df | 0.0.1+c5f65df | 2026-10-28 | Playgama console (`get_publications`) |
 | CrazyGames | none: the Basic Launch was rejected on 2026-11-05. Which build was in review, e5dd0e2 or b2c38b7, was not written down at the time | — | — | ref/store/crazygames/SUBMIT.md, telemetry |
