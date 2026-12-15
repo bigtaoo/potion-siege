@@ -37,6 +37,9 @@ Playgama 的声音指南最低要求：一首菜单曲、一首战斗曲。如�
 
 ## 音效（30 个，都是一次性）
 
+**2026-12-15 已全部做成文件**（`public/sfx/<id>.mp3`，共 ≈ 200 KB，`SFX_FILES` 已登记），出处见文末“来源”。
+下面的表是当初的要求，换素材时照它挑。
+
 长度是现在合成音的长度，素材可以短一点或长一点（±30% 没问题），开头要干净、没有空白。
 
 ### 界面与奖励
@@ -94,8 +97,43 @@ Playgama 的声音指南最低要求：一首菜单曲、一首战斗曲。如�
 反应音效 `rx_*`（16 个，`public/sfx/rx_*.mp3`）是 2026 年用 Kenney 的 CC0 素材剪的（`tools/reaction_sfx.sh`），
 已经合规。新代码让它们也等到 `game_ready` 之后才下载。
 
-## 来源（店主填）
+## 来源
+
+30 个音效（2026-12-15）都由 `tools/game_sfx.sh` 从 Kenney 的 CC0 包混出来，每个包里都附有 License.txt（CC0 1.0，
+可商用、不必署名）。重做：把这些包解压到一个文件夹，`bash tools/game_sfx.sh <文件夹> [id...]`。
+试听：用浏览器打开 `ref/design/sfx-listen.html`。
 
 | id | 素材名 / 作者 | 链接 | 授权 |
 |---|---|---|---|
-| | | | |
+| `tap` | Kenney — UI Audio: click1 | https://kenney.nl/assets/ui-audio | CC0 1.0 |
+| `levelup` | Kenney — Music Jingles: jingles_PIZZI04；Interface Sounds: glass_004 | https://kenney.nl/assets/interface-sounds https://kenney.nl/assets/music-jingles | CC0 1.0 |
+| `crystal` | Kenney — Interface Sounds: glass_004；Impact Sounds: impactGlass_light_002 | https://kenney.nl/assets/interface-sounds https://kenney.nl/assets/impact-sounds | CC0 1.0 |
+| `chest` | Kenney — RPG Audio: metalLatch, creak3；Music Jingles: jingles_PIZZI16；Interface Sounds: glass_004 | https://kenney.nl/assets/interface-sounds https://kenney.nl/assets/rpg-audio https://kenney.nl/assets/music-jingles | CC0 1.0 |
+| `chestOpen` | Kenney — RPG Audio: metalLatch, creak2；Music Jingles: jingles_PIZZI02；Interface Sounds: glass_004 | https://kenney.nl/assets/interface-sounds https://kenney.nl/assets/rpg-audio https://kenney.nl/assets/music-jingles | CC0 1.0 |
+| `upgrade` | Kenney — Impact Sounds: impactMetal_heavy_001, impactMetal_heavy_003；Music Jingles: jingles_PIZZI10 | https://kenney.nl/assets/impact-sounds https://kenney.nl/assets/music-jingles | CC0 1.0 |
+| `unlock` | Kenney — RPG Audio: metalClick, metalLatch；Music Jingles: jingles_PIZZI10；Interface Sounds: glass_004 | https://kenney.nl/assets/interface-sounds https://kenney.nl/assets/rpg-audio https://kenney.nl/assets/music-jingles | CC0 1.0 |
+| `star` | Kenney — Music Jingles: jingles_PIZZI16；Impact Sounds: impactGlass_light_000；Interface Sounds: glass_004 | https://kenney.nl/assets/interface-sounds https://kenney.nl/assets/impact-sounds https://kenney.nl/assets/music-jingles | CC0 1.0 |
+| `summon` | Kenney — Impact Sounds: impactGlass_light_001；Sci-fi Sounds: slime_000 | https://kenney.nl/assets/impact-sounds https://kenney.nl/assets/sci-fi-sounds | CC0 1.0 |
+| `merge` | Kenney — Sci-fi Sounds: slime_001；Interface Sounds: drop_002 | https://kenney.nl/assets/interface-sounds https://kenney.nl/assets/sci-fi-sounds | CC0 1.0 |
+| `blast` | Kenney — Sci-fi Sounds: explosionCrunch_000, lowFrequency_explosion_001；Impact Sounds: impactGlass_heavy_001 | https://kenney.nl/assets/impact-sounds https://kenney.nl/assets/sci-fi-sounds | CC0 1.0 |
+| `kill` | Kenney — Impact Sounds: impactMetal_light_003, impactTin_medium_000；Casino Audio: chips-collide-2 | https://kenney.nl/assets/impact-sounds https://kenney.nl/assets/casino-audio | CC0 1.0 |
+| `wallHit` | Kenney — Impact Sounds: impactSoft_heavy_000, impactMining_001 | https://kenney.nl/assets/impact-sounds | CC0 1.0 |
+| `hitArcane` | Kenney — Sci-fi Sounds: laserSmall_001 | https://kenney.nl/assets/sci-fi-sounds | CC0 1.0 |
+| `hitFire` | Kenney — Sci-fi Sounds: thrusterFire_001 | https://kenney.nl/assets/sci-fi-sounds | CC0 1.0 |
+| `hitIce` | Kenney — Impact Sounds: impactGlass_heavy_000, impactGlass_light_004 | https://kenney.nl/assets/impact-sounds | CC0 1.0 |
+| `hitLightning` | Kenney — Sci-fi Sounds: laserRetro_003；Interface Sounds: glitch_002 | https://kenney.nl/assets/interface-sounds https://kenney.nl/assets/sci-fi-sounds | CC0 1.0 |
+| `hitPoison` | Kenney — Sci-fi Sounds: slime_000, thrusterFire_000 | https://kenney.nl/assets/sci-fi-sounds | CC0 1.0 |
+| `hitWind` | Kenney — RPG Audio: cloth2；Sci-fi Sounds: thrusterFire_003 | https://kenney.nl/assets/rpg-audio https://kenney.nl/assets/sci-fi-sounds | CC0 1.0 |
+| `hitLight` | Kenney — Interface Sounds: glass_001；Sci-fi Sounds: laserSmall_002 | https://kenney.nl/assets/interface-sounds https://kenney.nl/assets/sci-fi-sounds | CC0 1.0 |
+| `hitMetal` | Kenney — Impact Sounds: impactMetal_heavy_001；Sci-fi Sounds: slime_000 | https://kenney.nl/assets/impact-sounds https://kenney.nl/assets/sci-fi-sounds | CC0 1.0 |
+| `hitVine` | Kenney — RPG Audio: drawKnife1；Impact Sounds: impactWood_light_000 | https://kenney.nl/assets/impact-sounds https://kenney.nl/assets/rpg-audio | CC0 1.0 |
+| `hitResin` | Kenney — Impact Sounds: impactGlass_light_003；Interface Sounds: drop_003 | https://kenney.nl/assets/interface-sounds https://kenney.nl/assets/impact-sounds | CC0 1.0 |
+| `hitComet` | Kenney — Digital Audio: phaserDown2；Impact Sounds: impactPunch_heavy_002 | https://kenney.nl/assets/impact-sounds https://kenney.nl/assets/digital-audio | CC0 1.0 |
+| `hitKiss` | Kenney — Music Jingles: jingles_PIZZI16；Interface Sounds: pluck_002 | https://kenney.nl/assets/interface-sounds https://kenney.nl/assets/music-jingles | CC0 1.0 |
+| `wave` | Kenney — Music Jingles: jingles_HIT03；Impact Sounds: impactBell_heavy_002 | https://kenney.nl/assets/impact-sounds https://kenney.nl/assets/music-jingles | CC0 1.0 |
+| `horde` | Kenney — Impact Sounds: impactPunch_heavy_000；Music Jingles: jingles_HIT11 | https://kenney.nl/assets/impact-sounds https://kenney.nl/assets/music-jingles | CC0 1.0 |
+| `boss` | Kenney — Music Jingles: jingles_HIT04；Impact Sounds: impactBell_heavy_001；RPG Audio: metalClick | https://kenney.nl/assets/impact-sounds https://kenney.nl/assets/rpg-audio https://kenney.nl/assets/music-jingles | CC0 1.0 |
+| `win` | Kenney — Music Jingles: jingles_HIT15；Impact Sounds: impactBell_heavy_000 | https://kenney.nl/assets/impact-sounds https://kenney.nl/assets/music-jingles | CC0 1.0 |
+| `lose` | Kenney — Music Jingles: jingles_PIZZI01；Impact Sounds: impactBell_heavy_003 | https://kenney.nl/assets/impact-sounds https://kenney.nl/assets/music-jingles | CC0 1.0 |
+| `rx_*`（16 个） | Kenney — Impact Sounds、Sci-fi Sounds、RPG Audio（`tools/reaction_sfx.sh`） | https://kenney.nl/assets/impact-sounds https://kenney.nl/assets/sci-fi-sounds https://kenney.nl/assets/rpg-audio | CC0 1.0 |
+| 音乐 7 首 | 待定：候选在找，店主试听后选 | | |

@@ -17,8 +17,9 @@ export const LOOP_PAD = 0.5;
  *  0.9 × its gain (sfx.ts), so a file plays at gain × 0.9 / FILE_PEAK to sit at the same level. */
 export const FILE_PEAK = 0.708;
 
-/** The effects that have a file. Add an id once public/sfx/<id>.mp3 is in. */
-export const SFX_FILES: readonly SfxId[] = [];
+/** The effects that have a file: all of them, made by tools/game_sfx.sh (2026-12-15). A new SfxId
+ *  needs its public/sfx/<id>.mp3 before it goes in SFX_IDS (the audio tests look for each file). */
+export const SFX_FILES: readonly SfxId[] = SFX_IDS;
 
 /** The loops that have a file, with the loop's own length in seconds (without the pads), as
  *  tools/audio_files.sh prints it. Add one once public/music/<id>.mp3 is in. */
