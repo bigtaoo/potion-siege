@@ -44,7 +44,11 @@ const SHOTS = [
   // the new potions on a busy wave
   { name: 'new', battle: { stage: 28, lineup: NEW, wave: 6, into: 10, keepWall: true }, play: { n: 180, every: 6, castAt: 90, rich: true, keepWall: true } },
   // the finale: a boss's last stand, its fall and the win
-  { name: 'win', battle: { stage: 20, lineup: CLASSIC, boss: 2, bossAt: 0.35, keepWall: true }, play: { n: 330, every: 6, castAt: 10, rich: true, keepWall: true, untilWin: 75 } },
+  {
+    name: 'win',
+    battle: { stage: 20, lineup: CLASSIC, boss: 2, bossAt: 0.35, keepWall: true },
+    play: { n: 330, every: 6, castAt: 10, rich: true, keepWall: true, untilWin: 75 },
+  },
 ];
 
 async function record(page, dir) {
