@@ -195,6 +195,12 @@ CrazyGames still wants the cover first; for it, put the cover in front with ffmp
 - Skill offers the bot's upgrades open are taken before they are drawn; only the cards shot holds its first one.
 - 30 frames are stepped after each battle starts, past the battle screen's slide in.
 
+`npm run trailer -- --gameplay` films a plain play video instead (frames in `frames_gameplay/`, out
+`gameplay_1920x1080_<lang>.mp4`, about 51 s, no cover and no cuts inside a take): an opening on stage 24 that fills the
+wall (600 frames, bot every 10), a boss take on stage 30 with a cast and an upgrade whose skill cards hold 45 frames, and
+the stage-20 boss falling into the win. It is for stores that show a gameplay video (CrazyGames, YouTube); Playgama's
+`video` media kind never reaches its catalog.
+
 ## Before uploading
 
 Submitted to Basic Launch on 2026-11-04 (game `f79f883c-10b0-451d-905f-c715a2751dc9`, build 15e58005 through the QA tool).
@@ -223,6 +229,9 @@ The form is filled by hand at developer.playgama.com, under app `cmvpgdscx066aqz
   old trailer. The shots were added after the old ones: the owner deletes the old shots in the console. The catalog took
   the shots and covers with the c3a1e96 update the same day. The trailer reaches the catalog only after a submit by the owner in the console
   that a moderator publishes.
+  Later the same day seven more landscape shots went up (the tank, clock, anvil and gear bosses on their chapter fields, a
+  chapter-5 battle, the Gear King's codex page and the daily challenge panel) and reached the gallery with a catalog update
+  on the same build at 16:19 UTC; the gameplay video went up as kind `video` and stays in the console only.
 - **Distribution**: on everywhere since 2026-10-29: Playgama may put the game on its partner platforms, and no platform is excluded. The catalog traffic alone was too small, and the owner decided against keeping CrazyGames exclusive.
 - **Upload steps**:
   1. Run `npm run build:playgama` from a clean tree. Always zip with Python, because a PowerShell zip fails the Bridge check.
