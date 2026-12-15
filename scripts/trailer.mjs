@@ -2,7 +2,9 @@
 //   npm run trailer                       frames and the video, in English
 //   npm run trailer -- --end cover.png    hold this picture for the last 2.5 s
 //   npm run trailer -- --lang de          another language
-// Out: ref/store/trailer/ (gitignored, OUT= moves it): frames/ and trailer_1920x1080_<lang>.mp4.
+//   npm run trailer -- --gameplay         a plain play video (~60 s, three long takes, no cuts inside them)
+// Out: ref/store/trailer/ (gitignored, OUT= moves it): frames/ and trailer_1920x1080_<lang>.mp4
+// (gameplay_1920x1080_<lang>.mp4 with --gameplay).
 // Like the store screenshots (scripts/storeShots.mjs) it drives a DEV build in headless Chrome with
 // a still clock and seeded dice, on the chapter-3 save with all fifteen potions; every frame is
 // taken from the canvas after the game's own tick and render, so nothing is dropped or sped up.
@@ -30,6 +32,7 @@ const args = process.argv.slice(2);
 const flag = (name) => (args.includes(name) ? args[args.indexOf(name) + 1] : undefined);
 const LANG = flag('--lang') ?? 'en';
 const END = flag('--end');
+const GAMEPLAY = args.includes('--gameplay');
 
 const CLASSIC = ['fire', 'ice', 'lightning', 'poison'];
 const NEW = ['light', 'tide', 'amber', 'vine'];
@@ -51,9 +54,28 @@ const SHOTS = [
   },
 ];
 
+/** --gameplay: a battle as a player sees it, in three long takes: its opening, the boss, the win. */
+const GAMEPLAY_SHOTS = [
+  {
+    name: 'opening',
+    battle: { stage: 24, lineup: CLASSIC, wave: 1, into: 0, keepWall: true },
+    play: { n: 600, every: 10, rich: true, keepWall: true },
+  },
+  {
+    name: 'boss',
+    battle: { stage: 30, lineup: NEW, boss: 1, into: 2, keepWall: true },
+    play: { n: 600, every: 6, castAt: 240, upgradeAt: 420, cards: 45, rich: true, keepWall: true },
+  },
+  {
+    name: 'win',
+    battle: { stage: 20, lineup: CLASSIC, boss: 2, bossAt: 0.45, keepWall: true },
+    play: { n: 600, every: 6, castAt: 30, rich: true, keepWall: true, untilWin: 90 },
+  },
+];
+
 async function record(page, dir) {
   let at = 0;
-  for (const shot of SHOTS) {
+  for (const shot of GAMEPLAY ? GAMEPLAY_SHOTS : SHOTS) {
     const t = Date.now();
     if (shot.battle) {
       const s = await page.evaluate((b) => window.__trailer.battle(b), shot.battle);
@@ -92,11 +114,11 @@ function encode(dir, frames, out) {
   const all = ['-y', '-loglevel', 'error', ...video, ...end, '-filter_complex', filter, '-map', '[v]', ...enc, '-an', '-movflags', '+faststart', out];
   execFileSync('ffmpeg', all, { stdio: 'inherit' });
   const secs = frames / FPS + (END ? END_HOLD : 0);
-  console.log(`trailer: ${out} (${secs.toFixed(1)} s)`);
+  console.log(`${GAMEPLAY ? 'gameplay' : 'trailer'}: ${out} (${secs.toFixed(1)} s)`);
 }
 
 async function main() {
-  const dir = join(OUT, 'frames');
+  const dir = join(OUT, GAMEPLAY ? 'frames_gameplay' : 'frames');
   rmSync(dir, { recursive: true, force: true });
   mkdirSync(dir, { recursive: true });
   const { vite, origin } = await startVite(ROOT, PORT);
@@ -125,7 +147,7 @@ async function main() {
     await browser.close();
     vite.kill();
   }
-  encode(dir, frames, join(OUT, `trailer_1920x1080_${LANG}.mp4`));
+  encode(dir, frames, join(OUT, `${GAMEPLAY ? 'gameplay' : 'trailer'}_1920x1080_${LANG}.mp4`));
   process.exit(0);
 }
 

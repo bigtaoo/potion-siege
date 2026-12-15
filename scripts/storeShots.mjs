@@ -47,11 +47,18 @@ const SCENES = [
   { name: '5_chapters', kind: 'home', tab: 'battle', panel: 'chapters', expect: (s) => s.menu && s.tab === 'battle' },
 ];
 const DESKTOP_SCENE = { ...SCENES[0], name: 'battle' };
-/** --landscape: the five at 1920x1080, and two more pages a wide screen has room for. */
+/** --landscape: the five at 1920x1080, two more pages a wide screen has room for, and seven for galleries. */
 const WIDE_SCENES = [
   ...SCENES,
   { name: '6_workshop', kind: 'home', tab: 'workshop', expect: (s) => s.menu && s.tab === 'workshop' },
   { name: '7_codex', kind: 'home', tab: 'codex', expect: (s) => s.menu && s.tab === 'codex' },
+  // every chapter's boss on its own field, a late battle and two of the late pages: more for a gallery
+  ...[['8_boss_tank', 10], ['9_boss_clock', 20], ['10_boss_anvil', 40], ['11_boss_gear', 50]].map(([name, stage]) => ({
+    name, kind: 'boss', stage, after: 240, lineup: stage > 30 ? NEW_LINEUP : LINEUP, expect: (s) => !s.menu && s.result === null,
+  })),
+  { name: '12_battle_ch5', kind: 'battle', stage: 46, wave: 4, into: 16, lineup: NEW_LINEUP, expect: (s) => !s.menu && !s.overlay && s.result === null },
+  { name: '13_gear_king', kind: 'home', tab: 'codex', panel: 'gear', expect: (s) => s.menu },
+  { name: '14_challenge', kind: 'home', tab: 'battle', panel: 'challenge', expect: (s) => s.menu },
 ];
 
 const args = process.argv.slice(2);

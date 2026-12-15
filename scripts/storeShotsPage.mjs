@@ -99,7 +99,12 @@ export async function runStoreScene(scene) {
         b.wall = Math.max(b.wall, b.wallMax - (b.wallMax >> 6));
         v.step(1);
       }
-      v.step(scene.after ?? 40);
+      // on into the fight with the bot still playing: no idle charge left full, no wall let go
+      for (let i = 0; i < (scene.after ?? 40); i++) {
+        if (i % 6 === 0 && b.result === null) botAct(b);
+        b.wall = Math.max(b.wall, b.wallMax - (b.wallMax >> 6));
+        v.step(1);
+      }
     } else {
       v.step(60);
     }
