@@ -288,7 +288,7 @@ f4edf1315bf8df301bf3de2a605ebb71c3fbd91b9ea0db30885d1c16f2339db0  saveVault.mjs
 
 **4. 平台，一个一个来**
 
-- 1.0.1 的 zip 在主检出的 `ref/release/1.0.1/`（不进 git）。Playgama 的包 2026-12-15 在 757bb1a 重打（构建 `1.0.1+757bb1a`，本地标签 `playgama-v1.0.1` 挪到那里，源码映射 `maps/1.0.1+757bb1a/`）；Yandex 和 CrazyGames 的还是 `1.0.1+0fcc5cc`，上传前要在当时的 `main` 上重打
+- 1.0.1 的 zip 在主检出的 `ref/release/1.0.1/`（不进 git）。Playgama 的包 2026-12-15 先在 757bb1a、再在 c3a1e96 重打（构建 `1.0.1+c3a1e96`，本地标签 `playgama-v1.0.1` 挪到那里，源码映射 `maps/1.0.1+c3a1e96/`；zip 另存 `potion-siege-playgama-c3a1e96.zip`）；Yandex 和 CrazyGames 的还是 `1.0.1+0fcc5cc`，上传前要在当时的 `main` 上重打
 - [x] Playgama（2026-12-15，负责人点头）：上传 `potion-siege-1.0.1-757bb1a`（存档 `cmxoh4wgl0rc0hh0hwggekjcf`，构建检查 PASSED，Bridge 2.5.3）→ 目录更新（`send_playgama_catalog_update`，发布 `cmxoh7d3h1bxyjt0heqf7vxgf`，09:05 UTC PUBLISHED）。上传前按 `get_game_checklist` 核对：12-11 审计之后新增的只有 1.6.8（1:1 窗口），本地 700×700 铺满、没有裁切。沙盒没动，还是 c5f65df
 - [ ] Yandex：合同、草稿、CSP、排行榜、商品都齐了以后，上传 `yandex-v1.0.1` 的 zip（第 3 节）
 - [ ] iOS TestFlight：推 `ios-v1.0.1` 标签（这一下就开构建），或手动跑 `release-ios.yml`；真机核对（第 4 节）。原生 `MARKETING_VERSION` 还是 1.0，商店版本号要在 Xcode 里改

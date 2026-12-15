@@ -40,7 +40,7 @@ the sizes after round two (T02 took about 10.4 KB off every build) under 1.0.1.
 | --- | --- | --- | --- | --- |
 | Web, p.gamestao.com | 757bb1a | 1.0.1+757bb1a | 2026-12-15 | the build id in the live JS; CI run 49500671852 deploy-web |
 | Server, ps.gamestao.com | 757bb1a | — | 2026-12-15 | hand files installed by hand (2026-12-13, unchanged since), modules by CI run 49500671852; the hand files' hashes on the box checked against the repo before the push |
-| Playgama catalog | 757bb1a | 1.0.1+757bb1a | 2026-12-15 09:05 UTC | Playgama console (`get_publications`), release of archive `potion-siege-1.0.1-757bb1a` |
+| Playgama catalog | c3a1e96 | 1.0.1+c3a1e96 | 2026-12-15 12:20 UTC | Playgama console (`get_publications`), release of archive `potion-siege-1.0.1-c3a1e96`; before that 757bb1a from 09:05 UTC |
 | Playgama sandbox | c5f65df | 0.0.1+c5f65df | 2026-10-28 | Playgama console (`get_publications`) |
 | CrazyGames | none: the Basic Launch was rejected on 2026-11-05. Which build was in review, e5dd0e2 or b2c38b7, was not written down at the time | — | — | ref/store/crazygames/SUBMIT.md, telemetry |
 | Yandex Games | none: no upload on record up to 2026-12-11 | — | — | ref/design/platforms-2026-12.md lists the upload as the owner's step |
@@ -97,6 +97,12 @@ Release prerequisites, 2026-12-15:
 waiting the week of release.md step 3 (owner's call). Note to players: real music and new sound effects, the story
 of Merrick and the Gear King, six new potions, new clockwork enemies, runes, chests of potion cards, speed up to x3,
 progress carries over. The Yandex, CrazyGames and iOS packages are still the 0fcc5cc ones below.
+
+**Playgama, 2026-12-15, second update.** Rebuilt on c3a1e96 (build `1.0.1+c3a1e96`, local tag `playgama-v1.0.1`
+moved there, maps under `maps/1.0.1+c3a1e96/`) for d56c0e0: the music loops wait for the first tap, 1401 KB to 648 KB
+before it. Uploaded as `potion-siege-1.0.1-c3a1e96` (build check PASSED, Bridge 2.5.3) and sent to the catalog at
+12:20 UTC with the new covers and landscape screenshots. Note to players: faster start, the music loads after the
+first tap; new covers and screenshots. The new trailer waits for a console submit by the owner.
 
 Round two (docs/plan-2026-12b.md): T01 to T06, then T08 (legal pages, packaged remote table), T07 (unlock
 pacing) and T10 (kill switches, release rehearsal), all on local main after the 1.0.0 tags at 23f2d7f.

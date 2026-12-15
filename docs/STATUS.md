@@ -1,8 +1,8 @@
 # 现状表
 
-**常青，每次合并或上线后更新。** 最后核对：2026-12-15（Playgama 目录更新到 757bb1a 之后），S00～S23、Playgama 规则修改和
+**常青，每次合并或上线后更新。** 最后核对：2026-12-15（Playgama 目录更新到 c3a1e96 之后），S00～S23、Playgama 规则修改和
 [plan-2026-12b.md](plan-2026-12b.md) 的 T01～T10 都已合并并推送：`origin/main` = 757bb1a（2026-12-15：七首曲子、法律页；之前 667dc7a 是 30 个音效文件、购买记录清理、远程表公钥；之前 e1e41ce 是 nightly 覆盖率修复、Dependabot 升级），
-CI 部署了服务器和网页；Playgama 目录 2026-12-15 更新到 1.0.1+757bb1a，其余平台的包还是旧的；发布顺序见 [release.md](release.md) 第 10 节。
+CI 部署了服务器和网页；Playgama 目录 2026-12-15 12:20 UTC 更新到 1.0.1+c3a1e96（首屏音乐推迟加载、新封面和横版截图；c3a1e96 及之前两个提交尚未推送），其余平台的包还是旧的；发布顺序见 [release.md](release.md) 第 10 节。
 
 这张表取代散落在各份报告里的「还没做」「未合并」清单。规则：
 
@@ -17,7 +17,7 @@ CI 部署了服务器和网页；Playgama 目录 2026-12-15 更新到 1.0.1+757b
 
 | 平台 | 状态 | 证据 |
 |---|---|---|
-| Playgama 目录 | **在线**，构建 757bb1a（1.0.1+757bb1a），2026-12-15 09:05 UTC 起（之前 da29a68，2026-12-03 起） | Playgama 控制台 `get_publications`：存档 `potion-siege-1.0.1-757bb1a` 的发布 PUBLISHED；本地标签 `playgama-v1.0.1` 在 757bb1a；[CHANGELOG.md](../CHANGELOG.md)「Live now」。新包不再发收集器事件，数据看控制台遥测 |
+| Playgama 目录 | **在线**，构建 c3a1e96（1.0.1+c3a1e96），2026-12-15 12:20 UTC 起（之前 757bb1a，同日 09:05 起；再之前 da29a68，2026-12-03 起） | Playgama 控制台 `get_publications`：存档 `potion-siege-1.0.1-c3a1e96` 的发布 PUBLISHED；本地标签 `playgama-v1.0.1` 在 c3a1e96；[CHANGELOG.md](../CHANGELOG.md)「Live now」。新包不再发收集器事件，数据看控制台遥测 |
 | Playgama 沙盒 | c5f65df，2026-10-28 起 | 控制台 `get_publications` |
 | 网页 p.gamestao.com | **在线**，1.0.1+757bb1a，2026-12-15 起 | 线上 JS 里的构建号；CI 运行 49500671852 的 deploy-web（之前 667dc7a 由 49496001858 部署） |
 | 遥测和存档服务器 ps.gamestao.com | **在线**，机器上的文件 = `origin/main` 667dc7a（2026-12-15） | 三个手装文件 2026-12-13 手装（旧的备份在机器的 `/root/ps-prev-20261213`），2026-12-15 推送前核对哈希和仓库一致；模块由 CI 部署（最近一次 CI 运行 49496001858），容器里每个 `server/*.mjs` 的哈希都和仓库一致。`/c` 204（还没有签名表），`POST /p /f /d /iap` 400（路由在）。`ps-backup` 的异地一步是关的（R2 桶没配） |
