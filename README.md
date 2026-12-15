@@ -178,8 +178,8 @@ A release build (web, CrazyGames, iOS) reads only `?lang`; the rest are dropped 
 
 Where it runs (details and evidence in `docs/STATUS.md`):
 
-- **Live**: the Playgama catalog (build da29a68 since 2026-12-03).
-- **Built, not confirmed live**: the web build at https://p.gamestao.com (CI deploys it when enabled), Yandex Games (`npm run build:yandex`), iOS (TestFlight 1.0 (18); not submitted to App Review), itch.io and Newgrounds zips. Android has a debug build only, no Play account yet.
+- **Live**: the Playgama catalog (build 1.0.1+757bb1a since 2026-12-15) and the web build at https://p.gamestao.com (same build).
+- **Built, not confirmed live**: Yandex Games (`npm run build:yandex`), iOS (TestFlight 1.0 (18); not submitted to App Review), itch.io and Newgrounds zips. Android has a debug build only, no Play account yet.
 - **Rejected**: CrazyGames, first Basic Launch submission on 2026-11-04 (`docs/crazygames-retro.md`).
 
 New here? Read `docs/INDEX.md` first: it lists every doc, says which are current, and gives a reading order.

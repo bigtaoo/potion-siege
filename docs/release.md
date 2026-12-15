@@ -254,22 +254,22 @@ f4edf1315bf8df301bf3de2a605ebb71c3fbd91b9ea0db30885d1c16f2339db0  saveVault.mjs
 - [x] 法律页的空（2026-12-15）：地址、电话、卖方 A（Playgama 和 Yandex 都由平台以自己名义卖），条款 2026-12-15 生效；没有商号、
   增值税号、商业登记，这几行删了。`grep -n "FILL:\|待填" public/*.html` 一处不剩
 - [x] `server/iap.mjs` 的保存期（2026-12-15，负责人选推荐）：购买记录跟着它的存档副本走，副本在最后一次变化 14 个月后删掉，记录在下一次每小时清理（`purchases`）里一起删；隐私页第 6 节已写
-- [x] 远程表密钥（2026-12-15）：生成在仓库外的 `D:\ps-keys`，公钥已在 `src/remote/publicKey.ts`。**负责人：把 `remote-private.jwk` 放进密码管理器，再从磁盘删掉**（签表时 `sign` 要它）
+- [x] 远程表密钥（2026-12-15）：公钥在 `src/remote/publicKey.ts`；私钥 `remote-private.jwk` 负责人已从 `D:\ps-keys` 移走，放在仓库外负责人自己的云盘目录里（签表时 `sign` 要它；建议再收进密码管理器）
 - [ ] R2：建 EU 桶和只限该桶的令牌，五行 `PS_R2_*` 写进机器 `.env`，做一次恢复演练（`server/README.md`「Setting up the bucket (once)」「Restoring, and the drill」）
 - [x] Playgama 控制台建 6 个商品（2026-12-15，MCP，美元价同 `ref/design/s21-web-iap.md` 第三节）：`noads`、`starter`、`gems_s`、`gems_m`、`gems_l`、`pass`
 - [ ] 第 8 节里还没勾的照旧要做，例如 Yandex 的 `PS_YANDEX_IAP_KEY`、（Playgama 规则 3.3.2 已满足：30 个音效和七首曲子 2026-12-15 都是文件）、Android 的账号；它们挡的是各自的平台，不挡第 1～3 步
 
 **1. 手装服务器文件，在机器上核对哈希**
 
-- [ ] 按 `server/README.md`「Installing the hand files」装 `Dockerfile`、`docker-compose.yml`、`ci-deploy.sh`
-- [ ] 按同一节的两条命令核对：机器上的三个哈希和第 7 节一模一样，才往下走
+- [x] 按 `server/README.md`「Installing the hand files」装 `Dockerfile`、`docker-compose.yml`、`ci-deploy.sh`（2026-12-13）
+- [x] 按同一节的两条命令核对：机器上的三个哈希和第 7 节一模一样，才往下走
 - 彩排：本地按 LF 重算了全部 25 个文件（第 7 节）；只读 ssh 看了机器上的三个手装文件，还是 d0710e9 的（`599646e8…`、`8822f604…`、`94b3c09e…`），也就是新的没装
 
 **2. 推送，等 CI，确认新路由上线**
 
-- [ ] `git push origin main`（只推分支，**不推标签**：`ios-v*` 推上去会开 TestFlight 构建）
-- [ ] 等 `ci.yml` 全绿：`check`、`smoke`、`deploy-server`（每个文件的 `box-sha256` 行要和提交一致）、`deploy-web`；`deploy-script`（T09 起 `deployScript.test.ts` 单独跑）不挡部署，红了也要看
-- [ ] 确认五个新路由上线。新服务器上，`GET /c` 是 200（有表）或 204（没表），四个 POST 对一个字节的乱码回 400 或 4xx，**不能是 404**：
+- [x] `git push origin main`（2026-12-15 推到 757bb1a，推之前三个手装文件的哈希和仓库一致；只推分支，**不推标签**：`ios-v*` 推上去会开 TestFlight 构建）
+- [x] 等 `ci.yml` 全绿（757bb1a：CI 运行 49500671852 全绿）：`check`、`smoke`、`deploy-server`（每个文件的 `box-sha256` 行要和提交一致）、`deploy-web`；`deploy-script`（T09 起 `deployScript.test.ts` 单独跑）不挡部署，红了也要看
+- [x] 确认五个新路由上线（2026-12-15：health 200，`GET /c` 204）。新服务器上，`GET /c` 是 200（有表）或 204（没表），四个 POST 对一个字节的乱码回 400 或 4xx，**不能是 404**：
 
   ```bash
   B=https://ps.gamestao.com; curl -s -o /dev/null -w "health %{http_code}\n" $B/health; curl -s -o /dev/null -w "GET /c %{http_code}\n" $B/c
@@ -282,15 +282,14 @@ f4edf1315bf8df301bf3de2a605ebb71c3fbd91b9ea0db30885d1c16f2339db0  saveVault.mjs
 
 **3. 网页先跑一周，看异常**
 
-- [ ] 推送后 p.gamestao.com 就是 1.0.1。一周内每天 `npm run report`，看 `anomaly` 事件里的 `boot_fail`、`error`、`rejection`、`webgl_lost`、`stall`（报告的 anomaly 计数一节，`scripts/perfSummary.mjs`；iOS 另有 `ota_fail`）
+- [ ] 推送后 p.gamestao.com 就是 1.0.1（1.0.1+757bb1a，2026-12-15）。负责人 2026-12-15 决定不等一周，同一天就更新了 Playgama 目录；一周的异常照看还是要做，现在网页和 Playgama 一起看（Playgama 的错误在控制台 `get_game_errors`）。一周内每天 `npm run report`，看 `anomaly` 事件里的 `boot_fail`、`error`、`rejection`、`webgl_lost`、`stall`（报告的 anomaly 计数一节，`scripts/perfSummary.mjs`；iOS 另有 `ota_fail`）
 - [ ] 一周里出了问题：先用第 9 节的开关关掉出事的那一块，不要急着回滚
 - 彩排：没法彩排（要线上数据）；`perfSummary` 的计数由 `npm run check` 里的单元测试覆盖
 
 **4. 平台，一个一个来**
 
-- 1.0.1 的三个 zip 在主检出的 `ref/release/1.0.1/`（不进 git），构建 `1.0.1+0fcc5cc`；源码映射在 `maps/1.0.1+0fcc5cc/`
-- [ ] Playgama：`playgama-v1.0.1` 的 zip → 上传 → 沙盒（`publish_for_qualification`，**负责人点头**）→ 目录（`send_playgama_catalog_update`，**负责人点头**）；
-  第 1 节全部。3.3.2 的声音文件没到位之前不传
+- 1.0.1 的 zip 在主检出的 `ref/release/1.0.1/`（不进 git）。Playgama 的包 2026-12-15 在 757bb1a 重打（构建 `1.0.1+757bb1a`，本地标签 `playgama-v1.0.1` 挪到那里，源码映射 `maps/1.0.1+757bb1a/`）；Yandex 和 CrazyGames 的还是 `1.0.1+0fcc5cc`，上传前要在当时的 `main` 上重打
+- [x] Playgama（2026-12-15，负责人点头）：上传 `potion-siege-1.0.1-757bb1a`（存档 `cmxoh4wgl0rc0hh0hwggekjcf`，构建检查 PASSED，Bridge 2.5.3）→ 目录更新（`send_playgama_catalog_update`，发布 `cmxoh7d3h1bxyjt0heqf7vxgf`，09:05 UTC PUBLISHED）。上传前按 `get_game_checklist` 核对：12-11 审计之后新增的只有 1.6.8（1:1 窗口），本地 700×700 铺满、没有裁切。沙盒没动，还是 c5f65df
 - [ ] Yandex：合同、草稿、CSP、排行榜、商品都齐了以后，上传 `yandex-v1.0.1` 的 zip（第 3 节）
 - [ ] iOS TestFlight：推 `ios-v1.0.1` 标签（这一下就开构建），或手动跑 `release-ios.yml`；真机核对（第 4 节）。原生 `MARKETING_VERSION` 还是 1.0，商店版本号要在 Xcode 里改
 - [ ] CrazyGames：先过 [crazygames-retro.md](crazygames-retro.md) §6，再决定交不交 `cg-v1.0.1`

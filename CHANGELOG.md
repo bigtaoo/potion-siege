@@ -34,13 +34,13 @@ What each platform runs, and what changed between the builds players got. Newest
   docs/perf.md says what the bytes bought. Raise it only on purpose, with a line there. The 1.0.0 sizes are in the 1.0.0 section below,
 the sizes after round two (T02 took about 10.4 KB off every build) under 1.0.1.
 
-## Live now (2026-12-14)
+## Live now (2026-12-15)
 
 | Platform | Live commit | Build | Since | Source |
 | --- | --- | --- | --- | --- |
-| Web, p.gamestao.com | 667dc7a | 1.0.1+667dc7a | 2026-12-15 | the live page's `b=`; CI run 49496001858 deploy-web |
-| Server, ps.gamestao.com | 667dc7a | — | 2026-12-15 | hand files installed by hand (2026-12-13, unchanged since), modules by CI run 49496001858; every hash on the box checked against the repo |
-| Playgama catalog | da29a68 | 0.0.1+da29a68 | 2026-12-03 12:33 UTC | Playgama console, release of archive `potion-siege-0.0.1-da29a68` |
+| Web, p.gamestao.com | 757bb1a | 1.0.1+757bb1a | 2026-12-15 | the build id in the live JS; CI run 49500671852 deploy-web |
+| Server, ps.gamestao.com | 757bb1a | — | 2026-12-15 | hand files installed by hand (2026-12-13, unchanged since), modules by CI run 49500671852; the hand files' hashes on the box checked against the repo before the push |
+| Playgama catalog | 757bb1a | 1.0.1+757bb1a | 2026-12-15 09:05 UTC | Playgama console (`get_publications`), release of archive `potion-siege-1.0.1-757bb1a` |
 | Playgama sandbox | c5f65df | 0.0.1+c5f65df | 2026-10-28 | Playgama console (`get_publications`) |
 | CrazyGames | none: the Basic Launch was rejected on 2026-11-05. Which build was in review, e5dd0e2 or b2c38b7, was not written down at the time | — | — | ref/store/crazygames/SUBMIT.md, telemetry |
 | Yandex Games | none: no upload on record up to 2026-12-11 | — | — | ref/design/platforms-2026-12.md lists the upload as the owner's step |
@@ -89,7 +89,14 @@ Release prerequisites, 2026-12-15:
   (14 months after its last change). Privacy policy §6 says so.
 - The six Playgama in-app products exist in the console, at the S21 dollar prices.
 
-## 1.0.1 — packaged 2026-12-13, not uploaded yet
+## 1.0.1 — packaged 2026-12-13; Playgama catalog 2026-12-15
+
+**Playgama, 2026-12-15.** Rebuilt on 757bb1a after the sound files, the music and the legal pages (build
+`1.0.1+757bb1a`, local tag `playgama-v1.0.1` moved there, maps under `maps/1.0.1+757bb1a/`). Uploaded as
+`potion-siege-1.0.1-757bb1a` (build check PASSED, Bridge 2.5.3) and sent to the catalog the same day without
+waiting the week of release.md step 3 (owner's call). Note to players: real music and new sound effects, the story
+of Merrick and the Gear King, six new potions, new clockwork enemies, runes, chests of potion cards, speed up to x3,
+progress carries over. The Yandex, CrazyGames and iOS packages are still the 0fcc5cc ones below.
 
 Round two (docs/plan-2026-12b.md): T01 to T06, then T08 (legal pages, packaged remote table), T07 (unlock
 pacing) and T10 (kill switches, release rehearsal), all on local main after the 1.0.0 tags at 23f2d7f.
@@ -160,7 +167,7 @@ On 2026-12-12 the owner had the tags moved from 1a6e91a to 23f2d7f (after the Pl
 change every build: Esc on all of them). All four packages were built again there: build 1.0.0+23f2d7f, clean,
 zips `potion-siege-playgama.zip`, `potion-siege-yandex.zip`, `potion-siege-crazygames.zip` (main chunk gzip as
 vite prints it: Playgama 309.5, CrazyGames 307.6, Yandex 308.6, iOS 315.0 kB).
-Since da29a68, the Playgama build:
+Since da29a68, the Playgama build (all of it reached the catalog with 1.0.1+757bb1a):
 
 - Visual polish: rigs and bar trims cost fewer sprites on a crowded field, fainter road marks, slower neck
   marks.
