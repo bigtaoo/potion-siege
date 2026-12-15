@@ -2,7 +2,7 @@
 // endpoint, Yandex's HMAC signature), an order counted once, and the mark a bad one leaves.
 
 import { createHmac } from 'node:crypto';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -25,7 +25,11 @@ const answer = (status: number, doc: unknown): Answer => ({ ok: status < 300, st
 
 let dir = '';
 let log: string[] = [];
-const vault = { copyOf: (id: string, token: string) => ([A, B].some((c) => c.id === id && c.token === token) ? { at: 1, save: '{}' } : null) };
+let held = new Set([A.id, B.id]);
+const vault = {
+  copyOf: (id: string, token: string) => ([A, B].some((c) => held.has(c.id) && c.id === id && c.token === token) ? { at: 1, save: '{}' } : null),
+  heldAt: (id: string) => (held.has(id) ? 1 : null),
+};
 const ledger = (opts: { yandexKey?: string; fetch?: (u: string, i: unknown) => Promise<Answer> } = {}) =>
   new IapLedger(dir, vault, { log: (l: string) => log.push(l), now: () => NOW, ...opts } as never);
 const post = (who: typeof A, body: Record<string, unknown>) =>
@@ -34,6 +38,7 @@ const post = (who: typeof A, body: Record<string, unknown>) =>
 beforeEach(() => {
   dir = mkdtempSync(join(tmpdir(), 'iap-'));
   log = [];
+  held = new Set([A.id, B.id]);
 });
 afterEach(() => rmSync(dir, { recursive: true, force: true }));
 
@@ -185,5 +190,42 @@ describe('IapLedger', () => {
     expect(await first).toEqual({ status: 200 });
     l.write(`${B.id}.json`, { orders: Array.from({ length: MAX_ORDERS }, (_, i) => ({ o: `x${i}`, p: 'gems_s', h: 'ios', at: 1, c: 'unchecked' })) });
     expect(await l.answer(post(B, { order: 'one-more' }))).toEqual({ status: 429 });
+  });
+});
+
+describe('prune', () => {
+  it('drops the record and orders of a copy the vault no longer holds, and keeps the rest', async () => {
+    const l = ledger();
+    expect((await l.answer(post(A, { order: 'a-1' }))).status).toBe(200);
+    expect((await l.answer(post(B, { order: 'b-1' }))).status).toBe(200);
+    expect(l.prune()).toBe(0);
+    held.delete(A.id);
+    expect(l.prune()).toBe(1);
+    expect(existsSync(join(dir, `${A.id}.json`))).toBe(false);
+    expect(existsSync(join(dir, `${B.id}.json`))).toBe(true);
+    expect(JSON.parse(readFileSync(join(dir, 'orders.json'), 'utf8'))).toEqual({ 'ios:b-1': B.id });
+    expect(new IapLedger(dir, vault, { log: () => {} }).orders).toEqual({ 'ios:b-1': B.id });
+    expect(log.at(-1)).toContain('dropped 1 purchase record');
+  });
+
+  it('drops an order whose copy has no record (a crash between the two writes) and leaves other files alone', () => {
+    writeFileSync(join(dir, 'orders.json'), JSON.stringify({ 'ios:x': A.id, 'ios:y': 'e'.repeat(24) }));
+    writeFileSync(join(dir, 'notes.txt'), 'x');
+    const l = ledger();
+    expect(l.prune()).toBe(0);
+    expect(l.orders).toEqual({ 'ios:x': A.id });
+    expect(existsSync(join(dir, 'notes.txt'))).toBe(true);
+  });
+
+  it('keeps the record of a copy whose post is being checked', async () => {
+    let free: (a: Answer) => void = () => {};
+    const l = ledger({ fetch: () => new Promise<Answer>((r) => (free = r)) });
+    writeFileSync(join(dir, `${A.id}.json`), JSON.stringify({ orders: [] }));
+    const going = l.answer(post(A, { platform: 'playgama', order: 'p-1', data: JSON.stringify({ id: 'p-1', productID: 'noads' }) }));
+    held.delete(A.id);
+    expect(l.prune()).toBe(0);
+    expect(existsSync(join(dir, `${A.id}.json`))).toBe(true);
+    free(answer(500, {}));
+    await going;
   });
 });

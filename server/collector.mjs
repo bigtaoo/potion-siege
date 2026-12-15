@@ -102,6 +102,7 @@ const iap = new IapLedger(join(dir ?? dirname(single), 'iap'), vault);
 new Hourly([
   ['replays', (now) => shelf.prune(now)],
   ['saves', (now) => vault.prune(now)],
+  ['purchases', () => iap.prune()],
   ['boards', (now) => boards.prune(now)],
   ['board posts', () => boards.flush()],
   ['proofs', (now) => book.prune(now)],

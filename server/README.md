@@ -226,8 +226,8 @@ challenge board has no proofs: its setup is fixed by the day, so the server coul
 game sends none for it (that is client code in the main chunk).
 
 The hourly chores (`server/hourly.mjs`, since T01) run on a timer, one per turn of the event loop,
-no longer in the first request of each hour: pruning replays, save copies, board entries, proofs
-and social records, writing the boards whose rows did not change but whose last post time did (a
+no longer in the first request of each hour: pruning replays, save copies, purchase records, board entries,
+proofs and social records, writing the boards whose rows did not change but whose last post time did (a
 post that changes no row writes nothing at once; a restart loses at most an hour of such times),
 trying held proofs again, then the duels' tick.
 
@@ -316,8 +316,10 @@ answers 422). The checks:
 
 An order counts once: the same copy sending it again hears 200, another copy hears 422 and is
 marked. Records are in `data/iap`: `<copy id>.json` (its orders, at most 500, and the mark) and
-`orders.json` (host:order to copy). They are in the nightly snapshot (`backup.mjs` `STATE_DIRS`)
-and never pruned. There is no `GET /iap`: a player's purchases come back from the host
+`orders.json` (host:order to copy). They are in the nightly snapshot (`backup.mjs` `STATE_DIRS`).
+A copy's record goes with its save copy (privacy policy §6): the hourly `purchases` chore
+(`iap.prune()`) deletes it, and its lines in `orders.json`, once the vault no longer holds the copy
+(14 months after its last change, or on a deletion request). There is no `GET /iap`: a player's purchases come back from the host
 (`getPurchases`) and from the save copy, never by an id anyone could send. Budget: 10 requests
 and 256 KB a minute per address; a body is at most 64 KB, a proof 16 KB.
 

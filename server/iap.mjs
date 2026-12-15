@@ -17,11 +17,12 @@
 // marked. Answers: 200 kept or seen, 400 not a purchase, 404 no such copy (the game tries later),
 // 422 refused, 503 the host's check did not answer (the game tries later).
 // Records live in <dir>/iap: <copy id>.json (its orders, the mark) and orders.json (order → copy),
-// both in the nightly state snapshot (backup.mjs STATE_DIRS). They are not pruned: a purchase is
-// a record the shop keeps.
+// both in the nightly state snapshot (backup.mjs STATE_DIRS). A copy's record goes with its save
+// copy (public/privacy.html §6): prune() drops it once the copy is gone, which is 14 months after
+// the copy last changed (saveVault.mjs KEEP_MONTHS) or when the player asks for their data to go.
 
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
-import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 export const PRODUCTS = ['noads', 'starter', 'gems_s', 'gems_m', 'gems_l', 'pass'];
@@ -152,7 +153,7 @@ export async function playgamaVerify(data, product, fetcher) {
 
 export class IapLedger {
   /**
-   * @param {string} dir @param {{ copyOf(id: string, token: string): unknown }} vault
+   * @param {string} dir @param {{ copyOf(id: string, token: string): unknown, heldAt(id: string): number | null }} vault
    * @param {{ log?: (line: string) => void, yandexKey?: string, fetch?: Fetch, now?: () => number }} [opts]
    */
   constructor(dir, vault, { log = console.log, yandexKey = process.env.YANDEX_IAP_KEY ?? '', fetch: fetcher = globalThis.fetch, now = Date.now } = {}) {
@@ -165,8 +166,8 @@ export class IapLedger {
     mkdirSync(dir, { recursive: true });
     /** @type {Record<string, string>} host:order → copy id */
     this.orders = this.read('orders.json') ?? {};
-    /** Orders being checked now: a second post of one waits. @type {Set<string>} */
-    this.busy = new Set();
+    /** Orders being checked now, with the copy each is for: a second post of one waits. @type {Map<string, string>} */
+    this.busy = new Map();
   }
 
   /** @param {string} name @returns {any} */
@@ -222,6 +223,30 @@ export class IapLedger {
     return true;
   }
 
+  /** Drops the records of copies the vault no longer holds, with their orders; how many went. Run
+   *  after the vault's own prune, so a record goes in the same hour as its copy. */
+  prune() {
+    const gone = new Set();
+    for (const f of readdirSync(this.dir)) {
+      const id = f.endsWith('.json') ? f.slice(0, -5) : '';
+      if (!ID.test(id) || this.vault.heldAt(id) !== null || [...this.busy.values()].includes(id)) continue;
+      try {
+        unlinkSync(join(this.dir, f));
+      } catch {
+        // gone since the listing
+      }
+      gone.add(id);
+    }
+    // an order whose copy is gone (also one left by a crash between the two writes)
+    const kept = Object.fromEntries(Object.entries(this.orders).filter(([, id]) => !gone.has(id) && this.vault.heldAt(id) !== null));
+    if (Object.keys(kept).length !== Object.keys(this.orders).length) {
+      this.orders = kept;
+      this.write('orders.json', kept);
+    }
+    if (gone.size) this.log(`collector: dropped ${gone.size} purchase record(s) of deleted save copies`);
+    return gone.size;
+  }
+
   /** POST /iap. @param {string} text @returns {Promise<{ status: number }>} */
   async answer(text) {
     let post = null;
@@ -238,7 +263,7 @@ export class IapLedger {
     if (post.platform !== 'playgama' && this.owned(post, said)) return { status: 422 };
     if (this.busy.has(said)) return { status: 503 };
     if (this.recordOf(post.id).orders.length >= MAX_ORDERS) return { status: 429 };
-    this.busy.add(said);
+    this.busy.set(said, post.id);
     try {
       const { c, order } = await this.check(post);
       if (c === 'later') return { status: 503 };
