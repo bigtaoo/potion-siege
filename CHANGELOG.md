@@ -75,6 +75,16 @@ After T09, 2026-12-14:
   handed a module on a cycle half built to a second import chain, so `meta.ts` could throw "Cannot access
   'SAVE_VERSION' before initialization" at random. `src/sim/saveCycle.test.ts` holds it (e1e41ce).
 
+Release prerequisites, 2026-12-15:
+
+- All 30 sound effects are files now, cut from Kenney's CC0 packs by `tools/game_sfx.sh` (sources and clip list in
+  `ref/design/sound-list.md`, a listening page in `ref/design/sfx-listen.html`). The seven music tracks are still
+  synthesized, so Playgama rule 3.3.2 still holds the Playgama upload.
+- The remote-table public key is set (`src/remote/publicKey.ts`); the private key is kept outside the repo.
+- A purchase record goes with its save copy: the hourly `purchases` chore deletes it once the copy is pruned
+  (14 months after its last change). Privacy policy §6 says so.
+- The six Playgama in-app products exist in the console, at the S21 dollar prices.
+
 ## 1.0.1 — packaged 2026-12-13, not uploaded yet
 
 Round two (docs/plan-2026-12b.md): T01 to T06, then T08 (legal pages, packaged remote table), T07 (unlock

@@ -25,8 +25,8 @@
 - [ ] 目录：`get_submission_state`（reviewType AUTO）→ `send_playgama_catalog_update`（**每次都要负责人点头**，它跳过审核）；更新说明存到 `ref/store/playgama_update_note_<sha>.txt`
 - [ ] 换了画面就重做宣传图和视频（`ref/store/playgama_assets/`）
 - [ ] 改 [store-listing.md](store-listing.md) 里「目录跑的是哪个构建」那句和 [STATUS.md](STATUS.md)
-- [ ] 内购（S21）：控制台建 6 个商品，ID 和包里 `playgama-bridge-config.json` 的 `payments`（`vite.playgama.config.js` 的 `BRIDGE_CONFIG`）一致：`noads`、`starter`、`gems_s`、`gems_m`、`gems_l`、`pass`；价格在控制台定（美元参考价见 `ref/design/s21-web-iap.md` 第零节、第三节）。没建的商品游戏里不显示
-- [ ] 规则审计 [`ref/design/playgama-rules-audit.md`](../ref/design/playgama-rules-audit.md)：第八节的跟进（1.2.4 收集器、1.2.5 外部请求、1.2.6 外链、3.4.2 语言、1.5.2 Esc、1.4.7 按键表）已在本地 `main`（23f2d7f，2026-12-12，第 8 节）；还差 3.3.2 的声音文件，到位之前不传新包
+- [x] 内购（S21，2026-12-15 已建）：控制台建 6 个商品，ID 和包里 `playgama-bridge-config.json` 的 `payments`（`vite.playgama.config.js` 的 `BRIDGE_CONFIG`）一致：`noads`、`starter`、`gems_s`、`gems_m`、`gems_l`、`pass`；价格在控制台定（美元参考价见 `ref/design/s21-web-iap.md` 第零节、第三节）。没建的商品游戏里不显示
+- [ ] 规则审计 [`ref/design/playgama-rules-audit.md`](../ref/design/playgama-rules-audit.md)：第八节的跟进（1.2.4 收集器、1.2.5 外部请求、1.2.6 外链、3.4.2 语言、1.5.2 Esc、1.4.7 按键表）已在本地 `main`（23f2d7f，2026-12-12，第 8 节）；还差 3.3.2 的七首曲子（30 个音效 2026-12-15 已是文件，`tools/game_sfx.sh`），到位之前不传新包
 
 ## 2. CrazyGames
 
@@ -142,7 +142,7 @@ b9ccbab86530abc37bbe321e9a0bb861d05c3e0ab9e3d005bc0d977d0cb97c9b  duels.mjs     
 7563023892d1d63109439147641df6e9ca196a630786a62a990ca18ad82f4fdd  eventKeys.mjs     S18 事件字段
 c30ac0d3df0ea2614c5778df613fbe1808f0d6691cd1fcf0afb35f42ad45b483  friends.mjs       S22 /f
 f04988ccbbaaf7d7267ccab199010baabc618dce58b8ad8e5f1bcdc8973119df  hourly.mjs        T01 每小时的清理和证明重试
-3c0877b514db38f7aaed062593839c996392752cdd36f3ff81aff3808418ed21  iap.mjs           S21 /iap（T01：Playgama 订单号取校验回复）
+2962e48a6b2d128487f91507b396debaed391479701cea89b74f9da5304ad80d  iap.mjs           S21 /iap（T01：Playgama 订单号取校验回复；2026-12-15 加 prune，存档副本没了就删它的记录）
 3f3266a5cedb71df374d66f498cb3c810311ed0b86e6ab605b457fff8b0bc0c6  proofCheck.mjs    S13 回放证明（T01：10 s / 48 MB）
 55e7098047d29442be80dc1d524b66a480129d1b67bd5abe7c2d6e96a9535c02  proofDesk.mjs     S13 /p（T01：先落盘再出队、每地址 10 条）
 8b5dead1e12e67bb79df9c48bb81b35ecf063e349e7c79236ed90f3d22a8f461  proofWorker.mjs   S13
@@ -157,7 +157,7 @@ c53381b55c37f05c2855f8edd4e93dae166071ece6e9a88fa26cc763a06ae48e  socialStore.mj
 
 ```
 916f68487bc0909fffa6096188bef20bcbd2754d9926119b22ea138ae64d8971  cgToken.mjs
-bfcf858466c02435eb5ed0919e21a33d77a9f4d3eb0da7adb63980c14ddbfd23  collector.mjs        T01 的 HOSTS 加 yandex + T04 的 chest_open + T09 导出 `desk`，最终值
+e4dd5bda06cddc8b8e37fbe4dadc5b007ba418030d8acb65d468ea1e7a211983  collector.mjs        T01 的 HOSTS 加 yandex + T04 的 chest_open + T09 导出 `desk` + 2026-12-15 每小时 `purchases` 清理
 2e651ede8d215626414e6083ff7106d99d184b11a5ea981bd594d20eb4ce8a9d  collectorLimits.mjs
 511cdde02a35086a6647fe733578b1beeb7b11874fdd0163ca7ad5a409b7c8d1  eventFiles.mjs
 d2f03c357482d71e67f314ad01ba2d06c3b3884af87b6150cc3ea4fa7e7f69ec  leaderboard.mjs      T01：没改行的提交每小时 flush
@@ -253,12 +253,11 @@ f4edf1315bf8df301bf3de2a605ebb71c3fbd91b9ea0db30885d1c16f2339db0  saveVault.mjs
 
 - [ ] 法律页的空：`public/privacy.html`、`terms.html`、`imprint.html` 里每一处 `[FILL: …]`／`［待填：…］`（T08 记 22 处，
   `grep -n "FILL:\|待填" public/*.html` 能全部找到）。填完要一个不剩，再合进 `main`
-- [ ] `server/iap.mjs` 的保存期：现在不删任何购买记录。隐私页第 6 节填了期限之后，要给 `hourly.mjs` 加清理（代码活，另开任务）
-- [ ] 远程表密钥：`node scripts/remoteConfig.mjs keygen <仓库外的文件夹>`，私钥进密码管理器，**不进仓库**；
-  公钥贴进 `src/remote/publicKey.ts` 的 `REMOTE_PUBLIC_KEY` 再出包。不设，远程表、限时活动和第 9 节的远程开关都不生效
+- [x] `server/iap.mjs` 的保存期（2026-12-15，负责人选推荐）：购买记录跟着它的存档副本走，副本在最后一次变化 14 个月后删掉，记录在下一次每小时清理（`purchases`）里一起删；隐私页第 6 节已写
+- [x] 远程表密钥（2026-12-15）：生成在仓库外的 `D:\ps-keys`，公钥已在 `src/remote/publicKey.ts`。**负责人：把 `remote-private.jwk` 放进密码管理器，再从磁盘删掉**（签表时 `sign` 要它）
 - [ ] R2：建 EU 桶和只限该桶的令牌，五行 `PS_R2_*` 写进机器 `.env`，做一次恢复演练（`server/README.md`「Setting up the bucket (once)」「Restoring, and the drill」）
-- [ ] Playgama 控制台建 6 个商品：`noads`、`starter`、`gems_s`、`gems_m`、`gems_l`、`pass`（`replace_in_app_products` 会替换整张表）
-- [ ] 第 8 节里还没勾的照旧要做，例如 Yandex 的 `PS_YANDEX_IAP_KEY`、Playgama 规则 3.3.2 的声音素材、Android 的账号；它们挡的是各自的平台，不挡第 1～3 步
+- [x] Playgama 控制台建 6 个商品（2026-12-15，MCP，美元价同 `ref/design/s21-web-iap.md` 第三节）：`noads`、`starter`、`gems_s`、`gems_m`、`gems_l`、`pass`
+- [ ] 第 8 节里还没勾的照旧要做，例如 Yandex 的 `PS_YANDEX_IAP_KEY`、Playgama 规则 3.3.2 的七首曲子（30 个音效 2026-12-15 已是文件）、Android 的账号；它们挡的是各自的平台，不挡第 1～3 步
 
 **1. 手装服务器文件，在机器上核对哈希**
 

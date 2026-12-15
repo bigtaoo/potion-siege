@@ -76,7 +76,7 @@ export const insideRepo = (dir, root = ROOT) => {
 function builtInKey() {
   const src = fs.readFileSync(path.join(ROOT, 'src/remote/publicKey.ts'), 'utf8');
   const m = /REMOTE_PUBLIC_KEY[^=]*=\s*(\{[^}]*\}|null)/.exec(src);
-  return m && m[1] !== 'null' ? JSON.parse(m[1].replace(/(\w+):/g, '"$1":').replace(/'/g, '"')) : null;
+  return m && m[1] !== 'null' ? JSON.parse(m[1].replace(/(\w+):/g, '"$1":').replace(/'/g, '"').replace(/,\s*}$/, '}')) : null;
 }
 
 const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
