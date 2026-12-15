@@ -100,13 +100,22 @@ How the candidates were made: composed with PIL from the game's own art (the PNG
 - the clockwork army coming down the road behind them
 - the title in gold with a dark outline
 
-They live in `ref/` (gitignored). The script is kept with the session notes and can be re-run.
+They live in `ref/` (gitignored). Those 2026-10-29 covers still show the crowned fire cauldron against the steam tank, from
+before the heroes became living bottles.
 
-Plan for the final covers:
-- **Keep**: the composition (potions on the wall in front, the enemies behind, the title at the top).
-- **Improve**: the background. The field art is 1080 px wide and gets upscaled 1.8x for the landscape cover, so it is soft. A cleaner landscape cover redraws or regenerates the field at 1920 px.
-- **Add**: a merge moment, two potions fusing with a burst. The covers would show the core mechanic, which they don't yet.
-- **Language**: the English cover is the default. The Chinese one is for a localized listing, if the portal allows one.
+### Covers from the current art (2026-12-15)
+
+`python -I tools/store_cover.py [out dir]` (default `ref/store/covers/`) writes `cover_landscape_1920x1080.png`,
+`cover_portrait_1080x1920.png` and `cover_square_800x800.png`:
+- the potion heroes in their ultimate forms (fire, lightning, ice, vine) on the left or at the bottom, cut from the full-size
+  generations in `art/style/` with `tools/cutout.py`, so nothing is upscaled;
+- the Gear King (`art/shots/bosses/gear_b.png`) with a grunt, a runner and a flyer on the right or at the top;
+- a light burst between them where the two sides clash;
+- the foundry chapter art (`art/shots/chapters/foundry_b.png`), blurred and tinted warm on the heroes' side and violet on the army's;
+- "POTION SIEGE" in Segoe UI Black with a gold gradient and a dark outline, and the line "Merge potions. Hold the wall."
+  under it on the two large covers (`--title` and `--tag` change them). The square cover carries the title only.
+
+The positions are fractions of the cover in `LAYOUTS`, one entry per size.
 
 ## Trailer storyboard (15–20 s)
 
@@ -160,6 +169,31 @@ How they were recorded (frame by frame from the dev server, not a screen recordi
   - Encode two-pass x264 at 3.5 Mbit/s, `-pix_fmt yuv420p -color_range tv -an -movflags +faststart`
     (JPEG input otherwise comes out full-range `yuvj420p`).
   - The bitrate keeps each file under 10 MB, the browser extension's upload limit; the portal itself takes up to 50 MB.
+
+### The scripted trailer (2026-12-15)
+
+`npm run trailer [-- --end cover.png] [-- --lang xx]` films a landscape 1920x1080 trailer of about 30 s without a hand or a
+screen recorder: `scripts/trailer.mjs` drives a DEV build in headless Chrome like the store screenshots (still clock, seeded
+dice, the chapter-3 save with all fifteen potions), and `scripts/trailerPage.mjs` fast-forwards each battle to its shot,
+then takes each frame from the canvas after the game's own tick and render. Out: `ref/store/trailer/` (frames/ and
+`trailer_1920x1080_<lang>.mp4`, x264 CRF 19, TV range, no sound, faststart).
+
+It opens on the fight, not on a cover: Playgama has no rule for the first frame, and the first seconds decide the click.
+CrazyGames still wants the cover first; for it, put the cover in front with ffmpeg.
+
+| Shot | Battle | On screen |
+|---|---|---|
+| boss | stage 30, first boss wave, 6 s in | a boss in the potions' fire, the commander's cast at frame 20 |
+| merge | stage 24, wave 2 | the bot summoning and merging every 4 frames |
+| cards | the same battle | an upgrade bought, three skill cards held 50 frames, one picked |
+| new | stage 28 with light, tide, amber and vine, wave 6 | the newer potions on a busy wave, a cast |
+| win | stage 20, second boss wave, boss at 35% | the boss falls, the win, 75 frames on |
+| end | `--end` picture | held 2.5 s (the landscape cover) |
+
+- The wall is held up while fast-forwarding (`keepWall`), so a shot never starts on a lost battle; the win shot plays
+  without it.
+- Skill offers the bot's upgrades open are taken before they are drawn; only the cards shot holds its first one.
+- 30 frames are stepped after each battle starts, past the battle screen's slide in.
 
 ## Before uploading
 

@@ -62,6 +62,7 @@
     "smoke": "node scripts/smoke.mjs",
     "visual": "node scripts/visual.mjs",
     "store-shots": "node scripts/storeShots.mjs",
+    "trailer": "node scripts/trailer.mjs",
     "replays": "vitest run --config scripts/vitest.replays.config.js",
     "gaps": "vitest run --config scripts/vitest.gaps.config.js",
     "onboard": "vitest run --config scripts/vitest.onboard.config.js",

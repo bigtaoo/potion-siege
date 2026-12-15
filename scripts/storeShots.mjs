@@ -3,6 +3,7 @@
 //   npm run store-shots                    all 15 languages
 //   npm run store-shots -- en zh           only these
 //   npm run store-shots -- en --only boss  only the scenes whose name holds `boss`
+//   npm run store-shots -- en --landscape  every scene at 1920x1080 (web catalogs' galleries)
 // Out: ref/store-shots/<lang>/ (gitignored, OUT= moves it) and ref/store-shots/sheets/<lang>.png.
 // Like the visual test (scripts/visual.mjs) it drives a DEV build in headless Chrome with a
 // still clock and seeded dice, so a language's pictures differ from another's only in the words;
@@ -46,9 +47,16 @@ const SCENES = [
   { name: '5_chapters', kind: 'home', tab: 'battle', panel: 'chapters', expect: (s) => s.menu && s.tab === 'battle' },
 ];
 const DESKTOP_SCENE = { ...SCENES[0], name: 'battle' };
+/** --landscape: the five at 1920x1080, and two more pages a wide screen has room for. */
+const WIDE_SCENES = [
+  ...SCENES,
+  { name: '6_workshop', kind: 'home', tab: 'workshop', expect: (s) => s.menu && s.tab === 'workshop' },
+  { name: '7_codex', kind: 'home', tab: 'codex', expect: (s) => s.menu && s.tab === 'codex' },
+];
 
 const args = process.argv.slice(2);
 const onlyAt = args.indexOf('--only');
+const landscape = args.includes('--landscape');
 const only = onlyAt >= 0 ? args[onlyAt + 1] : null;
 const words = args.filter((a, i) => !a.startsWith('--') && (onlyAt < 0 || i !== onlyAt + 1));
 const langs = words.filter((a) => LANGS.includes(a));
@@ -115,7 +123,9 @@ async function main() {
     for (const lang of langs.length ? langs : LANGS) {
       const dir = join(OUT, lang);
       mkdirSync(dir, { recursive: true });
-      const jobs = [...PHONES.flatMap((d) => SCENES.map((s) => [d, s, `${d.name}_${s.name}`])), [DESKTOP, DESKTOP_SCENE, DESKTOP.name]];
+      const jobs = landscape
+        ? WIDE_SCENES.map((s) => [DESKTOP, s, `landscape_1920x1080_${s.name}`])
+        : [...PHONES.flatMap((d) => SCENES.map((s) => [d, s, `${d.name}_${s.name}`])), [DESKTOP, DESKTOP_SCENE, DESKTOP.name]];
       const files = [];
       for (const [device, scene, name] of jobs) {
         if (only && !name.includes(only)) continue;
@@ -130,7 +140,7 @@ async function main() {
           console.log(`FAIL   ${lang} ${name}  ${err.message.split('\n')[0]}`);
         }
       }
-      if (!only && files.length) writeFileSync(join(OUT, 'sheets', `${lang}.png`), await sheet(browser, lang, files));
+      if (!only && !landscape && files.length) writeFileSync(join(OUT, 'sheets', `${lang}.png`), await sheet(browser, lang, files));
     }
   } finally {
     await browser.close();
